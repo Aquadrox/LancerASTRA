@@ -1,6 +1,6 @@
 # L’orbite de Khepri · Projet de monde ouvert
 
-Document de conception pour les prochaines étapes. La version 0.4.0-alpha.2 permet déjà de choisir sa coque et de partir dans la Fracture. Les exemples ci-dessous décrivent des fonctionnalités à construire. Les noms et les chiffres servent au prototype.
+Document de conception pour les prochaines étapes. La version 0.4.0-alpha.3 relie déjà Khepri et Nacre. Elle propose un trajet à vide et deux contrats à tarif fixe. Les convois autonomes, les marchés dynamiques et les factions restent à construire. Le [premier essai d’escorte](ESCADRE_ET_EQUIPEMENT.md) reprendra cette liaison. Les noms et les chiffres servent au prototype.
 
 ## Une sortie ordinaire qui peut tourner à l’aventure
 

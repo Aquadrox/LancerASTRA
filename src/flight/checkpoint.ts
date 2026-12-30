@@ -1,3 +1,4 @@
+import { craftOf } from "./fleet";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { ShipState } from "./model";
 import { Encounter, patrol } from "./combat";
@@ -5,10 +6,8 @@ import { build, type Run, type Legacy } from "./expedition";
 
 // IndexedDB does not retain Babylon prototypes. Persist coordinates and target ids.
 const vector = (v: V) => [v.x, v.y, v.z];
-export function snapshot(ship: ShipState) {
-  const { drive, spin, pos, q, vel, fight, craft, ...flight } = ship;
-  const { enemies, shots, bursts, pickups, events, mods, sector, ...combat } =
-    fight!;
+function flightData(ship: ShipState) {
+  const { drive, spin, pos, q, vel, fight, craft, freight, ...flight } = ship;
   return {
     flight,
     spin: vector(spin),
@@ -16,6 +15,39 @@ export function snapshot(ship: ShipState) {
     q: q.asArray(),
     vel: vector(vel),
     drive: drive.snapshot(),
+  };
+}
+function restoreFlight(ship: ShipState, saved: ReturnType<typeof flightData>) {
+  Object.assign(ship, saved.flight);
+  ship.pos.copyFrom(V.FromArray(saved.pos));
+  ship.spin.copyFrom(V.FromArray(saved.spin));
+  ship.vel.copyFrom(V.FromArray(saved.vel));
+  ship.q.fromArray(saved.q);
+  ship.drive.restore(saved.drive);
+}
+export function sectorSave(ship: ShipState) {
+  if (!ship.freight) throw Error("Hors secteur");
+  return {
+    ...flightData(ship),
+    craft: ship.craft,
+    freight: { ...ship.freight },
+  };
+}
+export type SectorSave = ReturnType<typeof sectorSave>;
+export function enterSector(bank: Legacy, saved?: SectorSave) {
+  const craft = saved?.craft ?? bank.craft ?? "vanguard";
+  const ship = new ShipState(false, craftOf(craft).drive, craft);
+  ship.freight = saved
+    ? { ...saved.freight }
+    : { from: "khepri", phase: "offer" };
+  if (saved) restoreFlight(ship, saved);
+  return ship;
+}
+export function snapshot(ship: ShipState) {
+  const { enemies, shots, bursts, pickups, events, mods, sector, ...combat } =
+    ship.fight!;
+  return {
+    ...flightData(ship),
     combat,
     enemies: enemies.map(({ pos, vel, ...e }) => ({
       ...e,
@@ -40,12 +72,7 @@ export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
   ship.hull = run.hull;
   f.missiles = Math.min(6 + mods.extra, run.missiles + mods.extra);
   if (!saved) return ship;
-  Object.assign(ship, saved.flight);
-  ship.pos.copyFrom(V.FromArray(saved.pos));
-  ship.spin.copyFrom(V.FromArray(saved.spin));
-  ship.vel.copyFrom(V.FromArray(saved.vel));
-  ship.q.fromArray(saved.q);
-  ship.drive.restore(saved.drive);
+  restoreFlight(ship, saved);
   Object.assign(f, saved.combat);
   f.enemies = saved.enemies.map((e) => ({
     ...e,

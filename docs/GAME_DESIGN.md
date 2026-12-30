@@ -76,6 +76,19 @@ Le pilote peut inspecter deux coques en 3D et les comparer avec ses talents actu
 
 Les deux réacteurs exigent 25 % de réserve et un nouvel appui après épuisement. Les soins, la régénération et les compétences respectent le plafond de bouclier de chaque coque. Le HUD exprime la charge en pourcentage de ce plafond.
 
+## Secteur libre · v0.4.0-alpha.3
+
+La station Khepri et la raffinerie de Nacre partagent un espace de vol continu. Le joueur peut suivre les feux ou quitter la route. Le guidage vise directement le quai. Il ne planifie pas de détour autour des astéroïdes. Les deux coques utilisent leur réacteur de base.
+
+| Départ | Destination | Fret | Prime |
+| --- | --- | --- | ---: |
+| Khepri | Nacre | 8 cellules énergétiques | 70 CR |
+| Nacre | Khepri | 5 unités d’alliages | 85 CR |
+
+La touche d’amarrage charge la marchandise sur acceptation du contrat. À vide, le pilote peut changer de destination. Une livraison valide remplace le manifeste par une offre au quai d’arrivée et met à jour le portefeuille dans la même sauvegarde. Un appui maintenu ne peut ni répéter la prime ni accepter le contrat suivant. Voyager à vide ne donne aucune prime.
+
+Le secteur et la Fracture possèdent chacun leur propre reprise sur le même profil. Les échanges, la pause et cinq secondes de vol déclenchent une sauvegarde locale. La destruction ou l’abandon efface seulement la sortie en cours. Les prix de marché et les stocks viendront plus tard.
+
 La suite décrit la vision à terme, notamment l'allongement des expéditions, les équipements et la progression RPG.
 
 ## Boucle d'expédition
@@ -102,7 +115,7 @@ Une extraction sécurise le butin. Après destruction, perdre les bonus temporai
 | Stratège | Ailiers, diplomatie, négociation |
 | Explorateur | Scanner, anomalies, récupération |
 
-Le hangar permet de manipuler la coque en 3D, de comparer les statistiques et de sauvegarder les configurations. Les emplacements accueillent armes, réacteur, moteurs, bouclier et modules. L'intercepteur esquive, le chasseur reste polyvalent, le bombardier vise les cibles lourdes, la frégate encaisse, le porte-drones coordonne et le cargo transporte. Chaque modèle a son aptitude propre.
+Le [plan de l’atelier et du vol en escouade](ESCADRE_ET_EQUIPEMENT.md) détaille les contraintes de montage et le comportement des alliés. Le hangar permet de manipuler la coque en 3D, de comparer les statistiques et de sauvegarder les configurations. Les emplacements accueillent armes, réacteur, moteurs, bouclier et modules. L'intercepteur esquive, le chasseur reste polyvalent, le bombardier vise les cibles lourdes, la frégate encaisse, le porte-drones coordonne et le cargo transporte. Chaque modèle a son aptitude propre.
 
 Recruter ingénieur, navigatrice, mercenaire, scientifique ou contrebandier ouvre des choix liés à leurs compétences et à leur histoire. La station évolue visuellement par l'ajout de laboratoires, chantiers, défenses, raffineries et centres de recrutement.
 

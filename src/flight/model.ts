@@ -1,5 +1,6 @@
+import { destination, refinery, type Freight } from "./freight";
 import type { Legacy, Run } from "./expedition";
-import type { Snapshot } from "./checkpoint";
+import type { Snapshot, SectorSave } from "./checkpoint";
 import { random } from "./random";
 export { random } from "./random";
 import { Thruster } from "./thruster";
@@ -71,6 +72,7 @@ export type SaveGame = {
   legacy?: Legacy;
   run?: Run;
   snapshot?: Snapshot;
+  sector?: SectorSave;
 };
 export type GameState =
   "menu" | "flight" | "pause" | "success" | "lost" | "expedition";
@@ -154,6 +156,14 @@ function course() {
   return rocks;
 }
 export const rocks = course();
+// Only clear the commercial lane in free flight. Preserve the training course and combat seeds.
+export const onLane = (p: V, r: number) =>
+  p.z >= -330 && p.z <= 2250 && Math.hypot(p.x, p.y) < r + 205;
+const sectorObstacles = [
+  { pos: station, radius: 105 },
+  refinery,
+  ...rocks.filter((o) => !onLane(o.pos, o.radius)),
+];
 export const obstacles = [{ pos: station, radius: 105 }, ...rocks];
 export function blocked(a: V, b: V) {
   const length = V.Distance(a, b);
@@ -169,6 +179,7 @@ export function curve(v: number, sensitivity: number) {
 }
 export class ShipState {
   fight?: Encounter;
+  freight?: Freight;
   drive: Thruster;
   get specs() {
     return craftOf(this.craft);
@@ -226,14 +237,16 @@ export class ShipState {
     return this.drive.active;
   }
   get target() {
-    return this.fight?.goal ?? route[this.stage];
+    return this.freight
+      ? destination(this.freight)
+      : (this.fight?.goal ?? route[this.stage]);
   }
   get distance() {
     return V.Distance(this.pos, this.target.pos);
   }
   get dockable() {
     return (
-      isDock(this.stage) &&
+      (this.freight || isDock(this.stage)) &&
       this.distance <= this.target.radius &&
       this.vel.length() < 35
     );
@@ -250,7 +263,7 @@ export class ShipState {
     this.hit = Math.max(0, this.hit - step);
     const pressed = (k: Action) => Number(keys.has(k));
     const assist = keys.has("assist");
-    const dock = isDock(this.stage);
+    const dock = !!this.freight || isDock(this.stage);
     if (assist) {
       const relative = this.target.pos
         .subtract(this.pos)
@@ -341,7 +354,7 @@ export class ShipState {
     }
     this.pos.addInPlace(this.vel.scale(step));
     this.nearest = Infinity;
-    for (const body of obstacles) {
+    for (const body of this.freight ? sectorObstacles : obstacles) {
       const gap =
         V.Distance(this.pos, body.pos) - body.radius - collisionRadius;
       this.nearest = Math.min(gap, this.nearest);
@@ -366,6 +379,7 @@ export class ShipState {
       );
     if (!this.hull) return "lost";
     if (this.fight) return this.fight.tick(this, input, blocked);
+    if (this.freight) return "flight";
     if (!dock && this.distance <= this.target.radius) this.stage++;
     else if (this.dockable && keys.has("dock")) return "success";
     return "flight";

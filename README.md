@@ -1,12 +1,21 @@
-# LancerASTRA · La Fracture 0.4.0-alpha.2
+# LancerASTRA · La Fracture 0.4.0-alpha.3
 
-Un jeu solo en 3D pour navigateur sur ordinateur. Pilotez le chasseur AX-01 Vanguard ou l’intercepteur VX-02 Sillage en expédition dans la Fracture, effectuez une sortie d'entraînement ou défendez Khepri contre les pirates.
+Un jeu solo en 3D pour navigateur sur ordinateur. Pilotez le chasseur AX-01 Vanguard ou l’intercepteur VX-02 Sillage en expédition dans la Fracture, livrez du fret entre Khepri et Nacre, effectuez une sortie d'entraînement ou défendez Khepri contre les pirates.
 
 ![Le Vanguard en orbite dans le menu du jeu](docs/vanguard.jpg)
 
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Secteur libre · 0.4.0-alpha.3
+
+1. Choisis **Secteur libre**. Tu démarres à portée de la station Khepri avec la coque sélectionnée au chantier. Le contrat proposé vaut 70 CR pour huit cellules énergétiques à livrer à Nacre.
+2. Appuie sur **F** pour accepter et charger. Tu peux aussi choisir **Tab** pour voyager à vide. Tant que la soute est vide, **Tab** permet de changer de destination.
+3. Suis les feux de la liaison ou maintiens **Espace** pour le guidage. Tu peux quitter la voie librement. Hors de la voie, contourne les astéroïdes avant de réactiver le guidage direct.
+4. À 102 m ou moins du repère et sous 35 m/s, appuie de nouveau sur **F**. La livraison crédite ton compte à quai. La raffinerie propose ensuite cinq unités d’alliages pour 85 CR sur le trajet retour. À vide, **F** permet de s’amarrer et de consulter le prochain contrat.
+
+Le secteur et l’expédition ont deux sauvegardes distinctes et un solde commun. **Échap → Suspendre le secteur** conserve la position, la coque et la cargaison. **Abandonner le vol** ou une destruction fait perdre la cargaison en cours. Les crédits déjà reçus sont conservés. Une nouvelle sortie démarre à Khepri. Le secteur utilise les caractéristiques de base du vaisseau. Les talents et compétences s’appliquent aux expéditions.
 
 ## Choisir un vaisseau · 0.4.0-alpha.2
 
@@ -107,8 +116,9 @@ La simulation utilise un pas fixe de 1/60 s. Babylon.js dessine le monde, React 
 
 ## Suite du projet
 
-L’expédition propose une première boucle courte en cinq combats. La durée cible de 30 à 60 minutes reste à travailler. La v0.4 commence par les talents. Deux des six familles sont jouables. Le premier contrat en vol, les autres familles et l’équipage restent à développer.
+L’expédition propose une première boucle courte en cinq combats. La durée cible de 30 à 60 minutes reste à travailler. La v0.4 commence par les talents. Deux des six familles sont jouables. Les contrats de fret sont disponibles à tarif fixe. L’atelier, le vol en escouade et les marchés dynamiques restent à développer.
 
+- [Vol en escouade et compatibilité des pièces](docs/ESCADRE_ET_EQUIPEMENT.md)
 - [Projet de monde ouvert, commerce et factions](docs/MONDE_OUVERT.md)
 - [Conception du jeu](docs/GAME_DESIGN.md)
 - [Feuille de route et critères de validation](docs/ROADMAP.md)

@@ -5,8 +5,8 @@ Les cases cochées correspondent aux jalons réalisés. Chaque version doit rest
 - [x] **0.1 — Premier vol** · Khepri, Vanguard, caméra, vol libre, balises, collisions, observation et amarrage. Menu animé, pause, réglages, audio, HUD et tests.
 - [x] **0.2 — Combat** · IA hostile, canons, lasers, missiles, verrouillage, boucliers, dégâts, explosions, premier boss et récupération.
 - [x] **0.3 — Roguelite** · Génération par graine, trois choix par niveau, synergies, six raretés, extraction, mort, héritage, suspension et reprise.
-- [ ] **0.4 — RPG** · Cinq arbres, six familles de vaisseaux, équipage, hangar, contrats, factions, commerce et réputation.
-- [ ] **0.5 — Monde ouvert et univers vivant** · Systèmes reliés, économie simulée, factions dissidentes, guerres, événements différés et station extensible.
+- [ ] **0.4 — RPG** · Cinq arbres, six familles de vaisseaux, équipage, hangar, pièces compatibles, contrats, factions, commerce et réputation.
+- [ ] **0.5 — Monde ouvert et univers vivant** · Systèmes reliés, vol en escouade, économie simulée, factions dissidentes, guerres, événements différés et station extensible.
 - [ ] **0.6 — Contenu** · Systèmes, coques, anomalies et boss supplémentaires.
 - [ ] **0.7 — Narration** · Campagne de la Fracture et conséquences des choix.
 - [ ] **0.8 — Rejouabilité** · Défis quotidiens, épaves persistantes, technologies interdites.
@@ -20,7 +20,8 @@ Les cases cochées correspondent aux jalons réalisés. Chaque version doit rest
 - [x] **Découverte en expédition** — Repérer une archive sur la carte, la rejoindre en vol ou l’ignorer. Extraire pour conserver la compétence. Éviter les doublons en soute et à quai.
 - [ ] **Équilibrage** — Comparer la progression par les crédits à celle par les archives. Mesurer le nombre de sorties pour obtenir les cinq compétences et l’intérêt des spécialisations après une découverte.
 - [x] **0.4.0-alpha.2 · Chantier de Khepri** — Comparer le Vanguard et le Sillage en 3D. Choisir la coque avant le premier saut et la conserver à la reprise. Appliquer les talents à chaque réacteur.
-- [ ] **Prochaine étape · Premier contrat en vol** — Tester une liaison entre deux quais dans le même secteur de Khepri. Accepter une livraison depuis le cockpit, suivre la route ou la quitter, être payé une seule fois à l’arrivée.
+- [x] **0.4.0-alpha.3 · Secteur libre** — Accepter une livraison depuis le cockpit entre Khepri et Nacre, quitter la route ou voyager à vide. Verser la prime à l’arrivée et sauvegarder le secteur indépendamment de la Fracture.
+- [ ] **Prochaine étape · Atelier et compatibilité** — Remplacer un réacteur et une arme au chantier de Khepri. Filtrer les pièces par coque, emplacement, taille, fixation et puissance. Prévisualiser les effets avec les talents, expliquer les incompatibilités et restituer la pièce démontée au stock. [Exemples pour le Vanguard et le Sillage](ESCADRE_ET_EQUIPEMENT.md#atelier-de-khepri).
 - [ ] **Hangar et équipage** — Compléter les six familles avec le bombardier, la frégate, le porte-drones et le cargo. Affecter des membres d’équipage et enregistrer les configurations.
 - [ ] **Commerce et réputation** — Ajouter stocks, soute, première transaction et conséquences d’un contrat sur les relations avec deux groupes.
 
@@ -32,6 +33,8 @@ Le [plan de l’orbite de Khepri](MONDE_OUVERT.md) détaille les interactions, l
 - [ ] **Routes commerciales et économie** — Relier extraction, production et consommation. Faire transporter le fret par des convois. Montrer les effets des livraisons, pénuries, interceptions et blocus sur les prix et les contrats.
 - [ ] **Secrets** — Sortir des voies balisées, trianguler un signal, explorer une épave et ramener une coque cachée au hangar. Conserver indices, découvertes et plans dans la sauvegarde.
 - [ ] **Factions et dissidences** — Donner à chaque groupe des technologies, des intérêts et des alliés propres. Rendre visibles les effets de la réputation sur les prix, les autorisations, les patrouilles et les contrats. Permettre de regagner la confiance perdue.
+- [ ] **Vol en escouade** — Commencer par un ailier IA autour d’un cargo entre Khepri et Nacre, puis tester trois ailiers. Proposer les ordres Regrouper, Protéger et Attaquer sur un seul menu. Laisser le pilote choisir entre formation automatique, file, V et escorte. [Scénario et critères de vol](ESCADRE_ET_EQUIPEMENT.md#premier-essai-en-escouade).
+- [ ] **Sécurité des alliés** — Anticiper les collisions entre coques, éviter les astéroïdes et les stations, dégager la ligne de tir et échelonner les amarrages. Donner priorité à l’évitement puis reformer automatiquement le groupe. Vérifier les freinages d’urgence, les écarts de vitesse et la reprise.
 - [ ] **Gestion accessible** — Proposer une seule carte pour naviguer, commercer et déléguer une route déjà parcourue. Valider une première livraison sans gestion de flotte. Simuler à moindre coût les événements distants.
 
 ## Validation de la 0.3

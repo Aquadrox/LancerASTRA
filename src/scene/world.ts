@@ -1,3 +1,4 @@
+import { commerce } from "./commerce";
 import { sillage } from "./sillage";
 import type { Craft } from "../flight/fleet";
 import { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
@@ -29,6 +30,7 @@ import { FresnelParameters } from "@babylonjs/core/Materials/fresnelParameters";
 import { paint, vec, flare, vanguard, workshop } from "./parts";
 import {
   random,
+  onLane,
   rocks,
   station,
   route,
@@ -163,13 +165,20 @@ function belt(scene: Scene, rock: Texture) {
   }
   let previous = vec(1e6),
     lastQuality = "";
-  function update(pos: V, quality: string) {
-    if (V.DistanceSquared(previous, pos) < 75 ** 2 && lastQuality === quality)
+  let sector = false;
+  function update(pos: V, quality: string, commercial: boolean) {
+    if (
+      V.DistanceSquared(previous, pos) < 75 ** 2 &&
+      lastQuality === quality &&
+      sector === commercial
+    )
       return;
+    sector = commercial;
     previous = pos.clone();
     lastQuality = quality;
     const buffers = batches.map(() => [] as number[]);
     bodies.forEach(({ pos: center, radius, matrix }, i) => {
+      if (commercial && onLane(center, radius)) return;
       const distance = V.Distance(pos, center);
       const size =
         (radius / Math.max(1, distance)) *
@@ -262,6 +271,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   const { field, update } = belt(s, rock),
     stationMesh = base(s);
   field.parent = stationMesh.parent = active;
+  let trade: ReturnType<typeof commerce> | undefined;
   const gateSteel = paint(s, "#536479", 0, 0.42),
     gateLight = paint(s, "#ff9944", 1.8);
   const gates = route.slice(0, -1).map(({ pos, radius }, i) => {
@@ -413,8 +423,15 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       }
       moon.position.x = narrow ? -1400 : 1120;
     } else {
-      update(pos, quality);
-      gates.forEach((g, i) => g.setEnabled(!ship.fight && i >= ship.stage));
+      if (ship.freight && !trade) {
+        trade = commerce(s);
+        trade.parent = active;
+      }
+      trade?.setEnabled(!!ship.freight);
+      update(pos, quality, !!ship.freight);
+      gates.forEach((g, i) =>
+        g.setEnabled(!ship.freight && !ship.fight && i >= ship.stage),
+      );
       craft.position.copyFrom(pos);
       craft.rotationQuaternion = q.multiply(
         Q.RotationAxis(V.Forward(), ship.bank),

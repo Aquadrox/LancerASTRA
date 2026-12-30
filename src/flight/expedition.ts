@@ -127,6 +127,7 @@ export const relic = (tier: number) =>
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
 export type Legacy = {
+  deliveries?: number;
   craft?: Craft;
   credits: number;
   ranks: number[];

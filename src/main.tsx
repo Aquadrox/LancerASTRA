@@ -1,3 +1,5 @@
+import { interact, switchPort, ports } from "./flight/freight";
+import { FreightHUD } from "./ui/Freight";
 import { craftOf } from "./flight/fleet";
 import { insurance, skills } from "./flight/talents";
 import { flushSync } from "react-dom";
@@ -12,11 +14,18 @@ import {
   type Run,
   type Report,
 } from "./flight/expedition";
-import { snapshot, enterCombat, finishSector } from "./flight/checkpoint";
+import {
+  snapshot,
+  enterCombat,
+  finishSector,
+  sectorSave,
+  enterSector,
+} from "./flight/checkpoint";
 import { Battle, Reactor, project } from "./ui/Battle";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  Waypoints,
   Crosshair,
   Volume2,
   VolumeX,
@@ -55,6 +64,7 @@ import {
   bindings,
   route,
   isDock,
+  onLane,
   rocks,
   type GameSettings,
   type Action,
@@ -69,9 +79,20 @@ let pilot = initial;
 let report: Report | undefined;
 let lastCheckpoint = 0;
 const bank = () => pilot.legacy ?? freshLegacy();
+let receipt = { amount: 0, until: 0 };
+function sector() {
+  ship = enterSector(bank(), pilot.sector);
+  prev = ship.pos.clone();
+  orientation = ship.q.clone();
+  receipt = { amount: 0, until: 0 };
+  change("flight");
+  checkpoint();
+}
 function checkpoint() {
-  if (!ship.fight?.sector || pilot.run?.phase !== "combat") return;
-  pilot = { ...pilot, snapshot: snapshot(ship) };
+  if (ship.freight) pilot = { ...pilot, sector: sectorSave(ship) };
+  else if (ship.fight?.sector && pilot.run?.phase === "combat")
+    pilot = { ...pilot, snapshot: snapshot(ship) };
+  else return;
   lastCheckpoint = ship.time;
   persist();
 }
@@ -142,6 +163,10 @@ function change(next: GameState) {
   clear();
   mode = next;
   if (next === "flight") pose = { pos: ship.pos, q: ship.q };
+  if (next === "lost" && ship.freight) {
+    pilot = { ...pilot, sector: undefined };
+    persist();
+  }
   if (next === "success") {
     pilot = ship.fight
       ? {
@@ -221,6 +246,26 @@ window.addEventListener("keydown", (e) => {
     update({ keys });
   } else if (mode === "flight" && match) {
     e.preventDefault();
+    if (ship.freight && (match === "dock" || match === "cycle")) {
+      if (e.repeat) return;
+      if (match === "cycle") {
+        const target = switchPort(ship.freight);
+        if (target === ship.freight) return;
+        ship.freight = target;
+        audio.play("select");
+      } else {
+        const result = interact(ship, bank());
+        if (!result) return;
+        pilot = { ...pilot, legacy: result.bank };
+        if (result.payout)
+          receipt = { amount: result.payout, until: ship.time + 4 };
+        orientation.copyFrom(ship.q);
+        input.x = input.y = 0;
+        audio.play(result.payout ? "success" : "loot");
+      }
+      checkpoint();
+      return;
+    }
     if (match === "ability") {
       if (!e.repeat) ship.fight?.activate(ship);
       return;
@@ -408,6 +453,9 @@ function Menu() {
               <Row icon={<Orbit />} primary go={() => expedition(pilot.run)}>
                 {pilot.run ? "Reprendre l’expédition" : "Expédition"}
               </Row>
+              <Row icon={<Waypoints />} go={sector}>
+                {pilot.sector ? "Reprendre le secteur" : "Secteur libre"}
+              </Row>
               <Row icon={<Crosshair />} go={() => launch(true)}>
                 Défense de Khepri
               </Row>
@@ -441,7 +489,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.4.0-alpha.2</span>
+        <span>V 0.4.0-alpha.3</span>
       </footer>
     </div>
   );
@@ -537,6 +585,10 @@ function Controls() {
         poussée à partir de 25 %.
       </p>
       <p>
+        En secteur libre, la touche d’amarrage accepte le contrat ou livre la
+        cargaison. La touche de changement de cible permet de voyager à vide.
+      </p>
+      <p>
         À gauche du viseur, l’arc bleu indique la poussée disponible. À droite,
         l’arc orange suit la chauffe. Suis la flèche vers la cible. Le centre
         devient vert quand les canons sont alignés. L’angle se mesure depuis le
@@ -610,6 +662,16 @@ function Overlay() {
                 <Row primary icon={<Play />} go={back}>
                   Reprendre
                 </Row>
+                {ship.freight && (
+                  <p>
+                    {ship.specs.name} · {ship.target.name}
+                    <br />
+                    {ship.freight.phase === "loaded"
+                      ? ports[ship.freight.from].cargo + " en soute"
+                      : "Soute vide"}{" "}
+                    · {bank().credits} CR à quai
+                  </p>
+                )}
                 {mission && (
                   <p>
                     {ship.fight!.sector!.name} · {mission.cargo} CR en soute
@@ -633,9 +695,18 @@ function Overlay() {
                     ? "Noyau récupéré. Khepri est hors de danger."
                     : mode === "success"
                       ? "Amarrage confirmé à la station Khepri."
-                      : "Le Vanguard a perdu son intégrité structurelle."}
+                      : "Le " +
+                        ship.specs.name +
+                        " a perdu son intégrité structurelle."}
                 </p>
-                {ship.fight ? (
+                {ship.freight ? (
+                  <p>
+                    {ship.freight.phase === "loaded"
+                      ? "Cargaison perdue. "
+                      : ""}
+                    Tes crédits à quai sont conservés.
+                  </p>
+                ) : ship.fight ? (
                   <p>
                     Temps de vol {clock(ship.time)} · Cibles détruites{" "}
                     {ship.fight.kills}/4
@@ -657,7 +728,54 @@ function Overlay() {
                 )}
               </>
             )}
-            {mission ? (
+            {ship.freight ? (
+              <>
+                {mode === "pause" ? (
+                  <>
+                    <Row icon={<Home />} go={() => change("menu")}>
+                      Suspendre le secteur
+                    </Row>
+                    {abandon ? (
+                      <>
+                        <p>
+                          Retourner à Khepri et abandonner le vol en cours ? La
+                          cargaison en vol sera perdue.
+                        </p>
+                        <Row icon={<ArrowLeft />} go={() => setAbandon(false)}>
+                          Annuler
+                        </Row>
+                        <Row
+                          icon={<X />}
+                          go={() => {
+                            pilot = { ...pilot, sector: undefined };
+                            persist();
+                            change("menu");
+                          }}
+                        >
+                          Confirmer l’abandon
+                        </Row>
+                      </>
+                    ) : (
+                      <button
+                        className="reset"
+                        onClick={() => setAbandon(true)}
+                      >
+                        Abandonner le vol
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Row icon={<RotateCcw />} primary go={sector}>
+                      Repartir de Khepri
+                    </Row>
+                    <Row icon={<Home />} go={() => change("menu")}>
+                      Menu principal
+                    </Row>
+                  </>
+                )}
+              </>
+            ) : mission ? (
               <>
                 <Row icon={<Home />} go={() => change("menu")}>
                   Suspendre le vol
@@ -710,16 +828,33 @@ function HUD() {
   const rel = (p: V) =>
     p.subtract(ship.pos).applyRotationQuaternion(ship.q.conjugate());
   const r = rel(ship.target.pos);
-  const { style, angle, off } = project(ship, ship.target.pos, pose);
+  const {
+    style,
+    angle,
+    off,
+    y: targetY,
+  } = project(ship, ship.target.pos, pose);
   const dock = isDock(ship.stage);
   const guide = input.keys.has("assist");
   return (
     <div
       className={
-        "hud " + (ship.fight ? "battle " : "") + (ship.hit > 2.2 ? "hit" : "")
+        "hud " +
+        (ship.fight ? "battle " : ship.freight ? "freight " : "") +
+        (ship.hit > 2.2 ? "hit" : "")
       }
     >
-      {ship.fight ? (
+      {ship.freight ? (
+        <FreightHUD
+          ship={ship}
+          bank={bank()}
+          assist={key("assist")}
+          dock={key("dock")}
+          cycle={key("cycle")}
+          guided={guide}
+          receipt={receipt.until > ship.time ? receipt.amount : 0}
+        />
+      ) : ship.fight ? (
         <Battle
           pose={pose}
           ship={ship}
@@ -747,8 +882,15 @@ function HUD() {
       <button className="pause" aria-label="Pause" onClick={back}>
         Pause · Échap
       </button>
-      {!ship.fight && (
-        <div className="target" style={style}>
+      {!ship.fight && !(ship.freight && ship.dockable) && (
+        <div
+          className="target"
+          style={
+            ship.freight && off
+              ? { ...style, top: Math.min(64, 50 + 50 * targetY) + "%" }
+              : style
+          }
+        >
           {off ? (
             <Navigation
               fill="currentColor"
@@ -765,7 +907,7 @@ function HUD() {
         </div>
       )}
       <Reticle pose={pose} ship={ship} input={input} boost={key("boost")} />
-      {!ship.fight && (
+      {!ship.fight && !ship.freight && (
         <div className="assist">
           {ship.dockable ? (
             <>
@@ -821,7 +963,8 @@ function HUD() {
         <circle r="102" />
         <circle r="55" />
         <path d="M-102 0H102M0 -102V102M-55 -85L0 0 55 -85" />
-        {rocks.map(({ pos }, idx) => {
+        {rocks.map(({ pos, radius }, idx) => {
+          if (ship.freight && onLane(pos, radius)) return null;
           if (V.DistanceSquared(pos, ship.pos) > 250000) return null;
           const p = rel(pos);
           return (
@@ -985,7 +1128,7 @@ async function init() {
       }
       if (
         mode === "flight" &&
-        ship.fight?.sector &&
+        (ship.freight || ship.fight?.sector) &&
         ship.time - lastCheckpoint >= 5
       )
         checkpoint();
