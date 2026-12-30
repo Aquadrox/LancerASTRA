@@ -1,0 +1,53 @@
+# LancerASTRA — Document de conception 1.0
+
+## Promesse
+
+Un pilote indépendant rentre à sa station avec 28 % de coque et un canon légendaire en soute. Son radar révèle une épave ancestrale juste avant le saut de retour. Le risque en vaut-il la peine ?
+
+La Fracture déstabilise les systèmes stellaires. Le pilote explore ses origines en choisissant ses alliances et l'usage des technologies interdites. Les cinq piliers sont le plaisir du pilotage, l'exploration, la personnalisation, le risque et la progression permanente.
+
+Le [pilotage à la souris de Freelancer](https://www.gamespot.com/reviews/freelancer-review/1900-2912041/), son commerce, ses routes rapides et la liberté de choisir ses contrats inspirent la prise en main. L'univers, les silhouettes, les noms et les ressources visuelles de LancerASTRA sont originaux.
+
+## Premier vol à Khepri
+
+Au menu, le chasseur AX-01 Vanguard évolue en orbite. Décoller près de la station, franchir les balises dans l'ordre en évitant les astéroïdes, atteindre le point d'observation et revenir s'amarrer. Le vol reste libre, y compris entre deux objectifs. La caméra suit le chasseur. Réticule, vitesse, radar, distance, bouclier, coque et énergie restent lisibles. Un voyant de proximité prévient des collisions.
+
+Souris pour orienter le nez, Z/S pour les gaz, Q/D pour le déplacement latéral, A/E pour le roulis, Maj pour la postcombustion, Ctrl pour la dérive, F pour l'amarrage, Échap pour la pause. Réglages AZERTY et QWERTY, touches personnalisables. La v0.1 est consacrée au vol. Les systèmes suivants sont des objectifs ultérieurs.
+
+## Boucle d'expédition
+
+Préparer le vaisseau, choisir un contrat, traverser plusieurs systèmes, arbitrer entre objectifs et détours, puis rentrer ou affronter le gardien du secteur. Durée visée de 30 à 60 min, avec reprise locale. Une graine reproduit la carte, les rencontres et les récompenses pour les défis quotidiens. Les systèmes combinent ceintures, nébuleuses, épaves, anomalies, routes rapides, portails et bases secrètes. La position des dangers doit toujours laisser une voie praticable.
+
+| Zone | Périphérie | Frontière | Zone contestée | Espace interdit | Cœur de la Fracture |
+| --- | --- | --- | --- | --- | --- |
+| Butin relatif initial à équilibrer | ×1 | ×1,5 | ×2 | ×3 | ×5 |
+
+Chaque niveau offre trois améliorations temporaires distinctes et compatibles. Exemples de combinaisons à tester en priorité — arc électrique et surcharge pour des tirs en chaîne, drones et réparation pour régénérer la coque, gravité et mines pour piéger un groupe. Les technologies interdites accélèrent la corruption et provoquent des rencontres spéciales.
+
+Les six raretés vont du commun à l'ancestral en passant par inhabituel, rare, épique et légendaire. Les bonus changent les compromis de chaleur, de masse et d'énergie. Les objets légendaires possèdent un effet unique, les objets ancestraux une contrepartie.
+
+Une extraction sécurise le butin. Après destruction, perdre les bonus temporaires, la cargaison et les modules non assurés, récupérer une fraction des crédits en vol. Conserver les plans, les coques débloquées, le stock à quai, le codex, les talents et la station. Les épaves d'expéditions passées peuvent réapparaître. Favoriser de nouvelles possibilités de jeu pour conserver le défi.
+
+## Pilote, équipage et hangar
+
+| Arbre | Décisions de jeu |
+| --- | --- |
+| Artilleur | Précision, critiques, armes lourdes |
+| As du pilotage | Esquive, vitesse, virages |
+| Ingénieur | Drones, conversion d'énergie, réparation |
+| Stratège | Ailiers, diplomatie, négociation |
+| Explorateur | Scanner, anomalies, récupération |
+
+Le hangar permet de manipuler la coque en 3D, de comparer les statistiques et de sauvegarder les configurations. Les emplacements accueillent armes, réacteur, moteurs, bouclier et modules. L'intercepteur esquive, le chasseur reste polyvalent, le bombardier vise les cibles lourdes, la frégate encaisse, le porte-drones coordonne et le cargo transporte. Chaque modèle a son aptitude propre.
+
+Recruter ingénieur, navigatrice, mercenaire, scientifique ou contrebandier ouvre des choix liés à leurs compétences et à leur histoire. La station évolue visuellement par l'ajout de laboratoires, chantiers, défenses, raffineries et centres de recrutement.
+
+## Monde vivant
+
+Un cargo en détresse offre plusieurs issues. Le secourir crée une dette, piller sa soute peut déclencher une prime, pirater son journal révèle un raccourci. Les capitaines survivants peuvent revenir adaptés aux armes rencontrées. Les conflits déplacent les frontières et provoquent pénuries, contrôles et occasions de contrebande. Réputation et décisions modifient prix, accès, patrouilles et fin de campagne.
+
+## Direction et technique
+
+Science-fiction industrielle, graphite et bleu nuit, cyan pour l'instrumentation et ambre pour l'action. Grandes silhouettes, métal, propulsion lumineuse et échelles planétaires. Menus en français, HUD discret, retour sonore des commandes et signaux visuels redondants.
+
+TypeScript strict, Babylon.js avec WebGPU et repli WebGL 2, React pour l'interface, Vite pour la compilation. Simulation à 60 Hz séparée de l'affichage interpolé. Ressources locales et géométrie procédurale, puis GLB et KTX2 pour les modèles importés. Prévoir des Web Workers pour les générations lourdes. IndexedDB pour les données persistantes. Le jeu reste solo et jouable depuis un serveur statique.
