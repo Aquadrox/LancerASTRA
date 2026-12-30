@@ -1,3 +1,4 @@
+import type { Kit } from "./equipment";
 import { destination, refinery, type Freight } from "./freight";
 import type { Legacy, Run } from "./expedition";
 import type { Snapshot, SectorSave } from "./checkpoint";
@@ -180,6 +181,7 @@ export function curve(v: number, sensitivity: number) {
 export class ShipState {
   fight?: Encounter;
   freight?: Freight;
+  kit?: Kit;
   drive: Thruster;
   get specs() {
     return craftOf(this.craft);

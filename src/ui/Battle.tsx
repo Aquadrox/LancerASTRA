@@ -3,7 +3,6 @@ import { Navigation } from "lucide-react";
 import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { ShipState, FlightInput } from "../flight/model";
 import { anomalies } from "../flight/expedition";
-import { guns } from "../flight/combat";
 
 import { screenPoint, type Pose } from "../flight/aim";
 export function project(s: ShipState, pos: Vector3, pose: Pose) {
@@ -121,7 +120,7 @@ export function Battle({
       {target && (
         <div className="weapons">
           <div>
-            <b>{guns[f.gun].name}</b>
+            <b>{f.weapon.name}</b>
             <kbd>{weapon}</kbd>
           </div>
           <div className="heat">

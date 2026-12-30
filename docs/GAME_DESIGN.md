@@ -78,7 +78,7 @@ Les deux réacteurs exigent 25 % de réserve et un nouvel appui après épuiseme
 
 ## Secteur libre · v0.4.0-alpha.3
 
-La station Khepri et la raffinerie de Nacre partagent un espace de vol continu. Le joueur peut suivre les feux ou quitter la route. Le guidage vise directement le quai. Il ne planifie pas de détour autour des astéroïdes. Les deux coques utilisent leur réacteur de base.
+La station Khepri et la raffinerie de Nacre partagent un espace de vol continu. Le joueur peut suivre les feux ou quitter la route. Le guidage vise directement le quai. Il ne planifie pas de détour autour des astéroïdes. Chaque coque utilise le réacteur monté au départ, sans bonus de talent en secteur libre.
 
 | Départ | Destination | Fret | Prime |
 | --- | --- | --- | ---: |
@@ -88,6 +88,12 @@ La station Khepri et la raffinerie de Nacre partagent un espace de vol continu. 
 La touche d’amarrage charge la marchandise sur acceptation du contrat. À vide, le pilote peut changer de destination. Une livraison valide remplace le manifeste par une offre au quai d’arrivée et met à jour le portefeuille dans la même sauvegarde. Un appui maintenu ne peut ni répéter la prime ni accepter le contrat suivant. Voyager à vide ne donne aucune prime.
 
 Le secteur et la Fracture possèdent chacun leur propre reprise sur le même profil. Les échanges, la pause et cinq secondes de vol déclenchent une sauvegarde locale. La destruction ou l’abandon efface seulement la sortie en cours. Les prix de marché et les stocks viendront plus tard.
+
+## Atelier de Khepri · v0.4.0-alpha.4
+
+Le [catalogue](ESCADRE_ET_EQUIPEMENT.md#atelier-de-khepri) est commun aux deux coques. Le pilote dispose d’un Prisme offert et de l’équipement de série des deux vaisseaux. Une pièce achetée est permanente. Les crédits gagnés dans la Fracture et les primes de fret alimentent le même compte. Le montage est indépendant de la sélection du vaisseau de départ.
+
+L’expédition enregistre les trois références au départ. Le réacteur modifie les performances de base avant les talents et les modules tirés en route. La prédiction du viseur et le tir utilisent la vitesse de la même arme. Un obus vit au maximum 1,75 s. Les dégâts par salve comptent les deux impulsions du laser ou un obus du canon. La chauffe en combat peut varier avec les anomalies et les modules.
 
 La suite décrit la vision à terme, notamment l'allongement des expéditions, les équipements et la progression RPG.
 

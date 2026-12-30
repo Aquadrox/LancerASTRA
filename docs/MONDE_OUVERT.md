@@ -1,6 +1,6 @@
 # L’orbite de Khepri · Projet de monde ouvert
 
-Document de conception pour les prochaines étapes. La version 0.4.0-alpha.3 relie déjà Khepri et Nacre. Elle propose un trajet à vide et deux contrats à tarif fixe. Les convois autonomes, les marchés dynamiques et les factions restent à construire. Le [premier essai d’escorte](ESCADRE_ET_EQUIPEMENT.md) reprendra cette liaison. Les noms et les chiffres servent au prototype.
+Document de conception pour les prochaines étapes. Depuis l’alpha 3, la liaison Khepri–Nacre propose un trajet à vide et deux contrats à tarif fixe. Depuis l’alpha 4, leurs primes permettent de financer les pièces de l’atelier. Les convois autonomes, les marchés dynamiques et les factions restent à construire. Le [premier essai d’escorte](ESCADRE_ET_EQUIPEMENT.md) reprendra cette liaison. Les noms et les chiffres servent au prototype.
 
 ## Une sortie ordinaire qui peut tourner à l’aventure
 

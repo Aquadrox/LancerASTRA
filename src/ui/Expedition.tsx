@@ -1,9 +1,11 @@
+import { Workshop } from "./Workshop";
 import { craftOf, type Craft } from "../flight/fleet";
 import { Dock } from "./Dock";
 import { TalentStrip, Talents } from "./Talents";
 import { skills, insurance } from "../flight/talents";
 import { useState, useEffect, type CSSProperties } from "react";
 import {
+  Wrench,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -199,6 +201,7 @@ function Chart({
   );
 }
 function Hangar({
+  atelier,
   dock,
   bank,
   open,
@@ -206,6 +209,7 @@ function Hangar({
   setSeed,
   store,
 }: {
+  atelier: () => void;
   dock: () => void;
   bank: Legacy;
   open: (id: number) => void;
@@ -245,22 +249,29 @@ function Hangar({
             <button
               disabled={!seed}
               className="engage"
-              onClick={() => store(createRun(Number(seed), bank.craft))}
+              onClick={() => store(createRun(Number(seed), bank.craft, bank))}
             >
               Préparer le vol <ArrowRight size={18} />
             </button>
           </div>
         </div>
-        <button className="fleet-open" onClick={dock}>
-          <Rocket size={22} />
-          <span>
-            <small>
-              {craftOf(bank.craft).code} · {craftOf(bank.craft).name}
-            </small>
-            Changer de vaisseau
-          </span>
-          <ArrowRight size={19} />
-        </button>
+        <div className="bay-tools">
+          <button className="fleet-open" onClick={dock}>
+            <Rocket size={22} />
+            <span>
+              <small>
+                {craftOf(bank.craft).code} · {craftOf(bank.craft).name}
+              </small>
+              Changer de vaisseau
+            </span>
+            <ArrowRight size={19} />
+          </button>
+          <button className="open-workshop" onClick={atelier}>
+            <Wrench size={17} />
+            Atelier
+            <ArrowRight size={17} />
+          </button>
+        </div>
       </div>
       <div className="legacy">
         <small>
@@ -290,24 +301,42 @@ export function Expedition({
 }: Props) {
   const [confirm, setConfirm] = useState(false);
   const [seed, setSeed] = useState(roll);
+  const [editing, edit] = useState<Craft>();
   const [docked, dock] = useState(false);
   const [school, open] = useState<number | null>(null);
   useEffect(() => {
-    if (school === null && !docked) return;
+    if (school === null && !docked && !editing) return;
     const back = (event: KeyboardEvent) => {
       if (event.code !== "Escape") return;
       event.stopPropagation();
+      if (editing) {
+        edit(undefined);
+        return;
+      }
       dock(false);
       open(null);
     };
     document.addEventListener("keydown", back);
     return () => document.removeEventListener("keydown", back);
-  }, [school, docked]);
+  }, [school, docked, editing]);
+  if (editing)
+    return (
+      <Workshop
+        bank={bank}
+        initial={editing}
+        close={() => {
+          edit(undefined);
+          dock(false);
+        }}
+        invest={invest}
+      />
+    );
   if (docked)
     return (
       <Dock
         bank={bank}
         inspect={inspect}
+        edit={edit}
         close={() => dock(false)}
         select={(craft) => {
           invest({ ...bank, craft });
@@ -480,6 +509,7 @@ export function Expedition({
           </>
         ) : (
           <Hangar
+            atelier={() => edit(bank.craft ?? "vanguard")}
             dock={() => dock(true)}
             bank={bank}
             store={store}

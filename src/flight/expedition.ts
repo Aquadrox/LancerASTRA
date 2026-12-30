@@ -9,7 +9,8 @@ import {
   type Path,
 } from "./talents";
 export { buy } from "./talents";
-import { craftOf, type Craft } from "./fleet";
+import type { Craft } from "./fleet";
+import { equipment, workshopOf, type Kit, type Workshop } from "./equipment";
 import { random } from "./random";
 
 export const zones = [
@@ -127,6 +128,7 @@ export const relic = (tier: number) =>
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
 export type Legacy = {
+  workshop?: Workshop;
   deliveries?: number;
   craft?: Craft;
   credits: number;
@@ -144,6 +146,7 @@ export const freshLegacy = (): Legacy => ({
   wins: 0,
 });
 export type Run = {
+  kit?: Kit;
   craft?: Craft;
   seed: number;
   recoveredSkills?: Skill[];
@@ -156,9 +159,14 @@ export type Run = {
   kills: number;
   time: number;
 };
-export function createRun(seed: number, craft: Craft = "vanguard"): Run {
+export function createRun(
+  seed: number,
+  craft: Craft = "vanguard",
+  bank?: Legacy,
+): Run {
   return {
     craft,
+    ...(bank ? { kit: { ...workshopOf(bank).kits[craft] } } : {}),
     seed,
     path: [],
     phase: "choice",
@@ -230,8 +238,21 @@ export function offers(run: Run): Card[] {
     return { id, tier };
   });
 }
-export function build(cards: Card[], bank: Legacy, craft: Craft = "vanguard") {
-  const { drive } = craftOf(craft);
+export function build(
+  cards: Card[],
+  bank: Legacy,
+  craft: Craft = "vanguard",
+  kit: Kit = workshopOf(bank).kits[craft],
+) {
+  return tune(cards, bank, equipment(craft, kit));
+}
+
+// The workshop also needs to compare hardware that cannot be installed yet.
+export function tune(
+  cards: Card[],
+  bank: Legacy,
+  { drive, laser, cannon }: ReturnType<typeof equipment>,
+) {
   const val = (id: number) => {
     const card = cards.find((c) => c.id === id);
     return card ? strength(card) : 0;
@@ -239,6 +260,7 @@ export function build(cards: Card[], bank: Legacy, craft: Craft = "vanguard") {
   const pair = (a: number) => !!val(a) && !!val(a + 1);
   const ancient = cards.filter((c) => c.tier === 5).length;
   return {
+    guns: [laser, cannon],
     ability:
       bank.equipped && learned(bank, bank.equipped) ? bank.equipped : undefined,
     lockSpeed: 1 + 0.1 * rankOf(bank, 3),

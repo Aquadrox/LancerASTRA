@@ -1,4 +1,4 @@
-import { craftOf } from "./fleet";
+import { equipment, workshopOf, standard } from "./equipment";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { ShipState } from "./model";
 import { Encounter, patrol } from "./combat";
@@ -36,7 +36,11 @@ export function sectorSave(ship: ShipState) {
 export type SectorSave = ReturnType<typeof sectorSave>;
 export function enterSector(bank: Legacy, saved?: SectorSave) {
   const craft = saved?.craft ?? bank.craft ?? "vanguard";
-  const ship = new ShipState(false, craftOf(craft).drive, craft);
+  const kit = saved
+    ? (saved.flight.kit ?? standard(craft))
+    : workshopOf(bank).kits[craft];
+  const ship = new ShipState(false, equipment(craft, kit).drive, craft);
+  ship.kit = kit;
   ship.freight = saved
     ? { ...saved.freight }
     : { from: "khepri", phase: "offer" };
@@ -65,7 +69,12 @@ export function snapshot(ship: ShipState) {
 }
 export type Snapshot = ReturnType<typeof snapshot>;
 export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
-  const mods = build(run.cards, bank, run.craft);
+  const mods = build(
+    run.cards,
+    bank,
+    run.craft,
+    run.kit ?? standard(run.craft ?? "vanguard"),
+  );
   const ship = new ShipState(false, mods.drive, run.craft);
   const f = (ship.fight = new Encounter(run.path.at(-1)!, mods));
   ship.pos.copyFrom(patrol);

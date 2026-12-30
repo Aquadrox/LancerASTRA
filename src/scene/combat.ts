@@ -73,6 +73,10 @@ export function combatScene(s: Scene) {
   );
   const colors = {
     laser: "#55e9ff",
+    prism: "#ad80ff",
+    ruby: "#ff4873",
+    ion: "#4fffa8",
+    siege: "#ff7933",
     shell: "#ffc443",
     missile: "#fff6d8",
     hostile: "#ff3423",
@@ -153,7 +157,7 @@ export function combatScene(s: Scene) {
     f?.shots.forEach((v, i) => {
       const p = (shots[i] ??= projectile());
       p.setEnabled(true);
-      p.material = mats[v.kind];
+      p.material = mats[v.tint ?? v.kind];
       p.position.copyFrom(v.pos);
       const w = {
         laser: 0.52,
@@ -162,9 +166,10 @@ export function combatScene(s: Scene) {
         plasma: 2.9,
         missile: 1.2,
       }[v.kind];
+      const width = v.tint === "siege" ? 2.9 : v.tint === "ion" ? 1.24 : w;
       p.scaling.set(
-        w,
-        w,
+        width,
+        width,
         v.kind === "laser" ? 21 : v.kind === "missile" ? 12 : 7,
       );
       p.rotationQuaternion = Q.FromLookDirectionLH(

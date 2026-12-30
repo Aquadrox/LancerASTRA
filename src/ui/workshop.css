@@ -1,0 +1,353 @@
+.bay-tools {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 2vh;
+  min-width: clamp(196px, 18vw, 315px);
+}
+.bay-tools .fleet-open {
+  margin: 0;
+}
+.open-workshop,
+.dock-edit {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  color: var(--ice);
+}
+.open-workshop {
+  padding: 0.86em 1.4em;
+  background: #092235e8;
+  border: var(--line);
+}
+.open-workshop svg:last-child,
+.bay-tools .fleet-open svg:last-child {
+  margin-left: auto;
+}
+.open-workshop:hover {
+  border-color: var(--orange);
+}
+.expedition.fitting {
+  background: linear-gradient(112deg, #030c19f7, #081831cf 62%, #020817d9);
+  backdrop-filter: blur(11px);
+}
+.fitting .deck {
+  gap: clamp(12px, 2.4vh, 30px);
+  padding: 3vh 0;
+  width: min(91vw, 1350px);
+}
+.fitting h1,
+.fitting h2 {
+  margin: 0;
+}
+.shop-title,
+.hulls,
+.mounts button,
+.plate,
+.fit-meter > div:first-child,
+.catalog button,
+.catalog button span:last-child,
+.fit-info strong,
+.fit-info button {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+}
+.shop-title,
+.plate,
+.fit-meter > div:first-child,
+.catalog button {
+  justify-content: space-between;
+}
+.hulls button {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  background: #030d1abf;
+  border: var(--line);
+  padding: 0.8em 1.4em;
+}
+.hulls button[aria-pressed="true"] {
+  color: var(--ice);
+  border-color: var(--ice);
+  background: #14334b;
+}
+.mounts,
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1em;
+}
+.mounts button,
+.shop-grid > div {
+  border: var(--line);
+  background: linear-gradient(125deg, #142740eb, #051122eb);
+}
+.mounts button {
+  text-align: left;
+  padding: 0.95em 1.4em;
+  font-size: 1.13em;
+  gap: 1.1em;
+}
+.mounts small {
+  font-size: 0.68em;
+  margin-bottom: 0.3em;
+  color: #b1c9df;
+}
+.mounts button[aria-pressed="true"] {
+  border-color: var(--glow);
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--glow) 18%, #091424),
+    #061427
+  );
+}
+.mounts button[aria-pressed="true"] svg,
+.mounts button[aria-pressed="true"] small,
+.plate {
+  color: var(--glow);
+}
+.shop-grid {
+  grid-template-columns: 0.92fr 1.22fr 1.08fr;
+}
+.shop-grid > div {
+  padding: 1.4em;
+  min-width: 0;
+}
+.shop-grid small {
+  font-size: 0.79em;
+  letter-spacing: 0.11em;
+}
+.catalog,
+.fit-review {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65em;
+}
+.catalog > small,
+.fit-review > small {
+  color: var(--ice);
+  margin-bottom: 0.65em;
+}
+.catalog button {
+  background: #030d1ac4;
+  padding: 0.9em 0.8em;
+  border: 1px solid #87b4cd30;
+  border-left: 3px solid var(--glow);
+  font-size: 1.02em;
+  text-align: left;
+  flex: 1;
+}
+.catalog button span:last-child,
+.plate > span {
+  font: 500 0.78em var(--mono);
+  color: #bfcedf;
+}
+.catalog button[aria-pressed="true"] {
+  border-color: var(--glow);
+  background: color-mix(in srgb, var(--glow) 15%, #09172a);
+  color: white;
+}
+.catalog .blocked span:last-child {
+  color: #ffa989;
+}
+.shop-grid .part-preview {
+  background: linear-gradient(155deg, #102337f0, #061325f2 63%);
+  position: relative;
+}
+.blueprint {
+  display: block;
+  width: 100%;
+  height: clamp(110px, 17vh, 194px);
+  color: var(--glow);
+  background: radial-gradient(#91b9e126 1px, transparent 1px) center/14px 14px;
+  margin: 0.45em 0;
+}
+.blueprint * {
+  stroke-width: 1;
+}
+.part-preview h2 {
+  font-size: 1.8em;
+  letter-spacing: -0.04em;
+}
+.part-preview p {
+  font-size: 0.95em;
+  line-height: 1.4;
+  min-height: 2.8em;
+  margin: 0.4em 0 1.15em;
+  color: #bfd0de;
+}
+.part-preview > small {
+  color: var(--glow);
+  margin-bottom: 0.6em;
+}
+.reading {
+  display: grid;
+  grid-template-columns: 1fr 32% 20%;
+  align-items: center;
+  border-top: var(--line);
+  padding: 0.52em 0;
+  font-size: 0.95em;
+}
+.reading:last-child {
+  padding-bottom: 0;
+}
+.reading strong,
+.reading span:last-child,
+.fit-meter span {
+  text-align: right;
+  font: 500 0.93em var(--mono);
+}
+.gain {
+  color: #71efc8;
+}
+.loss {
+  color: #ffa078;
+}
+.fit-meter {
+  padding: 0.45em 0;
+}
+.fit-meter > div:last-child {
+  height: 5px;
+  background: #a4bcdd25;
+  margin-top: 0.7em;
+}
+.fit-meter i {
+  display: block;
+  height: 100%;
+  background: var(--ice);
+}
+.fit-meter.loss i {
+  background: currentColor;
+}
+.fit-info {
+  border-top: var(--line);
+  margin-top: auto;
+  padding: 1.2em 0 0.65em;
+  line-height: 1.5;
+  color: #bacbdd;
+}
+.fit-info strong {
+  margin-bottom: 0.55em;
+  color: white;
+  flex-wrap: wrap;
+}
+.fit-info .loss {
+  color: #ffa078;
+}
+.fit-info .gain {
+  color: #71efc8;
+}
+.fit-info button {
+  color: var(--ice);
+  padding: 0.5em 0;
+}
+.fit-review .engage {
+  padding: 0.35em 0.6em;
+  font-size: 0.86em;
+  letter-spacing: 0.04em;
+}
+.fit-review .engage:disabled {
+  background: #294159;
+  color: #b7c8d8;
+}
+@media (max-height: 670px), (max-width: 980px) {
+  .bay-tools {
+    margin-bottom: 0;
+  }
+  .fitting .deck {
+    gap: 9px;
+    padding: 1.6vh 0;
+    width: 94vw;
+  }
+  .fitting .expbar {
+    padding-bottom: 1vh;
+  }
+  .fitting .shop-grid,
+  .mounts {
+    gap: 0.6em;
+  }
+  .shop-grid > div {
+    padding: 0.92em;
+  }
+  .mounts button,
+  .hulls button {
+    padding: 0.5em 0.9em;
+  }
+  .catalog button {
+    padding: 0.5em 0.55em;
+  }
+  .blueprint {
+    height: clamp(65px, 14vh, 100px);
+  }
+  .part-preview h2 {
+    font-size: 1.48em;
+  }
+  .part-preview p {
+    margin: 0.25em 0 0.6em;
+  }
+  .reading {
+    padding: 0.34em 0;
+  }
+  .fit-info {
+    padding: 0.65em 0;
+  }
+  .fit-meter {
+    padding: 0.24em 0;
+  }
+  .fit-review .engage {
+    min-height: 36px;
+  }
+}
+@media (max-width: 900px) {
+  .fitting .shop-grid {
+    font-size: 12px;
+  }
+  .shop-grid > div {
+    padding: 0.78em;
+  }
+  .catalog button span:last-child {
+    gap: 0.3em;
+  }
+  .catalog button {
+    gap: 0.25em;
+  }
+  .bay-tools {
+    min-width: 174px;
+  }
+  .open-workshop {
+    padding: 0.7em;
+  }
+}
+@media (max-width: 740px) {
+  .bay-tools {
+    margin-top: 10px;
+  }
+  .fitting .shop-grid {
+    grid-template-columns: 1fr;
+  }
+  .fitting .catalog {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .catalog > small {
+    grid-column: span 2;
+  }
+  .catalog button {
+    flex-wrap: wrap;
+    min-height: 4em;
+  }
+  .mounts button {
+    font-size: 0.95em;
+    padding: 0.6em;
+    gap: 0.2em;
+  }
+  .mounts button svg {
+    display: none;
+  }
+  .hulls button {
+    padding: 0.6em;
+  }
+  .fitting .expbar small:last-child {
+    display: flex;
+  }
+}

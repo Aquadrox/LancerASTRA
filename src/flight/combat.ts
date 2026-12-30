@@ -1,3 +1,4 @@
+import { catalogue, type Weapon } from "./equipment";
 import { skills, type Skill } from "./talents";
 import { solution } from "./aim";
 import type { Sector, Loadout } from "./expedition";
@@ -8,10 +9,8 @@ import type { FlightInput, ShipState } from "./model";
 // A separate patrol sector, clear of the training circuit.
 export const patrol = new V(2400, 0, 0);
 const dt = 1 / 60;
-export const guns = [
-  { name: "Laser double", damage: 7, interval: 0.135, speed: 940, heat: 5.7 },
-  { name: "Canon lourd", damage: 23, interval: 0.43, speed: 525, heat: 13 },
-];
+export const guns: readonly Weapon[] = [catalogue.twin, catalogue.heavy];
+export const shotLife = 1.75;
 function opponent(id: number, x: number, y: number, z: number) {
   const boss = id === 3,
     max = boss ? 560 : 108;
@@ -31,6 +30,7 @@ function opponent(id: number, x: number, y: number, z: number) {
 }
 export type Enemy = ReturnType<typeof opponent>;
 export type Shot = {
+  tint?: Weapon["tint"];
   pos: V;
   vel: V;
   kind: "laser" | "shell" | "missile" | "hostile" | "plasma";
@@ -156,6 +156,9 @@ export class Encounter {
   heat = 0;
   hot = false;
   gun = 0;
+  get weapon() {
+    return (this.mods?.guns ?? guns)[this.gun];
+  }
   missiles = 6;
   lock = 0;
   cooldown = 0;
@@ -300,7 +303,7 @@ export class Encounter {
     const shooting = i.fire || i.tap;
     i.tap = false;
     if (!shooting || this.hot || this.cooldown) return;
-    const gun = guns[this.gun];
+    const gun = this.weapon;
     this.heat = Math.min(
       100,
       this.heat +
@@ -323,7 +326,8 @@ export class Encounter {
         kind: this.gun ? "shell" : "laser",
         pos: muzzle,
         vel: lead.subtract(muzzle).normalize().scale(gun.speed),
-        life: 1.75,
+        life: shotLife,
+        tint: gun.tint,
         damage:
           gun.damage *
           (this.mods?.damage ?? 1) *

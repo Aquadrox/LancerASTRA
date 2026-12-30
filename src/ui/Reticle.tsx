@@ -1,6 +1,6 @@
 import { ChevronsUp, Flame } from "lucide-react";
 import { type Pose, bearing, screenPoint, solution } from "../flight/aim";
-import { guns } from "../flight/combat";
+import { guns, shotLife } from "../flight/combat";
 import { blocked, type ShipState, type FlightInput } from "../flight/model";
 import "./reticle.css";
 
@@ -86,12 +86,12 @@ export function Reticle({
   );
   const x = target ? (guided ? nose.x : input.aimX / scale / aspect) : 0;
   const y = target ? (guided ? nose.y : input.aimY / scale) : 0;
-  const gun = guns[f?.gun ?? 0];
+  const gun = f?.weapon ?? guns[0];
   const aim = f && target ? solution(s, input, f.enemies, gun.speed) : null;
   const aligned = aim && target && aim.match === target;
   const obstructed = aligned && blocked(aim.muzzle, aim.lead);
   const inRange =
-    aligned && aim.muzzle.subtract(aim.lead).length() <= gun.speed * 1.75;
+    aligned && aim.muzzle.subtract(aim.lead).length() <= gun.speed * shotLife;
   const ready = aligned && inRange && !obstructed && !f?.hot;
   const heat = f?.heat ?? 0;
   const hot = f?.hot;

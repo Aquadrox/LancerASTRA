@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Wrench,
   Rotate3D,
   Check,
   Orbit,
@@ -12,6 +13,7 @@ import { build, type Legacy } from "../flight/expedition";
 import "./dock.css";
 
 type Props = {
+  edit: (id: Craft) => void;
   bank: Legacy;
   inspect: (id?: Craft, dx?: number, dy?: number) => void;
   close: () => void;
@@ -42,7 +44,7 @@ const labels = [
 ];
 const number = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 
-export function Dock({ bank, inspect, close, select }: Props) {
+export function Dock({ edit, bank, inspect, close, select }: Props) {
   const current = bank.craft ?? "vanguard";
   const [id, choose] = useState<Craft>(current);
   const drag = useRef<{ x: number; y: number } | null>(null);
@@ -66,9 +68,9 @@ export function Dock({ bank, inspect, close, select }: Props) {
             <Orbit size={18} />
             Chantier de Khepri
           </small>
-          <small>
-            Expédition　 /　 {craftIds.indexOf(id) + 1} sur {craftIds.length}
-          </small>
+          <button className="dock-edit" onClick={() => edit(id)}>
+            <Wrench size={16} /> Atelier · {craftOf(id).name}
+          </button>
         </div>
         <div className="dock-grid">
           <div className="specs">

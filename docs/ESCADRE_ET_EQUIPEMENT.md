@@ -1,6 +1,6 @@
 # Vol en escouade et pièces de vaisseau
 
-Ces fonctionnalités sont prévues après la première liaison commerciale. Les règles et valeurs proposées ici servent à tester les choix de pilotage avant de généraliser aux six familles de coques.
+L’[atelier de Khepri](#atelier-de-khepri) est jouable depuis la version 0.4.0-alpha.4. Le vol en escouade reste à développer.
 
 ## Premier essai en escouade
 
@@ -31,23 +31,42 @@ Le joueur peut imposer une formation. La sécurité reste prioritaire. L’inter
 
 ## Atelier de Khepri
 
-Au chantier, sélectionner un emplacement pour afficher les pièces compatibles en premier. La fiche de la pièce montre les écarts de portée, de dégâts, de chauffe, de vitesse et d’autonomie. Prévisualiser gratuitement le montage. Confirmer l’échange à quai et remettre l’ancienne pièce en stock. Garder une configuration par coque, distincte des modules temporaires de la Fracture et des talents permanents du pilote.
+Au hangar d’expédition, ouvre **Atelier** ou passe par **Changer de vaisseau → Atelier**. Chaque coque conserve un réacteur, un laser et un canon. Le catalogue permet 18 montages sur le Vanguard et 11 sur le Sillage. La coche désigne la coque qui partira en expédition. Modifier le Sillage pendant que le Vanguard est sélectionné prépare le Sillage pour plus tard.
 
-### Exemples de compatibilité à prototyper
+### Réacteurs
 
-| Pièce proposée | Vanguard | Sillage | Raison |
-| --- | --- | --- | --- |
-| Laser léger | Oui | Oui | Fixation légère commune |
-| Canon de siège | Oui, sur support moyen | Non | Recul supérieur à la tolérance du support léger |
-| Réacteur de croisière M | Oui | Non | Compartiment trop étroit sur le Sillage |
-| Réacteur impulsionnel S | Non | Oui | Connecteur propre au réacteur compact |
-| Lanceur de torpilles lourd | Non | Non | Réservé à une soute d’armement de bombardier |
+Les écarts s’appliquent au réacteur de série avant les talents du pilote. La réserve et la consommation déterminent la durée d’une poussée continue. Le refroidissement commence à l’épuisement. Pour repartir, attendre au moins 25 % de réserve et appuyer de nouveau.
 
-Ces exemples concernent de nouvelles pièces. Conserver les armes actuelles des sauvegardes existantes. Une licence de faction peut autoriser l’achat d’un modèle sans rendre une fixation compatible.
+| Modèle | Coque | Prix | Masse | Puissance | Réserve | Recharge par seconde | Vitesse de poussée | Refroidissement |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Atlas M | Vanguard | Série | 22 t | 90 MW | 100 | 13 | 205 m/s | 3 s |
+| Horizon M | Vanguard | 120 CR | 25 t | 110 MW | +38 | +2 | −10 m/s | +0,3 s |
+| Forge M | Vanguard | 180 CR | 28 t | 138 MW | −15 | +4 | +20 m/s | +0,2 s |
+| Pulse S | Sillage | Série | 14 t | 82 MW | 78 | 17 | 260 m/s | 2,2 s |
+| Éclair S | Sillage | 105 CR | 16 t | 92 MW | −10 | +5 | +36 m/s | −0,2 s |
+| Relais S | Sillage | 145 CR | 19 t | 112 MW | +16 | −2 | −15 m/s | +0,1 s |
 
-### Règles à vérifier
+### Armes
 
-- Chaque coque décrit ses emplacements, les types de fixation admis, la masse tolérée, les connecteurs et le refroidissement disponible. Distinguer le réacteur qui fournit l’énergie des tuyères qui produisent la poussée.
-- Chaque pièce déclare son encombrement, ses besoins électriques, la chaleur dégagée et ses contraintes de montage. Vérifier l’ensemble après chaque remplacement, y compris les armes déjà équipées lorsque le réacteur change.
-- Employer le même contrôle pour l’aperçu, l’achat avec installation, la confirmation et la restauration. Afficher la cause précise d’un refus et proposer un remplacement compatible présent en stock. Empêcher un départ sans réacteur opérationnel. Signaler les compromis thermiques avant confirmation.
-- Enregistrer crédits, stock et configuration ensemble. Un refus ou une annulation laisse les trois inchangés. Tester la réinstallation d’une pièce, les anciennes sauvegardes, un stock insuffisant, la défaite et le retour d’expédition. Une même pièce physique ne peut pas équiper simultanément le joueur et son ailier.
+Le support moyen du Vanguard accepte également les armes légères. Le canon de siège est la seule arme de cette version qui exige un support moyen. Les dégâts et la chauffe correspondent à une salve complète avant bonus. Les kW représentent le besoin de refroidissement du montage.
+
+| Modèle | Prix | Masse | Puissance | Dissipation | Dégâts | Vitesse du tir | Chauffe |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Laser double | Série | 10 t | 40 MW | 28 kW | 14 | 940 m/s | 5,7 % |
+| Prisme | 70 CR | 8 t | 30 MW | 20 kW | 12 | 1 180 m/s | 3,7 % |
+| Rubis | 115 CR | 14 t | 65 MW | 45 kW | 20 | 800 m/s | 8,6 % |
+| Canon lourd | Série | 14 t | 38 MW | 24 kW | 23 | 525 m/s | 13 % |
+| Canon ionique | 90 CR | 12 t | 50 MW | 31 kW | 19 | 795 m/s | 10 % |
+| Canon de siège | 155 CR | 25 t | 76 MW | 46 kW | 64 | 470 m/s | 28 % |
+
+### Compatibilité et stock
+
+- Le Vanguard accepte 66 t de pièces et dissipe 84 kW. Le Sillage accepte 44 t et dissipe 70 kW. L’atelier additionne les besoins des deux armes même si le pilote alterne les tirs. Un changement de réacteur doit aussi alimenter les armes déjà montées.
+- **Vanguard de siège** — Monte le Prisme offert, puis l’Horizon M et le canon de siège. Le montage coûte 275 CR et utilise 106 MW sur 110, 58 t sur 66 et 66 kW sur 84. Remonter le laser double exigerait 116 MW. Le Forge M le permet.
+- **Sillage d’interception** — Le Prisme et le canon ionique consomment 80 MW. Le Pulse S suffit. L’Éclair S porte la poussée à 296 m/s et réduit l’autonomie à 1,89 s.
+- Un Prisme est offert par profil. Les pièces démontées reviennent au stock commun. Un second vaisseau peut recevoir un autre exemplaire après achat. Comparer ou tenter un montage refusé ne coûte rien. Les crédits, les quantités et les configurations sont enregistrés ensemble.
+- Le vol en cours garde les références enregistrées au départ. Une ancienne partie reprend avec les pièces de série. Les équipements du hangar survivent à la destruction, contrairement aux modules de la Fracture.
+
+### À prévoir
+
+Réserver les torpilles lourdes aux coques munies d’une soute d’armement. Les licences de faction pourront autoriser un achat tout en conservant les contraintes de montage. Étendre le stock aux ailiers pour empêcher le partage simultané d’une même pièce.

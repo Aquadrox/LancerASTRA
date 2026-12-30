@@ -21,9 +21,9 @@ Les cases cochées correspondent aux jalons réalisés. Chaque version doit rest
 - [ ] **Équilibrage** — Comparer la progression par les crédits à celle par les archives. Mesurer le nombre de sorties pour obtenir les cinq compétences et l’intérêt des spécialisations après une découverte.
 - [x] **0.4.0-alpha.2 · Chantier de Khepri** — Comparer le Vanguard et le Sillage en 3D. Choisir la coque avant le premier saut et la conserver à la reprise. Appliquer les talents à chaque réacteur.
 - [x] **0.4.0-alpha.3 · Secteur libre** — Accepter une livraison depuis le cockpit entre Khepri et Nacre, quitter la route ou voyager à vide. Verser la prime à l’arrivée et sauvegarder le secteur indépendamment de la Fracture.
-- [ ] **Prochaine étape · Atelier et compatibilité** — Remplacer un réacteur et une arme au chantier de Khepri. Filtrer les pièces par coque, emplacement, taille, fixation et puissance. Prévisualiser les effets avec les talents, expliquer les incompatibilités et restituer la pièce démontée au stock. [Exemples pour le Vanguard et le Sillage](ESCADRE_ET_EQUIPEMENT.md#atelier-de-khepri).
-- [ ] **Hangar et équipage** — Compléter les six familles avec le bombardier, la frégate, le porte-drones et le cargo. Affecter des membres d’équipage et enregistrer les configurations.
-- [ ] **Commerce et réputation** — Ajouter stocks, soute, première transaction et conséquences d’un contrat sur les relations avec deux groupes.
+- [x] **0.4.0-alpha.4 · Atelier de Khepri** — Personnaliser le réacteur, le laser et le canon des deux coques. Comparer les effets avec les talents. Vérifier la fixation, le connecteur, la puissance, la masse et la dissipation du montage. Enregistrer les achats et le stock commun. [Catalogue et exemples](ESCADRE_ET_EQUIPEMENT.md#atelier-de-khepri).
+- [ ] **Prochaine étape · Commerce et réputation** — Afficher les stocks des deux quais et la place en soute. Acheter et revendre une première cargaison. Montrer les effets des contrats sur les relations avec deux groupes.
+- [ ] **Hangar et équipage** — Compléter les six familles avec le bombardier, la frégate, le porte-drones et le cargo. Affecter des membres d’équipage et sauvegarder plusieurs configurations par coque.
 
 ## Vers la 0.5 · Monde ouvert
 

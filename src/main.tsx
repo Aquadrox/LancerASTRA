@@ -489,7 +489,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.4.0-alpha.3</span>
+        <span>V 0.4.0-alpha.4</span>
       </footer>
     </div>
   );
