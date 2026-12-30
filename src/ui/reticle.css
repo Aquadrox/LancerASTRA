@@ -1,0 +1,116 @@
+.hud .sight {
+  --diameter: clamp(88px, 13.4vh, 152px);
+  width: var(--diameter);
+  height: var(--diameter);
+  color: #fff;
+  z-index: 2;
+  filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 1px #000);
+  text-shadow: 0 1px 2px #000;
+}
+.ring {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hud .sight.on-target {
+  color: #61ffca;
+}
+.hud .sight.hot {
+  color: #ff6448;
+}
+.arc-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  gap: 2px;
+  font: 500 clamp(10px, 1.45vh, 15px) var(--mono);
+}
+.arc-stat svg {
+  width: 1.55em;
+  height: 1.55em;
+  stroke-width: 2.5;
+}
+.heat-stat {
+  left: 100%;
+}
+.drive-stat {
+  right: 100%;
+}
+.bearing {
+  position: absolute;
+  top: 103%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 500 clamp(10px, 1.42vh, 16px) var(--mono);
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  padding: 3px 7px;
+  background: #020b17b8;
+  border-radius: 2px;
+  color: white;
+}
+.bearing i {
+  height: 9px;
+  width: 1px;
+  background: #a6cfe484;
+}
+.bearing span:first-child {
+  color: #ffbf7b;
+}
+.on-target .bearing span:first-child {
+  color: #80ffda;
+}
+.bearing b {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #280907db;
+  padding: 3px 6px;
+  color: #ff967f;
+  text-transform: uppercase;
+}
+.hud.battle {
+  cursor: none;
+}
+.enemy.selected .id-tag {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(100% + 6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.enemy.selected .id-tag b,
+.enemy.selected .id-tag .hp,
+.enemy.selected .id-tag small {
+  position: static;
+  transform: none;
+}
+.enemy.selected .id-tag b {
+  font-size: clamp(10px, 1.35vh, 16px);
+}
+.enemy.selected .id-tag small {
+  color: #78ffce;
+}
+.enemy.selected .id-tag.low {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+.hud .enemy.selected .id-tag.offset {
+  bottom: calc(50% + max(7.7vh, 53px));
+}
+.hud .enemy.selected .id-tag.offset.low {
+  top: calc(50% + max(7.7vh, 53px));
+  bottom: auto;
+}

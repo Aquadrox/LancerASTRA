@@ -22,6 +22,12 @@ Les missions indépendantes utilisent le profil de base du Vanguard. Les expédi
 
 La défense du secteur commence par trois intercepteurs mobiles. La cible prioritaire peut être suivie automatiquement ou visée manuellement. Le laser et le canon partagent leur chaleur. Le missile requiert un verrouillage. Après destruction des trois chasseurs, le Briseur lance des salves en éventail précédées d'une alerte. La récupération du noyau confirme la victoire. Les cellules de réparation sont consommées pendant la sortie.
 
+## Combat rapproché · v0.3.1
+
+La position de la cible dans le repère du Vanguard détermine son angle, y compris si elle est encore entre le chasseur et la caméra. Le tir manuel part du viseur et la poursuite utilise l’axe du vaisseau. Le viseur et les canons partagent le même calcul d’interception à vitesse constante. Un changement de trajectoire de l’adversaire peut encore faire manquer le tir.
+
+Les arcs de poussée et de chauffe suivent le viseur. La commande de virage garde toute son amplitude aux bords de l’écran. Les sons originaux de moteur, postcombustion, laser, canon, missile, impact, explosion et bouton ont été générés avec Sound, découpés, normalisés et mixés pour le jeu. Le moteur tourne en boucle avec un fondu croisé. Web Audio ajuste hauteur, volume et panoramique en temps réel.
+
 ## La Fracture · v0.3
 
 L'expédition actuelle enchaîne cinq secteurs de combat dans une zone dégagée de la ceinture. La graine détermine les itinéraires, l'orientation du ciel, les anomalies, les formations et les tirages de modules. Deux routes à chaque étape mènent à un secteur final commun. Les crédits d'une patrouille progressent de 100 à 300 avant les 500 du Gardien. Une route dangereuse rapporte 65 % de plus et améliore le prochain tirage. Le pilote choisit parmi trois modules distincts à chaque niveau, sans doublons parmi les modules installés.

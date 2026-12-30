@@ -1,26 +1,24 @@
-import { Crosshair, Navigation } from "lucide-react";
+import { Navigation } from "lucide-react";
 import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { ShipState, FlightInput } from "../flight/model";
 import { anomalies } from "../flight/expedition";
 import { guns } from "../flight/combat";
 
-export function project(s: ShipState, pos: Vector3) {
-  const r = pos
-    .subtract(s.pos)
-    .applyRotationQuaternion(s.view().conjugate())
-    .subtract(s.chase);
-  const scale = Math.tan(s.fov / 2) * Math.max(0.001, r.z);
-  let x = ((r.x / scale) * innerHeight) / innerWidth;
-  const y = -r.y / scale;
-  if (r.z < 0 && Math.hypot(x, y) < 0.1) x = 1;
-  const bound = Math.max(1, Math.abs(x) / 0.85, Math.abs(y) / 0.62);
+import { screenPoint, type Pose } from "../flight/aim";
+export function project(s: ShipState, pos: Vector3, pose: Pose) {
+  const { x, y, off, depth, angle } = screenPoint(
+    s,
+    pos,
+    innerWidth / innerHeight,
+    pose,
+  );
   return {
-    off: bound > 1,
-    angle: Math.atan2(y, x) + Math.PI / 4,
-    style: {
-      left: 50 + (50 * x) / bound + "%",
-      top: 50 + (50 * y) / bound + "%",
-    },
+    x,
+    y,
+    off,
+    depth,
+    angle,
+    style: { left: 50 + x * 50 + "%", top: 50 + y * 50 + "%" },
   };
 }
 
@@ -54,7 +52,7 @@ export function Reactor({
                 " / " +
                 Math.round(100 * d.spec.restartFraction) +
                 " %"
-              : Math.ceil(d.percent) + " %"}
+              : Math.round(d.percent) + " %"}
         </b>
       </div>
       <i style={{ width: 100 * (d.active ? d.percent / 100 : ratio) + "%" }} />
@@ -63,6 +61,7 @@ export function Reactor({
 }
 
 export function Battle({
+  pose,
   ship: s,
   input,
   cycle,
@@ -71,6 +70,7 @@ export function Battle({
 }: {
   ship: ShipState;
   input: FlightInput;
+  pose: Pose;
   cycle: string;
   weapon: string;
   assist: string;
@@ -79,8 +79,7 @@ export function Battle({
     target = f.focus;
   const tracking = input.keys.has("assist");
   const scale = Math.tan(s.fov / 2);
-  const x = tracking ? 0 : ((input.aimX / scale) * innerHeight) / innerWidth;
-  const y = tracking ? 0 : input.aimY / scale;
+
   return (
     <>
       <div className="objective">
@@ -123,7 +122,7 @@ export function Battle({
           </div>
           <div>
             {f.hot ? "Surchauffe" : "Clic gauche · Tir"}{" "}
-            <span>{Math.ceil(f.heat)} %</span>
+            <span>{Math.round(f.heat)} %</span>
           </div>
           <div className={f.lock === 1 ? "locked" : ""}>
             Missiles × {f.missiles}
@@ -142,14 +141,13 @@ export function Battle({
       )}
       {f.enemies.map((e) => {
         const selected = target === e;
-        const { off, angle, style } = project(s, e.pos);
+        const { off, angle, style, depth, y } = project(s, e.pos, pose);
         if (off && !selected) return null;
         const size = Math.max(
           36,
           Math.min(
             innerHeight * 0.35,
-            (innerHeight * e.radius) / s.pos.subtract(e.pos).length() / scale +
-              12,
+            (innerHeight * e.radius) / Math.max(1, depth) / scale + 12,
           ),
         );
         return (
@@ -179,22 +177,27 @@ export function Battle({
               </div>
             )}
             {selected && (
-              <>
+              <div
+                className={
+                  "id-tag " +
+                  (y < -0.32 ? "low " : "") +
+                  (!off && size * 0.39 < Math.max(53, innerHeight * 0.077)
+                    ? "offset"
+                    : "")
+                }
+              >
                 <b>{e.name}</b>
                 <div className="hp">
                   <i style={{ width: (e.hp / e.max) * 100 + "%" }} />
                 </div>
-                <small>
-                  {Math.round(s.distance)} m{" "}
-                  {f.lock === 1 ? "· Verrouillé" : ""}
-                </small>
-              </>
+                {f.lock === 1 && <small>Verrouillé</small>}
+              </div>
             )}
           </div>
         );
       })}
       {f.pickups.map((p, id) => {
-        const { style, off, angle } = project(s, p.pos);
+        const { style, off, angle } = project(s, p.pos, pose);
         if (off && !p.core) return null;
         return (
           <div key={id} className="drop" style={style}>
@@ -209,14 +212,6 @@ export function Battle({
           </div>
         );
       })}
-      {target && (
-        <div
-          className={"sight " + (f.hitConfirm > 0 ? "confirm" : "")}
-          style={{ left: 50 + x * 50 + "%", top: 50 + y * 50 + "%" }}
-        >
-          <Crosshair size={25} />
-        </div>
-      )}
       {(f.warning || f.duration > 0) && (
         <div className={"notice " + (f.warning ? "danger" : "")}>
           {f.warning ? "Salve imminente · Évite les tirs" : f.message}

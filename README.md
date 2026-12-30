@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.3.0
+# LancerASTRA · La Fracture 0.3.1
 
 Un jeu solo en 3D pour navigateur sur ordinateur. Pilotez le chasseur AX-01 Vanguard en expédition dans la Fracture, effectuez une sortie d'entraînement ou défendez Khepri contre les pirates.
 
@@ -19,6 +19,14 @@ Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/
 La destruction ou l'abandon clôt l'expédition. Tu gardes 20 % des crédits en soute, arrondis à l'entier inférieur. Les modules temporaires disparaissent à la fin de chaque expédition. Les crédits à quai et les rangs achetés restent disponibles pour les prochaines expéditions.
 
 **Reprise** — Appuie sur Échap puis choisis **Suspendre le vol** en combat ou **Suspendre** entre deux secteurs. Sélectionne **Reprendre l’expédition** au menu. Le navigateur conserve un seul vol en cours par profil et origine, avec une sauvegarde à chaque choix, en pause et toutes les cinq secondes de simulation. Utilise le même navigateur et le même emplacement. Si le jeu signale que le stockage est indisponible, la progression est limitée à la session.
+
+## Viseur et sons · 0.3.1
+
+- L’arc cyan de gauche indique la réserve de postcombustion. À zéro, le compteur affiche le délai de refroidissement, puis la recharge. La touche de poussée réapparaît quand le réacteur peut repartir.
+- L’arc orange de droite suit la chauffe de l’arme. Il vire au rouge à 85 %. En surchauffe, le tir reprend sous 20 %.
+- La flèche ambre guide vers la cible sélectionnée. L’angle se mesure par rapport au nez du Vanguard. À 0° elle est devant, à 90° elle est sur le côté, au-dessus ou au-dessous, à 180° elle est derrière. La distance est mesurée depuis le vaisseau.
+- Le centre vert indique que les armes principales peuvent viser la cible sélectionnée, avec compensation de son mouvement. Les quatre marques diagonales confirment un impact. La mention « Verrouillé » concerne les missiles.
+- Le régime du moteur varie avec la vitesse. Les impacts sur les adversaires et les explosions sont positionnés en stéréo. Les sons du jeu sont intégrés dans le fichier autonome. Le volume et le mode muet restent disponibles.
 
 ## Défense de Khepri
 

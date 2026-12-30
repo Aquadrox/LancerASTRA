@@ -75,6 +75,8 @@ export type FlightInput = {
   keys: Set<Action>;
   x: number;
   y: number;
+  pointerX: number;
+  pointerY: number;
   aimX: number;
   aimY: number;
   tap: boolean;
@@ -86,6 +88,8 @@ export const newInput = (): FlightInput => ({
   keys: new Set(),
   x: 0,
   y: 0,
+  pointerX: 0,
+  pointerY: 0,
   aimX: 0,
   aimY: 0,
   tap: false,
@@ -154,7 +158,7 @@ function course() {
 }
 export const rocks = course();
 export const obstacles = [{ pos: station, radius: 105 }, ...rocks];
-function blocked(a: V, b: V) {
+export function blocked(a: V, b: V) {
   const length = V.Distance(a, b);
   return obstacles.some(
     (o) =>

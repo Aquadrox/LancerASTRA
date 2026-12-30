@@ -1,0 +1,198 @@
+import { ChevronsUp, Flame } from "lucide-react";
+import { type Pose, bearing, screenPoint, solution } from "../flight/aim";
+import { guns } from "../flight/combat";
+import { blocked, type ShipState, type FlightInput } from "../flight/model";
+import "./reticle.css";
+
+const meterPath = "M 28 87.37 A 40 40 0 0 1 28 18.63";
+function Arc({
+  right,
+  value,
+  color,
+  name,
+}: {
+  right?: boolean;
+  value: number;
+  color: string;
+  name: string;
+}) {
+  const percent = Math.max(0, Math.min(value, 100));
+  return (
+    <g
+      transform={right ? "translate(106 0) scale(-1 1)" : undefined}
+      role="meter"
+      aria-label={name}
+      aria-valuenow={Math.round(percent)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <path
+        d={meterPath}
+        pathLength={100}
+        stroke="#020916"
+        strokeWidth={7}
+        opacity=".82"
+      />
+      <path
+        d={meterPath}
+        pathLength={100}
+        stroke={color}
+        opacity=".28"
+        strokeWidth={4}
+      />
+      <path
+        d={meterPath}
+        pathLength={100}
+        stroke={color}
+        strokeWidth={4}
+        strokeDasharray={percent + " 100"}
+      />
+      {[0, 25, 50, 75, 100].map((t) => (
+        <path
+          key={t}
+          d="M 8 53 h 4"
+          strokeWidth="1.5"
+          stroke={color}
+          transform={"rotate(" + (t - 50) * 1.026 + " 53 53)"}
+        />
+      ))}
+    </g>
+  );
+}
+export function Reticle({
+  pose,
+  ship: s,
+  input,
+  boost,
+}: {
+  ship: ShipState;
+  input: FlightInput;
+  pose: Pose;
+  boost: string;
+}) {
+  const f = s.fight,
+    d = s.drive,
+    target = f?.focus;
+  const aspect = innerWidth / innerHeight;
+  const scale = Math.tan(s.fov / 2);
+  const guided = input.keys.has("assist");
+  const rel = target && bearing(s, target);
+  // In pursuit the guns aim along the ship, not the camera's optical axis.
+  const nose = screenPoint(
+    s,
+    s.pos.add(s.forward.scale(Math.max(30, rel?.distance ?? 300))),
+    aspect,
+    pose,
+  );
+  const x = target ? (guided ? nose.x : input.aimX / scale / aspect) : 0;
+  const y = target ? (guided ? nose.y : input.aimY / scale) : 0;
+  const gun = guns[f?.gun ?? 0];
+  const aim = f && target ? solution(s, input, f.enemies, gun.speed) : null;
+  const aligned = aim && target && aim.match === target;
+  const obstructed = aligned && blocked(aim.muzzle, aim.lead);
+  const inRange =
+    aligned && aim.muzzle.subtract(aim.lead).length() <= gun.speed * 1.75;
+  const ready = aligned && inRange && !obstructed && !f?.hot;
+  const heat = f?.heat ?? 0;
+  const hot = f?.hot;
+  const ice = d.cooling
+    ? "#ff8760"
+    : d.exhausted && !d.ready
+      ? "#ffd585"
+      : "#65eaff";
+  const fire = hot || heat >= 85 ? "#ff5346" : "#ff9b48";
+  const alert = hot
+    ? "Surchauffe"
+    : obstructed
+      ? "Obstacle"
+      : aligned && !inRange
+        ? "Hors portée"
+        : "";
+  const direction = target && screenPoint(s, target.pos, aspect, pose);
+  const cue =
+    !ready &&
+    rel &&
+    direction &&
+    (direction.off ||
+      rel.degrees >= 10 ||
+      Math.hypot(
+        (direction.x - x) * innerWidth,
+        (direction.y - y) * innerHeight,
+      ) > 130);
+  const angle =
+    direction && !direction.off
+      ? Math.atan2(
+          (direction.x - x) * innerWidth,
+          (y - direction.y) * innerHeight,
+        )
+      : (rel?.angle ?? 0);
+  const boostText = d.cooling
+    ? (Math.ceil(10 * d.cooling) / 10).toFixed(1) + " s"
+    : d.exhausted && d.ready
+      ? boost
+      : Math.round(d.percent) + "%";
+  return (
+    <div
+      className={"sight " + (ready ? "on-target " : "") + (hot ? "hot" : "")}
+      style={{ left: 50 + x * 50 + "%", top: 50 + y * 50 + "%" }}
+    >
+      <svg className="ring" viewBox="0 0 106 106" fill="none">
+        <Arc name="Réserve de postcombustion" value={d.percent} color={ice} />
+        {f && <Arc right name="Chauffe des armes" value={heat} color={fire} />}
+        <path
+          d="M 53 41v7 M 53 58v7 M41 53h7 M58 53h7"
+          stroke="currentColor"
+          strokeWidth="1.8"
+        />
+        <circle cx="53" cy="53" r="1.65" fill="currentColor" />
+        {ready && (
+          <circle
+            cx="53"
+            cy="53"
+            r="16"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeDasharray="9 16.13"
+            transform="rotate(29 53 53)"
+          />
+        )}
+        {!!f?.hitConfirm && (
+          <path
+            d="M38 38l4 4 M64 64l4 4 M38 68l4 -4 M64 42l4 -4"
+            stroke="#fff4c9"
+            strokeWidth="2.6"
+          />
+        )}
+        {cue && (
+          <path
+            d="M53 -1L45 10L53 7L61 10Z"
+            fill="#ffb360"
+            stroke="#391808"
+            strokeWidth="1"
+            transform={"rotate(" + (angle * 180) / Math.PI + " 53 53)"}
+          />
+        )}
+      </svg>
+      <span className="arc-stat drive-stat" style={{ color: ice }}>
+        <ChevronsUp />
+        {boostText}
+      </span>
+      {f && (
+        <span className="arc-stat heat-stat" style={{ color: fire }}>
+          <Flame />
+          {Math.round(heat)}%
+        </span>
+      )}
+      {rel && (
+        <div className="bearing">
+          <span>
+            {rel.label} {rel.degrees}°
+          </span>
+          <i />
+          <span>{Math.round(rel.distance)} m</span>
+          {alert && <b>{alert}</b>}
+        </div>
+      )}
+    </div>
+  );
+}

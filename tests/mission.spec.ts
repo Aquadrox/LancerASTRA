@@ -76,6 +76,7 @@ test("postcombustion épuisée et défense du secteur", async ({ page }) => {
   await expect(page.getByText("Refroidissement")).toBeVisible({
     timeout: 15000,
   });
+  await expect(page.locator(".sight .drive-stat")).toContainText("s");
   await expect(page.getByText(/Relancer · Maj/)).toBeVisible({
     timeout: 18000,
   });
@@ -86,6 +87,8 @@ test("postcombustion épuisée et défense du secteur", async ({ page }) => {
   await page.keyboard.press("Escape");
   await button("Menu principal").click();
   await button("Défense de Khepri").click();
+  await expect(page.locator('.sight [role="meter"]')).toHaveCount(2);
+  await expect(page.locator(".bearing")).toContainText("°");
   await page.keyboard.press("Tab");
   await expect(page.getByText("Épervier 02")).toBeVisible();
   await page.keyboard.press("KeyR");
@@ -97,6 +100,9 @@ test("postcombustion épuisée et défense du secteur", async ({ page }) => {
   await page.mouse.click(400, 250, { button: "right" });
   await expect(page.getByText(/Missiles × 5/)).toBeVisible();
   await page.mouse.down();
+  await expect(page.locator(".sight .heat-stat")).not.toHaveText("0%", {
+    timeout: 8000,
+  });
   await expect(page.getByText("Détruis le Briseur")).toBeVisible({
     timeout: 50000,
   });

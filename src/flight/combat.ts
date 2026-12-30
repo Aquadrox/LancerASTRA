@@ -1,3 +1,4 @@
+import { solution } from "./aim";
 import type { Sector, Loadout } from "./expedition";
 import { random } from "./random";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
@@ -43,8 +44,15 @@ export type Burst = {
   color: "hit" | "blast" | "repair";
 };
 export type Pickup = { pos: V; core: boolean; name: string; radius: number };
-type Cue =
-  "shoot" | "salvo" | "explosion" | "loot" | "lock" | "warning" | "cannon";
+export type Cue =
+  | "shoot"
+  | "hit"
+  | "salvo"
+  | "explosion"
+  | "loot"
+  | "lock"
+  | "warning"
+  | "cannon";
 const dot = V.Dot;
 function segmentHit(a: V, b: V, p: V, r: number) {
   const v = b.subtract(a),
@@ -109,6 +117,7 @@ export class Encounter {
   message = "";
   duration = 0;
   hitConfirm = 0;
+  lastPan = 0;
   get focus() {
     return this.enemies.find((e) => e.id === this.selected);
   }
@@ -130,6 +139,11 @@ export class Encounter {
   }
   private strike(s: ShipState, enemy: Enemy, damage: number, where: V) {
     enemy.hp = Math.max(0, enemy.hp - damage);
+    this.lastPan = enemy.pos
+      .subtract(s.pos)
+      .normalize()
+      .applyRotationQuaternion(s.q.conjugate()).x;
+    if (this.hitConfirm <= 0) this.events.push("hit");
     this.hitConfirm = 0.13;
     enemy.flash = 0.12;
     if (enemy.hp) {
@@ -226,31 +240,7 @@ export class Encounter {
     );
     if (this.heat === 100) this.hot = true;
     this.cooldown = gun.interval / (this.mods?.rate ?? 1);
-    const tracking = i.keys.has("assist");
-    const view = s.view();
-    const origin = tracking
-      ? s.pos
-      : s.pos.add(s.chase.applyRotationQuaternion(view));
-    const aim = tracking
-      ? forward
-      : new V(i.aimX, i.aimY, 1).normalize().applyRotationQuaternion(view);
-    // Small aim cone compensates for target movement and the offset chase camera.
-    let match: Enemy | undefined,
-      score = 0.994;
-    for (const enemy of this.enemies) {
-      const delta = enemy.pos.subtract(origin);
-      const cosine = dot(aim, delta.normalizeToNew());
-      const threshold = Math.cos(
-        0.09 + Math.atan2(enemy.radius, delta.length()),
-      );
-      if (cosine > threshold && (!match || cosine > score)) {
-        match = enemy;
-        score = cosine;
-      }
-    }
-    const lead = match
-      ? match.pos.add(match.vel.scale(V.Distance(s.pos, match.pos) / gun.speed))
-      : origin.add(aim.scale(700));
+    const { lead } = solution(s, i, this.enemies, gun.speed);
     for (const side of this.gun ? [0] : [-1, 1]) {
       const muzzle = s.pos.add(
         new V(side * 3, 0.1, 5).applyRotationQuaternion(s.q),

@@ -1,3 +1,6 @@
+import { flushSync } from "react-dom";
+import { pointerAim } from "./flight/aim";
+import { Reticle } from "./ui/Reticle";
 import { Expedition } from "./ui/Expedition";
 import {
   freshLegacy,
@@ -101,6 +104,7 @@ let world: Awaited<ReturnType<typeof makeWorld>>;
 let ship = new ShipState(),
   input = newInput(),
   mode: GameState = "menu";
+let pose = { pos: ship.pos, q: ship.q };
 let prev = ship.pos.clone(),
   orientation = ship.q.clone();
 let panel: "" | "Commandes" | "Paramètres" = "",
@@ -124,7 +128,7 @@ function update(fields: Partial<GameSettings>) {
 }
 function sound() {
   audio.start(pilot.settings);
-  audio.ping();
+  audio.play("button");
 }
 function clear() {
   input = newInput();
@@ -135,6 +139,7 @@ function change(next: GameState) {
   if (next === "pause") checkpoint();
   clear();
   mode = next;
+  if (next === "flight") pose = { pos: ship.pos, q: ship.q };
   if (next === "success") {
     pilot = ship.fight
       ? {
@@ -218,13 +223,13 @@ window.addEventListener("keydown", (e) => {
       if (ship.fight && !e.repeat) {
         if (match === "cycle") ship.fight.selectNext();
         else ship.fight.gun = 1 - ship.fight.gun;
-        audio.ping(440);
+        audio.play("select");
       }
       return;
     }
     if (match === "dock" && ship.dockable) {
       change("success");
-      audio.ping(1500);
+      audio.play("success");
     } else if (!e.repeat) input.keys.add(match);
   }
 });
@@ -236,9 +241,8 @@ window.addEventListener("pointermove", (e) => {
   if (mode !== "flight") return;
   const x = (2 * e.clientX) / innerWidth - 1,
     y = (2 * e.clientY) / innerHeight - 1;
-  const factor = Math.tan(ship.fov / 2);
-  input.aimX = (x * factor * innerWidth) / innerHeight;
-  input.aimY = y * factor;
+  input.pointerX = x;
+  input.pointerY = y;
   input.x = curve(x, pilot.settings.sensitivity);
   input.y = curve(y, pilot.settings.sensitivity);
 });
@@ -263,7 +267,13 @@ window.addEventListener("contextmenu", (e) => {
 });
 document.addEventListener("pointerleave", () => {
   input.fire = false;
-  input.x = input.y = input.aimX = input.aimY = 0;
+  input.x =
+    input.y =
+    input.pointerX =
+    input.pointerY =
+    input.aimX =
+    input.aimY =
+      0;
 });
 window.addEventListener("pagehide", () => {
   if (mode === "flight") checkpoint();
@@ -424,7 +434,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.3.0</span>
+        <span>V 0.3.1</span>
       </footer>
     </div>
   );
@@ -518,6 +528,12 @@ function Controls() {
         missile après verrouillage. Le guidage poursuit la cible sans tirer.
         Après épuisement, attends la fin du refroidissement puis réactive la
         poussée à partir de 25 %.
+      </p>
+      <p>
+        À gauche du viseur, l’arc bleu indique la poussée disponible. À droite,
+        l’arc orange suit la chauffe. Suis la flèche vers la cible. Le centre
+        devient vert quand les canons sont alignés. L’angle se mesure depuis le
+        nez du vaisseau.
       </p>
       <div className="keylist">
         {actions.map((a) => (
@@ -680,7 +696,7 @@ function HUD() {
   const rel = (p: V) =>
     p.subtract(ship.pos).applyRotationQuaternion(ship.q.conjugate());
   const r = rel(ship.target.pos);
-  const { style, angle, off } = project(ship, ship.target.pos);
+  const { style, angle, off } = project(ship, ship.target.pos, pose);
   const dock = isDock(ship.stage);
   const guide = input.keys.has("assist");
   return (
@@ -691,6 +707,7 @@ function HUD() {
     >
       {ship.fight ? (
         <Battle
+          pose={pose}
           ship={ship}
           input={input}
           cycle={key("cycle")}
@@ -732,7 +749,7 @@ function HUD() {
           <span>{Math.round(ship.distance)} m</span>
         </div>
       )}
-      <div className="aim">＋</div>
+      <Reticle pose={pose} ship={ship} input={input} boost={key("boost")} />
       {!ship.fight && (
         <div className="assist">
           {ship.dockable ? (
@@ -901,30 +918,39 @@ async function init() {
       input.direct = pilot.settings.handling === "Direct";
       acc += dt;
       while (acc >= step && mode === "flight") {
+        Object.assign(
+          input,
+          pointerAim(
+            input.pointerX,
+            input.pointerY,
+            innerWidth,
+            innerHeight,
+            ship.fov,
+          ),
+        );
         prev.copyFrom(ship.pos);
         orientation.copyFrom(ship.q);
         const stage = ship.stage,
           hit = ship.hit,
+          wasHot = ship.fight?.hot,
+          wasReady = ship.drive.ready,
           result = ship.tick(input);
         if (ship.fight) {
           for (const cue of ship.fight.events.splice(0)) {
-            audio.ping(
-              {
-                shoot: 890,
-                salvo: 225,
-                explosion: 65,
-                loot: 1390,
-                lock: 1040,
-                warning: 320,
-                cannon: 127,
-              }[cue],
+            audio.play(
+              cue,
+              cue === "hit" || cue === "explosion" ? ship.fight.lastPan : 0,
             );
           }
+          if (wasHot !== ship.fight.hot)
+            audio.play(ship.fight.hot ? "hot" : "ready");
         }
+        if (!wasReady && ship.drive.exhausted && ship.drive.ready)
+          audio.play("ready");
         if (ship.drive.cooling === ship.drive.spec.cooldownSeconds)
-          audio.ping(195);
-        if (stage !== ship.stage) audio.ping(1200);
-        if (hit < ship.hit) audio.ping(105);
+          audio.play("empty");
+        if (stage !== ship.stage) audio.play("loot");
+        if (hit < ship.hit) audio.play("damage");
         if (result !== "flight") {
           if (ship.fight?.sector && pilot.run) {
             const lost = result === "lost";
@@ -932,7 +958,7 @@ async function init() {
             if (lost || next.path.length === zones.length) conclude(next, lost);
             else storeRun(next);
           } else change(result);
-          audio.ping(result === "success" ? 1500 : 85);
+          audio.play(result === "success" ? "success" : "lost");
         }
         acc -= step;
       }
@@ -943,7 +969,12 @@ async function init() {
       )
         checkpoint();
       if (mode !== "flight") acc = 0;
-      audio.update(pilot.settings, ship.speed, mode === "flight");
+      audio.update(
+        pilot.settings,
+        ship.speed,
+        mode === "flight",
+        ship.boosting,
+      );
     } else acc = 0;
     if (
       (panel ||
@@ -955,13 +986,17 @@ async function init() {
     )
       return;
     lastDraw = now;
+    pose = {
+      pos: V.Lerp(prev, ship.pos, acc / step),
+      q: Q.Slerp(orientation, ship.q, acc / step),
+    };
     world.render(
       ship,
       mode === "menu" || mode === "expedition",
       mode === "flight" || mode === "menu" ? dt : 0,
       pilot.settings,
-      V.Lerp(prev, ship.pos, acc / step),
-      Q.Slerp(orientation, ship.q, acc / step),
+      pose.pos,
+      pose.q,
     );
     if (!ready && world.eng.frameId > 1) {
       ready = true;
@@ -970,8 +1005,10 @@ async function init() {
     if (now - display > (mode === "flight" ? 33 : 450)) {
       fps = Math.round(world.eng.getFps());
       display = now;
-      if (mode === "flight" || pilot.settings.fps) refresh();
+      if (mode !== "flight" && pilot.settings.fps) refresh();
     }
+    // Commit projected brackets in the same animation frame as their meshes.
+    if (mode === "flight") flushSync(refresh);
   });
 }
 init().catch((e) => {
