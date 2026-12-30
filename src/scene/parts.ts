@@ -1,4 +1,9 @@
-import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
+import { finishSurface } from "./surfaces";
+import { CreateTube } from "@babylonjs/core/Meshes/Builders/tubeBuilder";
+import {
+  Vector3 as V,
+  Quaternion as Q,
+} from "@babylonjs/core/Maths/math.vector";
 import { Color3 as C } from "@babylonjs/core/Maths/math.color";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
@@ -144,6 +149,7 @@ export function workshop(s: Scene, name: string) {
       merged.material = m;
       merged.parent = root;
       merged.isPickable = false;
+      finishSurface(merged, m, name);
     });
     return root;
   }
@@ -151,7 +157,7 @@ export function workshop(s: Scene, name: string) {
 }
 
 export function vanguard(s: Scene) {
-  const { root, hull, box, tube, finish } = workshop(s, "AX-01");
+  const { root, hull, box, tube, finish, part } = workshop(s, "AX-01");
   const white = paint(s, "#c7cbd0", 0, 0.17),
     gray = paint(s, "#8e9ba8"),
     dark = paint(s, "#273445"),
@@ -190,20 +196,14 @@ export function vanguard(s: Scene) {
     [1.56, 0, 0.74, 0.57, 0.45],
     [3.43, 0, 0.4, 0.32, 0.07],
   );
-  hull(
-    glass,
-    [-0.5, 0, 0.61, 0.8, 0.38],
-    [0.29, 0, 0.7, 0.81, 0.56],
-    [1.42, 0, 0.63, 0.67, 0.47],
-    [3.18, 0, 0.35, 0.37, 0.075],
-  );
+  windshield(s, glass, metal, part);
   hull(
     gray,
     [-0.73, 0, 0.72, 0.72, 0.35],
     [-0.08, 0, 0.71, 0.83, 0.5],
     [0.04, 0, 0.73, 0.85, 0.48],
   );
-  hull(dark, [0.31, 0, 0.72, 0.81, 0.577], [0.405, 0, 0.72, 0.8, 0.58]);
+
   hull(orange, [3.5, 0, 0.39, 0.34, 0.018], [5.9, 0, 0.135, -0.004, 0.012]);
   for (let i = 0; i < 7; i++)
     box(black, 0, 0.865, -1.15 - i * 0.24, 0.94, 0.045, 0.13);
@@ -389,6 +389,48 @@ export function vanguard(s: Scene) {
       [5.98, X(0.152), 0.02, -0.028, 0.018],
     );
     box(orange, X(0.97), 0.473, 2.1, 0.08, 0.065, 0.37).rotation.x = 0.18;
+    // Vanes and nested rings break up the circular silhouette at the engine exit.
+    for (let i = 0; i < 18; i++) {
+      const a = (i * Math.PI) / 9;
+      const ring = (
+        m: Mat,
+        r: number,
+        w: number,
+        h: number,
+        z: number,
+        length: number,
+      ) => {
+        const fin = box(
+          m,
+          X(1.98) + Math.cos(a) * r,
+          Math.sin(a) * r,
+          z,
+          w,
+          h,
+          length,
+        );
+        fin.rotation.z = a;
+      };
+      ring(i % 3 ? gray : metal, 0.586, 0.107, 0.174, -4.485, 0.335);
+      ring(black, 0.448, 0.095, 0.135, -4.58, 0.116);
+      ring(white, 0.641, 0.046, 0.09, -4.568, 0.137);
+      if (i % 3 === 0) ring(cyan, 0.7, 0.044, 0.12, -4.275, 0.12);
+    }
+    tube(black, X(1.98), 0, -4.58, 0.63, 0.1);
+    tube(cyan, X(1.98), 0, -4.64, 0.52, 0.06);
+    // Slotted radiator rails and wingtip running lights.
+    hull(
+      metal,
+      [-3.4, X(2.72), 0.16, 0.5, 0.085],
+      [-2.8, X(2.85), 0.125, 0.36, 0.1],
+      [-1.4, X(2.78), 0.055, 0.33, 0.06],
+    );
+    for (let n = 0; n < 5; n++)
+      box(black, X(2.78), 0.43, -2.7 + 0.17 * n, 0.19, 0.09, 0.08).rotation.z =
+        -k * 0.48;
+    box(cyan, X(5.42), -0.035, -4.27, 0.146, 0.083, 0.086);
+    const beacon = flare(s, k > 0 ? "#62dffa" : "#ff6234", 1.55, root, 3.8);
+    beacon.position.set(X(5.42), -0.026, -4.35);
     const trail = flare(s, "#17aaff", 4.4, root);
     trail.position.set(X(1.98), 0, -4.87);
     plumes.push(trail);
@@ -397,5 +439,139 @@ export function vanguard(s: Scene) {
     plumes.push(streak);
   }
   finish();
-  return { root, plumes };
+  hullNumber(s, root);
+  const jets = exhaust(s, root);
+  return { root, plumes, jets };
+}
+
+// Crossed billboards aligned to the nozzle axis give the exhaust volume from the side.
+// Axial stretching follows the requested thrust without changing the engine aperture.
+function exhaust(s: Scene, parent: TransformNode) {
+  const texture = new DynamicTexture(
+    "Plasma",
+    { width: 128, height: 256 },
+    s,
+    true,
+  );
+  const ctx = texture.getContext() as CanvasRenderingContext2D;
+  const pixels = ctx.createImageData(128, 256);
+  for (let row = 0; row < 256; row++)
+    for (let col = 0; col < 128; col++) {
+      const t = row / 255;
+      const x = (col - 64) / (20 - 9 * t);
+      const hot = Math.exp(-2 * x * x) * Math.pow(1 - t, 4);
+      const blue =
+        Math.exp(-x * x * 0.55) *
+        Math.pow(1 - t, 1.8) *
+        (0.85 + 0.15 * Math.cos(45 * t));
+      const i = 4 * (row * 128 + col);
+      pixels.data[i] = 230 * hot + 9 * blue;
+      pixels.data[i + 1] = 253 * hot + 126 * blue;
+      pixels.data[i + 2] = 255 * hot + 257 * blue;
+      pixels.data[i + 3] = 255;
+    }
+  ctx.putImageData(pixels, 0, 0);
+  texture.update();
+  const m = paint(s, "#ffffff", 0, 0);
+  m.emissiveTexture = texture;
+  m.disableLighting = true;
+  m.alphaMode = 1;
+  m.alpha = 0.87;
+  m.disableDepthWrite = true;
+  m.backFaceCulling = false;
+  const engines = new TransformNode("Tuyères", s);
+  engines.parent = parent;
+  engines.position.z = -4.53;
+  for (const x of [-1.98, 1.98])
+    for (const axis of [0, Math.PI / 2]) {
+      const plume = CreatePlane("Jet", { width: 3.15, height: 1 }, s);
+      plume.rotationQuaternion = Q.RotationYawPitchRoll(0, 0, axis).multiply(
+        Q.RotationAxis(V.Right(), Math.PI / 2),
+      );
+      plume.parent = engines;
+      plume.position.set(x, 0, -0.5);
+      plume.material = m;
+    }
+  return engines;
+}
+
+// A glazed arch made from connected frames. Only the upper canopy is exposed.
+function windshield(
+  s: Scene,
+  glass: Mat,
+  frame: Mat,
+  add: ReturnType<typeof workshop>["part"],
+) {
+  const shape = [
+    [0, 0.705, 0.83, 0.49],
+    [0.42, 0.715, 0.85, 0.58],
+    [0.87, 0.69, 0.78, 0.58],
+    [1.32, 0.66, 0.72, 0.54],
+    [1.84, 0.615, 0.625, 0.43],
+    [2.43, 0.523, 0.532, 0.3],
+    [3.17, 0.36, 0.35, 0.112],
+  ];
+  const steps = 20,
+    positions: V[][] = [];
+  for (const [z, width, y, h] of shape) {
+    const ring = Array.from({ length: steps + 1 }, (_, i) => {
+      const a = (i / steps - 0.5) * Math.PI;
+      return vec(Math.sin(a) * width, y + h * Math.cos(a), z);
+    });
+    positions.push(ring);
+  }
+  const data = new VertexData(),
+    mesh = new Mesh("Verrière", s);
+  const points = positions.flat().flatMap((v) => v.asArray()),
+    normals: number[] = [],
+    indices: number[] = [];
+  for (let j = 1; j < positions.length; j++)
+    for (let i = 0; i < steps; i++) {
+      const a = (j - 1) * (steps + 1) + i,
+        b = a + steps + 1;
+      indices.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  VertexData.ComputeNormals(points, indices, normals);
+  data.positions = points;
+  data.indices = indices;
+  data.normals = normals;
+  data.uvs = new Array((points.length / 3) * 2).fill(0);
+  data.applyToMesh(mesh);
+  add(mesh, glass);
+  const rail = (path: V[], radius: number) =>
+    add(CreateTube("Arceau", { path, radius, tessellation: 8 }, s), frame);
+  for (const i of [0, 1, steps - 1, steps])
+    rail(
+      positions.map((slice) => slice[i]),
+      i === 0 || i === steps ? 0.035 : 0.018,
+    );
+  for (const j of [0, 1, 5, 6]) rail(positions[j], j === 1 ? 0.036 : 0.024);
+}
+
+function hullNumber(s: Scene, root: TransformNode) {
+  const t = new DynamicTexture(
+    "Marquage",
+    { width: 512, height: 160 },
+    s,
+    true,
+  );
+  const c = t.getContext() as CanvasRenderingContext2D;
+  c.fillStyle = "#192432";
+  c.font = "900 110px sans-serif";
+  c.fillText("AX–01", 14, 105, 450);
+  c.fillRect(15, 124, 310, 9);
+  for (let k = 0; k < 4; k++) c.fillRect(341 + k * 29, 119, 15, 19);
+  t.hasAlpha = true;
+  t.update();
+  const m = paint(s, "#fafafa", 0, 0.08);
+  m.diffuseTexture = t;
+  m.useAlphaFromDiffuseTexture = true;
+  m.backFaceCulling = false;
+  const p = CreatePlane("Immatriculation", { width: 1.04, height: 0.325 }, s);
+  p.parent = root;
+  p.material = m;
+  p.position.set(-3.54, 0.193, -2.84);
+  p.rotationQuaternion = Q.RotationAxis(V.Right(), Math.PI / 2 - 0.14).multiply(
+    Q.RotationAxis(V.Forward(), Math.PI),
+  );
 }

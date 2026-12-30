@@ -1,4 +1,4 @@
-# LancerASTRA · Défense de Khepri 0.2.0
+# LancerASTRA · Défense de Khepri 0.2.1
 
 Un jeu solo en 3D pour navigateur sur ordinateur. Pilotez le chasseur AX-01 Vanguard en orbite autour de Khepri, effectuez une sortie d'entraînement ou défendez le secteur contre les pirates.
 
@@ -59,7 +59,7 @@ npm run preview
 
 La commande `npm run portable` produit le fichier HTML autonome à la racine du projet. La compilation Web vérifie les types. Playwright démarre son serveur sur le port 4173. Pour un Chromium déjà installé, définissez la variable CHROMIUM_PATH avec le chemin de son exécutable. Le contenu de `dist` est autonome et utilisable sous un sous-chemin de site statique. Servir en HTTPS pour WebGPU ou sur localhost pendant le développement.
 
-La simulation utilise un pas fixe de 1/60 s. Babylon.js dessine le monde, React les menus et le HUD. Les rochers sont regroupés par niveau de détail. Activez le compteur dans Paramètres pour contrôler les performances.
+La simulation utilise un pas fixe de 1/60 s. Babylon.js dessine le monde, React les menus et le HUD. Les rochers sont regroupés par niveau de détail. Activez le compteur dans Paramètres pour contrôler les performances. Si le jeu manque de fluidité, choisissez le mode Éco pour désactiver les ombres portées sur le Vanguard.
 
 ## Suite du projet
 

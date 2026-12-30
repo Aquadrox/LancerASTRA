@@ -1,3 +1,7 @@
+import { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
+import "@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent";
+import { limb } from "./atmosphere";
+import { basalt, terrain } from "./surfaces";
 import { combatScene } from "./combat";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import type { AbstractEngine } from "@babylonjs/core/Engines/abstractEngine";
@@ -15,6 +19,7 @@ import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
 import { CreateIcoSphere } from "@babylonjs/core/Meshes/Builders/icoSphereBuilder";
+import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder";
 import "@babylonjs/core/Meshes/thinInstanceMesh";
 import { Texture } from "@babylonjs/core/Materials/Textures/texture";
@@ -73,7 +78,7 @@ async function engine(canvas: HTMLCanvasElement): Promise<AbstractEngine> {
   return gl;
 }
 
-function space(scene: Scene) {
+function space(scene: Scene, rock: Texture) {
   const sky = new TransformNode("Orbite", scene);
   const stars = CreateSphere(
     "Voie lactée",
@@ -95,11 +100,12 @@ function space(scene: Scene) {
       earth ? "./khepri.webp" : "./rock.webp",
       scene,
     );
+    if (!earth) m.bumpTexture = rock;
     if (earth) {
       m.emissiveFresnelParameters = new FresnelParameters({
-        leftColor: new C(0.45, 0.98, 1.35),
+        leftColor: new C(0.37, 0.88, 1.52),
         rightColor: C.Black(),
-        power: 0.23,
+        power: 0.19,
       });
       m.emissiveColor = C.White();
       m.useEmissiveAsIllumination = true;
@@ -107,8 +113,9 @@ function space(scene: Scene) {
     sphere.material = m;
     return sphere;
   }
-  const world = planet("Khepri", vec(5850, -11600, 13500), 11000, true);
-  world.rotation.x = 0.25;
+  const world = planet("Khepri", vec(6400, -14000, 13500), 12700, true);
+  world.rotation.x = 0.43;
+  limb(sky, world.position, 12700);
   const moon = planet("Ioé", vec(1500, 2550, 11800), 450);
   const star = vec(10200, 5250, 19800);
   const sun = CreateSphere("Soleil", { diameter: 540, segments: 16 }, scene);
@@ -125,9 +132,10 @@ function space(scene: Scene) {
   }
   return { sky, moon, world };
 }
-function belt(scene: Scene) {
+function belt(scene: Scene, rock: Texture) {
   const rand = random(678);
-  const stone = paint(scene, "#aa9c96", 0, 0.06);
+  const stone = paint(scene, "#b0a198", 0, 0.045);
+  stone.bumpTexture = rock;
   stone.diffuseTexture = new Texture("./rock.webp", scene);
   const field = new TransformNode("Ceinture", scene);
   const batches: Mesh[] = [];
@@ -143,24 +151,12 @@ function belt(scene: Scene) {
   for (let k = 0; k < 6; k++) {
     const mesh = CreateIcoSphere(
       "Astéroïde",
-      { subdivisions: k < 2 ? 2 : k < 4 ? 3 : 5, flat: true },
+      { subdivisions: k < 2 ? 2 : k < 4 ? 5 : 10, flat: false },
       scene,
     );
     mesh.material = stone;
     mesh.parent = field;
-    const p = mesh.getVerticesData("position")!;
-    for (let i = 0; i < p.length; i += 3) {
-      const f =
-        0.94 +
-        Math.sin(4 * p[i] + k) *
-          Math.cos(6 * p[i + 1] - k) *
-          Math.sin(5 * p[i + 2] + 2 * k) *
-          0.21;
-      p[i] *= f;
-      p[i + 1] *= f * 0.92;
-      p[i + 2] *= f * 1.04;
-    }
-    mesh.setVerticesData("position", p);
+    terrain(mesh, k % 2);
     batches.push(mesh);
   }
   let previous = vec(1e6),
@@ -246,23 +242,26 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   camera.maxZ = 50000;
   camera.rotationQuaternion = Q.Identity();
   s.activeCamera = camera;
-  const key = new DirectionalLight("Étoile", vec(-0.55, -0.8, -0.4), s);
-  key.diffuse = new C(1, 0.9, 0.77);
-  key.intensity = 1.15;
+  const key = new DirectionalLight("Étoile", vec(-0.62, -0.54, -0.58), s);
+  key.diffuse = new C(1, 0.82, 0.6);
+  key.intensity = 1.53;
   const fill = new HemisphericLight("Atmosphère", vec(-0.4, 0.7, -0.6), s);
-  fill.intensity = 0.6;
+  fill.intensity = 0.47;
   fill.diffuse = new C(0.7, 0.82, 1);
   fill.groundColor = new C(0.15, 0.24, 0.42);
   const edge = new DirectionalLight("Reflet", vec(0.8, 0.3, 0.3), s);
   edge.diffuse = new C(0.45, 0.7, 1);
-  edge.intensity = 0.32;
-  const { sky, moon, world } = space(s),
+  edge.intensity = 0.26;
+  const rock = basalt(s);
+  const { sky, moon, world } = space(s, rock),
     fighter = vanguard(s);
   const combat = combatScene(s);
   const active = new TransformNode("Mission", s);
-  const { field, update } = belt(s),
+  const { field, update } = belt(s, rock),
     stationMesh = base(s);
   field.parent = stationMesh.parent = active;
+  const gateSteel = paint(s, "#536479", 0, 0.42),
+    gateLight = paint(s, "#ff9944", 1.8);
   const gates = route.slice(0, -1).map(({ pos, radius }, i) => {
     const mesh = CreateTorus(
       "Balise",
@@ -276,6 +275,40 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       V.Up(),
     ).multiply(Q.RotationAxis(V.Right(), Math.PI / 2));
     mesh.material = paint(s, "#ff731a", 1);
+    // Eight docking lights and a segmented outer rim track the live gate.
+    const supports: Mesh[] = [],
+      lights: Mesh[] = [];
+    for (let n = 0; n < 32; n++) {
+      const a = (n * Math.PI) / 16;
+      const isBeacon = n % 4 === 0;
+      const outer = CreateBox(
+        "Arceau",
+        {
+          width: isBeacon ? 10 : 4,
+          height: isBeacon ? 9 : 4,
+          depth: isBeacon ? 9 : radius * 0.175,
+        },
+        s,
+      );
+      outer.position.set(
+        Math.cos(a) * (radius + 4),
+        0,
+        Math.sin(a) * (radius + 4),
+      );
+      outer.rotation.y = -a;
+      supports.push(outer);
+      if (isBeacon) {
+        const lamp = CreateBox("Feu", { width: 6, height: 10, depth: 3 }, s);
+        lamp.position.copyFrom(outer.position);
+        lamp.rotation.y = -a;
+        lights.push(lamp);
+      }
+    }
+    const rim = Mesh.MergeMeshes(supports, true)!,
+      beacons = Mesh.MergeMeshes(lights, true)!;
+    rim.material = gateSteel;
+    beacons.material = gateLight;
+    rim.parent = beacons.parent = mesh;
     return mesh;
   });
   let quality = "",
@@ -292,6 +325,24 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   }
   window.addEventListener("resize", resize);
   const craft = fighter.root;
+  key.shadowFrustumSize = 14;
+  key.shadowMinZ = 2;
+  key.shadowMaxZ = 32;
+  const shadow = new ShadowGenerator(1024, key);
+  shadow.usePercentageCloserFiltering = true;
+  shadow.filteringQuality = ShadowGenerator.QUALITY_LOW;
+  shadow.bias = 0.00045;
+  shadow.normalBias = 0.018;
+  for (const piece of craft.getChildMeshes()) {
+    if (
+      piece.billboardMode ||
+      piece.material?.alphaMode === 1 ||
+      piece.name === "Immatriculation"
+    )
+      continue;
+    piece.receiveShadows = true;
+    shadow.addShadowCaster(piece);
+  }
   function render(
     ship: ShipState,
     menu: boolean,
@@ -302,6 +353,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   ) {
     if (quality !== settings.quality) {
       quality = settings.quality;
+      s.shadowsEnabled = quality !== "Éco";
       resize();
     }
     timer += dt;
@@ -344,11 +396,15 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         pos.add(ship.chase.applyRotationQuaternion(view)),
       );
     }
+    fighter.jets.scaling.z =
+      (menu ? 5.7 : ship.boosting ? 10 : 1.15 + ship.speed * 0.038) *
+      (1 + 0.045 * Math.sin(timer * 26));
     for (const p of fighter.plumes)
       p.scaling.setAll(
         (menu ? 1 : ship.boosting ? 2 : 1.04 + ship.speed * 0.005) *
           (1 + 0.03 * Math.sin(timer * 42)),
       );
+    key.position.copyFrom(craft.position.subtract(key.direction.scale(16)));
     sky.position.copyFrom(camera.position);
     s.render();
   }
