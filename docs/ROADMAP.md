@@ -13,6 +13,15 @@ Les cases cochées correspondent aux jalons réalisés. Chaque version doit rest
 - [ ] **0.9 — Bêta** · Équilibrage, accessibilité et optimisation.
 - [ ] **1.0 — Livraison** · Campagne complète, finition sonore, français et anglais.
 
+## 0.4 en cours · Progression RPG
+
+- [x] **0.4.0-alpha.1 · Talents du pilote** — Répartir les trois améliorations existantes dans cinq arbres permanents. Conserver les anciens rangs et proposer deux spécialisations par arbre.
+- [x] **Compétences actives** — Débloquer une compétence par spécialité, en équiper une au hangar et l’utiliser une fois par secteur.
+- [x] **Découverte en expédition** — Repérer une archive sur la carte, la rejoindre en vol ou l’ignorer. Extraire pour conserver la compétence. Éviter les doublons en soute et à quai.
+- [ ] **Équilibrage** — Comparer la progression par les crédits à celle par les archives. Mesurer le nombre de sorties pour obtenir les cinq compétences et l’intérêt des spécialisations après une découverte.
+- [ ] **Prochaine étape · Hangar et coques** — Prototyper le choix entre le Vanguard et une seconde coque aux caractéristiques de vol distinctes. Comparer les réserves, le délai de refroidissement et la maniabilité avant d’étendre le choix aux six familles.
+- [ ] **Équipage et économie** — Relier les rôles d’équipage, les contrats et le commerce à la réputation auprès des factions.
+
 ## Validation de la 0.3
 
 - [x] Reproduire les routes, les formations et les trois propositions de modules pour une même graine et les mêmes choix.
@@ -36,7 +45,18 @@ La compilation représente environ 5,8 Mio sur disque. Le compteur a affiché de
 
 ## Backlog
 
-Ces pistes restent à étudier, sans version cible. Le prochain jalon reste la 0.4 consacrée au RPG.
+La 0.4 reste centrée sur la progression RPG. Les pistes suivantes gardent une date ouverte.
+
+### Talents et exploration
+
+- [ ] **Approfondir les arbres** — Tester des embranchements qui modifient une compétence déjà maîtrisée. Présenter les effets avant achat et permettre de redistribuer les points pour essayer une autre spécialité.
+- [ ] **Compétences à découvrir dans les mondes** — Étendre les archives actuelles à des épaves, sanctuaires et anomalies propres à chaque système. Prévoir des indices à scanner, des détours facultatifs et une récompense de remplacement quand le pilote connaît déjà la compétence.
+
+### Apparitions d’élites et de boss
+
+- [ ] **Élites** — Faire varier les chances de rencontre selon la profondeur et le danger de la route. Utiliser la graine pour fixer l’apparition et le comportement spécial. Signaler le contact sur le radar et différencier sa silhouette.
+- [ ] **Boss de secteur** — Prévoir des déclencheurs liés aux objectifs, des renforts annoncés et des phases lisibles. Conserver les rencontres actuelles avec le Briseur, le Ravageur et le Gardien pendant les essais.
+- [ ] **Équité et sauvegarde** — Réserver une distance de sécurité autour du pilote, éviter les obstacles et laisser le temps d’esquiver avant le premier tir. Sauvegarder la vague, les ennemis vaincus et le butin attribué. Tester la reprise avant et après l’arrivée des renforts pour éviter tout doublon.
 
 ### Échelle et combats
 

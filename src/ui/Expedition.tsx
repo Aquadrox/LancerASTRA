@@ -1,4 +1,6 @@
-import { useState, type CSSProperties } from "react";
+import { TalentStrip, Talents } from "./Talents";
+import { skills, insurance } from "../flight/talents";
+import { useState, useEffect, type CSSProperties } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -6,11 +8,9 @@ import {
   Shuffle,
   Orbit,
   Shield,
-  Flame,
   Snowflake,
   BatteryCharging,
   Rocket,
-  Crosshair,
   Shell,
   HeartPulse,
   Zap,
@@ -22,7 +22,6 @@ import {
 } from "lucide-react";
 import {
   anomalies,
-  buy,
   choose,
   createRun,
   depart,
@@ -30,11 +29,9 @@ import {
   effects,
   modules,
   offers,
-  price,
   relic,
   strength,
   tiers,
-  upgrades,
   zones,
   type Card,
   type Run,
@@ -61,10 +58,10 @@ const glyphs = [
   Rocket,
   Shell,
 ];
-const tech = [Crosshair, Shield, Flame];
 const tint = (color: string) => ({ "--tone": color }) as CSSProperties;
 const roll = () => String(100000 + Math.floor(Math.random() * 900000));
 type Props = {
+  abilityKey: string;
   assist: string;
   bank: Legacy;
   run?: Run;
@@ -117,8 +114,16 @@ function Module({
     </button>
   );
 }
-function Chart({ run, store }: { run: Run; store: Props["store"] }) {
-  const routes = destinations(run);
+function Chart({
+  run,
+  store,
+  bank,
+}: {
+  run: Run;
+  bank: Legacy;
+  store: Props["store"];
+}) {
+  const routes = destinations(run, bank);
   return (
     <>
       <div className="starmap" aria-label="Progression dans la Fracture">
@@ -139,12 +144,15 @@ function Chart({ run, store }: { run: Run; store: Props["store"] }) {
       </div>
       <div className="routegrid">
         {routes.map(
-          ({ name, danger, credits, anomaly, boss, count, angle }, index) => (
+          (
+            { name, danger, credits, anomaly, boss, count, angle, archive },
+            index,
+          ) => (
             <button
               key={name}
               className="routecard"
               style={tint(danger ? "#ff9861" : "#7ae4ff")}
-              onClick={() => store(depart(run, index))}
+              onClick={() => store(depart(run, index, bank))}
             >
               <div
                 className="planet"
@@ -163,6 +171,11 @@ function Chart({ run, store }: { run: Run; store: Props["store"] }) {
                       : " + Ravageur"
                     : ""}
                 </div>
+                {archive && (
+                  <div className="found">
+                    ⬡ Archive · {skills[archive].name}
+                  </div>
+                )}
                 {danger && routes.length > 1 && (
                   <div className="unique">
                     Meilleures chances de module rare
@@ -184,14 +197,17 @@ function Chart({ run, store }: { run: Run; store: Props["store"] }) {
 }
 function Hangar({
   bank,
-  invest,
+  open,
+  seed,
+  setSeed,
   store,
 }: {
   bank: Legacy;
-  invest: Props["invest"];
+  open: (id: number) => void;
+  seed: string;
+  setSeed: (v: string) => void;
   store: Props["store"];
 }) {
-  const [seed, setSeed] = useState(roll);
   return (
     <>
       <div className="brief">
@@ -200,7 +216,7 @@ function Hangar({
         <p>
           Choisis ta route, élimine les pirates et récupère leur noyau. Après
           chaque saut, rentre avec le butin ou pousse jusqu’au Gardien. En cas
-          de destruction, tu gardes 20 % des crédits en soute.
+          de destruction, tu gardes {insurance(bank)} % des crédits en soute.
         </p>
         <div className="seedline">
           <label>
@@ -228,42 +244,19 @@ function Hangar({
       </div>
       <div className="legacy">
         <small>
-          <Warehouse size={18} /> Héritage permanent
+          <Warehouse size={18} /> Talents du pilote　/　Héritage
         </small>
         <span>
           {bank.extracts} extraction{bank.extracts === 1 ? "" : "s"}　·　
           {bank.wins} victoire{bank.wins === 1 ? "" : "s"}
         </span>
       </div>
-      <div className="trio">
-        {upgrades.map(({ name, effect }, i) => {
-          const Icon = tech[i],
-            rank = bank.ranks[i],
-            cost = price(rank);
-          return (
-            <button
-              key={name}
-              className="upgrade"
-              disabled={rank === 4 || bank.credits < cost}
-              onClick={() => invest(buy(bank, i))}
-            >
-              <small>
-                <Icon size={20} />
-                {name}
-                <span>{rank} / 4</span>
-              </small>
-              <div>{effect}</div>
-              <b>
-                {rank === 4 ? "Rang maximal" : "Améliorer · " + cost + " CR"}
-              </b>
-            </button>
-          );
-        })}
-      </div>
+      <TalentStrip bank={bank} open={open} />
     </>
   );
 }
 export function Expedition({
+  abilityKey,
   assist,
   run,
   bank,
@@ -275,6 +268,28 @@ export function Expedition({
   again,
 }: Props) {
   const [confirm, setConfirm] = useState(false);
+  const [seed, setSeed] = useState(roll);
+  const [school, open] = useState<number | null>(null);
+  useEffect(() => {
+    if (school === null) return;
+    const back = (event: KeyboardEvent) => {
+      if (event.code !== "Escape") return;
+      event.stopPropagation();
+      open(null);
+    };
+    document.addEventListener("keydown", back);
+    return () => document.removeEventListener("keydown", back);
+  }, [school]);
+  if (school !== null)
+    return (
+      <Talents
+        abilityKey={abilityKey}
+        bank={bank}
+        invest={invest}
+        initial={school}
+        back={() => open(null)}
+      />
+    );
   const level = run?.path.length ?? 0;
   const chooseCard = run?.phase === "choice";
   return (
@@ -310,10 +325,23 @@ export function Expedition({
               {Math.floor(report.run.time / 60)} min{" "}
               {Math.floor(report.run.time % 60)} s de vol
             </p>
+            {!!report.run.recoveredSkills?.length && (
+              <p className="found">
+                {report.outcome === "lost"
+                  ? "Archives perdues"
+                  : "Compétences débloquées"}{" "}
+                ·{" "}
+                {report.run.recoveredSkills
+                  .map((id) => skills[id].name)
+                  .join(" · ")}
+              </p>
+            )}
             <strong>+{report.income} CR à quai</strong>
             <p>
               {report.outcome === "lost"
-                ? "L’assurance couvre 20 % de ta cargaison. Perte de " +
+                ? "L’assurance couvre " +
+                  insurance(bank) +
+                  " % de ta cargaison. Perte de " +
                   (report.run.cargo - report.income) +
                   " CR."
                 : "Toute ta cargaison a été mise à l’abri."}{" "}
@@ -343,6 +371,12 @@ export function Expedition({
                 </span>
               </div>
             </div>
+            {!!run.recoveredSkills?.length && (
+              <div className="found">
+                ⬡ À extraire ·{" "}
+                {run.recoveredSkills.map((id) => skills[id].name).join(" · ")}
+              </div>
+            )}
             {chooseCard ? (
               <div className="trio">
                 {offers(run).map((card, i) => (
@@ -355,7 +389,7 @@ export function Expedition({
                 ))}
               </div>
             ) : (
-              <Chart run={run} store={store} />
+              <Chart run={run} store={store} bank={bank} />
             )}
             <div className="expfoot">
               <div>
@@ -395,7 +429,10 @@ export function Expedition({
             <div className="abort">
               {confirm ? (
                 <>
-                  <span>Abandonner ce vol et perdre 80 % du butin ?</span>
+                  <span>
+                    Abandonner ce vol et perdre {100 - insurance(bank)} % du
+                    butin et les archives ?
+                  </span>
                   <button onClick={() => setConfirm(false)}>Annuler</button>
                   <button onClick={() => settle(true)}>Confirmer</button>
                 </>
@@ -407,7 +444,13 @@ export function Expedition({
             </div>
           </>
         ) : (
-          <Hangar bank={bank} store={store} invest={invest} />
+          <Hangar
+            bank={bank}
+            store={store}
+            open={open}
+            seed={seed}
+            setSeed={setSeed}
+          />
         )}
       </div>
     </div>

@@ -1,3 +1,14 @@
+import {
+  trees,
+  has,
+  learned,
+  insurance,
+  rankOf,
+  bounty,
+  type Skill,
+  type Path,
+} from "./talents";
+export { buy } from "./talents";
 import { vanguardDrive } from "./thruster";
 import { random } from "./random";
 
@@ -48,6 +59,7 @@ export type Sector = {
   boss: boolean;
   formation: number;
   angle: number;
+  archive?: Skill;
 };
 export const tiers = [
   "Commun",
@@ -114,36 +126,24 @@ export const relic = (tier: number) =>
     : tier === 5
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
-export const upgrades = [
-  { name: "Optique", effect: "+5 % de dégâts par rang" },
-  { name: "Plaques", effect: "−4 % de dégâts subis par rang" },
-  { name: "Radiateur", effect: "−0,4 s de refroidissement par rang" },
-];
 export type Legacy = {
   credits: number;
   ranks: number[];
+  paths?: Path[];
+  archives?: Skill[];
+  equipped?: Skill;
   extracts: number;
   wins: number;
 };
 export const freshLegacy = (): Legacy => ({
   credits: 0,
-  ranks: [0, 0, 0],
+  ranks: trees.map(() => 0),
   extracts: 0,
   wins: 0,
 });
-export const price = (rank: number) => 100 * (rank + 1);
-export function buy(bank: Legacy, id: number): Legacy {
-  const rank = bank.ranks[id];
-  if (rank === undefined || rank >= 4 || bank.credits < price(rank))
-    return bank;
-  return {
-    ...bank,
-    credits: bank.credits - price(rank),
-    ranks: bank.ranks.map((v, i) => v + Number(i === id)),
-  };
-}
 export type Run = {
   seed: number;
+  recoveredSkills?: Skill[];
   path: Sector[];
   phase: "choice" | "map" | "combat";
   cards: Card[];
@@ -172,11 +172,20 @@ function stream(seed: number, index: number) {
   n = Math.imul(n ^ (n >>> 16), 0x7feb352d);
   return random(n ^ (n >>> 15));
 }
-export function destinations(run: Run): Sector[] {
+export function destinations(run: Run, bank: Legacy = freshLegacy()): Sector[] {
   const level = run.path.length;
   if (level >= zones.length) return [];
   const final = level === zones.length - 1;
   const rng = stream(run.seed, level);
+  // Stable separate stream so adding wrecks never rerolls the original routes.
+  const scan = stream(run.seed, 40 + level);
+  const available = trees
+    .map((t) => t.skill)
+    .filter(
+      (skill) => !learned(bank, skill) && !run.recoveredSkills?.includes(skill),
+    );
+  const wreck = level === 0 ? 0 : Math.floor(scan() * 2);
+  const archive = available[Math.floor(scan() * available.length)];
   const start = Math.floor(rng() * systems.length);
   const anomaly = Math.floor(rng() * anomalies.length);
   return (final ? [true] : [false, true]).map((danger, i) => ({
@@ -187,9 +196,13 @@ export function destinations(run: Run): Sector[] {
         (10 + Math.floor(rng() * 90)),
     level,
     danger,
+    archive: !final && i === wreck ? archive : undefined,
     anomaly: (anomaly + i * (1 + Math.floor(rng() * 3))) % anomalies.length,
-    credits: Math.round(
-      [100, 150, 200, 300, 500][level] * (danger && !final ? 1.65 : 1),
+    credits: bounty(
+      Math.round(
+        [100, 150, 200, 300, 500][level] * (danger && !final ? 1.65 : 1),
+      ),
+      bank,
     ),
     count: Math.min(3, 2 + i + Math.floor(level / 2)),
     boss: final || danger || level === 3,
@@ -221,20 +234,29 @@ export function build(cards: Card[], bank: Legacy) {
   const pair = (a: number) => !!val(a) && !!val(a + 1);
   const ancient = cards.filter((c) => c.tier === 5).length;
   return {
+    ability:
+      bank.equipped && learned(bank, bank.equipped) ? bank.equipped : undefined,
+    lockSpeed: 1 + 0.1 * rankOf(bank, 3),
+
+    lure: has(bank, "magnet") ? 255 : 155,
+    delay: has(bank, "screen") ? 1.5 : 0,
+    strafe: has(bank, "strafe") ? 1.25 : 1,
     damage: 1 + val(0) / 100 + bank.ranks[0] * 0.05 + ancient * 0.3,
-    rate: 1 + val(1) / 100,
-    repair: val(2),
-    regen: 1 + val(3) / 100,
+    rate: 1 + val(1) / 100 + (has(bank, "breech") ? 0.1 : 0),
+    repair: val(2) + (has(bank, "weld") ? 8 : 0),
+    regen: 1 + val(3) / 100 + (has(bank, "flux") ? 0.25 : 0),
     cooling: 1 + val(4) / 100,
-    missile: 1 + val(6) / 100,
+    missile: 1 + val(6) / 100 + (has(bank, "payload") ? 0.2 : 0),
     heat: 1 + ancient * 0.4,
     resistance: 1 - val(7) / 100 - bank.ranks[1] * 0.04,
     chain: pair(0),
     leech: (pair(2) ? 6 : 0) + 4 * cards.filter((c) => c.tier === 4).length,
-    extra: pair(6) ? 2 : 0,
+    extra: (pair(6) ? 2 : 0) + (has(bank, "salvo") ? 1 : 0),
     drive: {
       ...vanguardDrive,
-      capacity: vanguardDrive.capacity * (1 + val(5) / 100),
+      capacity:
+        vanguardDrive.capacity *
+        (1 + val(5) / 100 + (has(bank, "tank") ? 0.2 : 0)),
       cooldownSeconds: (3 - bank.ranks[2] * 0.4) * (pair(4) ? 0.5 : 1),
     },
   };
@@ -245,8 +267,12 @@ export function choose(run: Run, index: number): Run {
   const card = offers(run)[index];
   return card ? { ...run, phase: "map", cards: [...run.cards, card] } : run;
 }
-export function depart(run: Run, index: number): Run {
-  const sector = destinations(run)[index];
+export function depart(
+  run: Run,
+  index: number,
+  bank: Legacy = freshLegacy(),
+): Run {
+  const sector = destinations(run, bank)[index];
   return run.phase === "map" && sector
     ? { ...run, phase: "combat", path: [...run.path, sector] }
     : run;
@@ -258,7 +284,9 @@ export type Report = {
 };
 export function settle(run: Run, bank: Legacy, lost: boolean) {
   const win = !lost && run.path.length === zones.length;
-  const income = lost ? Math.floor(run.cargo * 0.2) : run.cargo;
+  const income = lost
+    ? Math.floor((run.cargo * insurance(bank)) / 100)
+    : run.cargo;
   const report: Report = {
     outcome: lost ? "lost" : win ? "win" : "extract",
     run,
@@ -268,6 +296,13 @@ export function settle(run: Run, bank: Legacy, lost: boolean) {
     report,
     bank: {
       ...bank,
+      ...(!lost && run.recoveredSkills?.length
+        ? {
+            archives: [
+              ...new Set([...(bank.archives ?? []), ...run.recoveredSkills]),
+            ],
+          }
+        : {}),
       credits: bank.credits + income,
       extracts: bank.extracts + Number(!lost),
       wins: bank.wins + Number(win),

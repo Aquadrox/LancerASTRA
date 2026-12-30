@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.3.1
+# LancerASTRA · La Fracture 0.4.0-alpha.1
 
 Un jeu solo en 3D pour navigateur sur ordinateur. Pilotez le chasseur AX-01 Vanguard en expédition dans la Fracture, effectuez une sortie d'entraînement ou défendez Khepri contre les pirates.
 
@@ -6,19 +6,29 @@ Un jeu solo en 3D pour navigateur sur ordinateur. Pilotez le chasseur AX-01 Vang
 
 ## Jouer hors connexion
 
-Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la v0.3 et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
 
 ## Expédition · La Fracture
 
 1. Au hangar, garde la graine proposée ou saisis `36721` pour essayer un itinéraire connu. Clique sur **Préparer le vol**.
 2. Choisis l'un des trois modules temporaires. Sur cette graine, **Arc électrique** augmente de 26 % les dégâts des armes principales. S'il se présente plus tard, **Surcharge** permet aux tirs de toucher une seconde cible.
-3. Choisis **Calypso 81** pour une première patrouille. Maintiens **Espace** pour poursuivre ta cible et le **clic gauche** pour tirer. Le clic droit lance un missile après verrouillage. Une fois les ennemis détruits, approche le noyau à moins de 55 m.
+3. Choisis **Calypso 81** pour une première patrouille. Maintiens **Espace** pour poursuivre ta cible et le **clic gauche** pour tirer. Le clic droit lance un missile après verrouillage. Après le dernier ennemi, garde **Espace** enfoncée pour récupérer l’archive violette puis le noyau. **Tab** bascule entre les deux si tu préfères rentrer directement.
 4. Clique sur **Extraire 100 CR** pour rentrer et acheter un premier rang au hangar, ou choisis un nouveau module pour continuer. Les routes dangereuses rapportent plus et favorisent les raretés élevées. La coque et les missiles restants passent au secteur suivant, le bouclier et le propulseur se rechargent.
 5. Le cinquième secteur abrite le Gardien. Sa salve forme une croix à partir de la moitié de sa coque. Récupère son noyau pour extraire automatiquement tous tes crédits.
 
-La destruction ou l'abandon clôt l'expédition. Tu gardes 20 % des crédits en soute, arrondis à l'entier inférieur. Les modules temporaires disparaissent à la fin de chaque expédition. Les crédits à quai et les rangs achetés restent disponibles pour les prochaines expéditions.
+La destruction ou l'abandon clôt l'expédition. Tu gardes 20 % des crédits en soute (35 % avec Assurance), arrondis à l'entier inférieur. Les modules temporaires disparaissent à la fin de chaque expédition. Les crédits à quai et les rangs achetés restent disponibles pour les prochaines expéditions.
 
 **Reprise** — Appuie sur Échap puis choisis **Suspendre le vol** en combat ou **Suspendre** entre deux secteurs. Sélectionne **Reprendre l’expédition** au menu. Le navigateur conserve un seul vol en cours par profil et origine, avec une sauvegarde à chaque choix, en pause et toutes les cinq secondes de simulation. Utilise le même navigateur et le même emplacement. Si le jeu signale que le stockage est indisponible, la progression est limitée à la session.
+
+## Talents du pilote · 0.4.0-alpha.1
+
+Dans **Expédition**, ouvre une des cinq spécialités du hangar. Le premier rang coûte 100 CR et donne accès à deux spécialisations à 150 CR chacune. Pour débloquer la compétence active, atteins le rang 2 et achète au moins une des deux spécialisations. Les anciens rangs d’Optique, de Plaques et de Radiateur gardent leurs effets.
+
+Tu peux aussi rapporter une archive. Avec un nouveau pilote et la graine `36721`, l’archive de **Calypso 81** contient **Siphon**. Extrais-la, puis ouvre **Explorateur** et clique sur **Équiper**. Au combat suivant, appuie sur **C** pour restaurer jusqu’à 45 points de bouclier et deux missiles. La touche est modifiable dans les paramètres.
+
+Une seule compétence peut être équipée à la fois. Elle se recharge au changement de secteur. Les archives en soute sont perdues en cas de destruction ou d’abandon. Les [talents et compétences](docs/GAME_DESIGN.md#talents-du-pilote--v040-alpha1) déjà acquis restent disponibles.
+
+![Arbre Artilleur sur un profil de test, avec Rupture disponible](docs/talents.jpg)
 
 ## Viseur et sons · 0.3.1
 
@@ -49,6 +59,9 @@ Pour une première visite guidée, maintenez **Espace** dès le départ jusqu'à
 | Roulis | A / E | Q / E |
 | Postcombustion / dérive | Maj / Ctrl | Maj / Ctrl |
 | Guidage / amarrage | Espace / F | Espace / F |
+| Changer de cible ou viser le noyau | Tab | Tab |
+| Changer d’arme | R | R |
+| Compétence en expédition | C | C |
 | Pause | Échap | Échap |
 
 **Postcombustion** — Le Vanguard atteint 205 m/s pendant environ 3,2 secondes à pleine charge. À 0 %, la poussée se coupe. Attendez 3 secondes de refroidissement puis une recharge d'au moins 25 %. Relâchez Maj et appuyez de nouveau lorsque le HUD affiche « Relancer ». Relâcher avant épuisement évite le verrouillage. Le guidage automatique et la dérive désactivent la poussée.
@@ -83,7 +96,7 @@ La simulation utilise un pas fixe de 1/60 s. Babylon.js dessine le monde, React 
 
 ## Suite du projet
 
-La v0.3 propose une première boucle courte en cinq combats. La durée cible de 30 à 60 minutes reste à travailler. La v0.4 portera sur les systèmes RPG, les familles de vaisseaux et l’équipage.
+L’expédition propose une première boucle courte en cinq combats. La durée cible de 30 à 60 minutes reste à travailler. La v0.4 commence par les talents. Les familles de vaisseaux et l’équipage restent à développer.
 
 - [Conception du jeu](docs/GAME_DESIGN.md)
 - [Feuille de route et critères de validation](docs/ROADMAP.md)

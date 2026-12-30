@@ -39,7 +39,23 @@ L'expédition actuelle enchaîne cinq secteurs de combat dans une zone dégagée
 | Cryocircuit et Accumulateur | Le refroidissement de la postcombustion dure deux fois moins longtemps |
 | Ogives et Blindage | Deux missiles supplémentaires par saut, capacité portée à huit |
 
-Les six raretés modulent la puissance. Un module légendaire restaure en plus 4 points de coque par destruction. Un module ancestral ajoute 30 % de dégâts aux armes principales et 40 % de chaleur. Le butin sécurisé finance quatre rangs par amélioration permanente, pour 100, 200, 300 puis 400 crédits. Chaque rang apporte 5 % de dégâts supplémentaires, 4 % de résistance ou une réduction de 0,4 s du refroidissement. Les améliorations ne modifient pas les records des missions indépendantes.
+Les six raretés modulent la puissance. Un module légendaire restaure en plus 4 points de coque par destruction. Un module ancestral ajoute 30 % de dégâts aux armes principales et 40 % de chaleur.
+
+## Talents du pilote · v0.4.0-alpha.1
+
+Chaque arbre a un talent de base à quatre rangs, deux spécialisations cumulables et une compétence active. Les rangs coûtent 100, 200, 300 puis 400 CR. Chaque spécialisation coûte 150 CR dès le rang 1. Le rang 2 et l’une des spécialisations débloquent la compétence, soit 450 CR en partant de zéro. Les trois premiers arbres reprennent les rangs déjà achetés. Les talents s’appliquent aux expéditions uniquement.
+
+| Arbre | Effet par rang | Spécialisations | Compétence active |
+| --- | --- | --- | --- |
+| Artilleur | Optique · +5 % aux dégâts des armes principales | Culasse, Charges | Rupture · +60 % aux dégâts des armes principales pendant 4 s |
+| Ingénieur | Plaques · −4 % de dégâts subis | Flux, Soudure | Nanoréparation · +30 de coque et +25 de bouclier |
+| As du pilotage | Radiateur · −0,4 s de refroidissement | Réservoir, Esquive | Déphasage · immunité aux tirs pendant 3 s, collisions toujours dangereuses |
+| Stratège | Ciblage · +10 % de vitesse de verrouillage | Arsenal, Diversion | Brouillage · dissipe les projectiles hostiles et retarde le prochain tir des ennemis présents de 4 s |
+| Explorateur | Prospection · +5 % de crédits par secteur | Aimant, Assurance | Siphon · +45 de bouclier et deux missiles |
+
+Tant qu’il reste des compétences inconnues, la première patrouille puis une route par étape jusqu’au quatrième secteur proposent une archive. Un tirage séparé dépend de la graine, écarte les compétences maîtrisées ou déjà en soute et préserve les formations et les modules. Le signal violet apparaît après le combat. Le guidage mène à l’archive puis au noyau. La commande de changement de cible permet de sauter le détour.
+
+L’extraction ou la victoire débloque définitivement les compétences rapportées, même sans les prérequis de l’arbre. Une défaite ou un abandon fait perdre les archives en soute et laisse 20 % des crédits, ou 35 % avec Assurance. Le pilote choisit à quai une compétence utilisable une fois par secteur en combat. La sauvegarde conserve la charge dépensée et la durée restante des effets.
 
 La suite décrit la vision à terme, notamment l'allongement des expéditions, les équipements et la progression RPG.
 

@@ -1,3 +1,4 @@
+import { skills } from "../flight/talents";
 import { Navigation } from "lucide-react";
 import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { ShipState, FlightInput } from "../flight/model";
@@ -65,6 +66,7 @@ export function Battle({
   ship: s,
   input,
   cycle,
+  ability,
   weapon,
   assist,
 }: {
@@ -72,11 +74,13 @@ export function Battle({
   input: FlightInput;
   pose: Pose;
   cycle: string;
+  ability: string;
   weapon: string;
   assist: string;
 }) {
   const f = s.fight!,
     target = f.focus;
+  const active = f.mods?.ability;
   const tracking = input.keys.has("assist");
   const scale = Math.tan(s.fov / 2);
 
@@ -91,13 +95,21 @@ export function Battle({
         </small>
         <strong>
           {!target
-            ? "Récupère le noyau"
+            ? f.searching
+              ? "Rejoins l’archive"
+              : "Récupère le noyau"
             : target.boss
               ? "Détruis " + f.bossName.replace(/^Le /, "le ")
               : "Intercepte les pirates"}
         </strong>
         <span>
           {tracking ? "Poursuite active" : assist + " · Maintenir pour suivre"}
+          {f.archive && (
+            <>
+              <br />
+              {cycle} · {f.searching ? "Passer au noyau" : "Viser l’archive"}
+            </>
+          )}
           {f.sector && (
             <>
               <br />
@@ -137,6 +149,23 @@ export function Battle({
           <div>
             Cible suivante <kbd>{cycle}</kbd>
           </div>
+          {active && (
+            <div
+              className={
+                "ability " +
+                (f.skillTime > 0 ? "active" : f.skillUsed ? "used" : "")
+              }
+            >
+              <b>{skills[active].name}</b>
+              {f.skillTime > 0 ? (
+                <span>{f.skillTime.toFixed(1)} s</span>
+              ) : f.skillUsed ? (
+                <span>Utilisée</span>
+              ) : (
+                <kbd>{ability}</kbd>
+              )}
+            </div>
+          )}
         </div>
       )}
       {f.enemies.map((e) => {
@@ -198,17 +227,28 @@ export function Battle({
       })}
       {f.pickups.map((p, id) => {
         const { style, off, angle } = project(s, p.pos, pose);
-        if (off && !p.core) return null;
+        const selected = p === f.goal;
+        if (off && !selected) return null;
         return (
-          <div key={id} className="drop" style={style}>
+          <div
+            key={id}
+            className={"drop " + (p.archive ? "archive-drop" : "")}
+            style={style}
+          >
             {off ? (
               <Navigation style={{ transform: "rotate(" + angle + "rad)" }} />
+            ) : p.archive ? (
+              "⬡"
             ) : p.core ? (
               "◇"
             ) : (
               "✚"
             )}
-            {p.core && <span>Noyau · {Math.round(s.distance)} m</span>}
+            {selected && (
+              <span>
+                {p.archive ? p.name : "Noyau"} · {Math.round(s.distance)} m
+              </span>
+            )}
           </div>
         );
       })}

@@ -78,6 +78,7 @@ export function combatScene(s: Scene) {
     hostile: "#ff3423",
     plasma: "#ff3e86",
     repair: "#42ffba",
+    archive: "#ca86ff",
     blast: "#ff7738",
     hit: "#ffde83",
   };
@@ -118,7 +119,14 @@ export function combatScene(s: Scene) {
   function cell() {
     const base = CreateBox("Récupération", { size: 4 }, s);
     const halo = flare(s, "#53ffcd", 26, base);
-    return { base, halo };
+    const ring = CreateTorus(
+      "Archive",
+      { diameter: 9, thickness: 0.35, tessellation: 30 },
+      s,
+    );
+    ring.material = mats.archive;
+    ring.parent = base;
+    return { base, halo, ring };
   }
   const shots: ReturnType<typeof projectile>[] = [];
   const bursts: ReturnType<typeof burst>[] = [];
@@ -181,12 +189,18 @@ export function combatScene(s: Scene) {
     });
     cells.forEach((c) => c.base.setEnabled(false));
     f?.pickups.forEach((v, i) => {
-      const { base } = (cells[i] ??= cell());
+      const { base, ring, halo } = (cells[i] ??= cell());
       base.setEnabled(true);
       base.position.copyFrom(v.pos);
-      base.scaling.setAll(v.core ? 2.3 : 1);
+      ring.setEnabled(!!v.archive);
+      halo.setEnabled(!v.archive);
+      base.scaling.setAll(v.archive ? 2 : v.core ? 2.3 : 1);
       base.rotation.set(f.time, 2 * f.time, 0.6);
-      base.material = v.core ? mats.shell : mats.repair;
+      base.material = v.archive
+        ? mats.archive
+        : v.core
+          ? mats.shell
+          : mats.repair;
     });
   };
 }

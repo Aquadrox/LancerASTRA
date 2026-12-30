@@ -182,7 +182,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(10px, 1.35vw, 25px);
 }
-.upgrade,
 .gear,
 .routecard {
   border: var(--line);
@@ -196,37 +195,23 @@
   position: relative;
   overflow: hidden;
 }
-.expedition button:is(.upgrade, .gear, .routecard):enabled:hover {
+.expedition button:is(.gear, .routecard):enabled:hover {
   border-color: var(--tone);
   background: linear-gradient(125deg, #203954, #0a1a30);
   color: white;
   transform: translateY(-3px);
 }
-.upgrade small,
 .gear small,
 .gear b {
   width: 100%;
   justify-content: space-between;
 }
-.upgrade small,
 .gear small,
 .routecard small,
 .expedition b,
 .unique,
 .rack span {
   color: var(--tone);
-}
-.upgrade small span {
-  margin-left: auto;
-}
-.upgrade:disabled b {
-  color: #97a9be;
-}
-.upgrade {
-  font-size: 0.97em;
-}
-.upgrade b {
-  margin-top: 0.45em;
 }
 .cargo {
   text-align: right;
@@ -416,7 +401,6 @@
     margin: 0;
   }
   .gear,
-  .upgrade,
   .routecard {
     padding: 13px;
   }

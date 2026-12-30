@@ -1,0 +1,294 @@
+import { useState, type CSSProperties } from "react";
+import {
+  ChevronsUp,
+  Crosshair,
+  Shield,
+  Orbit,
+  RadioTower,
+  Compass,
+  ScanLine,
+  ShieldPlus,
+  Wind,
+  Focus,
+  Radar,
+  Timer,
+  Bomb,
+  Activity,
+  Wrench,
+  BatteryCharging,
+  MoveHorizontal,
+  Rocket,
+  Radio,
+  Magnet,
+  Umbrella,
+  Zap,
+  HeartPulse,
+  Ghost,
+  SatelliteDish,
+  Recycle,
+  Check,
+  LockKeyhole,
+  ArrowRight,
+  Hexagon,
+  ArrowLeft,
+  Coins,
+} from "lucide-react";
+import {
+  trees,
+  price,
+  buy,
+  equip,
+  has,
+  learned,
+  rankOf,
+  skills,
+  specialize,
+  pathCost,
+} from "../flight/talents";
+import type { Legacy } from "../flight/expedition";
+import "./talents.css";
+
+const emblems = [Crosshair, Shield, Wind, RadioTower, Compass];
+const glyphs = [
+  [ScanLine, Timer, Bomb, Zap],
+  [ShieldPlus, Activity, Wrench, HeartPulse],
+  [ChevronsUp, BatteryCharging, MoveHorizontal, Ghost],
+  [Focus, Rocket, Radio, SatelliteDish],
+  [Radar, Magnet, Umbrella, Recycle],
+];
+const colors = ["#ff9859", "#64ded5", "#73c5ff", "#c6a1ff", "#f6cb70"];
+const tone = (id: number) => ({ "--tree": colors[id] }) as CSSProperties;
+const indexOfEquipped = (bank: Legacy) =>
+  trees.findIndex((t) => t.skill === bank.equipped);
+type Props = { bank: Legacy; abilityKey: string; invest: (b: Legacy) => void };
+export function TalentStrip({
+  bank,
+  open,
+}: {
+  bank: Legacy;
+  open: (id: number) => void;
+}) {
+  return (
+    <div className="talent-strip">
+      {trees.map((t, i) => {
+        const Icon = emblems[i];
+        const equipped = indexOfEquipped(bank) === i;
+        return (
+          <button key={t.name} style={tone(i)} onClick={() => open(i)}>
+            <span>
+              <Icon size={20} />
+              {t.name}
+            </span>
+            <div>
+              {equipped
+                ? skills[t.skill].name + " · Équipée"
+                : learned(bank, t.skill)
+                  ? skills[t.skill].name + " · Prête"
+                  : t.root + " · " + rankOf(bank, i) + "/4"}
+              <ArrowRight size={15} />
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Talents({
+  bank,
+  abilityKey,
+  invest,
+  initial,
+  back,
+}: Props & { initial: number; back: () => void }) {
+  const [id, select] = useState(initial);
+  const [node, inspect] = useState(learned(bank, trees[id].skill) ? 3 : 0);
+  const tree = trees[id],
+    rank = rankOf(bank, id);
+  const known = learned(bank, tree.skill);
+  const equipped = bank.equipped === tree.skill;
+  const active = skills[tree.skill];
+  const nodes = [
+    { name: tree.root, effect: tree.effect },
+    ...tree.paths,
+    active,
+  ];
+  const owned = [rank > 0, ...tree.paths.map((p) => has(bank, p.id)), known];
+  const locked = [false, !rank, !rank, !known];
+  const path = node === 1 || node === 2 ? tree.paths[node - 1] : null;
+  const cost = node === 0 ? price(rank) : pathCost;
+  const done = node === 0 ? rank >= 4 : node === 3 ? equipped : owned[node];
+  const disabled = done || locked[node] || (node !== 3 && bank.credits < cost);
+  const action = () => {
+    if (disabled) return;
+    invest(
+      path
+        ? specialize(bank, path.id)
+        : node === 3
+          ? equip(bank, tree.skill)
+          : buy(bank, id),
+    );
+  };
+  const state = done
+    ? node === 0
+      ? "Rang maximal"
+      : node === 3
+        ? "Équipée"
+        : "Acquis"
+    : locked[node]
+      ? "Verrouillé"
+      : node === 3
+        ? "Équiper"
+        : (node === 0 ? "Rang " + (rank + 1) : "Débloquer") +
+          " · " +
+          cost +
+          " CR";
+  const Detail = glyphs[id][node];
+  return (
+    <div className="expedition academy" style={tone(id)}>
+      <div className="deck">
+        <div className="expbar">
+          <button onClick={back}>
+            <ArrowLeft size={17} />
+            Retour au hangar
+          </button>
+          <small>
+            <Orbit size={18} /> Station Khepri
+          </small>
+          <small>
+            <Coins size={18} />
+            {bank.credits} CR à quai
+          </small>
+        </div>
+        <div className="tree-title">
+          <div>
+            <small>Héritage permanent</small>
+            <h1>Talents du pilote</h1>
+          </div>
+          <div>
+            <small>Compétence active</small>
+            <span>
+              {bank.equipped ? skills[bank.equipped].name : "Aucune"}{" "}
+              <kbd>{abilityKey}</kbd>
+            </span>
+          </div>
+        </div>
+        <div className="disciplines">
+          {trees.map((t, i) => {
+            const Icon = emblems[i];
+            return (
+              <button
+                key={t.name}
+                aria-pressed={i === id}
+                style={tone(i)}
+                onClick={() => {
+                  select(i);
+                  inspect(learned(bank, t.skill) ? 3 : 0);
+                }}
+              >
+                <Icon size={19} />
+                {t.name}
+              </button>
+            );
+          })}
+        </div>
+        <div className="school">
+          <div className="constellation">
+            <svg
+              className="tracks"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              fill="none"
+              aria-hidden="true"
+            >
+              {[-1, 1].map((sign, i) => (
+                <g key={sign}>
+                  <path
+                    className={rank ? "powered" : ""}
+                    d={`M50 14 V27 H${50 + sign * 28} V46`}
+                  />
+                  <path
+                    className={rank >= 2 && owned[i + 1] ? "powered" : ""}
+                    d={`M${50 + sign * 28} 46 V64 H50 V81`}
+                  />
+                </g>
+              ))}
+            </svg>
+            {nodes.map(({ name }, i) => {
+              const Icon = glyphs[id][i];
+              return (
+                <button
+                  key={name}
+                  onClick={() => inspect(i)}
+                  aria-pressed={node === i}
+                  className={
+                    "trait n" +
+                    i +
+                    (owned[i] ? " obtained" : "") +
+                    (locked[i] ? " sealed" : "")
+                  }
+                >
+                  <span>
+                    <Icon />
+                    {owned[i] ? <Check /> : locked[i] ? <LockKeyhole /> : null}
+                  </span>
+                  <strong>
+                    {name}
+                    {i === 0 ? " · " + rank + "/4" : ""}
+                  </strong>
+                </button>
+              );
+            })}
+          </div>
+          <div className="dossier">
+            <small>
+              <Detail size={24} />
+              {node === 3
+                ? "Compétence active"
+                : node === 0
+                  ? "Talent de base"
+                  : "Spécialisation"}
+            </small>
+            <h2>{nodes[node].name}</h2>
+            <p>{nodes[node].effect}</p>
+            <div className="condition">
+              {node === 0
+                ? "Le premier rang ouvre les deux spécialisations. Elles peuvent se cumuler."
+                : node === 3
+                  ? known
+                    ? (bank.archives?.includes(tree.skill)
+                        ? "Archive extraite. "
+                        : "Talent maîtrisé. ") +
+                      "Une utilisation par secteur avec " +
+                      abilityKey +
+                      "."
+                    : tree.root +
+                      " au rang 2 et une spécialisation, ou une archive à extraire en expédition."
+                  : "Prérequis · " + tree.root + " au rang 1."}
+            </div>
+            <button className="engage" onClick={action} disabled={disabled}>
+              {locked[node] ? (
+                <LockKeyhole size={17} />
+              ) : done ? (
+                <Check size={17} />
+              ) : (
+                <ArrowRight size={17} />
+              )}
+              {state}
+            </button>
+            {!done && !locked[node] && node !== 3 && cost > bank.credits && (
+              <div className="shortfall">
+                Il manque {cost - bank.credits} CR
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="archive-hint">
+          <Hexagon size={17} />
+          Les archives violettes débloquent directement une compétence après
+          extraction.
+        </div>
+      </div>
+    </div>
+  );
+}

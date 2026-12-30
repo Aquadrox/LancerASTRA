@@ -1,3 +1,4 @@
+import { skills, type Skill } from "./talents";
 import { solution } from "./aim";
 import type { Sector, Loadout } from "./expedition";
 import { random } from "./random";
@@ -43,7 +44,13 @@ export type Burst = {
   size: number;
   color: "hit" | "blast" | "repair";
 };
-export type Pickup = { pos: V; core: boolean; name: string; radius: number };
+export type Pickup = {
+  archive?: Skill;
+  pos: V;
+  core: boolean;
+  name: string;
+  radius: number;
+};
 export type Cue =
   | "shoot"
   | "hit"
@@ -82,7 +89,7 @@ export class Encounter {
       );
       const heavy = rng() < 0.35;
       enemy.name = (heavy ? "Bastion " : "Épervier ") + "0" + (enemy.id + 1);
-      enemy.shot = 2 + rng() * 2;
+      enemy.shot = 2 + rng() * 2 + (mods?.delay ?? 0);
       enemy.hp = enemy.max = Math.round(
         (heavy ? 145 : 95) * (1 + sector.level * 0.19),
       );
@@ -99,6 +106,49 @@ export class Encounter {
         : "Le Ravageur";
   }
   selected = 0;
+  skillUsed = false;
+  skillTime = 0;
+  archived?: Skill;
+  skipArchive = false;
+  get archive() {
+    return this.pickups.find((p) => p.archive);
+  }
+  get searching() {
+    return !this.skipArchive && !!this.archive;
+  }
+  activate(s: ShipState) {
+    const id = this.mods?.ability;
+    if (!id || !this.enemies.length || this.skillUsed) return false;
+    this.skillUsed = true;
+    switch (id) {
+      case "rupture":
+        this.skillTime = 4;
+        break;
+      case "phase":
+        this.skillTime = 3;
+        break;
+      case "repair":
+        s.hull = Math.min(100, s.hull + 30);
+        s.shield = Math.min(100, s.shield + 25);
+        break;
+      case "jam":
+        this.shots = this.shots.filter(
+          (p) => p.kind !== "plasma" && p.kind !== "hostile",
+        );
+        for (const e of this.enemies) e.shot += 4;
+        break;
+      case "salvage":
+        s.shield = Math.min(100, s.shield + 45);
+        this.missiles = Math.min(
+          6 + (this.mods?.extra ?? 0),
+          this.missiles + 2,
+        );
+        break;
+    }
+    this.events.push("loot");
+    this.note(skills[id].name + " · Activée");
+    return true;
+  }
   shots: Shot[] = [];
   bursts: Burst[] = [];
   pickups: Pickup[] = [];
@@ -122,13 +172,19 @@ export class Encounter {
     return this.enemies.find((e) => e.id === this.selected);
   }
   get goal() {
-    return this.focus ?? this.pickups.find((p) => p.core)!;
+    return (
+      this.focus ??
+      (this.searching ? this.archive! : this.pickups.find((p) => p.core)!)
+    );
   }
   get warning() {
     return this.focus?.boss && this.focus.shot < 1.2;
   }
   selectNext() {
-    if (!this.enemies.length) return;
+    if (!this.enemies.length) {
+      if (this.archive) this.skipArchive = !this.skipArchive;
+      return;
+    }
     const idx = this.enemies.findIndex((e) => e.id === this.selected);
     this.selected = this.enemies[(idx + 1) % this.enemies.length].id;
     this.lock = 0;
@@ -166,7 +222,7 @@ export class Encounter {
       pos: enemy.pos.clone(),
       core,
       name: core ? "Noyau" : "Cellule de réparation",
-      radius: core ? 55 : 155,
+      radius: core ? 55 : (this.mods?.lure ?? 155),
     });
     this.enemies = this.enemies.filter((e) => e !== enemy);
     if (!this.enemies.length && !core) {
@@ -180,9 +236,21 @@ export class Encounter {
       this.events.push("warning");
     } else if (core) {
       this.shots = [];
-      this.note("Secteur sécurisé · Récupère le noyau", 3);
+      const archive = this.sector?.archive;
+      if (archive) {
+        const side = this.sector!.formation % 2 === 0 ? 1 : -1;
+        const pos = patrol.add(new V(side * 235, 85, 385));
+        this.pickups.push({
+          pos,
+          core: false,
+          name: skills[archive].name,
+          archive,
+          radius: 55,
+        });
+        this.note("Signal détecté · " + skills[archive].name, 2);
+      } else this.note("Secteur sécurisé · Récupère le noyau", 3);
     } else this.note(enemy.name + " détruit");
-    if (!this.focus) this.selectNext();
+    if (this.enemies.length && !this.focus) this.selectNext();
   }
   private fire(s: ShipState, i: FlightInput) {
     const target = this.focus,
@@ -194,7 +262,13 @@ export class Encounter {
       dot(forward, target.pos.subtract(s.pos).normalize()) > 0.9;
     const old = this.lock;
     this.lock = canLock
-      ? Math.min(1, this.lock + dt * (this.sector?.anomaly === 3 ? 3.2 : 1.6))
+      ? Math.min(
+          1,
+          this.lock +
+            dt *
+              (this.sector?.anomaly === 3 ? 3.2 : 1.6) *
+              (this.mods?.lockSpeed ?? 1),
+        )
       : 0;
     if (old < 1 && this.lock === 1) this.events.push("lock");
     this.cooldown = Math.max(0, this.cooldown - dt);
@@ -253,6 +327,7 @@ export class Encounter {
         damage:
           gun.damage *
           (this.mods?.damage ?? 1) *
+          (this.mods?.ability === "rupture" && this.skillTime > 0 ? 1.6 : 1) *
           (this.sector?.anomaly === 2 ? 1.25 : 1),
       });
     }
@@ -312,6 +387,7 @@ export class Encounter {
   }
   tick(s: ShipState, i: FlightInput, blocked: (a: V, b: V) => boolean) {
     this.time += dt;
+    this.skillTime = Math.max(0, this.skillTime - dt);
     this.duration = Math.max(0, this.duration - dt);
     this.hitConfirm = Math.max(0, this.hitConfirm - dt);
     this.bursts = this.bursts.filter(
@@ -335,7 +411,8 @@ export class Encounter {
       }
       if (shot.kind === "hostile" || shot.kind === "plasma") {
         if (segmentHit(a, b, s.pos, shot.kind === "plasma" ? 7 : 5)) {
-          s.damage(shot.damage);
+          if (this.mods?.ability !== "phase" || !this.skillTime)
+            s.damage(shot.damage);
           if (!s.hull) return "lost";
           shot.life = 0;
         }
@@ -358,7 +435,18 @@ export class Encounter {
     for (const drop of [...this.pickups]) {
       const dist = V.Distance(drop.pos, s.pos);
       if (dist > drop.radius) continue;
-      if (drop.core) return "success";
+      if (drop.core) {
+        if (!this.searching) return "success";
+        continue;
+      }
+      if (drop.archive) {
+        if (this.skipArchive) continue;
+        this.archived = drop.archive;
+        this.pickups.splice(this.pickups.indexOf(drop), 1);
+        this.events.push("loot");
+        this.note("Archive en soute · Récupère le noyau", 3);
+        continue;
+      }
       if (dist > 16) {
         drop.pos.addInPlace(
           s.pos

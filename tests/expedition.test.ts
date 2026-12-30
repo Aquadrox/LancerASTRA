@@ -112,6 +112,7 @@ it("permet d’atteindre le Gardien et de rentrer avec tout le butin", () => {
   expect(run.cargo).toBe(1250);
   expect(settle(run, bank, false).bank).toEqual({
     ...bank,
+    archives: run.recoveredSkills,
     credits: 1250,
     extracts: 1,
     wins: 1,

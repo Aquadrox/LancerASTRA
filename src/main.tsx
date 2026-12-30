@@ -1,3 +1,4 @@
+import { insurance, skills } from "./flight/talents";
 import { flushSync } from "react-dom";
 import { pointerAim } from "./flight/aim";
 import { Reticle } from "./ui/Reticle";
@@ -219,6 +220,10 @@ window.addEventListener("keydown", (e) => {
     update({ keys });
   } else if (mode === "flight" && match) {
     e.preventDefault();
+    if (match === "ability") {
+      if (!e.repeat) ship.fight?.activate(ship);
+      return;
+    }
     if (match === "cycle" || match === "weapon") {
       if (ship.fight && !e.repeat) {
         if (match === "cycle") ship.fight.selectNext();
@@ -434,7 +439,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.3.1</span>
+        <span>V 0.4.0-alpha.1</span>
       </footer>
     </div>
   );
@@ -608,6 +613,13 @@ function Overlay() {
                     {ship.fight!.sector!.name} · {mission.cargo} CR en soute
                     <br />
                     {mission.cards.map((c) => modules[c.id].name).join(" · ")}
+                    {pilot.legacy?.equipped && (
+                      <>
+                        <br />
+                        {key("ability")} · {skills[pilot.legacy.equipped].name}{" "}
+                        · {skills[pilot.legacy.equipped].effect}
+                      </>
+                    )}
                   </p>
                 )}
                 {options()}
@@ -651,8 +663,8 @@ function Overlay() {
                 {abandon ? (
                   <>
                     <p>
-                      Tu perdras 80 % des crédits en soute et tes modules
-                      temporaires.
+                      Tu perdras {100 - insurance(bank())} % des crédits en
+                      soute et tes modules temporaires.
                     </p>
                     <Row icon={<ArrowLeft />} go={() => setAbandon(false)}>
                       Annuler
@@ -712,6 +724,7 @@ function HUD() {
           input={input}
           cycle={key("cycle")}
           weapon={key("weapon")}
+          ability={key("ability")}
           assist={key("assist")}
         />
       ) : (
@@ -857,6 +870,7 @@ function App() {
       {mode === "expedition" && (
         <Expedition
           assist={key("assist")}
+          abilityKey={key("ability")}
           key={report ? "bilan" : (pilot.run?.phase ?? "hangar")}
           run={pilot.run}
           bank={bank()}
@@ -897,9 +911,13 @@ async function init() {
     // Keep existing custom bindings when upgrading the 0.1 pilot.
     for (const action of actions)
       if (!keys[action]) {
-        keys[action] = [bindings[action], "KeyT", "KeyY", "KeyU"].find(
-          (k) => !Object.values(keys).includes(k),
-        )!;
+        keys[action] = [
+          bindings[action],
+          "KeyT",
+          "KeyY",
+          "KeyU",
+          ...Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (k) => "Key" + k),
+        ].find((k) => !Object.values(keys).includes(k))!;
       }
     pilot.settings.handling ??= "Souple";
   } catch {

@@ -66,6 +66,9 @@ export function finishSector(run: Run, ship: ShipState, lost: boolean): Run {
   return {
     ...run,
     phase: "choice",
+    ...(!lost && fight.archived
+      ? { recoveredSkills: [...(run.recoveredSkills ?? []), fight.archived] }
+      : {}),
     hull: lost ? 0 : Math.min(100, ship.hull + (fight.mods?.repair ?? 0)),
     missiles: fight.missiles,
     kills: run.kills + fight.kills,

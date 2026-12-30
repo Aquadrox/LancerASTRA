@@ -22,6 +22,7 @@ export const bindings = {
   dock: "KeyF",
   cycle: "Tab",
   weapon: "KeyR",
+  ability: "KeyC",
 };
 export type Action = keyof typeof bindings;
 export const labels: Record<Action, string> = {
@@ -37,6 +38,7 @@ export const labels: Record<Action, string> = {
   dock: "Amarrage",
   cycle: "Cible suivante",
   weapon: "Changer d’arme",
+  ability: "Compétence active",
 };
 export type GameSettings = {
   quality: "Éco" | "Standard" | "Ultra";
@@ -314,7 +316,11 @@ export class ShipState {
     this.drive.tick(keys.has("boost"), !assist && !keys.has("drift"), step);
     if (assist || !keys.has("drift")) {
       const strafe =
-        assist && !this.fight ? 0 : (pressed("right") - pressed("left")) * 56;
+        assist && !this.fight
+          ? 0
+          : (pressed("right") - pressed("left")) *
+            56 *
+            (this.fight?.mods?.strafe ?? 1);
       const goal = forward
         .scale(this.boosting ? this.drive.spec.boostSpeed : this.throttle)
         .add(V.Right().applyRotationQuaternion(this.q).scale(strafe));

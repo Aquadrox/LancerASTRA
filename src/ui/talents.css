@@ -1,0 +1,338 @@
+.talent-strip,
+.disciplines {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.talent-strip button,
+.disciplines button {
+  background: linear-gradient(130deg, #142941ed, #071426f7);
+  border: var(--line);
+  border-top: 2px solid color-mix(in srgb, var(--tree) 70%, transparent);
+  padding: clamp(10px, 1.3vw, 24px);
+  text-align: left;
+}
+.talent-strip span,
+.talent-strip button div,
+.disciplines button,
+.tree-title,
+.archive-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.talent-strip span {
+  font-size: clamp(14px, 1.25vw, 22px);
+  font-weight: 700;
+}
+.talent-strip span svg,
+.disciplines svg,
+.tree-title small,
+.dossier small,
+.talent-strip button div svg {
+  color: var(--tree);
+}
+.talent-strip button div {
+  justify-content: space-between;
+  font: 500 clamp(10px, 0.87vw, 16px) var(--mono);
+  color: #bfcee2;
+  margin-top: 1.2em;
+}
+.talent-strip button:hover,
+.disciplines button:is(:hover, [aria-pressed="true"]) {
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--tree) 19%, #0a192e),
+    #081525
+  );
+  border-color: var(--tree);
+  color: white;
+}
+.talent-strip button:hover {
+  transform: translateY(-3px);
+}
+.disciplines button {
+  padding: 1em 0.45em;
+  justify-content: center;
+  letter-spacing: 0.03em;
+}
+.disciplines button[aria-pressed="false"] {
+  border-top: var(--line);
+  color: #c3d1df;
+}
+.academy .deck {
+  gap: clamp(12px, 2.4vh, 30px);
+}
+.tree-title {
+  justify-content: space-between;
+}
+.tree-title div + div {
+  text-align: right;
+}
+.tree-title span {
+  display: inline-block;
+  margin-top: 0.75em;
+}
+.school {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  border: var(--line);
+  background: #041121d6;
+}
+.constellation {
+  position: relative;
+  min-height: clamp(355px, 51vh, 650px);
+  background:
+    radial-gradient(
+      ellipse at 50% 40%,
+      color-mix(in srgb, var(--tree) 9%, transparent),
+      transparent 74%
+    ),
+    radial-gradient(#91b9e126 1px, transparent 1px) center/18px 18px,
+    linear-gradient(130deg, #10244163, #02091738);
+}
+.tracks {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  stroke: #53718b;
+  stroke-width: 1.6px;
+}
+.tracks path {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 4 4;
+}
+.tracks .powered {
+  stroke: var(--tree);
+  stroke-dasharray: none;
+}
+.trait {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  text-align: center;
+  color: #e3f0ff;
+  white-space: nowrap;
+  --node: clamp(46px, 7.4vh, 88px);
+}
+.trait.n0 {
+  top: 14%;
+  left: 50%;
+}
+.trait.n1 {
+  top: 46%;
+  left: 22%;
+}
+.trait.n2 {
+  top: 46%;
+  left: 78%;
+}
+.trait.n3 {
+  top: 81%;
+  left: 50%;
+}
+.trait span {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: var(--node);
+  height: var(--node);
+  border-radius: 50%;
+  border: 1px solid #6d849e;
+  background: #11243c;
+  box-shadow:
+    0 0 0 4px #071422,
+    0 0 0 5px #5271875e;
+}
+.trait span svg:first-child {
+  width: 50%;
+  height: 50%;
+}
+.trait span svg + svg {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  background: #20374c;
+  padding: 4px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  color: #d8e6fa;
+  stroke-width: 2.4;
+}
+.trait strong {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  font-size: clamp(12px, 1vw, 18px);
+  background: #091729;
+  border-radius: 4px;
+}
+.trait.sealed {
+  color: #a7bacd;
+}
+.trait.obtained span,
+.trait[aria-pressed="true"] span,
+.trait:hover span {
+  border-color: var(--tree);
+  color: var(--tree);
+  background: color-mix(in srgb, var(--tree) 18%, #091727);
+}
+.trait.obtained span svg + svg {
+  background: var(--tree);
+  color: #020d1b;
+}
+.trait[aria-pressed="true"] span {
+  box-shadow:
+    0 0 0 4px #081220,
+    0 0 0 6px var(--tree),
+    0 0 34px color-mix(in srgb, var(--tree) 40%, transparent);
+}
+.trait[aria-pressed="true"] strong,
+.trait:hover strong {
+  color: var(--tree);
+}
+.dossier {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(18px, 2.8vw, 52px);
+  border-left: var(--line);
+  background: linear-gradient(145deg, #14273fba, #071426d4);
+}
+.dossier h2 {
+  margin: 1em 0 0.45em;
+  font-size: clamp(19px, 1.8vw, 32px);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.dossier p {
+  color: #eef2fb;
+  margin: 0;
+}
+.condition {
+  border-top: var(--line);
+  margin: 1.2em 0;
+  padding-top: 1.2em;
+  color: #a8bed6;
+  line-height: 1.45;
+}
+.dossier .engage:disabled {
+  background: #32485f;
+  color: #c0d0e4;
+}
+.shortfall {
+  font: 500 12px var(--mono);
+  color: #ffb079;
+  margin-top: 12px;
+}
+.found,
+.archive-hint,
+.drop.archive-drop {
+  color: #d4adff;
+}
+.found {
+  font: 500 0.92em var(--mono);
+}
+.archive-hint {
+  font: 500 clamp(11px, 0.88vw, 16px) var(--mono);
+}
+.weapons .ability {
+  border-top: var(--line);
+  padding-top: 9px;
+  margin-top: 9px;
+}
+.ability b {
+  color: #d4adff;
+  letter-spacing: 0;
+}
+.ability.active,
+.ability.active b {
+  color: #8bfbd8;
+}
+.ability.used,
+.ability.used b {
+  color: #a3afbf;
+}
+@media (max-height: 650px) {
+  .constellation {
+    min-height: clamp(278px, 56vh, 308px);
+  }
+  .trait {
+    --node: 39px;
+  }
+  .trait strong {
+    top: calc(100% + 6px);
+  }
+  .dossier {
+    padding: 15px;
+  }
+  .disciplines button {
+    padding: 0.75em 0.2em;
+  }
+  .academy .deck {
+    padding: 2vh 0;
+    gap: 10px;
+  }
+}
+@media (max-width: 980px) {
+  .talent-strip,
+  .disciplines {
+    gap: 5px;
+  }
+  .talent-strip button {
+    padding: 10px 6px;
+  }
+  .talent-strip span,
+  .disciplines button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .school {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .talent-strip button div {
+    gap: 3px;
+  }
+  .ability {
+    font-size: 9px;
+  }
+}
+@media (min-width: 721px) and (max-width: 910px) {
+  .talent-strip button div svg {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .talent-strip,
+  .disciplines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .school {
+    grid-template-columns: 1fr;
+  }
+  .dossier {
+    border-top: var(--line);
+    border-left: 0;
+  }
+  .tree-title {
+    flex-wrap: wrap;
+  }
+  .tree-title div + div {
+    text-align: left;
+  }
+  .academy .deck {
+    padding: 12px 0;
+  }
+  .disciplines button {
+    padding: 8px;
+  }
+  .trait strong {
+    font-size: 11px;
+  }
+  .constellation {
+    min-height: 335px;
+  }
+}
