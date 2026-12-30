@@ -28,7 +28,7 @@ test("premier vol, repli WebGL 2, pause et retour à quai", async ({ page }) => 
   await button("Paramètres").click();
   await expect(button("Éco")).toHaveAttribute("aria-pressed", "true");
   await button("Retour").click();
-  await button("Lancer la mission").click();
+  await button("Premier vol").click();
   await expect(page.getByText("Balise 01")).toBeVisible();
   await page.keyboard.press("Escape");
   await button("Reprendre").click();
@@ -53,6 +53,58 @@ test("premier vol, repli WebGL 2, pause et retour à quai", async ({ page }) => 
   await page.keyboard.up("Space");
   await page.keyboard.up("KeyG");
   await button("Menu principal").click();
-  await expect(button("Lancer la mission")).toBeVisible();
+  await expect(button("Premier vol")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("postcombustion épuisée et défense du secteur", async ({ page }) => {
+  test.setTimeout(150000);
+  page.setDefaultTimeout(25000);
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await page.goto("/?webgl");
+  await button("Paramètres").click();
+  await button("Éco").click();
+  await button("Retour").click();
+  await button("Premier vol").click();
+  await page.keyboard.down("Shift");
+  await expect(page.getByText("Refroidissement")).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(page.getByText(/Relancer · Maj/)).toBeVisible({
+    timeout: 18000,
+  });
+  await page.keyboard.up("Shift");
+  await page.keyboard.down("Shift");
+  await expect(page.locator(".reactor")).toContainText("Postcombustion");
+  await page.keyboard.up("Shift");
+  await page.keyboard.press("Escape");
+  await button("Menu principal").click();
+  await button("Défense de Khepri").click();
+  await page.keyboard.press("Tab");
+  await expect(page.getByText("Épervier 02")).toBeVisible();
+  await page.keyboard.press("KeyR");
+  await expect(page.getByText("Canon lourd")).toBeVisible();
+  await page.keyboard.press("KeyR");
+  await page.keyboard.down("Space");
+  await expect(page.getByText("Clic droit")).toBeVisible({ timeout: 14000 });
+  await page.mouse.move(400, 250);
+  await page.mouse.click(400, 250, { button: "right" });
+  await expect(page.getByText(/Missiles × 5/)).toBeVisible();
+  await page.mouse.down();
+  await expect(page.getByText("Détruis le Briseur")).toBeVisible({
+    timeout: 50000,
+  });
+  await expect(page.getByText("Mission accomplie")).toBeVisible({
+    timeout: 50000,
+  });
+  await page.mouse.up();
+  await page.keyboard.up("Space");
+  await expect(page.getByText(/Victoires 1/)).toBeVisible();
   expect(errors).toEqual([]);
 });

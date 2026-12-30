@@ -1,3 +1,4 @@
+import { combatScene } from "./combat";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import type { AbstractEngine } from "@babylonjs/core/Engines/abstractEngine";
 import { Scene } from "@babylonjs/core/scene";
@@ -30,6 +31,7 @@ import {
 
 async function engine(canvas: HTMLCanvasElement): Promise<AbstractEngine> {
   if (
+    !import.meta.env.VITE_PORTABLE &&
     "gpu" in navigator &&
     !new URLSearchParams(location.search).has("webgl")
   ) {
@@ -256,6 +258,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   edge.intensity = 0.32;
   const { sky, moon, world } = space(s),
     fighter = vanguard(s);
+  const combat = combatScene(s);
   const active = new TransformNode("Mission", s);
   const { field, update } = belt(s),
     stationMesh = base(s);
@@ -302,6 +305,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       resize();
     }
     timer += dt;
+    combat(ship, menu);
     active.setEnabled(!menu);
     stationMesh.rotation.z = timer * 0.052;
     world.rotation.y = timer * 0.004;
@@ -328,15 +332,16 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       moon.position.x = narrow ? -1400 : 1120;
     } else {
       update(pos, quality);
-      gates.forEach((g, i) => g.setEnabled(i >= ship.stage));
+      gates.forEach((g, i) => g.setEnabled(!ship.fight && i >= ship.stage));
       craft.position.copyFrom(pos);
-      craft.rotationQuaternion = q.clone();
-      camera.fov = 1.03 + ship.speed * 0.00092;
-      camera.rotationQuaternion!.copyFrom(q);
+      craft.rotationQuaternion = q.multiply(
+        Q.RotationAxis(V.Forward(), ship.bank),
+      );
+      const view = ship.view(q);
+      camera.fov = ship.fov;
+      camera.rotationQuaternion!.copyFrom(view);
       camera.position.copyFrom(
-        pos.add(
-          vec(0, 4.4, -20.5 - ship.speed * 0.019).applyRotationQuaternion(q),
-        ),
+        pos.add(ship.chase.applyRotationQuaternion(view)),
       );
     }
     for (const p of fighter.plumes)

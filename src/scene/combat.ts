@@ -1,0 +1,192 @@
+import {
+  Vector3 as V,
+  Quaternion as Q,
+} from "@babylonjs/core/Maths/math.vector";
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
+import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
+import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
+import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder";
+import type { Scene } from "@babylonjs/core/scene";
+import type { ShipState } from "../flight/model";
+import { workshop, paint, flare, vec } from "./parts";
+
+function interceptor(s: Scene, boss: boolean) {
+  const { root, finish, box, tube, hull } = workshop(s, "Corsaire");
+  const steel = paint(s, "#48516b"),
+    black = paint(s, "#131929"),
+    red = paint(s, "#c82b22", 0.16),
+    bright = paint(s, "#ff432c", 1.9);
+  hull(steel, [-9, 0, 4, 0, 2], [-1, 0, 5, 0, 3], [7, 0, 2, 0, 1.3]);
+  hull(black, [-4, 0, 3, 1, 1.5], [1, 0, 3, 1.55, 2], [8, 0, 1.4, 0.4, 0.7]);
+  box(bright, 0, 0.4, 8, 2.4, 0.72, 0.44);
+  for (const k of [-1, 1]) {
+    hull(
+      red,
+      [-7, k * 4, 2, 0, 1.7],
+      [-2, k * 7, 4, 0.5, 1.8],
+      [5, k * 11, 2, 1.9, 1.3],
+      [11, k * 12, 0.3, 2, 0.4],
+    );
+    hull(
+      black,
+      [-6, k * 8, 1.4, 0, 1.8],
+      [2, k * 10, 1.9, 0.8, 2],
+      [8, k * 12, 0.5, 1, 0.6],
+    );
+    tube(steel, k * 9.5, 0, 3, 2, 11, 1.4);
+    tube(bright, k * 9.5, 0, 8.7, 1.2, 0.7);
+    tube(bright, k * 2, 0, -9, 2, 1);
+    if (boss) {
+      hull(
+        steel,
+        [-10, k * 5, 1.6, 0, 2],
+        [-3, k * 8, 2, 0, 6],
+        [5, k * 8, 1.1, 0, 4],
+      );
+      for (const h of [-1, 1]) {
+        hull(
+          red,
+          [-9, k * 10, 2, h * 6, 1],
+          [-4, k * 8, 2, h * 5, 2],
+          [4, k * 7, 1, h * 4, 1],
+        );
+        tube(black, k * 7, h * 4, 4, 2, 9);
+        tube(bright, k * 7, h * 4, 8.6, 1.5, 0.4);
+      }
+    }
+  }
+  finish();
+  if (boss) root.scaling.setAll(2.6);
+  const shield = CreateSphere("Impact", { diameter: 28, segments: 10 }, s);
+  shield.scaling.y = 0.62;
+  shield.parent = root;
+  const field = paint(s, "#ff8948", 1);
+  field.alpha = 0.4;
+  shield.material = field;
+  const flash = flare(s, "#ff2517", 39, root);
+  flash.position.z = 10;
+  return { root, shield, flash };
+}
+export function combatScene(s: Scene) {
+  const opponents = [false, false, false, true].map((boss) =>
+    interceptor(s, boss),
+  );
+  const colors = {
+    laser: "#55e9ff",
+    shell: "#ffc443",
+    missile: "#fff6d8",
+    hostile: "#ff3423",
+    plasma: "#ff3e86",
+    repair: "#42ffba",
+    blast: "#ff7738",
+    hit: "#ffde83",
+  };
+  const mats = Object.fromEntries(
+    Object.entries(colors).map(([k, c]) => [k, paint(s, c, 1.8)]),
+  );
+  function projectile() {
+    const p = CreateBox("Projectile", {}, s);
+    return p;
+  }
+  function burst() {
+    const root = new TransformNode("Déflagration", s);
+    const glow = flare(s, "#ffb056", 2.4, root);
+    const shell = CreateTorus(
+      "Onde",
+      { diameter: 1.5, thickness: 0.025, tessellation: 30 },
+      s,
+    );
+    shell.parent = root;
+    const sparks = Array.from({ length: 10 }, (_, i) => {
+      const p = CreateBox(
+        "Éclat",
+        { width: 0.035, height: 0.035, depth: 0.19 },
+        s,
+      );
+      const dir = vec(
+        Math.cos(i * 2.4),
+        Math.sin(i * 2.4),
+        Math.sin(i * 4.1),
+      ).normalize();
+      p.parent = root;
+      p.position = dir.scale(0.5 + i * 0.044);
+      p.rotationQuaternion = Q.FromLookDirectionLH(dir, V.Up());
+      return p;
+    });
+    return { root, glow, shell, sparks };
+  }
+  function cell() {
+    const base = CreateBox("Récupération", { size: 4 }, s);
+    const halo = flare(s, "#53ffcd", 26, base);
+    return { base, halo };
+  }
+  const shots: ReturnType<typeof projectile>[] = [];
+  const bursts: ReturnType<typeof burst>[] = [];
+  const cells: ReturnType<typeof cell>[] = [];
+  return (ship: ShipState, menu: boolean) => {
+    const f = menu ? undefined : ship.fight;
+    opponents.forEach(({ root, shield, flash }, id) => {
+      const e = f?.enemies.find((v) => v.id === id);
+      root.setEnabled(!!e);
+      if (e) {
+        root.position.copyFrom(e.pos);
+        root.rotationQuaternion = Q.FromLookDirectionLH(
+          e.pos.subtract(ship.pos).normalize(),
+          V.Up(),
+        ).multiply(Q.RotationAxis(V.Forward(), e.bank));
+        shield.setEnabled(e.flash > 0);
+        flash.scaling.setAll(
+          0.28 + (e.boss && e.shot < 1.2 ? (1.2 - e.shot) * 1.6 : 0),
+        );
+      }
+    });
+    // Allocate on peak demand only. Inactive meshes stay disabled for reuse.
+    shots.forEach((p) => p.setEnabled(false));
+    f?.shots.forEach((v, i) => {
+      const p = (shots[i] ??= projectile());
+      p.setEnabled(true);
+      p.material = mats[v.kind];
+      p.position.copyFrom(v.pos);
+      const w = {
+        laser: 0.52,
+        shell: 1.8,
+        hostile: 1.5,
+        plasma: 2.9,
+        missile: 1.2,
+      }[v.kind];
+      p.scaling.set(
+        w,
+        w,
+        v.kind === "laser" ? 21 : v.kind === "missile" ? 12 : 7,
+      );
+      p.rotationQuaternion = Q.FromLookDirectionLH(
+        v.vel.normalizeToNew(),
+        V.Up(),
+      );
+    });
+    bursts.forEach((b) => b.root.setEnabled(false));
+    f?.bursts.forEach((v, i) => {
+      const { root, shell, glow, sparks } = (bursts[i] ??= burst());
+      const t = v.age / (v.color === "hit" ? 0.19 : 0.85);
+      root.position.copyFrom(v.pos);
+      root.setEnabled(true);
+      root.scaling.setAll(v.size * (0.15 + Math.sqrt(t)));
+      glow.visibility = 1 - t;
+      glow.scaling.setAll(Math.max(0.001, 1 - t));
+      for (const p of [shell, ...sparks]) {
+        p.material = mats[v.color];
+        p.visibility = 1 - t;
+      }
+      shell.rotation.x = 1.3 + t;
+    });
+    cells.forEach((c) => c.base.setEnabled(false));
+    f?.pickups.forEach((v, i) => {
+      const { base } = (cells[i] ??= cell());
+      base.setEnabled(true);
+      base.position.copyFrom(v.pos);
+      base.scaling.setAll(v.core ? 2.3 : 1);
+      base.rotation.set(f.time, 2 * f.time, 0.6);
+      base.material = v.core ? mats.shell : mats.repair;
+    });
+  };
+}

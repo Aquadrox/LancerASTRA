@@ -1,3 +1,5 @@
+import { Thruster, vanguardDrive } from "./thruster";
+import { Encounter, patrol } from "./combat";
 import {
   Vector3 as V,
   Quaternion as Q,
@@ -14,6 +16,8 @@ export const bindings = {
   drift: "ControlLeft",
   assist: "Space",
   dock: "KeyF",
+  cycle: "Tab",
+  weapon: "KeyR",
 };
 export type Action = keyof typeof bindings;
 export const labels: Record<Action, string> = {
@@ -27,6 +31,8 @@ export const labels: Record<Action, string> = {
   drift: "Dérive libre",
   assist: "Guidage automatique",
   dock: "Amarrage",
+  cycle: "Cible suivante",
+  weapon: "Changer d’arme",
 };
 export type GameSettings = {
   quality: "Éco" | "Standard" | "Ultra";
@@ -35,6 +41,7 @@ export type GameSettings = {
   layout: "AZERTY" | "QWERTY";
   sensitivity: number;
   fps: boolean;
+  handling: "Souple" | "Direct";
   keys: typeof bindings;
 };
 export const defaults: GameSettings = {
@@ -44,6 +51,7 @@ export const defaults: GameSettings = {
   layout: "AZERTY",
   sensitivity: 1,
   fps: false,
+  handling: "Souple",
   keys: bindings,
 };
 export type SaveGame = {
@@ -51,16 +59,38 @@ export type SaveGame = {
   settings: GameSettings;
   completed: number;
   best: number;
+  victories?: number;
+  combatBest?: number;
 };
 export type GameState = "menu" | "flight" | "pause" | "success" | "lost";
-export type FlightInput = { keys: Set<Action>; x: number; y: number };
-export const newInput = (): FlightInput => ({ keys: new Set(), x: 0, y: 0 });
+export type FlightInput = {
+  keys: Set<Action>;
+  x: number;
+  y: number;
+  aimX: number;
+  aimY: number;
+  tap: boolean;
+  fire: boolean;
+  missile: boolean;
+  direct: boolean;
+};
+export const newInput = (): FlightInput => ({
+  keys: new Set(),
+  x: 0,
+  y: 0,
+  aimX: 0,
+  aimY: 0,
+  tap: false,
+  fire: false,
+  missile: false,
+  direct: false,
+});
 export const ship = {
   radius: 4,
   speed: 110,
-  boost: 205,
+  drive: vanguardDrive,
   thrust: 78,
-  turn: 1.55,
+  turn: 1.82,
 };
 export const route = [
   { name: "Balise 01", pos: new V(0, 0, 500), radius: 68 },
@@ -101,15 +131,75 @@ function course() {
     if (rocks.some((a) => V.Distance(a.pos, p) < r + a.radius)) continue;
     rocks.push({ pos: p, radius: r });
   }
+  // Two flanks leave a clear combat lane through the adjacent patrol sector.
+  for (let i = 0; i < 190; i++) {
+    const pos = patrol.add(
+      new V(
+        (i % 2 ? 1 : -1) * (470 + rand() * 890),
+        rand() * 1100 - 550,
+        rand() * 2100 - 600,
+      ),
+    );
+    const radius = rand() ** 2 * 56 + 10;
+    if (!rocks.some((a) => V.Distance(a.pos, pos) < radius + a.radius))
+      rocks.push({ pos, radius });
+  }
   return rocks;
 }
 export const rocks = course();
 export const obstacles = [{ pos: station, radius: 105 }, ...rocks];
+function blocked(a: V, b: V) {
+  const length = V.Distance(a, b);
+  return obstacles.some(
+    (o) =>
+      V.Distance(a, o.pos) < o.radius + length &&
+      segmentGap(o.pos, a, b) <= o.radius,
+  );
+}
+export function curve(v: number, sensitivity: number) {
+  const t = Math.max(0, (Math.abs(v) - 0.035) / 0.965);
+  return Math.sign(v) * (0.47 * t + 1.18 * t * t) * sensitivity;
+}
 export class ShipState {
+  fight?: Encounter;
+  drive: Thruster;
+  constructor(combat = false, drive = ship.drive) {
+    this.drive = new Thruster(drive);
+    if (combat) {
+      this.fight = new Encounter();
+      this.pos.copyFrom(patrol);
+    }
+  }
+  spin = V.Zero();
+  bank = 0;
+
+  get fov() {
+    return 1.03 + this.speed * 0.00092;
+  }
+  get chase() {
+    return new V(0, 4.4, -20.5 - this.speed * 0.019);
+  }
+  view(q = this.q) {
+    return q.multiply(
+      Q.RotationYawPitchRoll(
+        -this.spin.x * 0.036,
+        -this.spin.y * 0.035,
+        this.bank * 0.14,
+      ),
+    );
+  }
+  damage(value: number) {
+    this.hit = 2.5;
+    this.shield -= value;
+    this.hull = Math.max(0, this.hull + Math.min(0, this.shield));
+    this.shield = Math.max(0, this.shield);
+  }
   pos = V.Zero();
   q = Q.Identity();
   vel = V.Zero();
-  energy = 100;
+  get energy() {
+    return this.drive.percent;
+  }
   shield = 100;
   hull = 100;
   throttle = 0;
@@ -117,9 +207,11 @@ export class ShipState {
   time = 0;
   hit = 0;
   nearest = Infinity;
-  boosting = false;
+  get boosting() {
+    return this.drive.active;
+  }
   get target() {
-    return route[this.stage];
+    return this.fight?.goal ?? route[this.stage];
   }
   get distance() {
     return V.Distance(this.pos, this.target.pos);
@@ -137,7 +229,8 @@ export class ShipState {
   get forward() {
     return V.Forward().applyRotationQuaternion(this.q);
   }
-  tick({ keys, x, y }: FlightInput): GameState {
+  tick(input: FlightInput): GameState {
+    let { keys, x, y } = input;
     this.time += step;
     this.hit = Math.max(0, this.hit - step);
     const pressed = (k: Action) => Number(keys.has(k));
@@ -151,16 +244,40 @@ export class ShipState {
       x = Math.atan2(relative.x, relative.z) * 2.8;
       y = -Math.asin(Math.min(1, Math.max(-1, relative.y))) * 2.8;
     }
-    const rate = (ship.turn * step) / Math.max(1, Math.hypot(x, y));
+    const max = Math.max(1, Math.hypot(x, y));
+    const turn = new V(
+      (x / max) * ship.turn,
+      (y / max) * ship.turn,
+      (pressed("rollL") - pressed("rollR")) * 2.15,
+    );
+    // Ease in, then settle more quickly for fine corrections around the reticle.
+    const blend = (v: number, goal: number) =>
+      input.direct
+        ? goal
+        : v +
+          (goal - v) *
+            (1 -
+              Math.exp(
+                -step * (assist ? 16 : Math.abs(goal) < Math.abs(v) ? 20 : 10),
+              ));
+    this.spin.set(
+      blend(this.spin.x, turn.x),
+      blend(this.spin.y, turn.y),
+      blend(this.spin.z, turn.z),
+    );
     this.q
       .multiplyInPlace(
         Q.RotationYawPitchRoll(
-          x * rate,
-          y * rate,
-          (pressed("rollL") - pressed("rollR")) * step * 2,
+          this.spin.x * step,
+          this.spin.y * step,
+          this.spin.z * step,
         ),
       )
       .normalize();
+    const tilt =
+      -this.spin.x * 0.28 + (pressed("left") - pressed("right")) * 0.23;
+    this.bank +=
+      ((input.direct ? 0 : tilt) - this.bank) * (1 - Math.exp(-step * 6));
     const forward = this.forward;
     const aligned =
       V.Dot(forward, this.target.pos.subtract(this.pos).normalize()) > 0.9;
@@ -168,7 +285,11 @@ export class ShipState {
       this.throttle = aligned
         ? Math.min(
             ship.speed,
-            Math.max(0, (this.distance - (dock ? 45 : 0)) * 0.78),
+            Math.max(
+              0,
+              (this.distance - (this.fight?.focus ? 120 : dock ? 45 : 0)) *
+                0.78,
+            ),
           )
         : 0;
     else
@@ -180,17 +301,22 @@ export class ShipState {
             (pressed("forward") - 1.6 * pressed("brake")) * ship.thrust * step,
         ),
       );
-    this.boosting = keys.has("boost") && this.energy > 1 && !assist;
-    this.energy = Math.min(
-      100,
-      Math.max(0, this.energy + (this.boosting ? -31 : 13) * step),
-    );
+    this.drive.tick(keys.has("boost"), !assist && !keys.has("drift"), step);
     if (assist || !keys.has("drift")) {
-      const strafe = assist ? 0 : (pressed("right") - pressed("left")) * 56;
+      const strafe =
+        assist && !this.fight ? 0 : (pressed("right") - pressed("left")) * 56;
       const goal = forward
-        .scale(this.boosting ? ship.boost : this.throttle)
+        .scale(this.boosting ? this.drive.spec.boostSpeed : this.throttle)
         .add(V.Right().applyRotationQuaternion(this.q).scale(strafe));
-      V.LerpToRef(this.vel, goal, step * 4, this.vel);
+      V.LerpToRef(
+        this.vel,
+        goal,
+        1 -
+          Math.exp(
+            -step * (assist || input.direct ? 4 : pressed("brake") ? 5 : 3.25),
+          ),
+        this.vel,
+      );
     }
     this.pos.addInPlace(this.vel.scale(step));
     this.nearest = Infinity;
@@ -204,14 +330,12 @@ export class ShipState {
       this.vel.addInPlace(normal.scale(1.45 * impact));
       this.throttle = 0;
       if (impact > 3 && this.hit === 0) {
-        this.hit = 2.5;
-        this.shield -= 10 + impact * 0.42;
-        this.hull = Math.max(0, this.hull + Math.min(0, this.shield));
-        this.shield = Math.max(0, this.shield);
+        this.damage(10 + impact * 0.42);
       }
     }
     if (!this.hit) this.shield = Math.min(100, this.shield + step * 4);
     if (!this.hull) return "lost";
+    if (this.fight) return this.fight.tick(this, input, blocked);
     if (!dock && this.distance <= this.target.radius) this.stage++;
     else if (this.dockable && keys.has("dock")) return "success";
     return "flight";

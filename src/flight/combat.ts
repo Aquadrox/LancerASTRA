@@ -1,0 +1,324 @@
+import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
+import type { FlightInput, ShipState } from "./model";
+
+// A separate patrol sector, clear of the training circuit.
+export const patrol = new V(2400, 0, 0);
+const dt = 1 / 60;
+export const guns = [
+  { name: "Laser double", damage: 7, interval: 0.135, speed: 940, heat: 5.7 },
+  { name: "Canon lourd", damage: 23, interval: 0.43, speed: 525, heat: 13 },
+];
+function opponent(id: number, x: number, y: number, z: number) {
+  const boss = id === 3,
+    max = boss ? 560 : 108;
+  return {
+    id,
+    boss,
+    name: boss ? "Le Briseur" : "Épervier 0" + (id + 1),
+    pos: patrol.add(new V(x, y, z)),
+    vel: V.Zero(),
+    radius: boss ? 34 : 14,
+    hp: max,
+    max,
+    shot: boss ? 3 : 2.6 + id * 0.82,
+    flash: 0,
+    bank: 0,
+  };
+}
+export type Enemy = ReturnType<typeof opponent>;
+export type Shot = {
+  pos: V;
+  vel: V;
+  kind: "laser" | "shell" | "missile" | "hostile" | "plasma";
+  damage: number;
+  life: number;
+  seek?: Enemy;
+};
+export type Burst = {
+  pos: V;
+  age: number;
+  size: number;
+  color: "hit" | "blast" | "repair";
+};
+export type Pickup = { pos: V; core: boolean; name: string; radius: number };
+type Cue =
+  "shoot" | "salvo" | "explosion" | "loot" | "lock" | "warning" | "cannon";
+const dot = V.Dot;
+function segmentHit(a: V, b: V, p: V, r: number) {
+  const v = b.subtract(a),
+    t = Math.max(
+      0,
+      Math.min(1, dot(v, p.subtract(a)) / Math.max(0.001, v.lengthSquared())),
+    );
+  return V.DistanceSquared(p, a.add(v.scale(t))) < r * r;
+}
+
+export class Encounter {
+  enemies = [
+    opponent(0, 0, 6, 275),
+    opponent(1, -135, 34, 358),
+    opponent(2, 155, -41, 385),
+  ];
+  selected = 0;
+  shots: Shot[] = [];
+  bursts: Burst[] = [];
+  pickups: Pickup[] = [];
+  events: Cue[] = [];
+  heat = 0;
+  hot = false;
+  gun = 0;
+  missiles = 6;
+  lock = 0;
+  cooldown = 0;
+  reload = 0;
+  kills = 0;
+  recovered = 0;
+
+  time = 0;
+  message = "";
+  duration = 0;
+  hitConfirm = 0;
+  get focus() {
+    return this.enemies.find((e) => e.id === this.selected);
+  }
+  get goal() {
+    return this.focus ?? this.pickups.find((p) => p.core)!;
+  }
+  get warning() {
+    return this.focus?.boss && this.focus.shot < 1.2;
+  }
+  selectNext() {
+    if (!this.enemies.length) return;
+    const idx = this.enemies.findIndex((e) => e.id === this.selected);
+    this.selected = this.enemies[(idx + 1) % this.enemies.length].id;
+    this.lock = 0;
+  }
+  note(text: string, seconds = 2) {
+    this.message = text;
+    this.duration = seconds;
+  }
+  private strike(enemy: Enemy, damage: number, where: V) {
+    enemy.hp = Math.max(0, enemy.hp - damage);
+    this.hitConfirm = 0.13;
+    enemy.flash = 0.12;
+    if (enemy.hp) {
+      this.bursts.push({ pos: where.clone(), size: 9, age: 0, color: "hit" });
+      return;
+    }
+    this.kills++;
+    this.events.push("explosion");
+    this.bursts.push({
+      pos: enemy.pos.clone(),
+      size: enemy.boss ? 120 : 50,
+      age: 0,
+      color: "blast",
+    });
+    this.pickups.push({
+      pos: enemy.pos.clone(),
+      core: enemy.boss,
+      name: enemy.boss ? "Noyau du Briseur" : "Cellule de réparation",
+      radius: enemy.boss ? 55 : 155,
+    });
+    this.enemies = this.enemies.filter((e) => e !== enemy);
+    if (!this.enemies.length && !enemy.boss) {
+      this.enemies.push(opponent(3, -30, 45, 635));
+      this.note("Renfort hostile · Le Briseur", 3);
+      this.events.push("warning");
+    } else if (enemy.boss) {
+      this.shots = [];
+      this.note("Secteur sécurisé · Récupère le noyau", 3);
+    } else this.note(enemy.name + " détruit");
+    if (!this.focus) this.selectNext();
+  }
+  private fire(s: ShipState, i: FlightInput) {
+    const target = this.focus,
+      forward = s.forward;
+    const distance = target ? V.Distance(s.pos, target.pos) : Infinity;
+    const canLock =
+      target &&
+      distance < 920 &&
+      dot(forward, target.pos.subtract(s.pos).normalize()) > 0.9;
+    const old = this.lock;
+    this.lock = canLock ? Math.min(1, this.lock + dt * 1.6) : 0;
+    if (old < 1 && this.lock === 1) this.events.push("lock");
+    this.cooldown = Math.max(0, this.cooldown - dt);
+    this.reload = Math.max(0, this.reload - dt);
+    this.heat = Math.max(0, this.heat - (this.hot ? 37 : 16) * dt);
+    if (this.heat < 20) this.hot = false;
+    if (i.missile) {
+      i.missile = false;
+      if (!this.missiles) this.note("Réserve de missiles vide");
+      else if (!target || this.lock < 1)
+        this.note("Garde la cible dans le viseur");
+      else if (!this.reload) {
+        this.shots.push({
+          pos: s.pos.clone(),
+          vel: forward.scale(320),
+          kind: "missile",
+          damage: 82,
+          life: 5,
+          seek: target,
+        });
+        this.reload = 1.6;
+        this.missiles--;
+        this.events.push("salvo");
+      }
+    }
+    const shooting = i.fire || i.tap;
+    i.tap = false;
+    if (!shooting || this.hot || this.cooldown) return;
+    const gun = guns[this.gun];
+    this.heat = Math.min(100, this.heat + gun.heat);
+    if (this.heat === 100) this.hot = true;
+    this.cooldown = gun.interval;
+    const tracking = i.keys.has("assist");
+    const view = s.view();
+    const origin = tracking
+      ? s.pos
+      : s.pos.add(s.chase.applyRotationQuaternion(view));
+    const aim = tracking
+      ? forward
+      : new V(i.aimX, i.aimY, 1).normalize().applyRotationQuaternion(view);
+    // Small aim cone compensates for target movement and the offset chase camera.
+    let match: Enemy | undefined,
+      score = 0.994;
+    for (const enemy of this.enemies) {
+      const delta = enemy.pos.subtract(origin);
+      const cosine = dot(aim, delta.normalizeToNew());
+      const threshold = Math.cos(
+        0.09 + Math.atan2(enemy.radius, delta.length()),
+      );
+      if (cosine > threshold && (!match || cosine > score)) {
+        match = enemy;
+        score = cosine;
+      }
+    }
+    const lead = match
+      ? match.pos.add(match.vel.scale(V.Distance(s.pos, match.pos) / gun.speed))
+      : origin.add(aim.scale(700));
+    for (const side of this.gun ? [0] : [-1, 1]) {
+      const muzzle = s.pos.add(
+        new V(side * 3, 0.1, 5).applyRotationQuaternion(s.q),
+      );
+      this.shots.push({
+        kind: this.gun ? "shell" : "laser",
+        pos: muzzle,
+        vel: lead.subtract(muzzle).normalize().scale(gun.speed),
+        life: 1.75,
+        damage: gun.damage,
+      });
+    }
+    this.events.push(this.gun ? "cannon" : "shoot");
+  }
+  private fly(s: ShipState, e: Enemy) {
+    const t = this.time * (e.boss ? 0.45 : 0.76) + e.id * 2.15;
+    const delta = s.pos.subtract(e.pos),
+      range = delta.length(),
+      dir = delta.normalize();
+    const side = V.Cross(dir, V.Up()).normalize();
+    const preferred = e.boss ? 260 : 155;
+    const speed = e.boss ? 45 : 81;
+    const chase = dir.scale(
+      Math.max(-speed, Math.min(speed, (range - preferred) * 0.55)),
+    );
+    const lateral = Math.sin(t) * (e.boss ? 24 : 48);
+    const desired = chase
+      .add(side.scale(lateral))
+      .add(new V(0, Math.cos(t * 1.7) * 19, 0));
+    // Return to the patrol area when the pilot tries to lure a ship far away.
+    const home = patrol.subtract(e.pos);
+    if (home.length() > 850) desired.copyFrom(home.normalize().scale(speed));
+    V.LerpToRef(e.vel, desired, dt * 2, e.vel);
+    e.pos.addInPlace(e.vel.scale(dt));
+    e.bank = lateral * 0.007;
+    e.flash = Math.max(0, e.flash - dt);
+    e.shot -= dt;
+    if (e.boss && e.shot <= 1.2 && e.shot > 1.2 - dt)
+      this.events.push("warning");
+    if (e.shot > 0 || range > 850) return;
+    const bolt = e.boss ? 218 : 178;
+    const aim = s.pos
+      .add(s.vel.scale((0.65 * range) / bolt))
+      .subtract(e.pos)
+      .normalize();
+    for (const offset of e.boss ? [-0.12, -0.06, 0, 0.06, 0.12] : [0]) {
+      this.shots.push({
+        pos: e.pos.clone(),
+        vel: aim.add(side.scale(offset)).normalize().scale(bolt),
+        life: 5,
+        damage: e.boss ? 20 : 9,
+        kind: e.boss ? "plasma" : "hostile",
+      });
+    }
+    e.shot = e.boss ? 2.65 : 2.8 + e.id * 0.2;
+  }
+  tick(s: ShipState, i: FlightInput, blocked: (a: V, b: V) => boolean) {
+    this.time += dt;
+    this.duration = Math.max(0, this.duration - dt);
+    this.hitConfirm = Math.max(0, this.hitConfirm - dt);
+    this.bursts = this.bursts.filter(
+      (b) => (b.age += dt) < (b.color === "hit" ? 0.19 : 0.85),
+    );
+    for (const enemy of this.enemies) this.fly(s, enemy);
+    if (this.enemies.length) this.fire(s, i);
+    for (const shot of this.shots) {
+      if (shot.seek?.hp) {
+        const toward = shot.seek.pos.subtract(shot.pos).normalize();
+        shot.vel = V.Lerp(shot.vel.normalize(), toward, 0.18)
+          .normalize()
+          .scale(380);
+      }
+      const a = shot.pos,
+        b = (shot.pos = a.add(shot.vel.scale(dt)));
+      shot.life -= dt;
+      if (blocked(a, b)) {
+        shot.life = 0;
+        continue;
+      }
+      if (shot.kind === "hostile" || shot.kind === "plasma") {
+        if (segmentHit(a, b, s.pos, shot.kind === "plasma" ? 7 : 5)) {
+          s.damage(shot.damage);
+          shot.life = 0;
+        }
+      } else {
+        const enemy = this.enemies.find((e) =>
+          segmentHit(a, b, e.pos, e.radius),
+        );
+        if (enemy) {
+          this.strike(enemy, shot.damage, b);
+          shot.life = 0;
+        }
+      }
+    }
+    this.shots = this.shots.filter((p) => p.life > 0);
+    if (!s.hull) return "lost";
+    for (const drop of [...this.pickups]) {
+      const dist = V.Distance(drop.pos, s.pos);
+      if (dist > drop.radius) continue;
+      if (drop.core) return "success";
+      if (dist > 16) {
+        drop.pos.addInPlace(
+          s.pos
+            .subtract(drop.pos)
+            .normalize()
+            .scale(dt * 145),
+        );
+        continue;
+      }
+      this.pickups.splice(this.pickups.indexOf(drop), 1);
+      this.recovered++;
+      this.events.push("loot");
+      this.bursts.push({
+        pos: drop.pos.clone(),
+        age: 0,
+        color: "repair",
+        size: 15,
+      });
+      s.hull = Math.min(100, s.hull + 12);
+      s.shield = Math.min(100, s.shield + 20);
+      this.missiles = Math.min(6, this.missiles + 1);
+      this.note("Récupération · Coque, bouclier et missile");
+    }
+    return "flight";
+  }
+}

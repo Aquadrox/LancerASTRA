@@ -1,6 +1,8 @@
+import { Battle, Reactor, project } from "./ui/Battle";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  Crosshair,
   Volume2,
   VolumeX,
   Maximize,
@@ -31,6 +33,7 @@ import {
 import { makeWorld } from "./scene/world";
 import {
   ShipState,
+  curve,
   step,
   newInput,
   labels,
@@ -86,18 +89,24 @@ function change(next: GameState) {
   clear();
   mode = next;
   if (next === "success") {
-    pilot = {
-      ...pilot,
-      completed: pilot.completed + 1,
-      best: Math.min(pilot.best || Infinity, ship.time),
-    };
+    pilot = ship.fight
+      ? {
+          ...pilot,
+          victories: (pilot.victories ?? 0) + 1,
+          combatBest: Math.min(pilot.combatBest || Infinity, ship.time),
+        }
+      : {
+          ...pilot,
+          completed: pilot.completed + 1,
+          best: Math.min(pilot.best || Infinity, ship.time),
+        };
     persist();
   }
   if (next !== "flight") audio.update(pilot.settings, 0, false);
   refresh();
 }
-function launch() {
-  ship = new ShipState();
+function launch(combat = false) {
+  ship = new ShipState(combat);
   prev = ship.pos.clone();
   orientation = ship.q.clone();
   change("flight");
@@ -149,11 +158,7 @@ window.addEventListener("keydown", (e) => {
   const match = actions.find((a) => pilot.settings.keys[a] === e.code);
   if (capture) {
     e.preventDefault();
-    if (
-      e.repeat ||
-      !e.code ||
-      ["Tab", "MetaLeft", "MetaRight"].includes(e.code)
-    )
+    if (e.repeat || !e.code || ["MetaLeft", "MetaRight"].includes(e.code))
       return;
     const keys = { ...pilot.settings.keys };
     if (match) keys[match] = keys[capture];
@@ -162,10 +167,18 @@ window.addEventListener("keydown", (e) => {
     update({ keys });
   } else if (mode === "flight" && match) {
     e.preventDefault();
+    if (match === "cycle" || match === "weapon") {
+      if (ship.fight && !e.repeat) {
+        if (match === "cycle") ship.fight.selectNext();
+        else ship.fight.gun = 1 - ship.fight.gun;
+        audio.ping(440);
+      }
+      return;
+    }
     if (match === "dock" && ship.dockable) {
       change("success");
       audio.ping(1500);
-    } else input.keys.add(match);
+    } else if (!e.repeat) input.keys.add(match);
   }
 });
 window.addEventListener("keyup", (e) => {
@@ -174,13 +187,36 @@ window.addEventListener("keyup", (e) => {
 });
 window.addEventListener("pointermove", (e) => {
   if (mode !== "flight") return;
-  const axis = (v: number) =>
-    Math.sign(v) *
-    Math.max(0, Math.abs(v) - 0.08) *
-    pilot.settings.sensitivity *
-    1.6;
-  input.x = axis((2 * e.clientX) / innerWidth - 1);
-  input.y = axis((2 * e.clientY) / innerHeight - 1);
+  const x = (2 * e.clientX) / innerWidth - 1,
+    y = (2 * e.clientY) / innerHeight - 1;
+  const factor = Math.tan(ship.fov / 2);
+  input.aimX = (x * factor * innerWidth) / innerHeight;
+  input.aimY = y * factor;
+  input.x = curve(x, pilot.settings.sensitivity);
+  input.y = curve(y, pilot.settings.sensitivity);
+});
+window.addEventListener("pointerdown", (e) => {
+  if (
+    mode !== "flight" ||
+    !ship.fight ||
+    (e.target as Element).closest("button")
+  )
+    return;
+  if (e.button === 0) {
+    input.fire = true;
+    input.tap = true;
+  }
+  if (e.button === 2) input.missile = true;
+});
+window.addEventListener("pointerup", (e) => {
+  if (e.button === 0) input.fire = false;
+});
+window.addEventListener("contextmenu", (e) => {
+  if (mode === "flight") e.preventDefault();
+});
+document.addEventListener("pointerleave", () => {
+  input.fire = false;
+  input.x = input.y = input.aimX = input.aimY = 0;
 });
 window.addEventListener("blur", () => {
   if (mode === "flight") change("pause");
@@ -302,12 +338,11 @@ function Menu() {
         <nav>
           {ready ? (
             <>
-              <Row
-                icon={<Play fill="currentColor" size={19} />}
-                primary
-                go={launch}
-              >
-                Lancer la mission
+              <Row icon={<Crosshair />} primary go={() => launch(true)}>
+                Défense de Khepri
+              </Row>
+              <Row icon={<Play size={19} />} go={() => launch()}>
+                Premier vol
               </Row>
               {options()}
             </>
@@ -336,7 +371,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.1.0</span>
+        <span>V 0.2.0</span>
       </footer>
     </div>
   );
@@ -381,6 +416,18 @@ function Settings() {
         value={s.sensitivity}
         onChange={(e) => update({ sensitivity: +e.target.value })}
       />
+      <label>Pilotage</label>
+      <div className="switch">
+        {(["Souple", "Direct"] as const).map((v) => (
+          <button
+            key={v}
+            aria-pressed={s.handling === v}
+            onClick={() => update({ handling: v })}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
       <label>
         Afficher les FPS{" "}
         <input
@@ -412,6 +459,12 @@ function Controls() {
       <p>
         Éloigne le curseur du centre pour virer. Maintiens le guidage pour
         rejoindre l’objectif. Clique sur une touche pour la modifier.
+      </p>
+      <p>
+        En combat, maintiens le clic gauche pour tirer. Le clic droit lance un
+        missile après verrouillage. Le guidage poursuit la cible sans tirer.
+        Après épuisement, laisse refroidir 3 s puis réactive la poussée à partir
+        de 25 %.
       </p>
       <div className="keylist">
         {actions.map((a) => (
@@ -484,20 +537,39 @@ function Overlay() {
             ) : (
               <>
                 <p>
-                  {mode === "success"
-                    ? "Amarrage confirmé à la station Khepri."
-                    : "Le Vanguard a perdu son intégrité structurelle."}
+                  {mode === "success" && ship.fight
+                    ? "Noyau récupéré. Khepri est hors de danger."
+                    : mode === "success"
+                      ? "Amarrage confirmé à la station Khepri."
+                      : "Le Vanguard a perdu son intégrité structurelle."}
                 </p>
-                <p>
-                  Temps de vol {clock(ship.time)} · Balises{" "}
-                  {Math.min(3, ship.stage)}/3
-                  <br />
-                  Vols réussis {pilot.completed}
-                  {pilot.best ? " · Record " + clock(pilot.best) : ""}
-                </p>
+                {ship.fight ? (
+                  <p>
+                    Temps de vol {clock(ship.time)} · Cibles détruites{" "}
+                    {ship.fight.kills}/4
+                    <br />
+                    Cellules récupérées {ship.fight.recovered} · Victoires{" "}
+                    {pilot.victories ?? 0}
+                    {pilot.combatBest
+                      ? " · Record " + clock(pilot.combatBest)
+                      : ""}
+                  </p>
+                ) : (
+                  <p>
+                    Temps de vol {clock(ship.time)} · Balises{" "}
+                    {Math.min(3, ship.stage)}/3
+                    <br />
+                    Vols réussis {pilot.completed}
+                    {pilot.best ? " · Record " + clock(pilot.best) : ""}
+                  </p>
+                )}
               </>
             )}
-            <Row primary={mode !== "pause"} icon={<RotateCcw />} go={launch}>
+            <Row
+              primary={mode !== "pause"}
+              icon={<RotateCcw />}
+              go={() => launch(!!ship.fight)}
+            >
               Recommencer
             </Row>
             <Row icon={<Home />} go={() => change("menu")}>
@@ -513,69 +585,74 @@ function HUD() {
   const rel = (p: V) =>
     p.subtract(ship.pos).applyRotationQuaternion(ship.q.conjugate());
   const r = rel(ship.target.pos);
-  r.y -= 4.4;
-  r.z += 20.5 + ship.speed * 0.019;
-  const aspect = innerWidth / innerHeight;
-  const denom =
-    Math.tan((1.03 + ship.speed * 0.00092) / 2) * Math.max(0.01, r.z);
-  let x = r.x / denom / aspect,
-    y = -r.y / denom;
-  if (r.z < 0 && Math.hypot(x, y) < 0.1) x = 1;
-  const bound = Math.max(1, Math.abs(x) / 0.83, Math.abs(y) / 0.65);
+  const { style, angle, off } = project(ship, ship.target.pos);
   const dock = isDock(ship.stage);
   const guide = input.keys.has("assist");
   return (
-    <div className={"hud " + (ship.hit > 2.2 ? "hit" : "")}>
-      <div className="objective">
-        <small>
-          Premier vol　/　{ship.stage + 1} sur {route.length}
-        </small>
-        <strong>{ship.target.name}</strong>
-        <span>
-          {dock
-            ? "Amarrage à moins de 102 m · Vitesse < 35 m/s"
-            : ship.stage === 3
-              ? "Rejoins le point d’observation"
-              : "Traverse l’anneau lumineux"}
-        </span>
-      </div>
+    <div
+      className={
+        "hud " + (ship.fight ? "battle " : "") + (ship.hit > 2.2 ? "hit" : "")
+      }
+    >
+      {ship.fight ? (
+        <Battle
+          ship={ship}
+          input={input}
+          cycle={key("cycle")}
+          weapon={key("weapon")}
+          assist={key("assist")}
+        />
+      ) : (
+        <div className="objective">
+          <small>
+            Premier vol　/　{ship.stage + 1} sur {route.length}
+          </small>
+          <strong>{ship.target.name}</strong>
+          <span>
+            {dock
+              ? "Amarrage à moins de 102 m · Vitesse < 35 m/s"
+              : ship.stage === 3
+                ? "Rejoins le point d’observation"
+                : "Traverse l’anneau lumineux"}
+          </span>
+        </div>
+      )}
       <button className="pause" aria-label="Pause" onClick={back}>
         Pause · Échap
       </button>
-      <div
-        className="target"
-        style={{
-          left: 50 + (50 * x) / bound + "%",
-          top: 50 + (50 * y) / bound + "%",
-        }}
-      >
-        {bound > 1 ? (
-          <Navigation
-            fill="currentColor"
-            style={{
-              transform: "rotate(" + (Math.atan2(y, x) + Math.PI / 4) + "rad)",
-            }}
-          />
-        ) : ship.dockable ? (
-          <Check />
-        ) : (
-          <b />
-        )}
-        <span>{Math.round(ship.distance)} m</span>
-      </div>
+      {!ship.fight && (
+        <div className="target" style={style}>
+          {off ? (
+            <Navigation
+              fill="currentColor"
+              style={{
+                transform: "rotate(" + angle + "rad)",
+              }}
+            />
+          ) : ship.dockable ? (
+            <Check />
+          ) : (
+            <b />
+          )}
+          <span>{Math.round(ship.distance)} m</span>
+        </div>
+      )}
       <div className="aim">＋</div>
-      <div className="assist">
-        {ship.dockable ? (
-          <>
-            <kbd>{key("dock")}</kbd> S’amarrer
-          </>
-        ) : (
-          <>
-            <kbd>{key("assist")}</kbd>{" "}
-            {guide ? "Guidage actif" : "Maintenir pour le guidage"}
-          </>
-        )}
-      </div>
+      {!ship.fight && (
+        <div className="assist">
+          {ship.dockable ? (
+            <>
+              <kbd>{key("dock")}</kbd> S’amarrer
+            </>
+          ) : (
+            <>
+              <kbd>{key("assist")}</kbd>{" "}
+              {guide ? "Guidage actif" : "Maintenir pour le guidage"}
+            </>
+          )}
+        </div>
+      )}
+      <Reactor ship={ship} boost={key("boost")} />
       {ship.nearest < 35 && (
         <div className="alert">
           <TriangleAlert size={16} />{" "}
@@ -630,6 +707,19 @@ function HUD() {
             />
           );
         })}
+        {ship.fight?.enemies.map((e) => {
+          const p = rel(e.pos),
+            m = 99 / Math.max(500, Math.hypot(p.x, p.z));
+          return (
+            <circle
+              key={e.id}
+              cx={p.x * m}
+              cy={-p.z * m}
+              r={5}
+              fill="#ff655a"
+            />
+          );
+        })}
         <path d="M0 -8L6 7 0 4 -6 7Z" fill="white" />
         <circle
           cx={(r.x * 99) / Math.max(500, Math.hypot(r.x, r.z))}
@@ -645,6 +735,7 @@ function App() {
   const [, draw] = useState(0);
   useEffect(() => {
     refresh = () => draw((t) => t + 1);
+    refresh();
   }, []);
   const overlay = panel || (mode !== "menu" && mode !== "flight");
   return (
@@ -667,6 +758,15 @@ createRoot(document.querySelector("#root")!).render(<App />);
 async function init() {
   try {
     pilot = await restore();
+    const keys = pilot.settings.keys;
+    // Keep existing custom bindings when upgrading the 0.1 pilot.
+    for (const action of actions)
+      if (!keys[action]) {
+        keys[action] = [bindings[action], "KeyT", "KeyY", "KeyU"].find(
+          (k) => !Object.values(keys).includes(k),
+        )!;
+      }
+    pilot.settings.handling ??= "Souple";
   } catch {
     noStorage = true;
   }
@@ -680,6 +780,7 @@ async function init() {
       dt = Math.max(0, Math.min(1, (now - last) / 1000));
     last = now;
     if (mode === "flight") {
+      input.direct = pilot.settings.handling === "Direct";
       acc += dt;
       while (acc >= step && mode === "flight") {
         prev.copyFrom(ship.pos);
@@ -687,6 +788,23 @@ async function init() {
         const stage = ship.stage,
           hit = ship.hit,
           result = ship.tick(input);
+        if (ship.fight) {
+          for (const cue of ship.fight.events.splice(0)) {
+            audio.ping(
+              {
+                shoot: 890,
+                salvo: 225,
+                explosion: 65,
+                loot: 1390,
+                lock: 1040,
+                warning: 320,
+                cannon: 127,
+              }[cue],
+            );
+          }
+        }
+        if (ship.drive.cooling === ship.drive.spec.cooldownSeconds)
+          audio.ping(195);
         if (stage !== ship.stage) audio.ping(1200);
         if (hit < ship.hit) audio.ping(105);
         if (result !== "flight") {
