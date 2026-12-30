@@ -1,0 +1,729 @@
+import { createRoot } from "react-dom/client";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  Volume2,
+  VolumeX,
+  Maximize,
+  Minimize,
+  Orbit,
+  Keyboard,
+  ChevronRight,
+  Settings2,
+  X,
+  Play,
+  ArrowLeft,
+  RotateCcw,
+  Home,
+  Check,
+  Navigation,
+  Shield,
+  Zap,
+  TriangleAlert,
+} from "lucide-react";
+import "@fontsource/space-grotesk/latin-600.css";
+import "@fontsource/space-grotesk/latin-700.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "./ui/style.css";
+import {
+  Vector3 as V,
+  Quaternion as Q,
+} from "@babylonjs/core/Maths/math.vector";
+import { makeWorld } from "./scene/world";
+import {
+  ShipState,
+  step,
+  newInput,
+  labels,
+  bindings,
+  route,
+  isDock,
+  rocks,
+  type GameSettings,
+  type Action,
+  type GameState,
+} from "./flight/model";
+import { initial, restore, save } from "./flight/storage";
+import { CockpitAudio } from "./flight/audio";
+
+const audio = new CockpitAudio();
+const canvas = document.querySelector("canvas")!;
+let pilot = initial;
+let world: Awaited<ReturnType<typeof makeWorld>>;
+let ship = new ShipState(),
+  input = newInput(),
+  mode: GameState = "menu";
+let prev = ship.pos.clone(),
+  orientation = ship.q.clone();
+let panel: "" | "Commandes" | "Paramètres" = "",
+  capture: Action | null = null;
+let ready = false,
+  error = false,
+  noStorage = false,
+  fps = 0;
+let refresh = () => {};
+function persist() {
+  save(pilot).catch(() => {
+    noStorage = true;
+    refresh();
+  });
+}
+function update(fields: Partial<GameSettings>) {
+  pilot = { ...pilot, settings: { ...pilot.settings, ...fields } };
+  audio.update(pilot.settings, 0, false);
+  persist();
+  refresh();
+}
+function sound() {
+  audio.start(pilot.settings);
+  audio.ping();
+}
+function clear() {
+  input = newInput();
+  panel = "";
+  capture = null;
+}
+function change(next: GameState) {
+  clear();
+  mode = next;
+  if (next === "success") {
+    pilot = {
+      ...pilot,
+      completed: pilot.completed + 1,
+      best: Math.min(pilot.best || Infinity, ship.time),
+    };
+    persist();
+  }
+  if (next !== "flight") audio.update(pilot.settings, 0, false);
+  refresh();
+}
+function launch() {
+  ship = new ShipState();
+  prev = ship.pos.clone();
+  orientation = ship.q.clone();
+  change("flight");
+}
+function back() {
+  if (capture) capture = null;
+  else if (panel) panel = "";
+  else if (mode === "flight") change("pause");
+  else if (mode === "pause") change("flight");
+  else if (mode !== "menu") change("menu");
+  refresh();
+}
+const actions = Object.keys(labels) as Action[];
+function keyName(key: string) {
+  const letter = key.replace(/^Key|^Digit/, "");
+  const special: Record<string, string> = {
+    Space: "Espace",
+    ShiftLeft: "Maj",
+    ControlLeft: "Ctrl",
+    ShiftRight: "Maj D",
+    ControlRight: "Ctrl D",
+    ArrowUp: "↑",
+    ArrowDown: "↓",
+    ArrowLeft: "←",
+    ArrowRight: "→",
+    Enter: "Entrée",
+    Backspace: "Retour",
+  };
+  const fr: Record<string, string> = {
+    W: "Z",
+    Z: "W",
+    A: "Q",
+    Q: "A",
+    Semicolon: "M",
+    M: ",",
+  };
+  return (
+    special[key] ??
+    (pilot.settings.layout === "AZERTY" ? fr[letter] : undefined) ??
+    letter
+  );
+}
+const key = (a: Action) => keyName(pilot.settings.keys[a]);
+window.addEventListener("keydown", (e) => {
+  if (e.code === "Escape") {
+    if (!e.repeat) back();
+    return;
+  }
+  const match = actions.find((a) => pilot.settings.keys[a] === e.code);
+  if (capture) {
+    e.preventDefault();
+    if (
+      e.repeat ||
+      !e.code ||
+      ["Tab", "MetaLeft", "MetaRight"].includes(e.code)
+    )
+      return;
+    const keys = { ...pilot.settings.keys };
+    if (match) keys[match] = keys[capture];
+    keys[capture] = e.code;
+    capture = null;
+    update({ keys });
+  } else if (mode === "flight" && match) {
+    e.preventDefault();
+    if (match === "dock" && ship.dockable) {
+      change("success");
+      audio.ping(1500);
+    } else input.keys.add(match);
+  }
+});
+window.addEventListener("keyup", (e) => {
+  for (const a of actions)
+    if (pilot.settings.keys[a] === e.code) input.keys.delete(a);
+});
+window.addEventListener("pointermove", (e) => {
+  if (mode !== "flight") return;
+  const axis = (v: number) =>
+    Math.sign(v) *
+    Math.max(0, Math.abs(v) - 0.08) *
+    pilot.settings.sensitivity *
+    1.6;
+  input.x = axis((2 * e.clientX) / innerWidth - 1);
+  input.y = axis((2 * e.clientY) / innerHeight - 1);
+});
+window.addEventListener("blur", () => {
+  if (mode === "flight") change("pause");
+});
+document.addEventListener("fullscreenchange", () => refresh());
+
+function Logo() {
+  return (
+    <svg
+      className="logo"
+      role="img"
+      aria-label="Lancer Astra"
+      viewBox="0 0 498 126"
+    >
+      <g fill="currentColor" transform="translate(15 0) skewX(-12)">
+        <path d="M0 1H22V49H65V65H0Z M72 65 108 1H136L173 65H148L123 17 106 50H128L136 65Z M178 65V1H199L244 39V1H265V65H245L199 27V65Z M351 1V17H302Q295 17 295 24V42Q295 49 302 49H351V65H296Q274 65 274 45V21Q274 1 296 1Z M360 1H425V16H381V26H421V40H381V50H425V65H360Z" />
+        <path
+          fillRule="evenodd"
+          d="M434 65V1H489Q505 1 505 17V28Q505 41 491 42L509 65H484L465 39V29H480Q485 29 485 24V21Q485 16 480 16H455V65Z"
+          transform="translate(70 0) scale(.83 1)"
+        />
+      </g>
+      <g fill="#ff803d" transform="translate(0 87) skewX(-12)">
+        <path d="M5 17H84L79 23H0ZM428 17H498L493 23H423ZM101 37 123 0H133L155 37H144L128 8 116 29H130L135 37Z M211 0V8H180V14H203Q212 14 212 22V29Q212 37 203 37H170V29H202V23H179Q170 23 170 15V8Q170 0 179 0Z M232 0H277V8H260V37H249V8H232ZM298 0H333Q342 0 342 9V16Q342 23 333 23L345 37H332L318 20V16H331V8H308V37H298ZM360 37 382 0H392L414 37H403L387 8 375 29H389L394 37Z" />
+      </g>
+    </svg>
+  );
+}
+function Row({
+  icon,
+  children,
+  go,
+  primary = false,
+}: {
+  icon: ReactNode;
+  children: ReactNode;
+  go: () => void;
+  primary?: boolean;
+}) {
+  return (
+    <button
+      className={"row " + (primary ? "primary" : "")}
+      onClick={() => {
+        sound();
+        go();
+      }}
+    >
+      {icon}
+      <span>{children}</span>
+      <ChevronRight size={18} />
+    </button>
+  );
+}
+function options() {
+  return (
+    <>
+      <Row
+        icon={<Keyboard />}
+        go={() => {
+          panel = "Commandes";
+          refresh();
+        }}
+      >
+        Commandes
+      </Row>
+      <Row
+        icon={<Settings2 />}
+        go={() => {
+          panel = "Paramètres";
+          refresh();
+        }}
+      >
+        Paramètres
+      </Row>
+    </>
+  );
+}
+function Menu() {
+  const [fullError, setFullError] = useState(false);
+  const full = !!document.fullscreenElement;
+  return (
+    <div className="menu">
+      <header>
+        <div className="system">
+          <Orbit size={23} />
+          <b>Système Khepri</b>
+          <i />
+          Orbite haute
+        </div>
+        <div className="tools">
+          <button
+            aria-label={
+              pilot.settings.muted ? "Activer le son" : "Couper le son"
+            }
+            onClick={() => {
+              update({ muted: !pilot.settings.muted });
+              sound();
+            }}
+          >
+            {pilot.settings.muted ? <VolumeX /> : <Volume2 />}
+          </button>
+          {document.fullscreenEnabled && !fullError && (
+            <button
+              aria-label={full ? "Quitter le plein écran" : "Plein écran"}
+              onClick={() => {
+                (full
+                  ? document.exitFullscreen()
+                  : document.documentElement.requestFullscreen()
+                ).catch(() => setFullError(true));
+              }}
+            >
+              {full ? <Minimize /> : <Maximize />}
+            </button>
+          )}
+        </div>
+      </header>
+      <main>
+        <Logo />
+        <nav>
+          {ready ? (
+            <>
+              <Row
+                icon={<Play fill="currentColor" size={19} />}
+                primary
+                go={launch}
+              >
+                Lancer la mission
+              </Row>
+              {options()}
+            </>
+          ) : error ? (
+            <div className="failure">
+              Rendu 3D indisponible. Active l’accélération graphique et WebGL 2.
+              <button onClick={() => location.reload()}>Réessayer</button>
+            </div>
+          ) : (
+            <div className="waiting">Initialisation du vol…</div>
+          )}
+        </nav>
+      </main>
+      {ready && (
+        <div className="callout">
+          <div className="leader" />
+          <b>
+            AX-01 <em>/</em> Vanguard
+          </b>
+          <span>Chasseur polyvalent</span>
+        </div>
+      )}
+      <footer>
+        <span>
+          <i className="online" />
+          {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
+        </span>
+        <div className="rule" />
+        <span>V 0.1.0</span>
+      </footer>
+    </div>
+  );
+}
+function Settings() {
+  const s = pilot.settings;
+  return (
+    <div className="settings">
+      <label>Qualité graphique</label>
+      <div className="switch">
+        {(["Éco", "Standard", "Ultra"] as const).map((v) => (
+          <button
+            key={v}
+            aria-pressed={s.quality === v}
+            onClick={() => update({ quality: v })}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
+      <label>
+        Volume général <output>{s.muted ? 0 : s.volume} %</output>
+      </label>
+      <input
+        aria-label="Volume général"
+        type="range"
+        min="0"
+        max="100"
+        value={s.muted ? 0 : s.volume}
+        onChange={(e) => update({ volume: +e.target.value, muted: false })}
+        onPointerUp={sound}
+      />
+      <label>
+        Sensibilité souris <output>{Math.round(s.sensitivity * 100)} %</output>
+      </label>
+      <input
+        aria-label="Sensibilité souris"
+        type="range"
+        min=".25"
+        max="2"
+        step=".05"
+        value={s.sensitivity}
+        onChange={(e) => update({ sensitivity: +e.target.value })}
+      />
+      <label>
+        Afficher les FPS{" "}
+        <input
+          type="checkbox"
+          checked={s.fps}
+          onChange={() => update({ fps: !s.fps })}
+        />
+      </label>
+    </div>
+  );
+}
+function Controls() {
+  return (
+    <>
+      <div className="switch">
+        {(["AZERTY", "QWERTY"] as const).map((v) => (
+          <button
+            key={v}
+            aria-pressed={pilot.settings.layout === v}
+            onClick={() => {
+              capture = null;
+              update({ layout: v });
+            }}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
+      <p>
+        Éloigne le curseur du centre pour virer. Maintiens le guidage pour
+        rejoindre l’objectif. Clique sur une touche pour la modifier.
+      </p>
+      <div className="keylist">
+        {actions.map((a) => (
+          <label key={a}>
+            {labels[a]}
+            <button
+              onClick={() => {
+                capture = a;
+                refresh();
+              }}
+            >
+              {capture === a ? "Appuyer…" : key(a)}
+            </button>
+          </label>
+        ))}
+      </div>
+      <button
+        className="reset"
+        onClick={() => {
+          capture = null;
+          update({ keys: bindings });
+        }}
+      >
+        <RotateCcw size={14} /> Réinitialiser les touches
+      </button>
+    </>
+  );
+}
+const clock = (time: number) =>
+  Math.floor(time / 60) + ":" + String(Math.floor(time % 60)).padStart(2, "0");
+function Overlay() {
+  return (
+    <div className="veil">
+      <section role="dialog" aria-label={panel || "Mission"}>
+        <h2>
+          {panel ||
+            (mode === "pause"
+              ? "Pause"
+              : mode === "success"
+                ? "Mission accomplie"
+                : "Vaisseau détruit")}
+          <button aria-label="Fermer" onClick={back}>
+            <X />
+          </button>
+        </h2>
+        {panel ? (
+          <>
+            {panel === "Commandes" ? <Controls /> : <Settings />}
+            <Row
+              primary
+              icon={<ArrowLeft />}
+              go={() => {
+                capture = null;
+                panel = "";
+                refresh();
+              }}
+            >
+              Retour
+            </Row>
+          </>
+        ) : (
+          <>
+            {mode === "pause" ? (
+              <>
+                <Row primary icon={<Play />} go={back}>
+                  Reprendre
+                </Row>
+                {options()}
+              </>
+            ) : (
+              <>
+                <p>
+                  {mode === "success"
+                    ? "Amarrage confirmé à la station Khepri."
+                    : "Le Vanguard a perdu son intégrité structurelle."}
+                </p>
+                <p>
+                  Temps de vol {clock(ship.time)} · Balises{" "}
+                  {Math.min(3, ship.stage)}/3
+                  <br />
+                  Vols réussis {pilot.completed}
+                  {pilot.best ? " · Record " + clock(pilot.best) : ""}
+                </p>
+              </>
+            )}
+            <Row primary={mode !== "pause"} icon={<RotateCcw />} go={launch}>
+              Recommencer
+            </Row>
+            <Row icon={<Home />} go={() => change("menu")}>
+              Menu principal
+            </Row>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
+function HUD() {
+  const rel = (p: V) =>
+    p.subtract(ship.pos).applyRotationQuaternion(ship.q.conjugate());
+  const r = rel(ship.target.pos);
+  r.y -= 4.4;
+  r.z += 20.5 + ship.speed * 0.019;
+  const aspect = innerWidth / innerHeight;
+  const denom =
+    Math.tan((1.03 + ship.speed * 0.00092) / 2) * Math.max(0.01, r.z);
+  let x = r.x / denom / aspect,
+    y = -r.y / denom;
+  if (r.z < 0 && Math.hypot(x, y) < 0.1) x = 1;
+  const bound = Math.max(1, Math.abs(x) / 0.83, Math.abs(y) / 0.65);
+  const dock = isDock(ship.stage);
+  const guide = input.keys.has("assist");
+  return (
+    <div className={"hud " + (ship.hit > 2.2 ? "hit" : "")}>
+      <div className="objective">
+        <small>
+          Premier vol　/　{ship.stage + 1} sur {route.length}
+        </small>
+        <strong>{ship.target.name}</strong>
+        <span>
+          {dock
+            ? "Amarrage à moins de 102 m · Vitesse < 35 m/s"
+            : ship.stage === 3
+              ? "Rejoins le point d’observation"
+              : "Traverse l’anneau lumineux"}
+        </span>
+      </div>
+      <button className="pause" aria-label="Pause" onClick={back}>
+        Pause · Échap
+      </button>
+      <div
+        className="target"
+        style={{
+          left: 50 + (50 * x) / bound + "%",
+          top: 50 + (50 * y) / bound + "%",
+        }}
+      >
+        {bound > 1 ? (
+          <Navigation
+            fill="currentColor"
+            style={{
+              transform: "rotate(" + (Math.atan2(y, x) + Math.PI / 4) + "rad)",
+            }}
+          />
+        ) : ship.dockable ? (
+          <Check />
+        ) : (
+          <b />
+        )}
+        <span>{Math.round(ship.distance)} m</span>
+      </div>
+      <div className="aim">＋</div>
+      <div className="assist">
+        {ship.dockable ? (
+          <>
+            <kbd>{key("dock")}</kbd> S’amarrer
+          </>
+        ) : (
+          <>
+            <kbd>{key("assist")}</kbd>{" "}
+            {guide ? "Guidage actif" : "Maintenir pour le guidage"}
+          </>
+        )}
+      </div>
+      {ship.nearest < 35 && (
+        <div className="alert">
+          <TriangleAlert size={16} />{" "}
+          {ship.hit > 2 ? "Impact" : "Obstacle à proximité"}
+        </div>
+      )}
+      <div className="gauges">
+        {(
+          [
+            ["Bouclier", ship.shield, <Shield />],
+            ["Coque", ship.hull, <Navigation />],
+            ["Énergie", ship.energy, <Zap />],
+          ] as const
+        ).map(([name, value, icon]) => (
+          <div key={name}>
+            {icon}
+            {name}
+            <div>
+              <i style={{ width: value + "%" }} />
+            </div>
+            {Math.round(value)}%
+          </div>
+        ))}
+      </div>
+      <div className="speed">
+        <b>{Math.round(ship.speed)}</b> m/s
+        <br />
+        <span>
+          {guide
+            ? "Auto"
+            : ship.boosting
+              ? "Postcombustion"
+              : input.keys.has("drift")
+                ? "Dérive"
+                : key("forward") + " / " + key("brake") + "　Gaz"}
+        </span>
+      </div>
+      <svg className="radar" viewBox="-110 -110 220 220">
+        <circle r="102" />
+        <circle r="55" />
+        <path d="M-102 0H102M0 -102V102M-55 -85L0 0 55 -85" />
+        {rocks.map(({ pos }, idx) => {
+          if (V.DistanceSquared(pos, ship.pos) > 250000) return null;
+          const p = rel(pos);
+          return (
+            <circle
+              key={idx}
+              cx={p.x * 0.2}
+              cy={-p.z * 0.2}
+              r={3}
+              fill="#b5cada"
+            />
+          );
+        })}
+        <path d="M0 -8L6 7 0 4 -6 7Z" fill="white" />
+        <circle
+          cx={(r.x * 99) / Math.max(500, Math.hypot(r.x, r.z))}
+          cy={(-r.z * 99) / Math.max(500, Math.hypot(r.x, r.z))}
+          r={6}
+          fill="orange"
+        />
+      </svg>
+    </div>
+  );
+}
+function App() {
+  const [, draw] = useState(0);
+  useEffect(() => {
+    refresh = () => draw((t) => t + 1);
+  }, []);
+  const overlay = panel || (mode !== "menu" && mode !== "flight");
+  return (
+    <>
+      {mode === "menu" && !panel && <Menu />}
+      {mode === "flight" && <HUD />}
+      {overlay && <Overlay />}
+      {noStorage && (
+        <div className="warning">Sauvegarde locale indisponible</div>
+      )}
+      {pilot.settings.fps && ready && (
+        <div className="fps">
+          {world.eng.isWebGPU ? "WebGPU" : "WebGL 2"} · {fps} FPS
+        </div>
+      )}
+    </>
+  );
+}
+createRoot(document.querySelector("#root")!).render(<App />);
+async function init() {
+  try {
+    pilot = await restore();
+  } catch {
+    noStorage = true;
+  }
+  world = await makeWorld(canvas);
+  let last = performance.now(),
+    acc = 0,
+    display = 0,
+    lastDraw = 0;
+  world.eng.runRenderLoop(() => {
+    const now = performance.now(),
+      dt = Math.max(0, Math.min(1, (now - last) / 1000));
+    last = now;
+    if (mode === "flight") {
+      acc += dt;
+      while (acc >= step && mode === "flight") {
+        prev.copyFrom(ship.pos);
+        orientation.copyFrom(ship.q);
+        const stage = ship.stage,
+          hit = ship.hit,
+          result = ship.tick(input);
+        if (stage !== ship.stage) audio.ping(1200);
+        if (hit < ship.hit) audio.ping(105);
+        if (result !== "flight") {
+          change(result);
+          audio.ping(result === "success" ? 1500 : 85);
+        }
+        acc -= step;
+      }
+      audio.update(pilot.settings, ship.speed, mode === "flight");
+    } else acc = 0;
+    if (
+      (panel || mode === "pause" || mode === "success" || mode === "lost") &&
+      now - lastDraw < 500
+    )
+      return;
+    lastDraw = now;
+    world.render(
+      ship,
+      mode === "menu",
+      mode === "flight" || mode === "menu" ? dt : 0,
+      pilot.settings,
+      V.Lerp(prev, ship.pos, acc / step),
+      Q.Slerp(orientation, ship.q, acc / step),
+    );
+    if (!ready && world.eng.frameId > 1) {
+      ready = true;
+      refresh();
+    }
+    if (now - display > (mode === "flight" ? 33 : 450)) {
+      fps = Math.round(world.eng.getFps());
+      display = now;
+      if (mode === "flight" || pilot.settings.fps) refresh();
+    }
+  });
+}
+init().catch((e) => {
+  console.error(e);
+  error = true;
+  refresh();
+});
