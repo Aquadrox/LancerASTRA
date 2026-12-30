@@ -39,9 +39,11 @@ test("premier vol, repli WebGL 2, pause et retour à quai", async ({ page }) => 
     "Balise 03",
     "Point d’observation",
     "Station Khepri",
-    "S’amarrer",
+    "G S’amarrer",
   ]) {
-    await expect(page.getByText(name)).toBeVisible({ timeout: 85_000 });
+    await expect(page.getByText(name, { exact: true })).toBeVisible({
+      timeout: 85_000,
+    });
     console.log(name, await page.locator(".fps").innerText());
   }
   await page.keyboard.down("KeyG");
