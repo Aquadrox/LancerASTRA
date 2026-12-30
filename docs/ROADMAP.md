@@ -25,3 +25,19 @@ Les cases cochées correspondent aux jalons réalisés. Chaque version doit rest
 Cinq tests unitaires couvrent la navigation, la dérive, les impacts, les axes de pilotage et les conditions d'amarrage. Dans Chromium, Playwright a modifié la qualité et la touche d'amarrage, rechargé le jeu, suspendu puis repris le vol, suivi les objectifs en guidage automatique et confirmé la réussite à quai.
 
 La compilation représente environ 5,8 Mio sur disque. Le compteur a affiché de 11 à 19 images/s aux étapes de la mission dans Chromium sans GPU physique, en mode Éco, fenêtre 800 × 500. Il s'agit de relevés ponctuels. Le pilote logiciel WebGPU forcé a perdu son contexte. Le retour automatique à WebGL 2 a permis de retrouver le menu. Le rendu WebGPU sur carte graphique et les objectifs en 1080p restent à vérifier.
+
+## Backlog
+
+Ces pistes restent à étudier, sans version cible. La priorité de la 0.3 reste la boucle d'expédition roguelite.
+
+### Échelle et combats
+
+- **Stations spatiales géantes** — Faire ressentir leur taille dès l'approche, puis permettre au pilote de longer les structures et de repérer son quai.
+- **Vaisseaux-mères colossaux** — Affronter des batteries de canons lourds, esquiver des faisceaux laser continus et traverser des salves de missiles. Signaler les tirs à temps pour que le pilote puisse réagir.
+- **Batailles de grande ampleur** — Faire combattre plusieurs escadrons alliés et ennemis autour du joueur. Vérifier que les menaces proches restent lisibles et mesurer la fluidité dans le navigateur à mesure que le nombre de vaisseaux augmente.
+
+### Pistes à plus long terme
+
+- **Développement de la station** — Approfondir la station extensible déjà prévue en 0.5. Étudier comment les ressources rapportées d'expédition pourraient financer un chantier, un laboratoire ou des défenses visibles depuis l'orbite.
+- **Entrée atmosphérique** — Explorer une descente pilotée depuis l'orbite vers les couches nuageuses d'une planète.
+- **Gestion de flotte** — Composer des escadrons, affecter des vaisseaux aux missions et donner des ordres en vol.
