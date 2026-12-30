@@ -1,12 +1,22 @@
-# LancerASTRA · Premier vol 0.1.0
+# LancerASTRA · Défense de Khepri 0.2.0
 
-Un jeu solo en 3D pour navigateur sur ordinateur. Pilotez le chasseur AX-01 Vanguard en orbite autour de Khepri, traversez la ceinture d'astéroïdes et revenez à la station.
+Un jeu solo en 3D pour navigateur sur ordinateur. Pilotez le chasseur AX-01 Vanguard en orbite autour de Khepri, effectuez une sortie d'entraînement ou défendez le secteur contre les pirates.
 
 ![Le Vanguard en orbite dans le menu du jeu](docs/vanguard.jpg)
 
-## Décoller
+## Jouer hors connexion
 
-Ouvrez le jeu sur un ordinateur avec accélération graphique et sélectionnez **Lancer la mission**. Le jeu sélectionne WebGPU ou WebGL 2. Ajoutez `?webgl=1` à l'adresse pour imposer WebGL 2.
+Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la v0.2 et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Défense de Khepri
+
+Interceptez trois Éperviers puis neutralisez **Le Briseur** et approchez son noyau à moins de 55 m. Les cellules vertes sont attirées à partir de 155 m et restaurent jusqu'à 12 points de coque, 20 de bouclier et un missile. Évitez les salves du Briseur par translation latérale.
+
+Maintenez **Espace** pour poursuivre la cible sélectionnée. Le guidage ne tire pas. Utilisez le **clic gauche** pour tirer et le **clic droit** pour lancer un missile une fois la cible verrouillée. Changez de cible avec **Tab** et passez du laser double au canon lourd avec **R**. Les deux armes principales partagent la chaleur du système.
+
+## Premier vol
+
+La version Web sélectionne WebGPU ou WebGL 2. Ajoutez `?webgl=1` à l'adresse pour imposer WebGL 2. Dans Paramètres, comparez le pilotage souple par défaut au mode direct et ajustez la sensibilité.
 
 Visez les trois anneaux orange dans l'ordre puis le point d'observation. Éloignez le curseur du centre pour virer et recentrez-le pour stabiliser le cap. La manette des gaz garde sa position après relâchement. Freinez en approchant de la station. À moins de 102 m du repère et sous 35 m/s, appuyez sur **F**.
 
@@ -21,7 +31,9 @@ Pour une première visite guidée, maintenez **Espace** dès le départ jusqu'à
 | Guidage / amarrage | Espace / F | Espace / F |
 | Pause | Échap | Échap |
 
-Le menu Commandes permet de réaffecter les touches. Les réglages, le nombre de vols réussis et le meilleur temps sont enregistrés dans IndexedDB sur cet appareil. La v0.1 ne conserve pas le vol en cours après fermeture.
+**Postcombustion** — Le Vanguard atteint 205 m/s pendant environ 3,2 secondes à pleine charge. À 0 %, la poussée se coupe. Attendez 3 secondes de refroidissement puis une recharge d'au moins 25 %. Relâchez Maj et appuyez de nouveau lorsque le HUD affiche « Relancer ». Relâcher avant épuisement évite le verrouillage. Le guidage automatique et la dérive désactivent la poussée.
+
+Le menu Commandes permet de réaffecter les touches. Les réglages, le nombre de vols réussis et le meilleur temps sont enregistrés dans IndexedDB sur cet appareil. Les records sont distincts pour chaque mission. La persistance dépend des autorisations de stockage du navigateur. Le vol en cours prend fin à la fermeture.
 
 ## Développement
 
@@ -41,16 +53,17 @@ npm test
 npm run build
 npx playwright install chromium
 npm run test:e2e
+npm run portable
 npm run preview
 ```
 
-La compilation vérifie les types. Playwright démarre son serveur sur le port 4173. Pour un Chromium déjà installé, définissez la variable CHROMIUM_PATH avec le chemin de son exécutable. Le contenu de `dist` est autonome et utilisable sous un sous-chemin de site statique. Servir en HTTPS pour WebGPU ou sur localhost pendant le développement.
+La commande `npm run portable` produit le fichier HTML autonome à la racine du projet. La compilation Web vérifie les types. Playwright démarre son serveur sur le port 4173. Pour un Chromium déjà installé, définissez la variable CHROMIUM_PATH avec le chemin de son exécutable. Le contenu de `dist` est autonome et utilisable sous un sous-chemin de site statique. Servir en HTTPS pour WebGPU ou sur localhost pendant le développement.
 
 La simulation utilise un pas fixe de 1/60 s. Babylon.js dessine le monde, React les menus et le HUD. Les rochers sont regroupés par niveau de détail. Activez le compteur dans Paramètres pour contrôler les performances.
 
 ## Suite du projet
 
-Le prototype couvre le pilotage. Les combats, les expéditions procédurales, le butin et la progression RPG sont prévus dans les prochains jalons.
+Le prototype couvre le pilotage et le combat. Les prochains jalons ajouteront les expéditions procédurales, les équipements et la progression RPG.
 
 - [Conception du jeu](docs/GAME_DESIGN.md)
 - [Feuille de route et critères de validation](docs/ROADMAP.md)

@@ -3,7 +3,7 @@
 Les cases cochées correspondent aux jalons réalisés. Chaque version doit rester jouable.
 
 - [x] **0.1 — Premier vol** · Khepri, Vanguard, caméra, vol libre, balises, collisions, observation et amarrage. Menu animé, pause, réglages, audio, HUD et tests.
-- [ ] **0.2 — Combat** · IA hostile, canons, lasers, missiles, verrouillage, boucliers, dégâts, explosions, premier boss et récupération.
+- [x] **0.2 — Combat** · IA hostile, canons, lasers, missiles, verrouillage, boucliers, dégâts, explosions, premier boss et récupération.
 - [ ] **0.3 — Roguelite** · Génération par graine, trois choix par niveau, synergies, six raretés, extraction, mort, héritage, suspension et reprise.
 - [ ] **0.4 — RPG** · Cinq arbres, six familles de vaisseaux, équipage, hangar, contrats, factions, commerce et réputation.
 - [ ] **0.5 — Univers vivant** · Économie, guerres, rivalités, événements différés, station extensible.

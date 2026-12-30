@@ -12,7 +12,17 @@ Le [pilotage à la souris de Freelancer](https://www.gamespot.com/reviews/freela
 
 Au menu, le chasseur AX-01 Vanguard évolue en orbite. Décoller près de la station, franchir les balises dans l'ordre en évitant les astéroïdes, atteindre le point d'observation et revenir s'amarrer. Le vol reste libre, y compris entre deux objectifs. La caméra suit le chasseur. Réticule, vitesse, radar, distance, bouclier, coque et énergie restent lisibles. Un voyant de proximité prévient des collisions.
 
-Souris pour orienter le nez, Z/S pour les gaz, Q/D pour le déplacement latéral, A/E pour le roulis, Maj pour la postcombustion, Ctrl pour la dérive, F pour l'amarrage, Échap pour la pause. Réglages AZERTY et QWERTY, touches personnalisables. La v0.1 est consacrée au vol. Les systèmes suivants sont des objectifs ultérieurs.
+Souris pour orienter le nez, Z/S pour les gaz, Q/D pour le déplacement latéral, A/E pour le roulis, Maj pour la postcombustion, Ctrl pour la dérive, F pour l'amarrage, Échap pour la pause. Réglages AZERTY et QWERTY, touches personnalisables. La v0.1 est consacrée au vol.
+
+## Défense de Khepri · v0.2
+
+Le pilote peut choisir un vol souple ou direct. La postcombustion utilise une réserve indépendante des armes. Le profil de propulsion définit la capacité, la consommation par seconde, la récupération par seconde, le délai de refroidissement, le seuil de réarmement et la vitesse maximale. Le Vanguard dispose de 100 unités, en dépense 31 par seconde et en regagne 13 par seconde. L'épuisement bloque la recharge pendant 3 secondes. Une fois 25 % de la réserve récupérée, un nouvel appui permet de repartir. L'appui continu ne réarme jamais le propulseur.
+
+Les futurs modules pourront fournir un profil modifié à la création du vaisseau. Par exemple, un radiateur peut réduire le délai et un accumulateur augmenter la capacité au prix de masse supplémentaire. Aucun module à équiper dans cette version.
+
+La défense du secteur commence par trois intercepteurs mobiles. La cible prioritaire peut être suivie automatiquement ou visée manuellement. Le laser et le canon partagent leur chaleur. Le missile requiert un verrouillage. Après destruction des trois chasseurs, le Briseur lance des salves en éventail précédées d'une alerte. La récupération du noyau confirme la victoire. Les cellules de réparation sont consommées pendant la sortie.
+
+Les systèmes suivants sont des objectifs ultérieurs.
 
 ## Boucle d'expédition
 
