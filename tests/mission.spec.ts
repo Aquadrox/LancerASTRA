@@ -18,7 +18,8 @@ test("premier vol, repli WebGL 2, pause et retour à quai", async ({ page }) => 
   await button("Retour").click();
   await button("Commandes").click();
   await button("QWERTY").click();
-  await button("F").click();
+  await expect(button("Amarrage")).toHaveText("F");
+  await button("Amarrage").click();
   await page.keyboard.press("KeyG");
   await button("Retour").click();
   console.log("Réglages modifiés");
