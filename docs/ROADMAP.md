@@ -6,7 +6,7 @@ Les cases cochées correspondent aux jalons réalisés. Chaque version doit rest
 - [x] **0.2 — Combat** · IA hostile, canons, lasers, missiles, verrouillage, boucliers, dégâts, explosions, premier boss et récupération.
 - [x] **0.3 — Roguelite** · Génération par graine, trois choix par niveau, synergies, six raretés, extraction, mort, héritage, suspension et reprise.
 - [ ] **0.4 — RPG** · Cinq arbres, six familles de vaisseaux, équipage, hangar, contrats, factions, commerce et réputation.
-- [ ] **0.5 — Univers vivant** · Économie, guerres, rivalités, événements différés, station extensible.
+- [ ] **0.5 — Monde ouvert et univers vivant** · Systèmes reliés, économie simulée, factions dissidentes, guerres, événements différés et station extensible.
 - [ ] **0.6 — Contenu** · Systèmes, coques, anomalies et boss supplémentaires.
 - [ ] **0.7 — Narration** · Campagne de la Fracture et conséquences des choix.
 - [ ] **0.8 — Rejouabilité** · Défis quotidiens, épaves persistantes, technologies interdites.
@@ -19,8 +19,20 @@ Les cases cochées correspondent aux jalons réalisés. Chaque version doit rest
 - [x] **Compétences actives** — Débloquer une compétence par spécialité, en équiper une au hangar et l’utiliser une fois par secteur.
 - [x] **Découverte en expédition** — Repérer une archive sur la carte, la rejoindre en vol ou l’ignorer. Extraire pour conserver la compétence. Éviter les doublons en soute et à quai.
 - [ ] **Équilibrage** — Comparer la progression par les crédits à celle par les archives. Mesurer le nombre de sorties pour obtenir les cinq compétences et l’intérêt des spécialisations après une découverte.
-- [ ] **Prochaine étape · Hangar et coques** — Prototyper le choix entre le Vanguard et une seconde coque aux caractéristiques de vol distinctes. Comparer les réserves, le délai de refroidissement et la maniabilité avant d’étendre le choix aux six familles.
-- [ ] **Équipage et économie** — Relier les rôles d’équipage, les contrats et le commerce à la réputation auprès des factions.
+- [x] **0.4.0-alpha.2 · Chantier de Khepri** — Comparer le Vanguard et le Sillage en 3D. Choisir la coque avant le premier saut et la conserver à la reprise. Appliquer les talents à chaque réacteur.
+- [ ] **Prochaine étape · Premier contrat en vol** — Tester une liaison entre deux quais dans le même secteur de Khepri. Accepter une livraison depuis le cockpit, suivre la route ou la quitter, être payé une seule fois à l’arrivée.
+- [ ] **Hangar et équipage** — Compléter les six familles avec le bombardier, la frégate, le porte-drones et le cargo. Affecter des membres d’équipage et enregistrer les configurations.
+- [ ] **Commerce et réputation** — Ajouter stocks, soute, première transaction et conséquences d’un contrat sur les relations avec deux groupes.
+
+## Vers la 0.5 · Monde ouvert
+
+Le [plan de l’orbite de Khepri](MONDE_OUVERT.md) détaille les interactions, les factions proposées et les critères de validation. Les cases ci-dessous correspondent au travail à venir.
+
+- [ ] **Navigation libre** — Relier les stations par des voies rapides que l’on peut quitter. Accepter des missions depuis un cargo, une balise ou un appel de détresse sans interrompre le vol. Rejoindre la Fracture par une faille et retrouver le monde habité après la sortie.
+- [ ] **Routes commerciales et économie** — Relier extraction, production et consommation. Faire transporter le fret par des convois. Montrer les effets des livraisons, pénuries, interceptions et blocus sur les prix et les contrats.
+- [ ] **Secrets** — Sortir des voies balisées, trianguler un signal, explorer une épave et ramener une coque cachée au hangar. Conserver indices, découvertes et plans dans la sauvegarde.
+- [ ] **Factions et dissidences** — Donner à chaque groupe des technologies, des intérêts et des alliés propres. Rendre visibles les effets de la réputation sur les prix, les autorisations, les patrouilles et les contrats. Permettre de regagner la confiance perdue.
+- [ ] **Gestion accessible** — Proposer une seule carte pour naviguer, commercer et déléguer une route déjà parcourue. Valider une première livraison sans gestion de flotte. Simuler à moindre coût les événements distants.
 
 ## Validation de la 0.3
 

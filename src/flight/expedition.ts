@@ -9,7 +9,7 @@ import {
   type Path,
 } from "./talents";
 export { buy } from "./talents";
-import { vanguardDrive } from "./thruster";
+import { craftOf, type Craft } from "./fleet";
 import { random } from "./random";
 
 export const zones = [
@@ -127,6 +127,7 @@ export const relic = (tier: number) =>
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
 export type Legacy = {
+  craft?: Craft;
   credits: number;
   ranks: number[];
   paths?: Path[];
@@ -142,6 +143,7 @@ export const freshLegacy = (): Legacy => ({
   wins: 0,
 });
 export type Run = {
+  craft?: Craft;
   seed: number;
   recoveredSkills?: Skill[];
   path: Sector[];
@@ -153,8 +155,9 @@ export type Run = {
   kills: number;
   time: number;
 };
-export function createRun(seed: number): Run {
+export function createRun(seed: number, craft: Craft = "vanguard"): Run {
   return {
+    craft,
     seed,
     path: [],
     phase: "choice",
@@ -226,7 +229,8 @@ export function offers(run: Run): Card[] {
     return { id, tier };
   });
 }
-export function build(cards: Card[], bank: Legacy) {
+export function build(cards: Card[], bank: Legacy, craft: Craft = "vanguard") {
+  const { drive } = craftOf(craft);
   const val = (id: number) => {
     const card = cards.find((c) => c.id === id);
     return card ? strength(card) : 0;
@@ -253,11 +257,11 @@ export function build(cards: Card[], bank: Legacy) {
     leech: (pair(2) ? 6 : 0) + 4 * cards.filter((c) => c.tier === 4).length,
     extra: (pair(6) ? 2 : 0) + (has(bank, "salvo") ? 1 : 0),
     drive: {
-      ...vanguardDrive,
+      ...drive,
       capacity:
-        vanguardDrive.capacity *
-        (1 + val(5) / 100 + (has(bank, "tank") ? 0.2 : 0)),
-      cooldownSeconds: (3 - bank.ranks[2] * 0.4) * (pair(4) ? 0.5 : 1),
+        drive.capacity * (1 + val(5) / 100 + (has(bank, "tank") ? 0.2 : 0)),
+      cooldownSeconds:
+        (drive.cooldownSeconds - bank.ranks[2] * 0.4) * (pair(4) ? 0.5 : 1),
     },
   };
 }

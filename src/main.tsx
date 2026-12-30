@@ -1,3 +1,4 @@
+import { craftOf } from "./flight/fleet";
 import { insurance, skills } from "./flight/talents";
 import { flushSync } from "react-dom";
 import { pointerAim } from "./flight/aim";
@@ -360,6 +361,7 @@ function options() {
   );
 }
 function Menu() {
+  const selected = craftOf(bank().craft);
   const [fullError, setFullError] = useState(false);
   const full = !!document.fullscreenElement;
   return (
@@ -428,9 +430,9 @@ function Menu() {
         <div className="callout">
           <div className="leader" />
           <b>
-            AX-01 <em>/</em> Vanguard
+            {selected.code} <em>/</em> {selected.name}
           </b>
-          <span>Chasseur polyvalent</span>
+          <span>{selected.role}</span>
         </div>
       )}
       <footer>
@@ -439,7 +441,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.4.0-alpha.1</span>
+        <span>V 0.4.0-alpha.2</span>
       </footer>
     </div>
   );
@@ -664,7 +666,7 @@ function Overlay() {
                   <>
                     <p>
                       Tu perdras {100 - insurance(bank())} % des crédits en
-                      soute et tes modules temporaires.
+                      soute, tes archives et tes modules temporaires.
                     </p>
                     <Row icon={<ArrowLeft />} go={() => setAbandon(false)}>
                       Annuler
@@ -787,7 +789,7 @@ function HUD() {
       <div className="gauges">
         {(
           [
-            ["Bouclier", ship.shield, <Shield />],
+            ["Bouclier", (100 * ship.shield) / ship.specs.shield, <Shield />],
             ["Coque", ship.hull, <Navigation />],
             ["Énergie", ship.energy, <Zap />],
           ] as const
@@ -870,6 +872,7 @@ function App() {
       {mode === "expedition" && (
         <Expedition
           assist={key("assist")}
+          inspect={world.inspect}
           abilityKey={key("ability")}
           key={report ? "bilan" : (pilot.run?.phase ?? "hangar")}
           run={pilot.run}
@@ -996,7 +999,7 @@ async function init() {
     } else acc = 0;
     if (
       (panel ||
-        mode === "expedition" ||
+        (mode === "expedition" && !world.inspectionChanged) ||
         mode === "pause" ||
         mode === "success" ||
         mode === "lost") &&
@@ -1015,6 +1018,7 @@ async function init() {
       pilot.settings,
       pose.pos,
       pose.q,
+      pilot.legacy?.craft ?? "vanguard",
     );
     if (!ready && world.eng.frameId > 1) {
       ready = true;

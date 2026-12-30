@@ -1,3 +1,5 @@
+import { sillage } from "./sillage";
+import type { Craft } from "../flight/fleet";
 import { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
 import "@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent";
 import { limb } from "./atmosphere";
@@ -254,7 +256,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   edge.intensity = 0.26;
   const rock = basalt(s);
   const { sky, moon, world } = space(s, rock),
-    fighter = vanguard(s);
+    fighters = { vanguard: vanguard(s), sillage: sillage(s) };
   const combat = combatScene(s);
   const active = new TransformNode("Mission", s);
   const { field, update } = belt(s, rock),
@@ -324,7 +326,10 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     eng.resize();
   }
   window.addEventListener("resize", resize);
-  const craft = fighter.root;
+  let inspection: Craft | undefined;
+  let inspectionChanged = false;
+  let yaw = 0,
+    pitch = 0;
   key.shadowFrustumSize = 14;
   key.shadowMinZ = 2;
   key.shadowMaxZ = 32;
@@ -333,16 +338,17 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   shadow.filteringQuality = ShadowGenerator.QUALITY_LOW;
   shadow.bias = 0.00045;
   shadow.normalBias = 0.018;
-  for (const piece of craft.getChildMeshes()) {
-    if (
-      piece.billboardMode ||
-      piece.material?.alphaMode === 1 ||
-      piece.name === "Immatriculation"
-    )
-      continue;
-    piece.receiveShadows = true;
-    shadow.addShadowCaster(piece);
-  }
+  for (const { root } of Object.values(fighters))
+    for (const piece of root.getChildMeshes()) {
+      if (
+        piece.billboardMode ||
+        piece.material?.alphaMode === 1 ||
+        piece.name === "Immatriculation"
+      )
+        continue;
+      piece.receiveShadows = true;
+      shadow.addShadowCaster(piece);
+    }
   function render(
     ship: ShipState,
     menu: boolean,
@@ -350,7 +356,15 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     settings: GameSettings,
     pos: V,
     q: Q,
+    selected: Craft,
   ) {
+    inspectionChanged = false;
+    const id = menu ? (inspection ?? selected) : ship.craft;
+    const fighter = fighters[id],
+      craft = fighter.root;
+    for (const f of Object.values(fighters))
+      if (f.root.isEnabled() !== (f === fighter))
+        f.root.setEnabled(f === fighter);
     if (quality !== settings.quality) {
       quality = settings.quality;
       s.shadowsEnabled = quality !== "Éco";
@@ -381,6 +395,22 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         0.32,
         0.37 + 0.04 * Math.sin(timer * 0.48),
       );
+      if (inspection) {
+        const portrait = window.innerWidth <= 720;
+        const depth = portrait
+          ? Math.max(26, 17 / aspect)
+          : Math.max(20.3, 32 / aspect);
+        craft.position.set(
+          portrait ? 0 : 0.157 * aspect * depth,
+          portrait ? 0.185 * depth : 0.035 * depth,
+          depth,
+        );
+        craft.rotationQuaternion = Q.RotationYawPitchRoll(
+          -2.2 + yaw,
+          0.42 + pitch,
+          0.28,
+        );
+      }
       moon.position.x = narrow ? -1400 : 1120;
     } else {
       update(pos, quality);
@@ -397,7 +427,13 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       );
     }
     fighter.jets.scaling.z =
-      (menu ? 5.7 : ship.boosting ? 10 : 1.15 + ship.speed * 0.038) *
+      (menu
+        ? inspection
+          ? 1.65
+          : 5.7
+        : ship.boosting
+          ? 10
+          : 1.15 + ship.speed * 0.038) *
       (1 + 0.045 * Math.sin(timer * 26));
     for (const p of fighter.plumes)
       p.scaling.setAll(
@@ -414,6 +450,16 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   return {
     eng,
     render,
+    inspect(id?: Craft, dx = 0, dy = 0) {
+      inspectionChanged = true;
+      if (id !== inspection) yaw = pitch = 0;
+      inspection = id;
+      yaw += dx * 0.009;
+      pitch = Math.max(-1.6, Math.min(0.95, pitch + dy * 0.008));
+    },
+    get inspectionChanged() {
+      return inspectionChanged;
+    },
     dispose() {
       window.removeEventListener("resize", resize);
       s.dispose();

@@ -1,12 +1,23 @@
-# LancerASTRA · La Fracture 0.4.0-alpha.1
+# LancerASTRA · La Fracture 0.4.0-alpha.2
 
-Un jeu solo en 3D pour navigateur sur ordinateur. Pilotez le chasseur AX-01 Vanguard en expédition dans la Fracture, effectuez une sortie d'entraînement ou défendez Khepri contre les pirates.
+Un jeu solo en 3D pour navigateur sur ordinateur. Pilotez le chasseur AX-01 Vanguard ou l’intercepteur VX-02 Sillage en expédition dans la Fracture, effectuez une sortie d'entraînement ou défendez Khepri contre les pirates.
 
 ![Le Vanguard en orbite dans le menu du jeu](docs/vanguard.jpg)
 
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Choisir un vaisseau · 0.4.0-alpha.2
+
+Ouvre **Expédition** puis **Changer de vaisseau**. Sélectionne une coque pour voir son modèle en 3D. Fais-la pivoter en glissant la souris. Le tableau compare les performances avec tes talents actuels, avant les modules temporaires. Clique sur **Choisir le Sillage** ou **Choisir le Vanguard** pour confirmer. Échap revient au hangar sans changer ta sélection.
+
+- **Vanguard** — 100 points de bouclier et 3,2 s de poussée de base. Convient aux affrontements prolongés.
+- **Sillage** — 70 points de bouclier, un virage plus rapide et une poussée de 260 m/s pendant 2,2 s. Privilégie les passes rapides.
+
+Les deux vaisseaux sont disponibles gratuitement. Le choix est sauvegardé et reste fixe pendant l’expédition. Les sorties commencées sur les versions précédentes, le premier vol et la défense de Khepri gardent le Vanguard.
+
+![Comparaison du Sillage et du Vanguard au chantier de Khepri](docs/sillage.jpg)
 
 ## Expédition · La Fracture
 
@@ -96,7 +107,8 @@ La simulation utilise un pas fixe de 1/60 s. Babylon.js dessine le monde, React 
 
 ## Suite du projet
 
-L’expédition propose une première boucle courte en cinq combats. La durée cible de 30 à 60 minutes reste à travailler. La v0.4 commence par les talents. Les familles de vaisseaux et l’équipage restent à développer.
+L’expédition propose une première boucle courte en cinq combats. La durée cible de 30 à 60 minutes reste à travailler. La v0.4 commence par les talents. Deux des six familles sont jouables. Le premier contrat en vol, les autres familles et l’équipage restent à développer.
 
+- [Projet de monde ouvert, commerce et factions](docs/MONDE_OUVERT.md)
 - [Conception du jeu](docs/GAME_DESIGN.md)
 - [Feuille de route et critères de validation](docs/ROADMAP.md)

@@ -10,7 +10,7 @@ Le [pilotage à la souris de Freelancer](https://www.gamespot.com/reviews/freela
 
 ## Premier vol à Khepri
 
-Au menu, le chasseur AX-01 Vanguard évolue en orbite. Décoller près de la station, franchir les balises dans l'ordre en évitant les astéroïdes, atteindre le point d'observation et revenir s'amarrer. Le vol reste libre, y compris entre deux objectifs. La caméra suit le chasseur. Réticule, vitesse, radar, distance, bouclier, coque et énergie restent lisibles. Un voyant de proximité prévient des collisions.
+Au menu, la coque choisie évolue en orbite. Le premier vol utilise le chasseur AX-01 Vanguard. Décoller près de la station, franchir les balises dans l'ordre en évitant les astéroïdes, atteindre le point d'observation et revenir s'amarrer. Le vol reste libre, y compris entre deux objectifs. La caméra suit le chasseur. Réticule, vitesse, radar, distance, bouclier, coque et énergie restent lisibles. Un voyant de proximité prévient des collisions.
 
 Souris pour orienter le nez, Z/S pour les gaz, Q/D pour le déplacement latéral, A/E pour le roulis, Maj pour la postcombustion, Ctrl pour la dérive, F pour l'amarrage, Échap pour la pause. Réglages AZERTY et QWERTY, touches personnalisables. La v0.1 est consacrée au vol.
 
@@ -57,6 +57,25 @@ Tant qu’il reste des compétences inconnues, la première patrouille puis une 
 
 L’extraction ou la victoire débloque définitivement les compétences rapportées, même sans les prérequis de l’arbre. Une défaite ou un abandon fait perdre les archives en soute et laisse 20 % des crédits, ou 35 % avec Assurance. Le pilote choisit à quai une compétence utilisable une fois par secteur en combat. La sauvegarde conserve la charge dépensée et la durée restante des effets.
 
+## Chantier de Khepri · v0.4.0-alpha.2
+
+Le pilote peut inspecter deux coques en 3D et les comparer avec ses talents actuels. Changer de vaisseau est gratuit. Le choix reste fixe entre le départ et le bilan de l’expédition. Les vols sauvegardés avant ce changement restent à bord du Vanguard. Les deux coques disposent de 100 points de structure et du même armement.
+
+| Valeur de base | AX-01 Vanguard | VX-02 Sillage |
+| --- | ---: | ---: |
+| Vitesse normale | 110 m/s | 145 m/s |
+| Accélération de la manette | 78 m/s² | 109 m/s² |
+| Virage maximal | 104 °/s | 136 °/s |
+| Translation | 56 m/s | 74 m/s |
+| Bouclier | 100 pts | 70 pts |
+| Vitesse en postcombustion | 205 m/s | 260 m/s |
+| Réserve | 100 | 78 |
+| Consommation par seconde | 31 | 36 |
+| Recharge par seconde | 13 | 17 |
+| Refroidissement après épuisement | 3 s | 2,2 s |
+
+Les deux réacteurs exigent 25 % de réserve et un nouvel appui après épuisement. Les soins, la régénération et les compétences respectent le plafond de bouclier de chaque coque. Le HUD exprime la charge en pourcentage de ce plafond.
+
 La suite décrit la vision à terme, notamment l'allongement des expéditions, les équipements et la progression RPG.
 
 ## Boucle d'expédition
@@ -88,6 +107,8 @@ Le hangar permet de manipuler la coque en 3D, de comparer les statistiques et de
 Recruter ingénieur, navigatrice, mercenaire, scientifique ou contrebandier ouvre des choix liés à leurs compétences et à leur histoire. La station évolue visuellement par l'ajout de laboratoires, chantiers, défenses, raffineries et centres de recrutement.
 
 ## Monde vivant
+
+Le [projet de monde ouvert](MONDE_OUVERT.md) relie les contrats pris en vol, la récupération de coques cachées et les technologies propres à chaque faction. La simulation des convois et de la production s’inspire de X4. Les premières interactions restent accessibles depuis le cockpit. Le pilote pourra ensuite déléguer un trajet qu’il connaît déjà.
 
 Un cargo en détresse offre plusieurs issues. Le secourir crée une dette, piller sa soute peut déclencher une prime, pirater son journal révèle un raccourci. Les capitaines survivants peuvent revenir adaptés aux armes rencontrées. Les conflits déplacent les frontières et provoquent pénuries, contrôles et occasions de contrebande. Réputation et décisions modifient prix, accès, patrouilles et fin de campagne.
 

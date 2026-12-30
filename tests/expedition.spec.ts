@@ -59,3 +59,53 @@ test("reprendre en plein combat, extraire et investir une seule fois", async ({
   await expect(page.locator(".ability.used")).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("inspecter une coque, annuler puis décoller en Sillage", async ({
+  page,
+}) => {
+  test.setTimeout(110000);
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await page.goto("/?webgl");
+  await button("Paramètres").click();
+  await button("Éco").click();
+  await button("Retour").click();
+  await button("Expédition").click();
+  const seed = page.getByLabel("Graine", { exact: true });
+  await seed.fill("36721");
+  const open = page.locator(".fleet-open");
+  const preview = page
+    .locator(".fleet-row")
+    .getByRole("button", { name: /VX-02/ });
+  await open.click();
+  await preview.click();
+  await expect(page.locator(".specs")).toContainText("260 m/s");
+  await page.keyboard.press("Escape");
+  await expect(open).toContainText("Vanguard");
+  await open.click();
+  await preview.click();
+  await button("Choisir le Sillage").click();
+  await expect(seed).toHaveValue("36721");
+  await button("Menu principal").click();
+  await page.reload();
+  await button("Expédition").click();
+  await expect(open).toContainText("Sillage");
+  await button("Préparer le vol").click();
+  await expect(page.locator(".cargo")).toContainText("Sillage");
+  await page.locator(".gear").first().click();
+  await page.locator(".routecard").first().click();
+  await expect(page.locator(".gauges")).toContainText("Bouclier100%");
+  await page.keyboard.down("Shift");
+  await expect(page.locator(".sight .drive-stat")).toContainText("s", {
+    timeout: 20000,
+  });
+  await page.keyboard.up("Shift");
+  await page.keyboard.press("Escape");
+  await button("Suspendre le vol").click();
+  await page.reload();
+  await button("Reprendre l’expédition").click();
+  await expect(page.locator(".hud")).toBeVisible();
+  expect(errors).toEqual([]);
+});

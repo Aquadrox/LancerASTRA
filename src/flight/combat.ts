@@ -129,7 +129,7 @@ export class Encounter {
         break;
       case "repair":
         s.hull = Math.min(100, s.hull + 30);
-        s.shield = Math.min(100, s.shield + 25);
+        s.shield = Math.min(s.specs.shield, s.shield + 25);
         break;
       case "jam":
         this.shots = this.shots.filter(
@@ -138,7 +138,7 @@ export class Encounter {
         for (const e of this.enemies) e.shot += 4;
         break;
       case "salvage":
-        s.shield = Math.min(100, s.shield + 45);
+        s.shield = Math.min(s.specs.shield, s.shield + 45);
         this.missiles = Math.min(
           6 + (this.mods?.extra ?? 0),
           this.missiles + 2,
@@ -466,7 +466,7 @@ export class Encounter {
         size: 15,
       });
       s.hull = Math.min(100, s.hull + 12);
-      s.shield = Math.min(100, s.shield + 20);
+      s.shield = Math.min(s.specs.shield, s.shield + 20);
       this.missiles = Math.min(6 + (this.mods?.extra ?? 0), this.missiles + 1);
       this.note("Récupération · Coque, bouclier et missile");
     }

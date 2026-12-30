@@ -231,7 +231,11 @@ export function finishSurface(
   }
   projectFaces(
     mesh,
-    model === "AX-01" ? 5.2 : model === "Corsaire" ? 10 : 22,
+    model === "AX-01" || model === "VX-02"
+      ? 5.2
+      : model === "Corsaire"
+        ? 10
+        : 22,
     canopy ? 0 : 0.18,
   );
   mesh.material = m;

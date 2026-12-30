@@ -446,7 +446,11 @@ export function vanguard(s: Scene) {
 
 // Crossed billboards aligned to the nozzle axis give the exhaust volume from the side.
 // Axial stretching follows the requested thrust without changing the engine aperture.
-function exhaust(s: Scene, parent: TransformNode) {
+export function exhaust(
+  s: Scene,
+  parent: TransformNode,
+  offsets = [-1.98, 1.98],
+) {
   const texture = new DynamicTexture(
     "Plasma",
     { width: 128, height: 256 },
@@ -482,7 +486,7 @@ function exhaust(s: Scene, parent: TransformNode) {
   const engines = new TransformNode("Tuyères", s);
   engines.parent = parent;
   engines.position.z = -4.53;
-  for (const x of [-1.98, 1.98])
+  for (const x of offsets)
     for (const axis of [0, Math.PI / 2]) {
       const plume = CreatePlane("Jet", { width: 3.15, height: 1 }, s);
       plume.rotationQuaternion = Q.RotationYawPitchRoll(0, 0, axis).multiply(

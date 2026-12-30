@@ -2,7 +2,8 @@ import type { Legacy, Run } from "./expedition";
 import type { Snapshot } from "./checkpoint";
 import { random } from "./random";
 export { random } from "./random";
-import { Thruster, vanguardDrive } from "./thruster";
+import { Thruster } from "./thruster";
+import { craftOf, type Craft } from "./fleet";
 import { Encounter, patrol } from "./combat";
 import {
   Vector3 as V,
@@ -99,13 +100,7 @@ export const newInput = (): FlightInput => ({
   missile: false,
   direct: false,
 });
-export const ship = {
-  radius: 4,
-  speed: 110,
-  drive: vanguardDrive,
-  thrust: 78,
-  turn: 1.82,
-};
+const collisionRadius = 4;
 export const route = [
   { name: "Balise 01", pos: new V(0, 0, 500), radius: 68 },
   { name: "Balise 02", pos: new V(194, 64, 1000), radius: 68 },
@@ -175,7 +170,15 @@ export function curve(v: number, sensitivity: number) {
 export class ShipState {
   fight?: Encounter;
   drive: Thruster;
-  constructor(combat = false, drive = ship.drive) {
+  get specs() {
+    return craftOf(this.craft);
+  }
+  constructor(
+    combat = false,
+    drive = craftOf().drive,
+    readonly craft: Craft = "vanguard",
+  ) {
+    this.shield = this.specs.shield;
     this.drive = new Thruster(drive);
     if (combat) {
       this.fight = new Encounter();
@@ -258,8 +261,8 @@ export class ShipState {
     }
     const max = Math.max(1, Math.hypot(x, y));
     const turn = new V(
-      (x / max) * ship.turn,
-      (y / max) * ship.turn,
+      (x / max) * this.specs.turn,
+      (y / max) * this.specs.turn,
       (pressed("rollL") - pressed("rollR")) * 2.15,
     );
     // Ease in, then settle more quickly for fine corrections around the reticle.
@@ -296,7 +299,7 @@ export class ShipState {
     if (assist)
       this.throttle = aligned
         ? Math.min(
-            ship.speed,
+            this.specs.speed,
             Math.max(
               0,
               (this.distance - (this.fight?.focus ? 120 : dock ? 45 : 0)) *
@@ -308,9 +311,11 @@ export class ShipState {
       this.throttle = Math.max(
         0,
         Math.min(
-          ship.speed,
+          this.specs.speed,
           this.throttle +
-            (pressed("forward") - 1.6 * pressed("brake")) * ship.thrust * step,
+            (pressed("forward") - 1.6 * pressed("brake")) *
+              this.specs.thrust *
+              step,
         ),
       );
     this.drive.tick(keys.has("boost"), !assist && !keys.has("drift"), step);
@@ -319,7 +324,7 @@ export class ShipState {
         assist && !this.fight
           ? 0
           : (pressed("right") - pressed("left")) *
-            56 *
+            this.specs.strafe *
             (this.fight?.mods?.strafe ?? 1);
       const goal = forward
         .scale(this.boosting ? this.drive.spec.boostSpeed : this.throttle)
@@ -337,7 +342,8 @@ export class ShipState {
     this.pos.addInPlace(this.vel.scale(step));
     this.nearest = Infinity;
     for (const body of obstacles) {
-      const gap = V.Distance(this.pos, body.pos) - body.radius - ship.radius;
+      const gap =
+        V.Distance(this.pos, body.pos) - body.radius - collisionRadius;
       this.nearest = Math.min(gap, this.nearest);
       if (gap >= 0) continue;
       const normal = this.pos.subtract(body.pos).normalize();
@@ -351,7 +357,7 @@ export class ShipState {
     }
     if (!this.hit)
       this.shield = Math.min(
-        100,
+        this.specs.shield,
         this.shield +
           step *
             4 *

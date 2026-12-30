@@ -1,3 +1,5 @@
+import { craftOf, type Craft } from "../flight/fleet";
+import { Dock } from "./Dock";
 import { TalentStrip, Talents } from "./Talents";
 import { skills, insurance } from "../flight/talents";
 import { useState, useEffect, type CSSProperties } from "react";
@@ -61,6 +63,7 @@ const glyphs = [
 const tint = (color: string) => ({ "--tone": color }) as CSSProperties;
 const roll = () => String(100000 + Math.floor(Math.random() * 900000));
 type Props = {
+  inspect: (id?: Craft, dx?: number, dy?: number) => void;
   abilityKey: string;
   assist: string;
   bank: Legacy;
@@ -196,12 +199,14 @@ function Chart({
   );
 }
 function Hangar({
+  dock,
   bank,
   open,
   seed,
   setSeed,
   store,
 }: {
+  dock: () => void;
   bank: Legacy;
   open: (id: number) => void;
   seed: string;
@@ -210,37 +215,52 @@ function Hangar({
 }) {
   return (
     <>
-      <div className="brief">
-        <small>Expédition　 /　 05 secteurs</small>
-        <h1>La Fracture</h1>
-        <p>
-          Choisis ta route, élimine les pirates et récupère leur noyau. Après
-          chaque saut, rentre avec le butin ou pousse jusqu’au Gardien. En cas
-          de destruction, tu gardes {insurance(bank)} % des crédits en soute.
-        </p>
-        <div className="seedline">
-          <label>
-            Graine{" "}
-            <input
-              aria-label="Graine"
-              inputMode="numeric"
-              value={seed}
-              onChange={(e) =>
-                setSeed(e.target.value.replace(/\D/g, "").slice(0, 9))
-              }
-            />
-          </label>
-          <button aria-label="Nouvelle graine" onClick={() => setSeed(roll())}>
-            <Shuffle size={17} />
-          </button>
-          <button
-            disabled={!seed}
-            className="engage"
-            onClick={() => store(createRun(Number(seed)))}
-          >
-            Préparer le vol <ArrowRight size={18} />
-          </button>
+      <div className="bay">
+        <div className="brief">
+          <small>Expédition　 /　 05 secteurs</small>
+          <h1>La Fracture</h1>
+          <p>
+            Choisis ta route, élimine les pirates et récupère leur noyau. Après
+            chaque saut, rentre avec le butin ou pousse jusqu’au Gardien. En cas
+            de destruction, tu gardes {insurance(bank)} % des crédits en soute.
+          </p>
+          <div className="seedline">
+            <label>
+              Graine{" "}
+              <input
+                aria-label="Graine"
+                inputMode="numeric"
+                value={seed}
+                onChange={(e) =>
+                  setSeed(e.target.value.replace(/\D/g, "").slice(0, 9))
+                }
+              />
+            </label>
+            <button
+              aria-label="Nouvelle graine"
+              onClick={() => setSeed(roll())}
+            >
+              <Shuffle size={17} />
+            </button>
+            <button
+              disabled={!seed}
+              className="engage"
+              onClick={() => store(createRun(Number(seed), bank.craft))}
+            >
+              Préparer le vol <ArrowRight size={18} />
+            </button>
+          </div>
         </div>
+        <button className="fleet-open" onClick={dock}>
+          <Rocket size={22} />
+          <span>
+            <small>
+              {craftOf(bank.craft).code} · {craftOf(bank.craft).name}
+            </small>
+            Changer de vaisseau
+          </span>
+          <ArrowRight size={19} />
+        </button>
       </div>
       <div className="legacy">
         <small>
@@ -256,6 +276,7 @@ function Hangar({
   );
 }
 export function Expedition({
+  inspect,
   abilityKey,
   assist,
   run,
@@ -269,17 +290,31 @@ export function Expedition({
 }: Props) {
   const [confirm, setConfirm] = useState(false);
   const [seed, setSeed] = useState(roll);
+  const [docked, dock] = useState(false);
   const [school, open] = useState<number | null>(null);
   useEffect(() => {
-    if (school === null) return;
+    if (school === null && !docked) return;
     const back = (event: KeyboardEvent) => {
       if (event.code !== "Escape") return;
       event.stopPropagation();
+      dock(false);
       open(null);
     };
     document.addEventListener("keydown", back);
     return () => document.removeEventListener("keydown", back);
-  }, [school]);
+  }, [school, docked]);
+  if (docked)
+    return (
+      <Dock
+        bank={bank}
+        inspect={inspect}
+        close={() => dock(false)}
+        select={(craft) => {
+          invest({ ...bank, craft });
+          dock(false);
+        }}
+      />
+    );
   if (school !== null)
     return (
       <Talents
@@ -364,7 +399,7 @@ export function Expedition({
                 <h1>{chooseCard ? "Choisis un module" : "Choisis ta route"}</h1>
               </div>
               <div className="cargo">
-                <small>En soute</small>
+                <small>{craftOf(run.craft).name} · En soute</small>
                 <strong>{run.cargo} CR</strong>
                 <span>
                   Coque {Math.ceil(run.hull)} %　·　Missiles × {run.missiles}
@@ -445,6 +480,7 @@ export function Expedition({
           </>
         ) : (
           <Hangar
+            dock={() => dock(true)}
             bank={bank}
             store={store}
             open={open}

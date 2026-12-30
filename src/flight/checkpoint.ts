@@ -6,7 +6,7 @@ import { build, type Run, type Legacy } from "./expedition";
 // IndexedDB does not retain Babylon prototypes. Persist coordinates and target ids.
 const vector = (v: V) => [v.x, v.y, v.z];
 export function snapshot(ship: ShipState) {
-  const { drive, spin, pos, q, vel, fight, ...flight } = ship;
+  const { drive, spin, pos, q, vel, fight, craft, ...flight } = ship;
   const { enemies, shots, bursts, pickups, events, mods, sector, ...combat } =
     fight!;
   return {
@@ -33,8 +33,8 @@ export function snapshot(ship: ShipState) {
 }
 export type Snapshot = ReturnType<typeof snapshot>;
 export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
-  const mods = build(run.cards, bank);
-  const ship = new ShipState(false, mods.drive);
+  const mods = build(run.cards, bank, run.craft);
+  const ship = new ShipState(false, mods.drive, run.craft);
   const f = (ship.fight = new Encounter(run.path.at(-1)!, mods));
   ship.pos.copyFrom(patrol);
   ship.hull = run.hull;
