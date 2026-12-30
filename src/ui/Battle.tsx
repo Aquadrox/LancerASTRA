@@ -1,6 +1,7 @@
 import { Crosshair, Navigation } from "lucide-react";
 import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { ShipState, FlightInput } from "../flight/model";
+import { anomalies } from "../flight/expedition";
 import { guns } from "../flight/combat";
 
 export function project(s: ShipState, pos: Vector3) {
@@ -83,16 +84,27 @@ export function Battle({
   return (
     <>
       <div className="objective">
-        <small>Défense de Khepri　/　{f.kills} sur 4</small>
+        <small>
+          {f.sector
+            ? f.sector.name + " · " + (f.sector.level + 1) + "/5"
+            : "Défense de Khepri"}
+          　/　{f.kills} sur {f.total}
+        </small>
         <strong>
           {!target
             ? "Récupère le noyau"
             : target.boss
-              ? "Détruis le Briseur"
+              ? "Détruis " + f.bossName.replace(/^Le /, "le ")
               : "Intercepte les pirates"}
         </strong>
         <span>
           {tracking ? "Poursuite active" : assist + " · Maintenir pour suivre"}
+          {f.sector && (
+            <>
+              <br />
+              {anomalies[f.sector.anomaly]} · +{f.sector.credits} CR
+            </>
+          )}
         </span>
       </div>
       {target && (

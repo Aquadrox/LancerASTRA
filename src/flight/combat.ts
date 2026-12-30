@@ -1,3 +1,5 @@
+import type { Sector, Loadout } from "./expedition";
+import { random } from "./random";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import type { FlightInput, ShipState } from "./model";
 
@@ -59,6 +61,35 @@ export class Encounter {
     opponent(1, -135, 34, 358),
     opponent(2, 155, -41, 385),
   ];
+  constructor(
+    readonly sector?: Sector,
+    readonly mods?: Loadout,
+  ) {
+    if (!sector) return;
+    const rng = random(sector.formation);
+    this.enemies = this.enemies.slice(0, sector.count);
+    for (const enemy of this.enemies) {
+      enemy.pos.addInPlace(
+        new V((rng() - 0.5) * 140, (rng() - 0.5) * 145, rng() * 135),
+      );
+      const heavy = rng() < 0.35;
+      enemy.name = (heavy ? "Bastion " : "Épervier ") + "0" + (enemy.id + 1);
+      enemy.shot = 2 + rng() * 2;
+      enemy.hp = enemy.max = Math.round(
+        (heavy ? 145 : 95) * (1 + sector.level * 0.19),
+      );
+    }
+  }
+  get total() {
+    return this.sector ? this.sector.count + Number(this.sector.boss) : 4;
+  }
+  get bossName() {
+    return !this.sector
+      ? "Le Briseur"
+      : this.sector.level === 4
+        ? "Le Gardien"
+        : "Le Ravageur";
+  }
   selected = 0;
   shots: Shot[] = [];
   bursts: Burst[] = [];
@@ -97,7 +128,7 @@ export class Encounter {
     this.message = text;
     this.duration = seconds;
   }
-  private strike(enemy: Enemy, damage: number, where: V) {
+  private strike(s: ShipState, enemy: Enemy, damage: number, where: V) {
     enemy.hp = Math.max(0, enemy.hp - damage);
     this.hitConfirm = 0.13;
     enemy.flash = 0.12;
@@ -106,6 +137,7 @@ export class Encounter {
       return;
     }
     this.kills++;
+    s.hull = Math.min(100, s.hull + (this.mods?.leech ?? 0));
     this.events.push("explosion");
     this.bursts.push({
       pos: enemy.pos.clone(),
@@ -113,18 +145,26 @@ export class Encounter {
       age: 0,
       color: "blast",
     });
+    const core =
+      enemy.boss ||
+      (!!this.sector && !this.sector.boss && this.enemies.length === 1);
     this.pickups.push({
       pos: enemy.pos.clone(),
-      core: enemy.boss,
-      name: enemy.boss ? "Noyau du Briseur" : "Cellule de réparation",
-      radius: enemy.boss ? 55 : 155,
+      core,
+      name: core ? "Noyau" : "Cellule de réparation",
+      radius: core ? 55 : 155,
     });
     this.enemies = this.enemies.filter((e) => e !== enemy);
-    if (!this.enemies.length && !enemy.boss) {
-      this.enemies.push(opponent(3, -30, 45, 635));
-      this.note("Renfort hostile · Le Briseur", 3);
+    if (!this.enemies.length && !core) {
+      const boss = opponent(3, -30, 45, 635);
+      boss.name = this.bossName;
+      if (this.sector)
+        boss.hp = boss.max =
+          this.sector.level === 4 ? 1100 : 350 + 110 * this.sector.level;
+      this.enemies.push(boss);
+      this.note("Renfort hostile · " + boss.name, 3);
       this.events.push("warning");
-    } else if (enemy.boss) {
+    } else if (core) {
       this.shots = [];
       this.note("Secteur sécurisé · Récupère le noyau", 3);
     } else this.note(enemy.name + " détruit");
@@ -139,11 +179,16 @@ export class Encounter {
       distance < 920 &&
       dot(forward, target.pos.subtract(s.pos).normalize()) > 0.9;
     const old = this.lock;
-    this.lock = canLock ? Math.min(1, this.lock + dt * 1.6) : 0;
+    this.lock = canLock
+      ? Math.min(1, this.lock + dt * (this.sector?.anomaly === 3 ? 3.2 : 1.6))
+      : 0;
     if (old < 1 && this.lock === 1) this.events.push("lock");
     this.cooldown = Math.max(0, this.cooldown - dt);
     this.reload = Math.max(0, this.reload - dt);
-    this.heat = Math.max(0, this.heat - (this.hot ? 37 : 16) * dt);
+    this.heat = Math.max(
+      0,
+      this.heat - (this.hot ? 37 : 16) * dt * (this.mods?.cooling ?? 1),
+    );
     if (this.heat < 20) this.hot = false;
     if (i.missile) {
       i.missile = false;
@@ -155,7 +200,7 @@ export class Encounter {
           pos: s.pos.clone(),
           vel: forward.scale(320),
           kind: "missile",
-          damage: 82,
+          damage: 82 * (this.mods?.missile ?? 1),
           life: 5,
           seek: target,
         });
@@ -168,9 +213,19 @@ export class Encounter {
     i.tap = false;
     if (!shooting || this.hot || this.cooldown) return;
     const gun = guns[this.gun];
-    this.heat = Math.min(100, this.heat + gun.heat);
+    this.heat = Math.min(
+      100,
+      this.heat +
+        gun.heat *
+          (this.mods?.heat ?? 1) *
+          (this.sector?.anomaly === 0
+            ? 0.8
+            : this.sector?.anomaly === 2
+              ? 1.25
+              : 1),
+    );
     if (this.heat === 100) this.hot = true;
-    this.cooldown = gun.interval;
+    this.cooldown = gun.interval / (this.mods?.rate ?? 1);
     const tracking = i.keys.has("assist");
     const view = s.view();
     const origin = tracking
@@ -205,7 +260,10 @@ export class Encounter {
         pos: muzzle,
         vel: lead.subtract(muzzle).normalize().scale(gun.speed),
         life: 1.75,
-        damage: gun.damage,
+        damage:
+          gun.damage *
+          (this.mods?.damage ?? 1) *
+          (this.sector?.anomaly === 2 ? 1.25 : 1),
       });
     }
     this.events.push(this.gun ? "cannon" : "shoot");
@@ -241,16 +299,26 @@ export class Encounter {
       .add(s.vel.scale((0.65 * range) / bolt))
       .subtract(e.pos)
       .normalize();
-    for (const offset of e.boss ? [-0.12, -0.06, 0, 0.06, 0.12] : [0]) {
+    // The Guardian switches from a fan to a cross below half hull.
+    const cross = e.boss && this.sector?.level === 4 && e.hp <= e.max / 2;
+    const spread = e.boss ? [-0.12, -0.06, 0, 0.06, 0.12] : [0];
+    const directions = spread.map((v) => side.scale(v));
+    if (cross) {
+      const up = V.Cross(dir, side).normalize();
+      for (const v of [-0.12, -0.06, 0.06, 0.12]) directions.push(up.scale(v));
+    }
+    for (const offset of directions) {
       this.shots.push({
         pos: e.pos.clone(),
-        vel: aim.add(side.scale(offset)).normalize().scale(bolt),
+        vel: aim.add(offset).normalize().scale(bolt),
         life: 5,
-        damage: e.boss ? 20 : 9,
+        damage: (e.boss ? 20 : 9) * (1 + (this.sector?.level ?? 0) * 0.16),
         kind: e.boss ? "plasma" : "hostile",
       });
     }
-    e.shot = e.boss ? 2.65 : 2.8 + e.id * 0.2;
+    e.shot =
+      (cross ? 2.15 : e.boss ? 2.65 : 2.8 + e.id * 0.2) *
+      (this.sector?.danger && this.sector.level < 4 ? 0.87 : 1);
   }
   tick(s: ShipState, i: FlightInput, blocked: (a: V, b: V) => boolean) {
     this.time += dt;
@@ -278,6 +346,7 @@ export class Encounter {
       if (shot.kind === "hostile" || shot.kind === "plasma") {
         if (segmentHit(a, b, s.pos, shot.kind === "plasma" ? 7 : 5)) {
           s.damage(shot.damage);
+          if (!s.hull) return "lost";
           shot.life = 0;
         }
       } else {
@@ -285,7 +354,11 @@ export class Encounter {
           segmentHit(a, b, e.pos, e.radius),
         );
         if (enemy) {
-          this.strike(enemy, shot.damage, b);
+          const other = this.mods?.chain
+            ? this.enemies.find((e) => e !== enemy)
+            : undefined;
+          this.strike(s, enemy, shot.damage, b);
+          if (other) this.strike(s, other, shot.damage * 0.4, other.pos);
           shot.life = 0;
         }
       }
@@ -316,7 +389,7 @@ export class Encounter {
       });
       s.hull = Math.min(100, s.hull + 12);
       s.shield = Math.min(100, s.shield + 20);
-      this.missiles = Math.min(6, this.missiles + 1);
+      this.missiles = Math.min(6 + (this.mods?.extra ?? 0), this.missiles + 1);
       this.note("Récupération · Coque, bouclier et missile");
     }
     return "flight";

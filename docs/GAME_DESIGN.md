@@ -18,11 +18,24 @@ Souris pour orienter le nez, Z/S pour les gaz, Q/D pour le déplacement latéral
 
 Le pilote peut choisir un vol souple ou direct. La postcombustion utilise une réserve indépendante des armes. Le profil de propulsion définit la capacité, la consommation par seconde, la récupération par seconde, le délai de refroidissement, le seuil de réarmement et la vitesse maximale. Le Vanguard dispose de 100 unités, en dépense 31 par seconde et en regagne 13 par seconde. L'épuisement bloque la recharge pendant 3 secondes. Une fois 25 % de la réserve récupérée, un nouvel appui permet de repartir. L'appui continu ne réarme jamais le propulseur.
 
-Les futurs modules pourront fournir un profil modifié à la création du vaisseau. Par exemple, un radiateur peut réduire le délai et un accumulateur augmenter la capacité au prix de masse supplémentaire. Aucun module à équiper dans cette version.
+Les missions indépendantes utilisent le profil de base du Vanguard. Les expéditions appliquent leurs propres améliorations au début de chaque secteur.
 
 La défense du secteur commence par trois intercepteurs mobiles. La cible prioritaire peut être suivie automatiquement ou visée manuellement. Le laser et le canon partagent leur chaleur. Le missile requiert un verrouillage. Après destruction des trois chasseurs, le Briseur lance des salves en éventail précédées d'une alerte. La récupération du noyau confirme la victoire. Les cellules de réparation sont consommées pendant la sortie.
 
-Les systèmes suivants sont des objectifs ultérieurs.
+## La Fracture · v0.3
+
+L'expédition actuelle enchaîne cinq secteurs de combat dans une zone dégagée de la ceinture. La graine détermine les itinéraires, l'orientation du ciel, les anomalies, les formations et les tirages de modules. Deux routes à chaque étape mènent à un secteur final commun. Les crédits d'une patrouille progressent de 100 à 300 avant les 500 du Gardien. Une route dangereuse rapporte 65 % de plus et améliore le prochain tirage. Le pilote choisit parmi trois modules distincts à chaque niveau, sans doublons parmi les modules installés.
+
+| Modules associés | Synergie |
+| --- | --- |
+| Arc électrique et Surcharge | Une deuxième cible reçoit 40 % des dégâts du tir |
+| Essaim médical et Barrière | Chaque destruction restaure 6 points de coque |
+| Cryocircuit et Accumulateur | Le refroidissement de la postcombustion dure deux fois moins longtemps |
+| Ogives et Blindage | Deux missiles supplémentaires par saut, capacité portée à huit |
+
+Les six raretés modulent la puissance. Un module légendaire restaure en plus 4 points de coque par destruction. Un module ancestral ajoute 30 % de dégâts aux armes principales et 40 % de chaleur. Le butin sécurisé finance quatre rangs par amélioration permanente, pour 100, 200, 300 puis 400 crédits. Chaque rang apporte 5 % de dégâts supplémentaires, 4 % de résistance ou une réduction de 0,4 s du refroidissement. Les améliorations ne modifient pas les records des missions indépendantes.
+
+La suite décrit la vision à terme, notamment l'allongement des expéditions, les équipements et la progression RPG.
 
 ## Boucle d'expédition
 

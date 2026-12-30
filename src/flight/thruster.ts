@@ -24,6 +24,19 @@ export class Thruster {
   constructor(readonly spec: Readonly<ThrusterSpec>) {
     this.charge = spec.capacity;
   }
+  snapshot() {
+    return {
+      charge: this.charge,
+      cooling: this.cooling,
+      exhausted: this.exhausted,
+    };
+  }
+  restore(data: ReturnType<Thruster["snapshot"]>) {
+    this.charge = data.charge;
+    this.cooling = data.cooling;
+    this.exhausted = data.exhausted;
+    this.active = this.held = false;
+  }
   get percent() {
     return (100 * this.charge) / this.spec.capacity;
   }

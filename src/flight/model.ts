@@ -1,3 +1,7 @@
+import type { Legacy, Run } from "./expedition";
+import type { Snapshot } from "./checkpoint";
+import { random } from "./random";
+export { random } from "./random";
 import { Thruster, vanguardDrive } from "./thruster";
 import { Encounter, patrol } from "./combat";
 import {
@@ -61,8 +65,12 @@ export type SaveGame = {
   best: number;
   victories?: number;
   combatBest?: number;
+  legacy?: Legacy;
+  run?: Run;
+  snapshot?: Snapshot;
 };
-export type GameState = "menu" | "flight" | "pause" | "success" | "lost";
+export type GameState =
+  "menu" | "flight" | "pause" | "success" | "lost" | "expedition";
 export type FlightInput = {
   keys: Set<Action>;
   x: number;
@@ -101,8 +109,6 @@ export const route = [
 ];
 export const station = new V(0, 0, -220);
 export const isDock = (i: number) => i === route.length - 1;
-export const random = (seed: number) => () =>
-  (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 function segmentGap(p: V, a: V, b: V) {
   const ab = b.subtract(a);
   return V.Distance(
@@ -190,7 +196,7 @@ export class ShipState {
   }
   damage(value: number) {
     this.hit = 2.5;
-    this.shield -= value;
+    this.shield -= value * (this.fight?.mods?.resistance ?? 1);
     this.hull = Math.max(0, this.hull + Math.min(0, this.shield));
     this.shield = Math.max(0, this.shield);
   }
@@ -333,7 +339,15 @@ export class ShipState {
         this.damage(10 + impact * 0.42);
       }
     }
-    if (!this.hit) this.shield = Math.min(100, this.shield + step * 4);
+    if (!this.hit)
+      this.shield = Math.min(
+        100,
+        this.shield +
+          step *
+            4 *
+            (this.fight?.mods?.regen ?? 1) *
+            (this.fight?.sector?.anomaly === 1 ? 0.5 : 1),
+      );
     if (!this.hull) return "lost";
     if (this.fight) return this.fight.tick(this, input, blocked);
     if (!dock && this.distance <= this.target.radius) this.stage++;

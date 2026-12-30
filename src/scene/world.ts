@@ -405,6 +405,9 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
           (1 + 0.03 * Math.sin(timer * 42)),
       );
     key.position.copyFrom(craft.position.subtract(key.direction.scale(16)));
+    const sector = menu ? undefined : ship.fight?.sector;
+    sky.rotation.y = sector?.angle ?? 0;
+    sky.rotation.z = sector ? (sector.anomaly - 1.5) * 0.43 : 0;
     sky.position.copyFrom(camera.position);
     s.render();
   }

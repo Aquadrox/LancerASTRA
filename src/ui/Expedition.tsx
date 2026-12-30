@@ -1,0 +1,415 @@
+import { useState, type CSSProperties } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Shuffle,
+  Orbit,
+  Shield,
+  Flame,
+  Snowflake,
+  BatteryCharging,
+  Rocket,
+  Crosshair,
+  Shell,
+  HeartPulse,
+  Zap,
+  Activity,
+  Coins,
+  Diamond,
+  Warehouse,
+  Link2,
+} from "lucide-react";
+import {
+  anomalies,
+  buy,
+  choose,
+  createRun,
+  depart,
+  destinations,
+  effects,
+  modules,
+  offers,
+  price,
+  relic,
+  strength,
+  tiers,
+  upgrades,
+  zones,
+  type Card,
+  type Run,
+  type Legacy,
+  type Report,
+} from "../flight/expedition";
+import "./expedition.css";
+
+const tints = [
+  "#cedbe4",
+  "#7cecc2",
+  "#6edaff",
+  "#bd97ff",
+  "#ffaf50",
+  "#ff7287",
+];
+const glyphs = [
+  Zap,
+  Activity,
+  HeartPulse,
+  Shield,
+  Snowflake,
+  BatteryCharging,
+  Rocket,
+  Shell,
+];
+const tech = [Crosshair, Shield, Flame];
+const tint = (color: string) => ({ "--tone": color }) as CSSProperties;
+const roll = () => String(100000 + Math.floor(Math.random() * 900000));
+type Props = {
+  assist: string;
+  bank: Legacy;
+  run?: Run;
+  report?: Report;
+  store: (run: Run) => void;
+  invest: (bank: Legacy) => void;
+  exit: () => void;
+  settle: (lost: boolean) => void;
+  again: () => void;
+};
+function Module({
+  card,
+  cards,
+  equip,
+}: {
+  card: Card;
+  cards: Card[];
+  equip: () => void;
+}) {
+  const { id, tier } = card;
+  const item = modules[id],
+    Icon = glyphs[id];
+  const linked = cards.some((c) => c.id === item.link);
+  const combo = item.combo || modules[item.link].combo;
+  return (
+    <button className="gear" style={tint(tints[tier])} onClick={equip}>
+      <small>
+        {tiers[tier]} <span>{"◆".repeat(tier + 1)}</span>
+      </small>
+      <div className="schematic">
+        <Icon size={42} />
+      </div>
+      <strong>{item.name}</strong>
+      <div>
+        +{strength(card)}
+        {item.effect}
+      </div>
+      {relic(tier) && <div className="unique">{relic(tier)}</div>}
+      <div className={linked ? "link paired" : "link"}>
+        <Link2 size={16} />{" "}
+        <span>
+          {linked
+            ? "Active " + combo
+            : "Avec " + modules[item.link].name + " · " + combo}
+        </span>
+      </div>
+      <b>
+        Installer <ArrowRight size={17} />
+      </b>
+    </button>
+  );
+}
+function Chart({ run, store }: { run: Run; store: Props["store"] }) {
+  const routes = destinations(run);
+  return (
+    <>
+      <div className="starmap" aria-label="Progression dans la Fracture">
+        {zones.map((name, i) => {
+          const cleared = i < run.path.length;
+          return (
+            <div
+              key={name}
+              className={
+                cleared ? "visited" : i === run.path.length ? "current" : ""
+              }
+            >
+              <i />
+              <small>{cleared ? run.path[i].name : name}</small>
+            </div>
+          );
+        })}
+      </div>
+      <div className="routegrid">
+        {routes.map(
+          ({ name, danger, credits, anomaly, boss, count, angle }, index) => (
+            <button
+              key={name}
+              className="routecard"
+              style={tint(danger ? "#ff9861" : "#7ae4ff")}
+              onClick={() => store(depart(run, index))}
+            >
+              <div
+                className="planet"
+                style={{ transform: "rotate(" + angle + "rad)" }}
+              />
+              <div className="routebody">
+                <small>
+                  {danger ? "Danger élevé" : "Patrouille"}　/　+{credits} CR
+                </small>
+                <strong>{name}</strong>
+                <div>
+                  {count} intercepteurs
+                  {boss
+                    ? run.path.length === 4
+                      ? " + Gardien"
+                      : " + Ravageur"
+                    : ""}
+                </div>
+                {danger && routes.length > 1 && (
+                  <div className="unique">
+                    Meilleures chances de module rare
+                  </div>
+                )}
+                <div className="link">
+                  {anomalies[anomaly]} · {effects[anomaly]}
+                </div>
+                <b>
+                  Engager le saut <ArrowUpRight size={18} />
+                </b>
+              </div>
+            </button>
+          ),
+        )}
+      </div>
+    </>
+  );
+}
+function Hangar({
+  bank,
+  invest,
+  store,
+}: {
+  bank: Legacy;
+  invest: Props["invest"];
+  store: Props["store"];
+}) {
+  const [seed, setSeed] = useState(roll);
+  return (
+    <>
+      <div className="brief">
+        <small>Expédition　 /　 05 secteurs</small>
+        <h1>La Fracture</h1>
+        <p>
+          Choisis ta route, élimine les pirates et récupère leur noyau. Après
+          chaque saut, rentre avec le butin ou pousse jusqu’au Gardien. En cas
+          de destruction, tu gardes 20 % des crédits en soute.
+        </p>
+        <div className="seedline">
+          <label>
+            Graine{" "}
+            <input
+              aria-label="Graine"
+              inputMode="numeric"
+              value={seed}
+              onChange={(e) =>
+                setSeed(e.target.value.replace(/\D/g, "").slice(0, 9))
+              }
+            />
+          </label>
+          <button aria-label="Nouvelle graine" onClick={() => setSeed(roll())}>
+            <Shuffle size={17} />
+          </button>
+          <button
+            disabled={!seed}
+            className="engage"
+            onClick={() => store(createRun(Number(seed)))}
+          >
+            Préparer le vol <ArrowRight size={18} />
+          </button>
+        </div>
+      </div>
+      <div className="legacy">
+        <small>
+          <Warehouse size={18} /> Héritage permanent
+        </small>
+        <span>
+          {bank.extracts} extraction{bank.extracts === 1 ? "" : "s"}　·　
+          {bank.wins} victoire{bank.wins === 1 ? "" : "s"}
+        </span>
+      </div>
+      <div className="trio">
+        {upgrades.map(({ name, effect }, i) => {
+          const Icon = tech[i],
+            rank = bank.ranks[i],
+            cost = price(rank);
+          return (
+            <button
+              key={name}
+              className="upgrade"
+              disabled={rank === 4 || bank.credits < cost}
+              onClick={() => invest(buy(bank, i))}
+            >
+              <small>
+                <Icon size={20} />
+                {name}
+                <span>{rank} / 4</span>
+              </small>
+              <div>{effect}</div>
+              <b>
+                {rank === 4 ? "Rang maximal" : "Améliorer · " + cost + " CR"}
+              </b>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+export function Expedition({
+  assist,
+  run,
+  bank,
+  report,
+  store,
+  exit,
+  settle,
+  invest,
+  again,
+}: Props) {
+  const [confirm, setConfirm] = useState(false);
+  const level = run?.path.length ?? 0;
+  const chooseCard = run?.phase === "choice";
+  return (
+    <div className={"expedition " + (!run && !report ? "hangar" : "")}>
+      <div className="deck">
+        <div className="expbar">
+          <button onClick={exit}>
+            <ArrowLeft size={17} /> {run ? "Suspendre" : "Menu principal"}
+          </button>
+          <small>
+            <Orbit size={19} />{" "}
+            {run || report
+              ? "Graine " + (run ?? report!.run).seed
+              : "Station Khepri"}
+          </small>
+          <small>
+            <Coins size={18} />
+            {bank.credits} CR à quai
+          </small>
+        </div>
+        {report ? (
+          <div className="brief result">
+            <small>Bilan de vol　/　{report.run.path.length} sur 5</small>
+            <h1>
+              {report.outcome === "lost"
+                ? "Expédition perdue"
+                : report.outcome === "win"
+                  ? "Gardien vaincu"
+                  : "Extraction réussie"}
+            </h1>
+            <p>
+              {report.run.kills} cibles détruites　·　
+              {Math.floor(report.run.time / 60)} min{" "}
+              {Math.floor(report.run.time % 60)} s de vol
+            </p>
+            <strong>+{report.income} CR à quai</strong>
+            <p>
+              {report.outcome === "lost"
+                ? "L’assurance couvre 20 % de ta cargaison. Perte de " +
+                  (report.run.cargo - report.income) +
+                  " CR."
+                : "Toute ta cargaison a été mise à l’abri."}{" "}
+              Les modules temporaires ont été démontés. Ton héritage reste
+              acquis.
+            </p>
+            <button className="engage" onClick={again}>
+              Retour au hangar <ArrowRight size={18} />
+            </button>
+          </div>
+        ) : run ? (
+          <>
+            <div className="runline">
+              <div>
+                <small>
+                  {chooseCard
+                    ? "Niveau 0" + (level + 1) + "　/　Module temporaire"
+                    : "Secteur 0" + (level + 1) + "　/　" + zones[level]}
+                </small>
+                <h1>{chooseCard ? "Choisis un module" : "Choisis ta route"}</h1>
+              </div>
+              <div className="cargo">
+                <small>En soute</small>
+                <strong>{run.cargo} CR</strong>
+                <span>
+                  Coque {Math.ceil(run.hull)} %　·　Missiles × {run.missiles}
+                </span>
+              </div>
+            </div>
+            {chooseCard ? (
+              <div className="trio">
+                {offers(run).map((card, i) => (
+                  <Module
+                    key={card.id}
+                    card={card}
+                    cards={run.cards}
+                    equip={() => store(choose(run, i))}
+                  />
+                ))}
+              </div>
+            ) : (
+              <Chart run={run} store={store} />
+            )}
+            <div className="expfoot">
+              <div>
+                {run.cards.length ? (
+                  <div className="rack">
+                    {run.cards.map((c) => (
+                      <span
+                        style={tint(tints[c.tier])}
+                        key={c.id}
+                        title={
+                          tiers[c.tier] +
+                          " · +" +
+                          strength(c) +
+                          modules[c.id].effect
+                        }
+                      >
+                        <Diamond size={12} />
+                        {modules[c.id].name}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span>
+                    Un seul module par niveau. Les synergies s’activent par
+                    paire.
+                  </span>
+                )}
+              </div>
+              {level > 0 ? (
+                <button className="engage" onClick={() => settle(false)}>
+                  Extraire {run.cargo} CR <ArrowRight size={18} />
+                </button>
+              ) : (
+                <span>{assist} · Guidage　/　Clic gauche · Tir</span>
+              )}
+            </div>
+            <div className="abort">
+              {confirm ? (
+                <>
+                  <span>Abandonner ce vol et perdre 80 % du butin ?</span>
+                  <button onClick={() => setConfirm(false)}>Annuler</button>
+                  <button onClick={() => settle(true)}>Confirmer</button>
+                </>
+              ) : (
+                <button onClick={() => setConfirm(true)}>
+                  Abandonner le vol
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          <Hangar bank={bank} store={store} invest={invest} />
+        )}
+      </div>
+    </div>
+  );
+}

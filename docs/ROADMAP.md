@@ -4,7 +4,7 @@ Les cases cochées correspondent aux jalons réalisés. Chaque version doit rest
 
 - [x] **0.1 — Premier vol** · Khepri, Vanguard, caméra, vol libre, balises, collisions, observation et amarrage. Menu animé, pause, réglages, audio, HUD et tests.
 - [x] **0.2 — Combat** · IA hostile, canons, lasers, missiles, verrouillage, boucliers, dégâts, explosions, premier boss et récupération.
-- [ ] **0.3 — Roguelite** · Génération par graine, trois choix par niveau, synergies, six raretés, extraction, mort, héritage, suspension et reprise.
+- [x] **0.3 — Roguelite** · Génération par graine, trois choix par niveau, synergies, six raretés, extraction, mort, héritage, suspension et reprise.
 - [ ] **0.4 — RPG** · Cinq arbres, six familles de vaisseaux, équipage, hangar, contrats, factions, commerce et réputation.
 - [ ] **0.5 — Univers vivant** · Économie, guerres, rivalités, événements différés, station extensible.
 - [ ] **0.6 — Contenu** · Systèmes, coques, anomalies et boss supplémentaires.
@@ -12,6 +12,14 @@ Les cases cochées correspondent aux jalons réalisés. Chaque version doit rest
 - [ ] **0.8 — Rejouabilité** · Défis quotidiens, épaves persistantes, technologies interdites.
 - [ ] **0.9 — Bêta** · Équilibrage, accessibilité et optimisation.
 - [ ] **1.0 — Livraison** · Campagne complète, finition sonore, français et anglais.
+
+## Validation de la 0.3
+
+- [x] Reproduire les routes, les formations et les trois propositions de modules pour une même graine et les mêmes choix.
+- [x] Traverser les cinq secteurs, vaincre le Gardien et récupérer le butin.
+- [x] Reprendre un combat après rechargement et conserver les rangs achetés au hangar.
+- [x] Vérifier la perte de 80 % des crédits en soute après destruction.
+- [ ] Équilibrer la durée et la difficulté sur plusieurs profils de pilotes. Les cinq combats de cette première version restent courts.
 
 ## Validation du premier vol
 
@@ -28,7 +36,7 @@ La compilation représente environ 5,8 Mio sur disque. Le compteur a affiché de
 
 ## Backlog
 
-Ces pistes restent à étudier, sans version cible. La priorité de la 0.3 reste la boucle d'expédition roguelite.
+Ces pistes restent à étudier, sans version cible. Le prochain jalon reste la 0.4 consacrée au RPG.
 
 ### Échelle et combats
 

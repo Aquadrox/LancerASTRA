@@ -1,3 +1,13 @@
+import { Expedition } from "./ui/Expedition";
+import {
+  freshLegacy,
+  settle,
+  zones,
+  modules,
+  type Run,
+  type Report,
+} from "./flight/expedition";
+import { snapshot, enterCombat, finishSector } from "./flight/checkpoint";
 import { Battle, Reactor, project } from "./ui/Battle";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
@@ -51,6 +61,42 @@ import { CockpitAudio } from "./flight/audio";
 const audio = new CockpitAudio();
 const canvas = document.querySelector("canvas")!;
 let pilot = initial;
+let report: Report | undefined;
+let lastCheckpoint = 0;
+const bank = () => pilot.legacy ?? freshLegacy();
+function checkpoint() {
+  if (!ship.fight?.sector || pilot.run?.phase !== "combat") return;
+  pilot = { ...pilot, snapshot: snapshot(ship) };
+  lastCheckpoint = ship.time;
+  persist();
+}
+function expedition(run?: Run) {
+  report = undefined;
+  if (run?.phase === "combat") {
+    ship = enterCombat(run, bank(), pilot.snapshot);
+    prev = ship.pos.clone();
+    orientation = ship.q.clone();
+    lastCheckpoint = ship.time;
+    change("flight");
+  } else change("expedition");
+}
+function storeRun(run: Run) {
+  pilot = { ...pilot, run, snapshot: undefined };
+  persist();
+  expedition(run);
+}
+function conclude(run: Run, lost: boolean) {
+  const result = settle(run, bank(), lost);
+  report = result.report;
+  pilot = {
+    ...pilot,
+    legacy: result.bank,
+    run: undefined,
+    snapshot: undefined,
+  };
+  persist();
+  change("expedition");
+}
 let world: Awaited<ReturnType<typeof makeWorld>>;
 let ship = new ShipState(),
   input = newInput(),
@@ -86,6 +132,7 @@ function clear() {
   capture = null;
 }
 function change(next: GameState) {
+  if (next === "pause") checkpoint();
   clear();
   mode = next;
   if (next === "success") {
@@ -218,6 +265,9 @@ document.addEventListener("pointerleave", () => {
   input.fire = false;
   input.x = input.y = input.aimX = input.aimY = 0;
 });
+window.addEventListener("pagehide", () => {
+  if (mode === "flight") checkpoint();
+});
 window.addEventListener("blur", () => {
   if (mode === "flight") change("pause");
 });
@@ -338,7 +388,10 @@ function Menu() {
         <nav>
           {ready ? (
             <>
-              <Row icon={<Crosshair />} primary go={() => launch(true)}>
+              <Row icon={<Orbit />} primary go={() => expedition(pilot.run)}>
+                {pilot.run ? "Reprendre l’expédition" : "Expédition"}
+              </Row>
+              <Row icon={<Crosshair />} go={() => launch(true)}>
                 Défense de Khepri
               </Row>
               <Row icon={<Play size={19} />} go={() => launch()}>
@@ -371,7 +424,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.2.1</span>
+        <span>V 0.3.0</span>
       </footer>
     </div>
   );
@@ -463,8 +516,8 @@ function Controls() {
       <p>
         En combat, maintiens le clic gauche pour tirer. Le clic droit lance un
         missile après verrouillage. Le guidage poursuit la cible sans tirer.
-        Après épuisement, laisse refroidir 3 s puis réactive la poussée à partir
-        de 25 %.
+        Après épuisement, attends la fin du refroidissement puis réactive la
+        poussée à partir de 25 %.
       </p>
       <div className="keylist">
         {actions.map((a) => (
@@ -496,6 +549,8 @@ function Controls() {
 const clock = (time: number) =>
   Math.floor(time / 60) + ":" + String(Math.floor(time % 60)).padStart(2, "0");
 function Overlay() {
+  const [abandon, setAbandon] = useState(false);
+  const mission = ship.fight?.sector && pilot.run;
   return (
     <div className="veil">
       <section role="dialog" aria-label={panel || "Mission"}>
@@ -532,6 +587,13 @@ function Overlay() {
                 <Row primary icon={<Play />} go={back}>
                   Reprendre
                 </Row>
+                {mission && (
+                  <p>
+                    {ship.fight!.sector!.name} · {mission.cargo} CR en soute
+                    <br />
+                    {mission.cards.map((c) => modules[c.id].name).join(" · ")}
+                  </p>
+                )}
                 {options()}
               </>
             ) : (
@@ -565,16 +627,49 @@ function Overlay() {
                 )}
               </>
             )}
-            <Row
-              primary={mode !== "pause"}
-              icon={<RotateCcw />}
-              go={() => launch(!!ship.fight)}
-            >
-              Recommencer
-            </Row>
-            <Row icon={<Home />} go={() => change("menu")}>
-              Menu principal
-            </Row>
+            {mission ? (
+              <>
+                <Row icon={<Home />} go={() => change("menu")}>
+                  Suspendre le vol
+                </Row>
+                {abandon ? (
+                  <>
+                    <p>
+                      Tu perdras 80 % des crédits en soute et tes modules
+                      temporaires.
+                    </p>
+                    <Row icon={<ArrowLeft />} go={() => setAbandon(false)}>
+                      Annuler
+                    </Row>
+                    <Row
+                      icon={<X />}
+                      go={() =>
+                        conclude(finishSector(mission, ship, true), true)
+                      }
+                    >
+                      Confirmer l’abandon
+                    </Row>
+                  </>
+                ) : (
+                  <button className="reset" onClick={() => setAbandon(true)}>
+                    Abandonner le vol
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <Row
+                  primary={mode !== "pause"}
+                  icon={<RotateCcw />}
+                  go={() => launch(!!ship.fight)}
+                >
+                  Recommencer
+                </Row>
+                <Row icon={<Home />} go={() => change("menu")}>
+                  Menu principal
+                </Row>
+              </>
+            )}
           </>
         )}
       </section>
@@ -737,10 +832,33 @@ function App() {
     refresh = () => draw((t) => t + 1);
     refresh();
   }, []);
-  const overlay = panel || (mode !== "menu" && mode !== "flight");
+  const overlay =
+    panel || (mode !== "menu" && mode !== "flight" && mode !== "expedition");
   return (
     <>
       {mode === "menu" && !panel && <Menu />}
+      {mode === "expedition" && (
+        <Expedition
+          assist={key("assist")}
+          key={report ? "bilan" : (pilot.run?.phase ?? "hangar")}
+          run={pilot.run}
+          bank={bank()}
+          report={report}
+          store={(run) => {
+            sound();
+            storeRun(run);
+          }}
+          invest={(legacy) => {
+            sound();
+            pilot = { ...pilot, legacy };
+            persist();
+            refresh();
+          }}
+          exit={() => change("menu")}
+          settle={(lost) => conclude(pilot.run!, lost)}
+          again={() => expedition()}
+        />
+      )}
       {mode === "flight" && <HUD />}
       {overlay && <Overlay />}
       {noStorage && (
@@ -808,22 +926,38 @@ async function init() {
         if (stage !== ship.stage) audio.ping(1200);
         if (hit < ship.hit) audio.ping(105);
         if (result !== "flight") {
-          change(result);
+          if (ship.fight?.sector && pilot.run) {
+            const lost = result === "lost";
+            const next = finishSector(pilot.run, ship, lost);
+            if (lost || next.path.length === zones.length) conclude(next, lost);
+            else storeRun(next);
+          } else change(result);
           audio.ping(result === "success" ? 1500 : 85);
         }
         acc -= step;
       }
+      if (
+        mode === "flight" &&
+        ship.fight?.sector &&
+        ship.time - lastCheckpoint >= 5
+      )
+        checkpoint();
+      if (mode !== "flight") acc = 0;
       audio.update(pilot.settings, ship.speed, mode === "flight");
     } else acc = 0;
     if (
-      (panel || mode === "pause" || mode === "success" || mode === "lost") &&
+      (panel ||
+        mode === "expedition" ||
+        mode === "pause" ||
+        mode === "success" ||
+        mode === "lost") &&
       now - lastDraw < 500
     )
       return;
     lastDraw = now;
     world.render(
       ship,
-      mode === "menu",
+      mode === "menu" || mode === "expedition",
       mode === "flight" || mode === "menu" ? dt : 0,
       pilot.settings,
       V.Lerp(prev, ship.pos, acc / step),

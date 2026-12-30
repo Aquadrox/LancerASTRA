@@ -1,0 +1,515 @@
+.menu nav .row {
+  height: clamp(38px, 6.65vh, 78px);
+  margin-top: clamp(6px, 1.3vh, 12px);
+  padding: 0 1.1em;
+  gap: 1em;
+}
+.menu .logo {
+  margin-bottom: 5vh;
+}
+.expedition {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  background:
+    linear-gradient(107deg, #030915ed, #061323c9 62%, #020817d4),
+    linear-gradient(0deg, #020713b0, transparent 65%);
+  backdrop-filter: blur(7px);
+  font-size: clamp(14px, 1.03vw, 19px);
+  --tone: var(--ice);
+}
+.hangar {
+  background:
+    linear-gradient(90deg, #030913f7 4%, #061428dc 35%, transparent 72%),
+    linear-gradient(
+      0deg,
+      #010610 2%,
+      #020914ba 29%,
+      transparent 50%,
+      #0309174d 76%,
+      #020818c9
+    );
+  backdrop-filter: none;
+}
+.deck {
+  width: min(88vw, 1260px);
+  margin: auto;
+  padding: 4vh 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 3.1vh, 42px);
+}
+.expbar,
+.expbar button,
+.expedition small,
+.seedline,
+.expedition b,
+.engage,
+.legacy,
+.expfoot,
+.rack,
+.rack span,
+.runline,
+.abort {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.expbar,
+.legacy,
+.runline,
+.expfoot {
+  justify-content: space-between;
+}
+.expbar {
+  border-bottom: var(--line);
+  padding-bottom: 2vh;
+}
+.expbar button,
+.abort button {
+  padding: 7px 0;
+}
+.expbar button,
+.expedition small,
+.expedition b,
+.engage,
+.seedline label {
+  font: 500 0.85em var(--mono);
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+}
+.expbar small:last-child,
+.brief strong,
+.cargo strong {
+  color: var(--ice);
+}
+.expbar small svg,
+.legacy svg,
+.brief > small,
+.runline > div > small {
+  color: var(--orange);
+}
+.expbar small:last-child svg {
+  color: inherit;
+}
+.expbar small:first-of-type {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.expedition h1 {
+  font-size: clamp(29px, 3.4vw, 60px);
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  margin: 0.18em 0 0;
+}
+.brief {
+  width: min(52%, 560px);
+  margin: 2vh 0;
+}
+.brief h1 {
+  font-size: clamp(42px, 5.6vw, 92px);
+}
+.result {
+  width: min(100%, 760px);
+  margin: 12vh 0;
+}
+.brief p {
+  margin: 1em 0 1.6em;
+}
+.brief strong,
+.cargo strong {
+  font-size: 1.6em;
+}
+.seedline {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.seedline label,
+.seedline > button:first-of-type {
+  height: 44px;
+  background: #061221dd;
+  border: var(--line);
+  padding: 0 12px;
+  gap: 10px;
+  display: flex;
+  align-items: center;
+}
+.seedline input {
+  font: 500 14px var(--mono);
+  background: none;
+  width: 9.5ch;
+  border: 0;
+  color: var(--ice);
+  cursor: text;
+}
+.engage {
+  background: var(--orange);
+  color: #110b08;
+  padding: 0 1.35em;
+  min-height: 44px;
+  font-weight: 700;
+  justify-content: center;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%
+  );
+}
+.engage:hover {
+  background: #ffb070;
+  color: #030915;
+}
+.expedition button:disabled {
+  cursor: default;
+}
+.legacy {
+  margin-top: 1vh;
+}
+.legacy span,
+.cargo span,
+.expfoot,
+.abort {
+  color: #b4c7dd;
+  font: 500 0.83em var(--mono);
+}
+.trio,
+.routegrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.35vw, 25px);
+}
+.upgrade,
+.gear,
+.routecard {
+  border: var(--line);
+  background: linear-gradient(130deg, #142941ed, #071426f7);
+  padding: clamp(14px, 1.65vw, 31px);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.56em;
+  line-height: 1.35;
+  position: relative;
+  overflow: hidden;
+}
+.expedition button:is(.upgrade, .gear, .routecard):enabled:hover {
+  border-color: var(--tone);
+  background: linear-gradient(125deg, #203954, #0a1a30);
+  color: white;
+  transform: translateY(-3px);
+}
+.upgrade small,
+.gear small,
+.gear b {
+  width: 100%;
+  justify-content: space-between;
+}
+.upgrade small,
+.gear small,
+.routecard small,
+.expedition b,
+.unique,
+.rack span {
+  color: var(--tone);
+}
+.upgrade small span {
+  margin-left: auto;
+}
+.upgrade:disabled b {
+  color: #97a9be;
+}
+.upgrade {
+  font-size: 0.97em;
+}
+.upgrade b {
+  margin-top: 0.45em;
+}
+.cargo {
+  text-align: right;
+}
+.cargo small {
+  justify-content: flex-end;
+}
+.cargo span {
+  display: block;
+}
+.gear,
+.routecard {
+  border-top: 2px solid var(--tone);
+}
+.gear strong,
+.routebody strong {
+  font-size: 1.55em;
+  line-height: 1.12;
+}
+.gear b,
+.routecard b {
+  border-top: var(--line);
+  padding-top: 1.15em;
+  margin-top: auto;
+}
+.schematic {
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: var(--tone);
+  height: clamp(72px, 15vh, 177px);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--tone) 17%, transparent),
+    transparent 56%
+  );
+}
+.schematic svg {
+  width: 32%;
+  height: 34%;
+  filter: drop-shadow(0 0 9px currentColor);
+}
+.schematic,
+.routebody {
+  width: 100%;
+}
+.schematic:after,
+.schematic:before {
+  content: "";
+  position: absolute;
+  height: 70%;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  opacity: 0.38;
+  border-radius: 50%;
+}
+.schematic:after {
+  height: 88%;
+  opacity: 0.6;
+  border: 2px dashed currentColor;
+  mask: conic-gradient(
+    black 15%,
+    transparent 15% 23%,
+    black 23% 36%,
+    transparent 36% 50%,
+    black 50% 71%,
+    transparent 71% 75%,
+    black 75% 88%,
+    transparent 88%
+  );
+}
+.link {
+  display: flex;
+  align-items: flex-start;
+  color: #aec4d8;
+  gap: 8px;
+  font-size: 0.92em;
+  line-height: 1.45;
+  margin: 0.65em 0;
+}
+.paired {
+  color: #85f3cb;
+}
+.rack {
+  flex-wrap: wrap;
+}
+.rack span {
+  gap: 6px;
+}
+.abort {
+  justify-content: flex-end;
+  opacity: 0.88;
+}
+.starmap {
+  display: flex;
+  justify-content: space-around;
+  padding: 1.4em 0;
+  background-image: radial-gradient(#9cc3fd20 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.starmap div {
+  width: 20%;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  position: relative;
+  color: #869aaf;
+  text-align: center;
+}
+.starmap div:not(:last-child):before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 100%;
+  border-top: 1px dashed #829eb2;
+}
+.starmap .current {
+  color: var(--orange);
+}
+.starmap .visited {
+  color: var(--ice);
+}
+.starmap i {
+  background: #0b1c2a;
+  border: 2px solid currentColor;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 6px #0b182a;
+}
+.current i {
+  background: currentColor;
+  box-shadow:
+    0 0 15px currentColor,
+    0 0 0 6px #ff78413b;
+}
+.starmap small {
+  font-size: 0.75em;
+}
+.routegrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr));
+}
+.routebody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  position: relative;
+  max-width: 70%;
+  flex: 1;
+}
+.planet {
+  position: absolute;
+  width: 43%;
+  aspect-ratio: 1;
+  right: -12%;
+  top: 9%;
+  border-radius: 50%;
+  color: var(--tone);
+  box-shadow:
+    -5px 0 28px color-mix(in srgb, var(--tone) 30%, transparent),
+    inset 3px 1px 5px currentColor;
+  background:
+    radial-gradient(
+      circle at 81% 69%,
+      #060f1d 40%,
+      #041425c9 57%,
+      transparent 78%
+    ),
+    repeating-linear-gradient(
+      165deg,
+      transparent 0 3%,
+      #ffffff18 4% 5%,
+      transparent 9%
+    ),
+    linear-gradient(130deg, currentColor, #132d55 65%);
+}
+@media (max-height: 650px) {
+  .deck {
+    gap: 13px;
+  }
+  .brief p {
+    font-size: 13px;
+  }
+  .brief,
+  .legacy {
+    margin: 0;
+  }
+  .gear,
+  .upgrade,
+  .routecard {
+    padding: 13px;
+  }
+  .starmap {
+    padding: 0.75em 0;
+  }
+  .link {
+    margin: 4px 0;
+  }
+  .expedition {
+    font-size: 13px;
+  }
+  .expedition .schematic {
+    height: 62px;
+  }
+  .menu .row {
+    font-size: 12px;
+  }
+  .menu .logo {
+    margin-bottom: 3vh;
+  }
+}
+@media (max-width: 900px) {
+  .deck {
+    width: 92vw;
+  }
+  .brief {
+    width: 65%;
+  }
+  .hangar {
+    background-color: #0309155e;
+  }
+  .seedline {
+    gap: 4px;
+  }
+  .routebody {
+    max-width: 68%;
+  }
+}
+@media (max-width: 720px) {
+  .trio,
+  .routegrid {
+    grid-template-columns: 1fr;
+  }
+  .expbar small:first-of-type {
+    display: none;
+  }
+  .brief {
+    width: 100%;
+  }
+  .runline,
+  .expfoot {
+    flex-wrap: wrap;
+  }
+  .cargo {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .starmap small {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .gear .schematic {
+    display: none;
+  }
+  .hangar {
+    background-color: #0309159c;
+  }
+  .legacy span {
+    font-size: 10px;
+  }
+  .menu main {
+    top: 60%;
+  }
+  .expedition .engage {
+    font-size: 12px;
+  }
+  .abort {
+    flex-wrap: wrap;
+  }
+}
+
+.expbar small:last-child {
+  text-shadow:
+    0 1px 5px #020916,
+    0 0 12px #020916;
+}
+@media (min-width: 721px) and (max-width: 1020px) {
+  .routecard .planet {
+    right: -17%;
+  }
+  .routecard .routebody {
+    max-width: 73%;
+  }
+}
