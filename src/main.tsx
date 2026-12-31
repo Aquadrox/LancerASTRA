@@ -1,4 +1,5 @@
 import { toggleLane, pulse, leaveLane } from "./flight/lane";
+import { busy, dispatch, capsule, rescuePay } from "./flight/rescue";
 import { roster } from "./flight/crew";
 import { orders, pirate, type Order } from "./flight/escort";
 import { EscortHUD } from "./ui/Escort";
@@ -298,9 +299,15 @@ function beginEscort() {
   change("flight");
   input.cruise = true;
 }
+function sendIris() {
+  if (mode !== "flight" || !dispatch(ship.courier)) return;
+  audio.play("select");
+  checkpoint();
+  refresh();
+}
 function directWing(order: Order) {
   const raid = ship.courier?.escort;
-  if (!raid || mode !== "flight") return;
+  if (!raid || busy(raid) || mode !== "flight") return;
   raid.order = order;
   audio.play("select");
   checkpoint();
@@ -399,6 +406,7 @@ window.addEventListener("keydown", (e) => {
       raid &&
       ["wing", "cycle", "weapon", "ability", "dock"].includes(match)
     ) {
+      if (!e.repeat && match === "ability") sendIris();
       if (!e.repeat && match === "wing")
         directWing(orders[(orders.indexOf(raid.order) + 1) % orders.length]);
       if (!e.repeat && match === "weapon") {
@@ -672,7 +680,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.4.0-alpha.10</span>
+        <span>V 0.4.0-alpha.11</span>
       </footer>
     </div>
   );
@@ -1022,6 +1030,10 @@ function HUD() {
   const ally = ship.courier && rel(routePosition(ship.courier));
   const raid = ship.courier?.escort;
   const wing = raid && rel(V.FromArray(raid.wing));
+  const pod =
+    raid &&
+    (busy(raid) || raid.rescue?.phase === "appel") &&
+    rel(capsule(ship.courier!));
   const enemy =
     raid &&
     raid.hp > 0 &&
@@ -1051,6 +1063,8 @@ function HUD() {
           pose={pose}
           order={directWing}
           wingKey={key("wing")}
+          dispatch={sendIris}
+          rescueKey={key("ability")}
           weaponKey={key("weapon")}
           boardKey={key("market")}
           open={toggleMarket}
@@ -1218,6 +1232,14 @@ function HUD() {
             />
           );
         })}
+        {pod && (
+          <path
+            transform={`translate(${(pod.x * 95) / Math.max(500, Math.hypot(pod.x, pod.z))} ${(-pod.z * 95) / Math.max(500, Math.hypot(pod.x, pod.z))})`}
+            d="M-6 0H6M0 -6V6"
+            stroke="#ffc770"
+            strokeWidth="4"
+          />
+        )}
         {wing && (
           <circle
             cx={(wing.x * 95) / Math.max(500, Math.hypot(wing.x, wing.z))}
@@ -1372,6 +1394,7 @@ async function init() {
           scans = ship.freight?.scans,
           inLane = ship.freight?.lane;
         const raid = ship.courier?.escort,
+          rescuePhase = raid?.rescue?.phase,
           lastShot = raid?.flash,
           lastHit = raid?.hit,
           kills = raid?.kills,
@@ -1402,15 +1425,24 @@ async function init() {
             if (raid.hit > (lastHit ?? 0)) audio.play("damage");
             if (raid.kills !== kills) audio.play("explosion");
             if (raid.wave !== wave) audio.play("warning");
+            if (raid.rescue && raid.rescue.phase !== rescuePhase) {
+              if (raid.rescue.phase === "appel") audio.play("select");
+              if (raid.rescue.phase === "à bord") audio.play("loot");
+              checkpoint();
+            }
           }
           const settled = collect(ship, bank());
           if (settled) {
+            const rescued = !bank().pilotRescued && settled.pilotRescued;
             const fee = settled.credits - bank().credits;
             pilot = { ...pilot, legacy: settled };
             receipt = {
               text: raid
                 ? fee
-                  ? "Escorte réussie · +" + fee + " CR"
+                  ? "Escorte réussie · +" +
+                    fee +
+                    " CR" +
+                    (rescued ? " dont " + rescuePay + " de Sol" : "")
                   : "Escorte perdue · Mira a évacué"
                 : "Mira · Livraison +" + fee + " CR",
               until: ship.time + 5,

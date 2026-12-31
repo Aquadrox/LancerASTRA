@@ -7,6 +7,8 @@ import { heading } from "./heading";
 import { sillage } from "./sillage";
 import { interceptor } from "./combat";
 import { flare, paint } from "./parts";
+import { escapePod } from "./rescue";
+import { busy, capsule, inReach } from "../flight/rescue";
 import { pirate, sign } from "../flight/escort";
 import { routePosition, type Courier } from "../flight/convoy";
 import type { ShipState } from "../flight/model";
@@ -32,6 +34,8 @@ export function squadron(scene: Scene) {
       line.scaling.set(width, width, delta.length());
     };
   }
+  let pod: ReturnType<typeof escapePod> | undefined;
+  const transfer = beam("#88ebff", 0.27);
   const cover = beam("#5dfcd7", 0.38),
     shot = beam("#ffb646", 0.44),
     hostile = beam("#ff3720", 0.7);
@@ -57,13 +61,27 @@ export function squadron(scene: Scene) {
         v = V.FromArray(raid.velocity);
       const target =
         raid.hp > 0 ? pirate(job, cargo) : V.FromArray(raid.impact);
+      const away = busy(raid);
+      const visible = away || raid.rescue?.phase === "appel";
+      const beacon = visible ? capsule(job) : cargo;
+      if (visible) {
+        if (!pod) {
+          pod = escapePod(scene);
+          pod.root.parent = root;
+        }
+        pod.update(beacon, job.elapsed);
+      }
+      pod?.root.setEnabled(visible);
+      transfer(away && inReach(p, beacon), p, beacon);
       wing.root.position.copyFrom(p);
       wing.root.rotationQuaternion = heading(
-        raid.hp > 0 && raid.order !== "Regrouper"
-          ? target.subtract(p)
-          : v.lengthSquared() > 1
-            ? v
-            : new V(0, 0, sign(job)),
+        away
+          ? beacon.subtract(p)
+          : raid.hp > 0 && raid.order !== "Regrouper"
+            ? target.subtract(p)
+            : v.lengthSquared() > 1
+              ? v
+              : new V(0, 0, sign(job)),
         -v.x * 0.005,
       );
       wing.jets.scaling.z = 3 + Math.min(5, v.length() * 0.034);

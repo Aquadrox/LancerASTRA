@@ -9,6 +9,7 @@ import {
   Orbit,
   Dice5,
 } from "lucide-react";
+import { rescuePay } from "../flight/rescue";
 import { calibrationPay } from "../flight/lane";
 import { aboard, assign, contacts, roster } from "../flight/crew";
 import { relayReward, type Legacy } from "../flight/expedition";
@@ -91,6 +92,16 @@ export function Crew({ bank, invest, close }: Props) {
             );
           })}
         </div>
+        {seat === "sol" && (
+          <div className="relay-brief" aria-live="polite">
+            <strong>Sol · Une place à bord</strong>
+            {bank.pilotRescued
+              ? "Ma sœur est rentrée. Iris l’a retrouvée grâce à toi. On vous doit une fière chandelle."
+              : "Ma sœur a lancé un SOS près du convoi. Pendant l’escorte de Mira, envoie Iris chercher sa capsule et protège le cargo. Je te verse " +
+                rescuePay +
+                " CR à l’arrivée."}
+          </div>
+        )}
         {seat === "yuna" && (
           <div className="relay-brief" aria-live="polite">
             <strong>Yuna · Ligne de lumière</strong>

@@ -1,5 +1,6 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import type { Legacy } from "./expedition";
+import { rescuePay } from "./rescue";
 import { defend, launchWing, bonus, type Raid } from "./escort";
 import type { ShipState, FlightInput } from "./model";
 import { market, ports, type Port, deliver } from "./freight";
@@ -78,6 +79,7 @@ export function escort(s: ShipState, b: Legacy): Legacy {
   const next = command(s, b);
   const job = s.courier!;
   job.escort = launchWing(job, s);
+  if (!b.pilotRescued) job.escort.rescue = { phase: "veille", transfer: 0 };
   s.freight = { ...s.freight!, phase: "free" };
   s.q.copyFromFloats(
     0,
@@ -127,11 +129,14 @@ export function collect(s: ShipState, b: Legacy) {
   }
   if (job.elapsed < duration) return;
   s.courier = undefined;
+  const saved = !b.pilotRescued && job.escort?.rescue?.phase === "à bord";
   const next = deliver(b, job.from, job.units, job.escort ? 1 : 0);
   return {
     ...next,
     mira: ports[job.from].to,
-    credits: b.credits + job.fee + (job.escort ? bonus : 0),
+    credits:
+      b.credits + job.fee + (job.escort ? bonus : 0) + (saved ? rescuePay : 0),
+    ...(saved ? { pilotRescued: true } : {}),
     ...(job.escort ? { escorts: (b.escorts ?? 0) + 1 } : {}),
     delegated: (b.delegated ?? 0) + 1,
   };

@@ -1,4 +1,5 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
+import { busy, capsule, rescueTick, type Rescue } from "./rescue";
 import { catalogue } from "./equipment";
 import type { FlightInput, ShipState } from "./model";
 import type { Courier } from "./convoy";
@@ -8,6 +9,7 @@ export const orders = ["Protéger", "Attaquer", "Regrouper"] as const;
 export type Order = (typeof orders)[number];
 type Point = [number, number, number];
 export type Raid = {
+  rescue?: Rescue;
   order: Order;
   wing: Point;
   velocity: Point;
@@ -110,8 +112,9 @@ function flyWing(
     side = -Math.sign(job.offset);
   const p = V.FromArray(r.wing),
     v = V.FromArray(r.velocity);
-  const goal =
-    r.order === "Regrouper"
+  const goal = busy(r)
+    ? capsule(job).addInPlace(new V(0, -14, -dir * 14))
+    : r.order === "Regrouper"
       ? s.pos.add(new V(side * 38, 22, -dir * 32))
       : r.hp > 0 && r.order === "Attaquer"
         ? target.add(new V(-side * 24, -16, -dir * 52))
@@ -157,6 +160,13 @@ function flyWing(
   r.wing = xyz(p);
   r.velocity = xyz(v);
 }
+export function guarding(r: Raid, cargo: V) {
+  return (
+    !busy(r) &&
+    r.order === "Protéger" &&
+    V.DistanceSquared(V.FromArray(r.wing), cargo) < 135 ** 2
+  );
+}
 export function defend(
   s: ShipState,
   job: Courier,
@@ -186,9 +196,11 @@ export function defend(
   }
   const target = r.hp > 0 ? pirate(job, cargo) : cargo;
   flyWing(s, job, r, cargo, target, dt);
+  rescueTick(job, r, dt);
   if (r.hp <= 0) return;
   const wing = V.FromArray(r.wing);
   if (
+    !busy(r) &&
     r.pulse === 0 &&
     r.order !== "Regrouper" &&
     V.DistanceSquared(wing, target) < 355 ** 2 &&
@@ -219,13 +231,7 @@ export function defend(
     r.blast = 0.72;
     r.impact = xyz(target);
   } else if (r.salvo === 0) {
-    r.integrity = Math.max(
-      0,
-      r.integrity -
-        (r.order === "Protéger" && V.DistanceSquared(wing, cargo) < 135 ** 2
-          ? 10
-          : 24),
-    );
+    r.integrity = Math.max(0, r.integrity - (guarding(r, cargo) ? 10 : 24));
     r.salvo = 1.55;
     r.hit = 0.26;
   }

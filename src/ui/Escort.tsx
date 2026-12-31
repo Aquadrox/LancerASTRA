@@ -4,12 +4,21 @@ import { bearing, type Pose } from "../flight/aim";
 import { routePosition, eta } from "../flight/convoy";
 import {
   equipped,
+  guarding,
   blockedShot,
   orders,
   pirate,
   waves,
   type Order,
 } from "../flight/escort";
+import {
+  busy,
+  capsule,
+  inReach,
+  lastCall,
+  rescuePay,
+  transferSeconds,
+} from "../flight/rescue";
 import { ports } from "../flight/freight";
 import type { ShipState } from "../flight/model";
 import { project } from "./Battle";
@@ -20,6 +29,8 @@ export function EscortHUD({
   pose,
   order,
   wingKey,
+  rescueKey,
+  dispatch,
   weaponKey,
   boardKey,
   open,
@@ -30,6 +41,8 @@ export function EscortHUD({
   pose: Pose;
   order: (o: Order) => void;
   wingKey: string;
+  rescueKey: string;
+  dispatch: () => void;
   weaponKey: string;
   boardKey: string;
   open: () => void;
@@ -45,6 +58,10 @@ export function EscortHUD({
   const aim = target && project(ship, target, pose);
   const station = ports[ports[job.from].to];
   const next = waves[r.wave];
+  const call = r.rescue?.phase === "appel";
+  const away = busy(r);
+  const rescue = r.rescue;
+  const position = call || away ? project(ship, capsule(job), pose) : undefined;
   const rel = target && bearing(ship, { pos: target });
   const allies = [
     { name: "Mira", point: cargo },
@@ -86,40 +103,95 @@ export function EscortHUD({
         </b>
       </div>
       <div className="wing-orders">
-        <span>
-          <kbd>{wingKey}</kbd> Iris ·{" "}
-          {r.avoiding
-            ? "Évitement"
-            : r.order === "Regrouper"
-              ? "Sur ton aile"
-              : r.order === "Attaquer"
-                ? "Interception"
-                : "Garde du cargo"}
-        </span>
-        <div>
-          {orders.map((o, i) => {
-            const Icon = [ShieldCheck, Crosshair, Users][i];
-            return (
-              <button
-                key={o}
-                aria-pressed={o === r.order}
-                onClick={() => order(o)}
-              >
-                <Icon size={15} />
-                {o}
-              </button>
-            );
-          })}
-        </div>
+        {away && rescue ? (
+          <>
+            <span>
+              Iris ·{" "}
+              {inReach(V.FromArray(r.wing), capsule(job))
+                ? "Transfert en cours"
+                : "Approche de la capsule"}
+            </span>
+            <progress
+              max={transferSeconds}
+              value={rescue.transfer}
+              aria-label="Sauvetage"
+            />
+            <button onClick={dispatch} className="recall">
+              <kbd>{rescueKey}</kbd>Rappeler Iris · Arrêter le secours
+            </button>
+          </>
+        ) : (
+          <>
+            <span>
+              <kbd>{wingKey}</kbd> Iris ·{" "}
+              {r.avoiding
+                ? "Évitement"
+                : r.order === "Regrouper"
+                  ? "Sur ton aile"
+                  : r.order === "Attaquer"
+                    ? "Interception"
+                    : guarding(r, cargo)
+                      ? "Garde du cargo"
+                      : "Retour vers Mira"}
+            </span>
+            <div>
+              {orders.map((o, i) => {
+                const Icon = [ShieldCheck, Crosshair, Users][i];
+                return (
+                  <button
+                    key={o}
+                    aria-pressed={o === r.order}
+                    onClick={() => order(o)}
+                  >
+                    <Icon size={15} />
+                    {o}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
       </div>
+      {call && (
+        <button className="distress-call" onClick={dispatch}>
+          <strong>
+            Sol · SOS de ma sœur · {Math.ceil(lastCall - job.elapsed)} s
+          </strong>
+          <span>
+            <kbd>{rescueKey}</kbd> Envoyer Iris · +{rescuePay} CR
+          </span>
+          <small>Tu couvriras Mira seul.</small>
+        </button>
+      )}
+      {rescue?.phase === "à bord" && (
+        <div className="rescue-done">
+          Pilote à bord · Sol +{rescuePay} CR à l’arrivée
+        </div>
+      )}
+      {position && !position.off && (
+        <span className="pod-tag" style={position.style}>
+          ✚
+        </span>
+      )}
       {allies.map(({ name, point }) => {
         const projection = project(ship, point, pose);
         if (projection.off) return null;
+        // The ally label sits 24 px above the hull. Keep it clear of the
+        // 40 px targeting frame and the pirate's bearing and health above it.
+        const dx = aim ? ((projection.x - aim.x) * innerWidth) / 2 : Infinity;
+        const dy = aim
+          ? ((projection.y - aim.y) * innerHeight) / 2 - 24
+          : Infinity;
+        const crowded = Math.abs(dx) < 90 && dy > -100 && dy < 36;
+        const side = aim && (aim.x > 0.7 || (aim.x > -0.7 && dx < 0)) ? -1 : 1;
+        const marginLeft = crowded
+          ? side * Math.max(Math.abs(dx), dy < -10 ? 96 : 56) - dx
+          : 0;
         return (
           <span
             key={name}
             className={"escort-tag " + (name === "Mira" ? "mira" : "")}
-            style={projection.style}
+            style={{ ...projection.style, marginLeft }}
           >
             {name}
           </span>

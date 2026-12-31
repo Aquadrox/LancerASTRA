@@ -1,3 +1,4 @@
+import { busy, rescuePay } from "../flight/rescue";
 import { bonus } from "../flight/escort";
 import { fleet, craftIds, type Craft } from "../flight/fleet";
 import {
@@ -252,12 +253,25 @@ export function Market({
                 </small>
                 <h2>Mira · {job.escort.integrity} % de coque</h2>
                 <p>
-                  Protège le cargo jusqu’à destination. Les pirates visent Mira.
-                  L’ailier couvre le convoi.
+                  {busy(job.escort)
+                    ? "Iris récupère la pilote. Couvre Mira seul pendant le transfert."
+                    : job.escort.rescue?.phase === "à bord"
+                      ? "Pilote à bord. La prime de Sol est incluse si Mira arrive."
+                      : job.escort.rescue?.phase === "appel"
+                        ? "Sol signale une capsule. En vol, envoie Iris la secourir ou garde ton escorte."
+                        : "Protège le cargo jusqu’à destination. Les pirates visent Mira."}
                 </p>
                 <div className="amount">
                   <span>Prime totale</span>
-                  <strong>+{job.fee + bonus} CR</strong>
+                  <strong>
+                    +
+                    {job.fee +
+                      bonus +
+                      (job.escort.rescue?.phase === "à bord"
+                        ? rescuePay
+                        : 0)}{" "}
+                    CR
+                  </strong>
                 </div>
                 <button className="engage" onClick={close}>
                   Reprendre l’escorte
@@ -269,6 +283,9 @@ export function Market({
                 <p>
                   Le cargo poursuit sa livraison en voie sûre. Tu renonces au
                   bonus de {bonus} CR et à la réputation.
+                  {(busy(job.escort) ||
+                    job.escort.rescue?.phase === "à bord") &&
+                    " Tu perds aussi la prime de Sol."}
                 </p>
                 <button className="engage" onClick={cancel}>
                   Quitter l’escorte · Garder {job.fee} CR à l’arrivée
@@ -480,7 +497,9 @@ export function Market({
               </button>
             )}
             {job?.escort ? (
-              <strong>Ailier · {job.escort.order}</strong>
+              <strong>
+                Iris · {busy(job.escort) ? "Sauvetage" : job.escort.order}
+              </strong>
             ) : (
               <button onClick={order} disabled={!assignment.units}>
                 {job
