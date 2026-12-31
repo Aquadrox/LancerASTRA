@@ -1,9 +1,10 @@
+import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { heading } from "./heading";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
-import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder";
+import { ringMesh } from "./ring";
 import type { Scene } from "@babylonjs/core/scene";
 import type { ShipState } from "../flight/model";
 import { workshop, paint, flare, vec } from "./parts";
@@ -114,13 +115,13 @@ export function combatScene(s: Scene) {
   function burst() {
     const root = new TransformNode("Déflagration", s);
     const glow = flare(s, "#ffb056", 2.4, root);
-    const shell = CreateTorus(
+    const shell = ringMesh(
       "Onde",
       { diameter: 1.5, thickness: 0.025, tessellation: 30 },
       s,
     );
     shell.parent = root;
-    const sparks = Array.from({ length: 10 }, (_, i) => {
+    const shards = Array.from({ length: 10 }, (_, i) => {
       const p = CreateBox(
         "Éclat",
         { width: 0.035, height: 0.035, depth: 0.19 },
@@ -131,17 +132,20 @@ export function combatScene(s: Scene) {
         Math.sin(i * 2.4),
         Math.sin(i * 4.1),
       ).normalize();
-      p.parent = root;
       p.position = dir.scale(0.5 + i * 0.044);
       p.rotationQuaternion = heading(dir);
       return p;
     });
+    // Shards expand together. Bake their local poses once for one draw per burst.
+    const sparks = Mesh.MergeMeshes(shards, true)!;
+    sparks.parent = root;
+    sparks.isPickable = false;
     return { root, glow, shell, sparks };
   }
   function cell() {
     const base = CreateBox("Récupération", { size: 4 }, s);
     const halo = flare(s, "#53ffcd", 26, base);
-    const ring = CreateTorus(
+    const ring = ringMesh(
       "Archive",
       { diameter: 9, thickness: 0.35, tessellation: 30 },
       s,
@@ -194,9 +198,9 @@ export function combatScene(s: Scene) {
       }
     });
     // Allocate on peak demand only. Inactive meshes stay disabled for reuse.
-    shots.forEach((p) => p.setEnabled(false));
+    for (let i = f?.shots.length ?? 0; i < shots.length; i++)
+      shots[i].setEnabled(false);
     let missiles = 0;
-    wakes.forEach((p) => p.setEnabled(false));
     f?.shots.forEach((v, i) => {
       const p = (shots[i] ??= projectile());
       p.setEnabled(true);
@@ -229,7 +233,9 @@ export function combatScene(s: Scene) {
         trail.rotationQuaternion = p.rotationQuaternion;
       }
     });
-    bursts.forEach((b) => b.root.setEnabled(false));
+    for (let i = missiles; i < wakes.length; i++) wakes[i].setEnabled(false);
+    for (let i = f?.bursts.length ?? 0; i < bursts.length; i++)
+      bursts[i].root.setEnabled(false);
     f?.bursts.forEach((v, i) => {
       const { root, shell, glow, sparks } = (bursts[i] ??= burst());
       const t = v.age / (v.color === "hit" ? 0.19 : 0.85);
@@ -238,13 +244,12 @@ export function combatScene(s: Scene) {
       root.scaling.setAll(v.size * (0.15 + Math.sqrt(t)));
       glow.visibility = 1 - t;
       glow.scaling.setAll(Math.max(0.001, 1 - t));
-      for (const p of [shell, ...sparks]) {
-        p.material = mats[v.color];
-        p.visibility = 1 - t;
-      }
+      shell.material = sparks.material = mats[v.color];
+      shell.visibility = sparks.visibility = 1 - t;
       shell.rotation.x = 1.3 + t;
     });
-    cells.forEach((c) => c.base.setEnabled(false));
+    for (let i = f?.pickups.length ?? 0; i < cells.length; i++)
+      cells[i].base.setEnabled(false);
     f?.pickups.forEach((v, i) => {
       const { base, ring, halo } = (cells[i] ??= cell());
       base.setEnabled(true);

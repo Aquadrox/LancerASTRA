@@ -1,7 +1,7 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
-import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder";
+import { ringMesh } from "./ring";
 import type { Scene } from "@babylonjs/core/scene";
 import { heading } from "./heading";
 import { sillage } from "./sillage";
@@ -37,7 +37,7 @@ export function squadron(scene: Scene) {
     hostile = beam("#ff3720", 0.7);
   const explosion = new TransformNode("Impact pirate", scene);
   explosion.parent = root;
-  const ring = CreateTorus(
+  const ring = ringMesh(
     "Onde de choc",
     { diameter: 2, thickness: 0.072, tessellation: 30 },
     scene,
