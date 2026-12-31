@@ -1,0 +1,432 @@
+import { contract, eta, routePosition, duration } from "../flight/convoy";
+import { useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Boxes,
+  Truck,
+  Box,
+  Coins,
+  Handshake,
+  Minus,
+  Plus,
+  Radio,
+  Satellite,
+  ShieldCheck,
+  Warehouse,
+  Zap,
+} from "lucide-react";
+import {
+  discount,
+  market,
+  portIds,
+  ports,
+  quote,
+  rank,
+  units,
+  payment,
+  rates,
+} from "../flight/freight";
+import type { ShipState } from "../flight/model";
+import type { Legacy } from "../flight/expedition";
+import "./market.css";
+
+function Course({ ship }: { ship: ShipState }) {
+  const f = ship.freight!,
+    reverse = f.from === "nacre";
+  const progress = Math.max(
+    0,
+    Math.min(1, (ship.pos.z - ports.khepri.pos.z) / 1964),
+  );
+  const x = 88 + (reverse ? 1 - progress : progress) * 624;
+  const y = 104 + Math.max(-30, Math.min(24, ship.pos.x * 0.06));
+  const other = ship.courier
+    ? (routePosition(ship.courier).z - ports.khepri.pos.z) / 1964
+    : 0;
+  return (
+    <svg
+      className="course"
+      viewBox="0 0 800 144"
+      aria-label="Position sur la liaison"
+      role="img"
+    >
+      <defs>
+        <radialGradient id="sunset" cx=".23" cy=".2" r=".81">
+          <stop stopColor="#ffe9ba" />
+          <stop offset=".38" stopColor="#ff9d59" />
+          <stop offset=".68" stopColor="#a3473a" />
+          <stop offset=".84" stopColor="#432936" />
+          <stop offset="1" stopColor="#130f22" />
+        </radialGradient>
+        <radialGradient id="ocean" cx=".85" cy=".2" r=".85">
+          <stop stopColor="#caffff" />
+          <stop offset=".3" stopColor="#54d8ff" />
+          <stop offset=".74" stopColor="#245092" />
+          <stop offset="1" stopColor="#08152c" />
+        </radialGradient>
+        <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0H0V32" fill="none" stroke="#92caff" opacity=".14" />
+        </pattern>
+      </defs>
+      <rect width="800" height="144" fill="url(#grid)" />
+      {Array.from({ length: 64 }, (_, i) => (
+        <circle
+          key={i}
+          cx={(i * 139) % 800}
+          cy={(i * i * 23) % 143}
+          r={i % 3 === 0 ? 1 : 0.6}
+          fill="#b9edff"
+          opacity=".45"
+        />
+      ))}
+      <path
+        d="M88 104H712"
+        stroke="#6bdeed"
+        strokeDasharray="5 6"
+        opacity=".65"
+      />
+      <path d={"M88 104L" + x + " " + y} stroke="#8affdd" strokeWidth="2" />
+      {[0, 1].map((i) => {
+        const ice = Boolean(i) === reverse;
+        return (
+          <g
+            transform={"translate(" + (88 + 624 * i) + " 76) rotate(-21)"}
+            key={i}
+          >
+            <circle
+              r="54"
+              stroke="#c0ebff"
+              opacity=".32"
+              strokeDasharray="22 6"
+              fill="none"
+            />
+            <circle
+              r="36"
+              fill={ice ? "url(#ocean)" : "url(#sunset)"}
+              stroke={ice ? "#82edff" : "#ffb981"}
+            />
+            <path
+              d="M-36 0C-91 8 -49 21 3 19S91 7 36 0"
+              fill="none"
+              stroke={ice ? "#b0e8ff" : "#ffc884"}
+              strokeWidth={ice ? 1 : 4}
+              opacity=".82"
+            />
+          </g>
+        );
+      })}
+      {ship.courier && (
+        <g
+          transform={
+            "translate(" + (88 + (reverse ? 1 - other : other) * 624) + " 126)"
+          }
+        >
+          <rect x="-12" y="-7" width="24" height="14" fill="#72f8c6" />
+          <path d="M-5 -7V7 M5 -7V7" stroke="#092639" strokeWidth="3" />
+        </g>
+      )}
+      <g transform={"translate(" + x + " " + y + ")"}>
+        <circle r="16" stroke="#91fff2" fill="#01304e" />
+        <path d="M11 0L-8 -8L-4 0L-8 8Z" fill="#b7ffea" />
+      </g>
+    </svg>
+  );
+}
+type Props = {
+  ship: ShipState;
+  bank: Legacy;
+  close: () => void;
+  act: () => void;
+  buy: (n: number) => void;
+  signal: () => void;
+  order: () => void;
+};
+export function Market({ ship, bank, close, act, buy, signal, order }: Props) {
+  const f = ship.freight!,
+    origin = ports[f.from],
+    dest = ports[origin.to];
+  const { max, buy: cost, sell, margin, stock } = quote(ship, bank);
+  const [requested, set] = useState<number>();
+  const n = Math.max(1, Math.min(requested ?? max, max));
+  const job = ship.courier;
+  const assignment = job ?? contract(ship, bank);
+  const a = ports[assignment.from];
+  const pointsLeft = 10 - market(bank, origin.to).trust;
+  const count = units(f),
+    ready = ship.dockable && !f.detour;
+  const cash = payment(f);
+  const trade = f.phase === "trade";
+  return (
+    <div className="expedition board">
+      <div className="deck">
+        <div className="expbar">
+          <button onClick={close}>
+            <ArrowLeft size={17} />
+            Retour au vol
+          </button>
+          <small>
+            <Box size={17} />
+            {ship.specs.name} · Soute {count}/{ship.specs.hold}
+          </small>
+          <small>
+            <Coins size={18} />
+            {bank.credits} CR
+          </small>
+        </div>
+        <div className="board-head">
+          <h1>Marché orbital</h1>
+          <small>
+            <Satellite size={16} />{" "}
+            {ready
+              ? "À quai · " + ship.target.name
+              : "En vol · " + Math.round(ship.distance) + " m"}
+          </small>
+        </div>
+        <div className="route-map">
+          <Course ship={ship} />
+          <div className="route-label">
+            <small>
+              {origin.short} <ArrowRight size={17} /> {dest.short}
+            </small>
+            <strong>{origin.cargo}</strong>
+            <span>
+              1 964 m　/　{Math.round(1964 / ship.specs.speed)} s à vitesse de
+              croisière
+            </span>
+          </div>
+        </div>
+        <div className="deals">
+          {f.phase === "offer" ? (
+            <>
+              <div className="deal contract">
+                <small>
+                  <Handshake size={18} />
+                  Contrat · Sans avance
+                </small>
+                <h2>Fret de {origin.short}</h2>
+                <p>
+                  {origin.units} unités fournies au départ. Livraison aux{" "}
+                  {origin.to === "nacre"
+                    ? "Forges de Nacre"
+                    : "quais de la Ligue"}
+                  .
+                </p>
+                <div className="amount">
+                  <span>Prime garantie</span>
+                  <strong>+{origin.reward} CR</strong>
+                </div>
+                <div className="orderline">
+                  <span>Réputation · {dest.short}</span>
+                  <b>+{Math.min(2, pointsLeft)}</b>
+                </div>
+                <button className="engage" disabled={!ready} onClick={act}>
+                  {ready ? "Accepter et charger" : "Rejoins le quai"}
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+              <div className="deal spot">
+                <small>
+                  <Boxes size={18} />
+                  Commerce libre · Stock {stock}
+                </small>
+                <div className="amount">
+                  <h2>Ton propre lot</h2>
+                  <strong>
+                    Gain {margin >= 0 ? "+" : ""}
+                    {n * margin} CR
+                  </strong>
+                </div>
+                <div className="orderline">
+                  <span>
+                    Achat {cost} → Revente {sell} CR / unité
+                  </span>
+                  <span>
+                    {dest.short} +{Math.min(1, pointsLeft)}
+                  </span>
+                </div>
+                <div className="quantity">
+                  <button
+                    aria-label="Retirer une unité"
+                    disabled={n <= 1}
+                    onClick={() => set(n - 1)}
+                  >
+                    <Minus size={16} />
+                  </button>
+                  <input
+                    type="range"
+                    min={1}
+                    max={Math.max(1, max)}
+                    aria-label="Quantité à acheter"
+                    value={n}
+                    disabled={max < 2}
+                    onChange={(e) => set(+e.currentTarget.value)}
+                  />
+                  <button
+                    aria-label="Ajouter une unité"
+                    disabled={n >= max}
+                    onClick={() => set(n + 1)}
+                  >
+                    <Plus size={16} />
+                  </button>
+                  <button disabled={!max} onClick={() => set(undefined)}>
+                    Max · {max}
+                  </button>
+                </div>
+                <div className="orderline">
+                  <span>
+                    {n} × {cost} CR
+                  </span>
+                  <span>
+                    {max
+                      ? "Vente garantie · " + n * sell + " CR"
+                      : stock
+                        ? "Il manque " + (cost - bank.credits) + " CR"
+                        : "Stock épuisé"}
+                  </span>
+                </div>
+                <button
+                  className="engage"
+                  disabled={!ready || !max}
+                  onClick={() => buy(n)}
+                >
+                  {!ready
+                    ? "Rejoins le quai"
+                    : !max
+                      ? "Achat indisponible"
+                      : "Acheter " + n + " et partir · " + n * cost + " CR"}
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="deal contract">
+                <small>
+                  <Warehouse size={18} />
+                  {trade
+                    ? "Lot personnel"
+                    : count
+                      ? "Contrat en cours"
+                      : "Vol libre"}
+                </small>
+                <h2>{count ? origin.cargo + " × " + count : "Soute vide"}</h2>
+                <p>
+                  {trade
+                    ? "Mise de " +
+                      f.order.paid +
+                      " CR. Bénéfice garanti de " +
+                      (cash - f.order.paid) +
+                      " CR."
+                    : count
+                      ? "Livraison garantie · Réputation " +
+                        dest.short +
+                        " +" +
+                        Math.min(2, pointsLeft)
+                      : "Accoste à destination pour charger un lot."}
+                </p>
+                <div className="amount">
+                  <span>{dest.name}</span>
+                  <strong>{cash ? "+" + cash + " CR" : "À vide"}</strong>
+                </div>
+                <button className="engage" onClick={ready ? act : close}>
+                  {!ready
+                    ? "Reprendre le vol"
+                    : trade
+                      ? "Vendre le lot"
+                      : count
+                        ? "Livrer la cargaison"
+                        : "S’amarrer"}
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+              <div className="deal spot">
+                <small>
+                  <Radio size={18} />
+                  Capteurs
+                </small>
+                <h2>
+                  {f.salvaged
+                    ? "Aurore · Signal résolu"
+                    : f.discovered
+                      ? "Signal de détresse"
+                      : "Veille radio"}
+                </h2>
+                <p>
+                  {f.salvaged
+                    ? "Le transpondeur de l’épave s’est éteint."
+                    : f.discovered
+                      ? "Un signal provient du champ d’astéroïdes. Le fret reste à bord pendant le détour."
+                      : "Les capteurs écoutent les fréquences de secours. Tu peux quitter le couloir à tout moment."}
+                </p>
+                {f.discovered && !f.salvaged && (
+                  <button className="engage" onClick={signal}>
+                    {f.detour ? "Reprendre la route" : "Suivre le signal"}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+        {!!bank.deliveries && (
+          <div className="courier-row">
+            <Truck size={23} />
+            <div>
+              <strong>Mira · Cormoran</strong>
+              <span>
+                {a.short} → {ports[a.to].short} · {assignment.units} unités
+              </span>
+            </div>
+            <div className="courier-status">
+              <strong>
+                {job ? (job.paused ? "En attente" : "En route") : "À quai"} ·{" "}
+                {job ? eta(job) : duration} s
+              </strong>
+              {job ? (
+                <progress
+                  aria-label="Progression du cargo"
+                  value={job.elapsed}
+                  max={duration}
+                />
+              ) : (
+                <span>Sans avance · +{assignment.fee} CR</span>
+              )}
+            </div>
+            <button onClick={order} disabled={!assignment.units}>
+              {job
+                ? job.paused
+                  ? "Relancer le cargo"
+                  : "Mettre en attente"
+                : assignment.units
+                  ? "Déléguer la livraison"
+                  : "Stock épuisé"}
+            </button>
+          </div>
+        )}
+        <div className="factions">
+          {portIds.map((id) => {
+            const p = ports[id],
+              m = market(bank, id),
+              d = discount(m.trust);
+            const Icon = id === "khepri" ? ShieldCheck : Zap;
+            return (
+              <div key={id}>
+                <Icon size={22} />
+                <div>
+                  <strong>{p.faction}</strong>
+                  <span>
+                    {rank(m.trust)} · {m.trust}/10 ·{" "}
+                    {d ? "−" + d + " CR / unité" : "−2 CR dès 2 pts"}
+                  </span>
+                </div>
+                <div>
+                  <strong>{rates(bank, id).buy} CR / u</strong>
+                  <span>{m.stock} en stock</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

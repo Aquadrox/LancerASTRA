@@ -216,3 +216,48 @@
     grid-column: span 2;
   }
 }
+@media (min-width: 721px) {
+  .fleet-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 1.15fr;
+  }
+  .fleet-row button:not(.engage) {
+    padding: 0.85em;
+    gap: 0.45em;
+  }
+  .drydock .deck {
+    gap: clamp(10px, 2.4vh, 42px);
+    padding: 2vh 0;
+  }
+  .drydock .measure {
+    padding: 0.44em 0;
+  }
+}
+@media (max-height: 700px) {
+  .drydock .measure {
+    padding: 0.23em 0;
+  }
+  .drydock .specs p {
+    margin: 0.4em 0 0.7em;
+    min-height: 0;
+  }
+  .fleet-row button:not(.engage) {
+    padding: 0.55em;
+    font-size: 1em;
+  }
+  .drydock .deck {
+    width: 94vw;
+    gap: 1.7vh;
+  }
+}
+@media (max-width: 720px) {
+  .fleet-row .engage {
+    grid-column: auto;
+  }
+  .fitting .shop-title {
+    flex-wrap: wrap;
+  }
+  .fitting .hulls {
+    gap: 4px;
+    font-size: 0.9em;
+  }
+}

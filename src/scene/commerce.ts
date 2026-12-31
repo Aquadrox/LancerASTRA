@@ -1,8 +1,10 @@
+import { routePosition, type Courier } from "../flight/convoy";
+import { cormoran } from "./cormoran";
 import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder";
 import type { Scene } from "@babylonjs/core/scene";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { paint, flare, workshop } from "./parts";
-import { refinery } from "../flight/freight";
+import { refinery, wreck } from "../flight/freight";
 
 export function commerce(scene: Scene) {
   const network = new TransformNode("Liaison Khepri — Nacre", scene);
@@ -171,5 +173,67 @@ export function commerce(scene: Scene) {
     }
   lane.finish();
   network.setEnabled(false);
-  return network;
+  const salvage = workshop(scene, "Aurore");
+  salvage.root.parent = network;
+  salvage.root.position.copyFrom(wreck.pos);
+  salvage.root.rotation.set(0.44, -0.68, 0.46);
+  const violet = paint(scene, "#bc71ff", 2.5);
+  for (const k of [-1, 1]) {
+    salvage.box(basalt, 0, 0, k * 18, 16, 11, 22).rotation.y = k * 0.15;
+    for (let i = 0; i < 5; i++) {
+      salvage.box(steel, k * 7, 4, k * (10 + i * 4), 5, 7, 3).rotation.x =
+        i * 0.26;
+      salvage.box(copper, 0, 5, k * (10 + i * 4), 15, 1, 1);
+      salvage.box(
+        basalt,
+        i * 3 - 6,
+        1,
+        k * (7 - i * 0.59),
+        1,
+        3,
+        7,
+      ).rotation.y = i * 0.18;
+    }
+    salvage.tube(steel, 0, 0, k * 28, 12, 9);
+    salvage.tube(basalt, 0, 0, k * 33, 9, 3);
+    salvage.box(violet, 0, 5.6, k * 19, 13, 1, 1);
+  }
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.39,
+      r = 18 + (i % 7) * 3;
+    salvage
+      .box(
+        i % 3 ? steel : copper,
+        Math.cos(a) * r,
+        Math.sin(a) * r * 0.6,
+        i * 2 - 24,
+        1 + (i % 3),
+        0.9,
+        1 + (i % 4),
+      )
+      .rotation.set(i, a, i * 0.2);
+  }
+  salvage.finish();
+  const pulse = flare(scene, "#b155ff", 82, salvage.root);
+  let ally: ReturnType<typeof cormoran> | undefined;
+  return {
+    root: network,
+    update(time: number, done: boolean, job?: Courier) {
+      if (job) {
+        if (!ally) {
+          ally = cormoran(scene);
+          ally.root.parent = network;
+          const beacon = flare(scene, "#54ffbb", 3, ally.root);
+          beacon.position.y = 2.3;
+        }
+        ally.root.position.copyFrom(routePosition(job));
+        ally.root.rotation.y = job.from === "nacre" ? Math.PI : 0;
+        ally.jets.scaling.z = job.paused ? 0.6 : 4.7;
+      }
+      ally?.root.setEnabled(!!job);
+      pulse.setEnabled(!done);
+      pulse.scaling.setAll(1 + 0.36 * Math.sin(4 * time));
+      salvage.root.rotation.z = 0.46 + time * 0.025;
+    },
+  };
 }

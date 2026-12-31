@@ -1,3 +1,4 @@
+import { cormoran } from "./cormoran";
 import { commerce } from "./commerce";
 import { sillage } from "./sillage";
 import type { Craft } from "../flight/fleet";
@@ -265,7 +266,11 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   edge.intensity = 0.26;
   const rock = basalt(s);
   const { sky, moon, world } = space(s, rock),
-    fighters = { vanguard: vanguard(s), sillage: sillage(s) };
+    fighters = {
+      cormoran: cormoran(s),
+      vanguard: vanguard(s),
+      sillage: sillage(s),
+    };
   const combat = combatScene(s);
   const active = new TransformNode("Mission", s);
   const { field, update } = belt(s, rock),
@@ -425,9 +430,11 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     } else {
       if (ship.freight && !trade) {
         trade = commerce(s);
-        trade.parent = active;
+        trade.root.parent = active;
       }
-      trade?.setEnabled(!!ship.freight);
+      trade?.root.setEnabled(!!ship.freight);
+      if (ship.freight)
+        trade?.update(ship.time, !!ship.freight.salvaged, ship.courier);
       update(pos, quality, !!ship.freight);
       gates.forEach((g, i) =>
         g.setEnabled(!ship.freight && !ship.fight && i >= ship.stage),

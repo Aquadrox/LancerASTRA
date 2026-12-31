@@ -1,4 +1,14 @@
-import { interact, switchPort, ports } from "./flight/freight";
+import { collect, command, routePosition } from "./flight/convoy";
+import { Market } from "./ui/Market";
+import {
+  interact,
+  switchPort,
+  ports,
+  purchase,
+  divert,
+  units,
+  market,
+} from "./flight/freight";
 import { FreightHUD } from "./ui/Freight";
 import { craftOf } from "./flight/fleet";
 import { insurance, skills } from "./flight/talents";
@@ -79,12 +89,12 @@ let pilot = initial;
 let report: Report | undefined;
 let lastCheckpoint = 0;
 const bank = () => pilot.legacy ?? freshLegacy();
-let receipt = { amount: 0, until: 0 };
+let receipt = { text: "", until: 0 };
 function sector() {
   ship = enterSector(bank(), pilot.sector);
   prev = ship.pos.clone();
   orientation = ship.q.clone();
-  receipt = { amount: 0, until: 0 };
+  receipt = { text: "", until: 0 };
   change("flight");
   checkpoint();
 }
@@ -159,7 +169,7 @@ function clear() {
   capture = null;
 }
 function change(next: GameState) {
-  if (next === "pause") checkpoint();
+  if (next === "pause" || next === "market") checkpoint();
   clear();
   mode = next;
   if (next === "flight") pose = { pos: ship.pos, q: ship.q };
@@ -194,7 +204,7 @@ function back() {
   if (capture) capture = null;
   else if (panel) panel = "";
   else if (mode === "flight") change("pause");
-  else if (mode === "pause") change("flight");
+  else if (mode === "pause" || mode === "market") change("flight");
   else if (mode !== "menu") change("menu");
   refresh();
 }
@@ -229,6 +239,61 @@ function keyName(key: string) {
   );
 }
 const key = (a: Action) => keyName(pilot.settings.keys[a]);
+function toggleMarket() {
+  if (ship.freight && (mode === "flight" || mode === "market")) {
+    sound();
+    change(mode === "market" ? "flight" : "market");
+  }
+}
+function orderCourier() {
+  if (mode !== "market") return;
+  pilot = { ...pilot, legacy: command(ship, bank()) };
+  sound();
+  checkpoint();
+  refresh();
+}
+function followSignal() {
+  if (!divert(ship)) return;
+  audio.play("select");
+  checkpoint();
+  change("flight");
+}
+function dockAction(count?: number) {
+  const f = ship.freight;
+  if (!f || !(mode === "flight" || mode === "market")) return;
+  const result =
+    count === undefined
+      ? interact(ship, bank())
+      : purchase(ship, bank(), count);
+  if (!result) return;
+  const to = ports[f.from].to;
+  const gain = market(result.bank, to).trust - market(bank(), to).trust;
+  pilot = { ...pilot, legacy: result.bank };
+  const profit =
+    f.phase === "trade"
+      ? " · Gain " + (result.payout - f.order.paid) + " CR"
+      : "";
+  receipt = {
+    text:
+      result.found ??
+      (result.payout
+        ? "+" +
+          result.payout +
+          " CR" +
+          profit +
+          " · " +
+          ports[to].short +
+          " +" +
+          gain
+        : ""),
+    until: ship.time + 5,
+  };
+  orientation.copyFrom(ship.q);
+  input.x = input.y = 0;
+  audio.play(result.payout || result.found ? "success" : "loot");
+  checkpoint();
+  if (mode === "market") change("flight");
+}
 window.addEventListener("keydown", (e) => {
   if (e.code === "Escape") {
     if (!e.repeat) back();
@@ -244,6 +309,13 @@ window.addEventListener("keydown", (e) => {
     keys[capture] = e.code;
     capture = null;
     update({ keys });
+  } else if (
+    match === "market" &&
+    ship.freight &&
+    (mode === "flight" || mode === "market")
+  ) {
+    e.preventDefault();
+    if (!e.repeat) toggleMarket();
   } else if (mode === "flight" && match) {
     e.preventDefault();
     if (ship.freight && (match === "dock" || match === "cycle")) {
@@ -254,16 +326,14 @@ window.addEventListener("keydown", (e) => {
         ship.freight = target;
         audio.play("select");
       } else {
-        const result = interact(ship, bank());
-        if (!result) return;
-        pilot = { ...pilot, legacy: result.bank };
-        if (result.payout)
-          receipt = { amount: result.payout, until: ship.time + 4 };
-        orientation.copyFrom(ship.q);
-        input.x = input.y = 0;
-        audio.play(result.payout ? "success" : "loot");
+        dockAction();
+        return;
       }
       checkpoint();
+      return;
+    }
+    if (ship.freight && match === "ability") {
+      if (!e.repeat) followSignal();
       return;
     }
     if (match === "ability") {
@@ -489,7 +559,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.4.0-alpha.4</span>
+        <span>V 0.4.0-alpha.5</span>
       </footer>
     </div>
   );
@@ -666,7 +736,7 @@ function Overlay() {
                   <p>
                     {ship.specs.name} · {ship.target.name}
                     <br />
-                    {ship.freight.phase === "loaded"
+                    {units(ship.freight) > 0
                       ? ports[ship.freight.from].cargo + " en soute"
                       : "Soute vide"}{" "}
                     · {bank().credits} CR à quai
@@ -701,9 +771,7 @@ function Overlay() {
                 </p>
                 {ship.freight ? (
                   <p>
-                    {ship.freight.phase === "loaded"
-                      ? "Cargaison perdue. "
-                      : ""}
+                    {units(ship.freight) > 0 ? "Cargaison perdue. " : ""}
                     Tes crédits à quai sont conservés.
                   </p>
                 ) : ship.fight ? (
@@ -739,7 +807,10 @@ function Overlay() {
                       <>
                         <p>
                           Retourner à Khepri et abandonner le vol en cours ? La
-                          cargaison en vol sera perdue.
+                          cargaison en vol sera perdue.{" "}
+                          {ship.courier
+                            ? "La mission de Mira sera annulée."
+                            : ""}
                         </p>
                         <Row icon={<ArrowLeft />} go={() => setAbandon(false)}>
                           Annuler
@@ -828,6 +899,7 @@ function HUD() {
   const rel = (p: V) =>
     p.subtract(ship.pos).applyRotationQuaternion(ship.q.conjugate());
   const r = rel(ship.target.pos);
+  const ally = ship.courier && rel(routePosition(ship.courier));
   const {
     style,
     angle,
@@ -852,7 +924,12 @@ function HUD() {
           dock={key("dock")}
           cycle={key("cycle")}
           guided={guide}
-          receipt={receipt.until > ship.time ? receipt.amount : 0}
+          receipt={receipt.until > ship.time ? receipt.text : ""}
+          board={key("market")}
+          signal={key("ability")}
+          open={toggleMarket}
+          divert={followSignal}
+          act={() => dockAction()}
         />
       ) : ship.fight ? (
         <Battle
@@ -990,6 +1067,15 @@ function HUD() {
             />
           );
         })}
+        {ally && (
+          <rect
+            width={10}
+            height={10}
+            x={(ally.x * 96) / Math.max(500, Math.hypot(ally.x, ally.z)) - 5}
+            y={(-ally.z * 96) / Math.max(500, Math.hypot(ally.x, ally.z)) - 5}
+            fill="#78fcd5"
+          />
+        )}
         <path d="M0 -8L6 7 0 4 -6 7Z" fill="white" />
         <circle
           cx={(r.x * 99) / Math.max(500, Math.hypot(r.x, r.z))}
@@ -1008,7 +1094,11 @@ function App() {
     refresh();
   }, []);
   const overlay =
-    panel || (mode !== "menu" && mode !== "flight" && mode !== "expedition");
+    panel ||
+    (mode !== "market" &&
+      mode !== "menu" &&
+      mode !== "flight" &&
+      mode !== "expedition");
   return (
     <>
       {mode === "menu" && !panel && <Menu />}
@@ -1034,6 +1124,17 @@ function App() {
           exit={() => change("menu")}
           settle={(lost) => conclude(pilot.run!, lost)}
           again={() => expedition()}
+        />
+      )}
+      {mode === "market" && (
+        <Market
+          ship={ship}
+          bank={bank()}
+          close={toggleMarket}
+          act={() => dockAction()}
+          buy={dockAction}
+          order={orderCourier}
+          signal={followSignal}
         />
       )}
       {mode === "flight" && <HUD />}
@@ -1094,6 +1195,7 @@ async function init() {
         );
         prev.copyFrom(ship.pos);
         orientation.copyFrom(ship.q);
+        const heard = ship.freight?.discovered;
         const stage = ship.stage,
           hit = ship.hit,
           wasHot = ship.fight?.hot,
@@ -1113,6 +1215,23 @@ async function init() {
           audio.play("ready");
         if (ship.drive.cooling === ship.drive.spec.cooldownSeconds)
           audio.play("empty");
+        if (ship.courier && ship.freight) {
+          const settled = collect(ship, bank());
+          if (settled) {
+            const fee = settled.credits - bank().credits;
+            pilot = { ...pilot, legacy: settled };
+            receipt = {
+              text: "Mira · Livraison +" + fee + " CR",
+              until: ship.time + 5,
+            };
+            audio.play("success");
+            checkpoint();
+          }
+        }
+        if (!heard && ship.freight?.discovered) {
+          audio.play("select");
+          checkpoint();
+        }
         if (stage !== ship.stage) audio.play("loot");
         if (hit < ship.hit) audio.play("damage");
         if (result !== "flight") {
@@ -1144,6 +1263,7 @@ async function init() {
       (panel ||
         (mode === "expedition" && !world.inspectionChanged) ||
         mode === "pause" ||
+        mode === "market" ||
         mode === "success" ||
         mode === "lost") &&
       now - lastDraw < 500

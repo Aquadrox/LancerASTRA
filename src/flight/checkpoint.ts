@@ -9,7 +9,10 @@ const vector = (v: V) => [v.x, v.y, v.z];
 function flightData(ship: ShipState) {
   const { drive, spin, pos, q, vel, fight, craft, freight, ...flight } = ship;
   return {
-    flight,
+    flight: {
+      ...flight,
+      courier: flight.courier ? { ...flight.courier } : undefined,
+    },
     spin: vector(spin),
     pos: vector(pos),
     q: q.asArray(),
@@ -19,6 +22,7 @@ function flightData(ship: ShipState) {
 }
 function restoreFlight(ship: ShipState, saved: ReturnType<typeof flightData>) {
   Object.assign(ship, saved.flight);
+  if (ship.courier) ship.courier = { ...ship.courier };
   ship.pos.copyFrom(V.FromArray(saved.pos));
   ship.spin.copyFrom(V.FromArray(saved.spin));
   ship.vel.copyFrom(V.FromArray(saved.vel));
@@ -45,6 +49,8 @@ export function enterSector(bank: Legacy, saved?: SectorSave) {
     ? { ...saved.freight }
     : { from: "khepri", phase: "offer" };
   if (saved) restoreFlight(ship, saved);
+  if (bank.aurore)
+    ship.freight = { ...ship.freight, detour: false, salvaged: true };
   return ship;
 }
 export function snapshot(ship: ShipState) {

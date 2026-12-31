@@ -1,5 +1,6 @@
+import { advance, type Courier } from "./convoy";
 import type { Kit } from "./equipment";
-import { destination, refinery, type Freight } from "./freight";
+import { destination, refinery, wreck, ports, type Freight } from "./freight";
 import type { Legacy, Run } from "./expedition";
 import type { Snapshot, SectorSave } from "./checkpoint";
 import { random } from "./random";
@@ -26,6 +27,7 @@ export const bindings = {
   cycle: "Tab",
   weapon: "KeyR",
   ability: "KeyC",
+  market: "KeyB",
 };
 export type Action = keyof typeof bindings;
 export const labels: Record<Action, string> = {
@@ -41,7 +43,8 @@ export const labels: Record<Action, string> = {
   dock: "Amarrage",
   cycle: "Cible suivante",
   weapon: "Changer d’arme",
-  ability: "Compétence active",
+  ability: "Compétence / Signal",
+  market: "Marché et contrats",
 };
 export type GameSettings = {
   quality: "Éco" | "Standard" | "Ultra";
@@ -76,7 +79,7 @@ export type SaveGame = {
   sector?: SectorSave;
 };
 export type GameState =
-  "menu" | "flight" | "pause" | "success" | "lost" | "expedition";
+  "menu" | "flight" | "pause" | "success" | "lost" | "market" | "expedition";
 export type FlightInput = {
   keys: Set<Action>;
   x: number;
@@ -157,12 +160,22 @@ function course() {
   return rocks;
 }
 export const rocks = course();
-// Only clear the commercial lane in free flight. Preserve the training course and combat seeds.
-export const onLane = (p: V, r: number) =>
-  p.z >= -330 && p.z <= 2250 && Math.hypot(p.x, p.y) < r + 205;
+// Keep approaches to the optional salvage site clear, even if the pilot
+// leaves the main lane halfway. Training and combat keep the original belt.
+export function onLane(p: V, r: number) {
+  if (p.z >= -330 && p.z <= 2250 && Math.hypot(p.x, p.y) < r + 205) return true;
+  const t = Math.max(0, Math.min(1, p.x / wreck.pos.x));
+  const minZ = ports.khepri.pos.z * (1 - t) + wreck.pos.z * t;
+  const maxZ = ports.nacre.pos.z * (1 - t) + wreck.pos.z * t;
+  const gap = Math.max(0, minZ - p.z, p.z - maxZ);
+  return (
+    Math.hypot(p.x - t * wreck.pos.x, p.y - t * wreck.pos.y, gap) < r + 150
+  );
+}
 const sectorObstacles = [
   { pos: station, radius: 105 },
   refinery,
+  { pos: wreck.pos, radius: 34 },
   ...rocks.filter((o) => !onLane(o.pos, o.radius)),
 ];
 export const obstacles = [{ pos: station, radius: 105 }, ...rocks];
@@ -181,6 +194,7 @@ export function curve(v: number, sensitivity: number) {
 export class ShipState {
   fight?: Encounter;
   freight?: Freight;
+  courier?: Courier;
   kit?: Kit;
   drive: Thruster;
   get specs() {
@@ -317,7 +331,14 @@ export class ShipState {
             this.specs.speed,
             Math.max(
               0,
-              (this.distance - (this.fight?.focus ? 120 : dock ? 45 : 0)) *
+              (this.distance -
+                (this.fight?.focus
+                  ? 120
+                  : this.freight?.detour
+                    ? 76
+                    : dock
+                      ? 45
+                      : 0)) *
                 0.78,
             ),
           )
@@ -355,6 +376,7 @@ export class ShipState {
       );
     }
     this.pos.addInPlace(this.vel.scale(step));
+    if (this.freight && this.courier) advance(this, step);
     this.nearest = Infinity;
     for (const body of this.freight ? sectorObstacles : obstacles) {
       const gap =
@@ -381,7 +403,15 @@ export class ShipState {
       );
     if (!this.hull) return "lost";
     if (this.fight) return this.fight.tick(this, input, blocked);
-    if (this.freight) return "flight";
+    if (this.freight) {
+      if (
+        !this.freight.discovered &&
+        !this.freight.salvaged &&
+        V.DistanceSquared(this.pos, wreck.pos) < 675 ** 2
+      )
+        this.freight = { ...this.freight, discovered: true };
+      return "flight";
+    }
     if (!dock && this.distance <= this.target.radius) this.stage++;
     else if (this.dockable && keys.has("dock")) return "success";
     return "flight";

@@ -1,11 +1,14 @@
+import { eta } from "../flight/convoy";
 import {
   Package,
   ArrowRight,
   ChevronsRight,
   Coins,
   CheckCircle2,
+  Radio,
+  ChartNoAxesCombined,
 } from "lucide-react";
-import { ports } from "../flight/freight";
+import { ports, payment, units, reputation, market } from "../flight/freight";
 import type { ShipState } from "../flight/model";
 import type { Legacy } from "../flight/expedition";
 import "./freight.css";
@@ -18,6 +21,11 @@ export function FreightHUD({
   assist,
   guided,
   receipt,
+  board,
+  signal,
+  open,
+  divert,
+  act,
 }: {
   ship: ShipState;
   bank: Legacy;
@@ -25,14 +33,21 @@ export function FreightHUD({
   dock: string;
   assist: string;
   guided: boolean;
-  receipt: number;
+  receipt: string;
+  board: string;
+  signal: string;
+  open: () => void;
+  divert: () => void;
+  act: () => void;
 }) {
-  const f = ship.freight!;
-  const port = ports[f.from];
+  const f = ship.freight!,
+    origin = ports[f.from],
+    to = ports[origin.to];
   const offer = f.phase === "offer",
-    loaded = f.phase === "loaded";
-  const near = ship.distance <= ship.target.radius;
-  const ready = ship.dockable;
+    ready = ship.dockable;
+  const count = units(f),
+    cash = payment(f),
+    trust = market(bank, origin.to).trust;
   return (
     <>
       <div className="objective">
@@ -40,31 +55,45 @@ export function FreightHUD({
         <strong>{ship.target.name}</strong>
         <span>
           {ready
-            ? "À portée du quai · " + Math.round(ship.distance) + " m"
-            : near
+            ? (f.detour ? "Signal à portée" : "À portée du quai") +
+              " · " +
+              Math.round(ship.distance) +
+              " m"
+            : ship.distance <= ship.target.radius
               ? "Freine sous 35 m/s"
-              : "Approche à 102 m · Vitesse < 35 m/s"}
+              : "Approche à " + ship.target.radius + " m · Vitesse < 35 m/s"}
         </span>
+        {f.discovered && !f.salvaged && (
+          <button className="distress" onClick={divert}>
+            <Radio size={16} /> <kbd>{signal}</kbd>
+            {f.detour ? "Reprendre la route" : "Suivre le signal"}
+          </button>
+        )}
       </div>
       <div className="manifest">
         <div className="account">
           <Coins size={15} />
           {bank.credits} CR{" "}
           <span>
-            {bank.deliveries ?? 0} livraison
-            {(bank.deliveries ?? 0) > 1 ? "s" : ""}
+            Soute {count}/{ship.specs.hold}
           </span>
         </div>
-        {receipt > 0 && (
+        {receipt && (
           <div className="paid">
             <CheckCircle2 size={16} />
-            Livraison effectuée · +{receipt} CR
+            {receipt}
           </div>
         )}
         <div className="manifest-body">
           <small>
             <Package size={16} />
-            {offer ? "Contrat proposé" : loaded ? "En soute" : "Vol libre"}
+            {offer
+              ? "Contrat proposé"
+              : f.phase === "trade"
+                ? "Lot personnel"
+                : count
+                  ? "En soute"
+                  : "Vol libre"}
           </small>
           {f.phase === "free" ? (
             <>
@@ -74,42 +103,62 @@ export function FreightHUD({
           ) : (
             <>
               <strong>
-                {port.cargo} × {port.units}
+                {origin.cargo} × {count || origin.units}
               </strong>
               <div className="itinerary">
-                {f.from === "khepri" ? "Khepri" : "Nacre"}
+                {origin.short}
                 <ArrowRight size={14} />
-                {f.from === "khepri" ? "Nacre" : "Khepri"}
-                <b>+{port.reward} CR</b>
+                {to.short}
+                <b>+{cash || origin.reward} CR</b>
+              </div>
+              <div className="trust">
+                {f.phase === "trade"
+                  ? "Bénéfice +" + (cash - f.order.paid) + " CR · "
+                  : to.faction + " "}
+                {f.phase === "trade" ? to.short + " " : ""}+
+                {Math.min(10 - trust, reputation(f) || 2)}
               </div>
             </>
           )}
         </div>
-        {!loaded && (
+        {!count && !f.detour && (
           <div className="skip">
             <kbd>{cycle}</kbd>
             {offer ? "Voyager à vide" : "Revoir le contrat"}
           </div>
         )}
+        <button className="board-link" onClick={open}>
+          <kbd>{board}</kbd>Marché et contrats
+          <ChartNoAxesCombined size={17} />
+        </button>
       </div>
-      <div className={"freight-prompt" + (ready ? " ready" : "")}>
-        {ready ? (
-          <>
-            <kbd>{dock}</kbd>{" "}
-            {offer
+      {ship.courier && (
+        <button className="courier-hud" onClick={open}>
+          Mira · {ports[ports[ship.courier.from].to].short} ·{" "}
+          {ship.courier.paused ? "En attente" : eta(ship.courier) + " s"} · +
+          {ship.courier.fee} CR
+        </button>
+      )}
+      {ready ? (
+        <button className="freight-prompt ready" onClick={act}>
+          <kbd>{dock}</kbd>
+          {f.detour
+            ? "Fouiller l’épave"
+            : offer
               ? "Accepter et charger"
-              : loaded
-                ? "Livrer la cargaison"
-                : "S’amarrer"}
-          </>
-        ) : (
-          <>
-            <kbd>{assist}</kbd>{" "}
-            {guided ? "Guidage actif" : "Maintenir pour le guidage"}
-            <ChevronsRight size={14} />
-          </>
-        )}
-      </div>
+              : f.phase === "trade"
+                ? "Vendre le lot"
+                : count
+                  ? "Livrer la cargaison"
+                  : "S’amarrer"}
+        </button>
+      ) : (
+        <div className="freight-prompt">
+          <kbd>{assist}</kbd>
+          {guided ? "Guidage actif" : "Maintenir pour le guidage"}
+          <ChevronsRight size={14} />
+        </div>
+      )}
     </>
   );
 }

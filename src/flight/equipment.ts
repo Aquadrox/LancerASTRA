@@ -45,7 +45,7 @@ export const catalogue = {
     boost: 0,
     cooldown: 0,
     description:
-      "Réacteur de série du Vanguard. Alimente les deux armes standard.",
+      "Réacteur de série du Vanguard et du Cormoran. Alimente les deux armes standard.",
   },
   cruise: {
     slot: "reactor",
@@ -214,6 +214,7 @@ export const partIds = Object.keys(catalogue) as PartId[];
 export const part = (id: PartId): Part => catalogue[id];
 export type Kit = Record<Slot, PartId>;
 export const limits = {
+  cormoran: { connector: "M", mount: "Léger", mass: 76, thermal: 80 },
   vanguard: { connector: "M", mount: "Moyen", mass: 66, thermal: 84 },
   sillage: { connector: "S", mount: "Léger", mass: 44, thermal: 70 },
 } as const;
@@ -228,8 +229,12 @@ export type Workshop = {
 };
 export function starter(): Workshop {
   return {
-    kits: { vanguard: standard("vanguard"), sillage: standard("sillage") },
-    owned: { coreM: 1, coreS: 1, twin: 2, heavy: 2, prism: 1 },
+    kits: {
+      cormoran: standard("cormoran"),
+      vanguard: standard("vanguard"),
+      sillage: standard("sillage"),
+    },
+    owned: { coreM: 2, coreS: 1, twin: 3, heavy: 3, prism: 1 },
   };
 }
 
@@ -293,7 +298,14 @@ export function validWorkshop(w: Workshop) {
   );
 }
 export function workshopOf(bank: Legacy) {
-  const w = bank.workshop;
+  let w = bank.workshop;
+  // Alpha 4 stored exactly two hulls. Add the cargo and its own stock once.
+  if (w?.kits && !w.kits.cormoran && w.owned) {
+    const owned = { ...w.owned };
+    const kit = standard("cormoran");
+    for (const id of Object.values(kit)) owned[id] = (owned[id] ?? 0) + 1;
+    w = { kits: { ...w.kits, cormoran: kit }, owned };
+  }
   return w && validWorkshop(w) ? w : starter();
 }
 export function equipment(craft: Craft, kit?: Kit) {

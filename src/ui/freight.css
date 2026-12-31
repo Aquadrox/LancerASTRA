@@ -125,3 +125,66 @@
     width: 200px;
   }
 }
+.manifest .trust {
+  font-size: 0.92em;
+  color: #a6c2dd;
+  margin-top: 0.65em;
+}
+.board-link,
+.distress {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  color: var(--ice);
+  background: #12304a;
+  border-top: var(--line);
+  padding: 0.9em 1.15em;
+}
+.board-link {
+  width: 100%;
+}
+.board-link svg {
+  margin-left: auto;
+}
+.distress {
+  margin-top: 1em;
+  background: #251946ed;
+  color: #dfbaff;
+  border: 1px solid #ac82ff77;
+}
+.hud button.freight-prompt.ready:hover {
+  background: #713116;
+  color: white;
+}
+@media (max-height: 600px) {
+  .board-link,
+  .manifest .account,
+  .skip {
+    padding: 0.5em 0.9em;
+  }
+  .hud .manifest {
+    top: calc(4% + 40px);
+  }
+  .distress {
+    margin-top: 0.7em;
+    padding: 0.6em;
+  }
+}
+.courier-hud {
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #02202ceb;
+  color: #8cffd7;
+  border: var(--line);
+  padding: 0.75em;
+  white-space: nowrap;
+}
+@media (max-width: 960px) {
+  .courier-hud {
+    top: 1%;
+    font-size: 0.92em;
+    left: 55%;
+    padding: 0.4em;
+  }
+}

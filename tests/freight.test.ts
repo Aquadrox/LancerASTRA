@@ -30,16 +30,26 @@ for (const craft of craftIds)
       fly(ship);
       const { bank, payout } = interact(ship, pilot)!;
       expect(payout).toBe(70);
-      expect(bank).toEqual({ ...pilot, credits: 113, deliveries: 1 });
+      expect(bank).toMatchObject({
+        ...pilot,
+        credits: 113,
+        deliveries: 1,
+        economy: { nacre: { trust: 2 } },
+      });
       const saved = structuredClone(sectorSave(ship));
       const restored = enterSector(bank, saved);
-      expect(restored.freight).toEqual({ from: "nacre", phase: "offer" });
+      expect(restored.freight).toMatchObject({ from: "nacre", phase: "offer" });
       expect(interact(restored, bank)).toEqual({ payout: 0, bank });
       expect(interact(restored, bank)).toBeUndefined();
       expect(restored.target).toBe(ports.khepri);
       fly(restored);
       const second = interact(restored, bank)!;
-      expect(second.bank).toEqual({ ...pilot, credits: 198, deliveries: 2 });
+      expect(second.bank).toMatchObject({
+        ...pilot,
+        credits: 198,
+        deliveries: 2,
+        economy: { khepri: { trust: 2 } },
+      });
     },
   );
 it("permet d’ignorer le contrat, de changer de cible et de voyager sans prime", () => {
@@ -52,7 +62,7 @@ it("permet d’ignorer le contrat, de changer de cible et de voyager sans prime"
   s.freight = switchPort(s.freight);
   fly(s);
   expect(interact(s, bank)).toEqual({ bank, payout: 0 });
-  expect(s.freight).toEqual({ phase: "offer", from: "nacre" });
+  expect(s.freight).toMatchObject({ phase: "offer", from: "nacre" });
 });
 it("conserve l’état du vol et refuse une livraison trop rapide, trop éloignée ou après destruction", () => {
   const bank = freshLegacy(),

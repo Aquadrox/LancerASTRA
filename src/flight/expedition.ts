@@ -1,3 +1,4 @@
+import type { Economy, Port } from "./freight";
 import {
   trees,
   has,
@@ -129,6 +130,10 @@ export const relic = (tier: number) =>
       : "";
 export type Legacy = {
   workshop?: Workshop;
+  aurore?: boolean;
+  economy?: Economy;
+  mira?: Port;
+  delegated?: number;
   deliveries?: number;
   craft?: Craft;
   credits: number;

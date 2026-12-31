@@ -31,6 +31,7 @@ function stats(id: Craft, bank: Legacy) {
     drive.boostSpeed,
     Math.round((10 * drive.capacity) / drive.costPerSecond) / 10,
     drive.cooldownSeconds,
+    spec.hold,
   ];
 }
 const labels = [
@@ -41,6 +42,7 @@ const labels = [
   ["Postcombustion", "m/s"],
   ["Durée de poussée", "s"],
   ["Refroidissement", "s"],
+  ["Soute", "unités"],
 ];
 const number = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 
@@ -54,7 +56,8 @@ export function Dock({ edit, bank, inspect, close, select }: Props) {
   }, [id, inspect]);
   const spec = craftOf(id);
   const values = stats(id, bank);
-  const comparison = craftIds.find((other) => other !== id)!;
+  const comparison =
+    id === current ? craftIds.find((other) => other !== id)! : current;
   const other = stats(comparison, bank);
   return (
     <div className="expedition drydock">
