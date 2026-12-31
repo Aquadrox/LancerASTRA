@@ -350,3 +350,51 @@ export function install(bank: Legacy, craft: Craft, id: PartId): Legacy {
   if (!validWorkshop(workshop)) return bank;
   return { ...bank, credits: bank.credits - cost, workshop };
 }
+
+// A plan records part IDs only. Applying it never buys or transfers equipment.
+export type Preset = "Série" | "A" | "B";
+export function remember(
+  bank: Legacy,
+  craft: Craft,
+  name: Exclude<Preset, "Série">,
+): Legacy {
+  const kit = workshopOf(bank).kits[craft];
+  return {
+    ...bank,
+    presets: {
+      ...bank.presets,
+      [craft]: { ...bank.presets?.[craft], [name]: { ...kit } },
+    },
+  };
+}
+export function configuration(bank: Legacy, craft: Craft, name: Preset) {
+  const w = workshopOf(bank);
+  const kit =
+    name === "Série" ? standard(craft) : bank.presets?.[craft]?.[name];
+  if (!kit) return;
+  const check = inspectKit(craft, kit);
+  if (!check || check.problems.length) return;
+  const changes = slotIds.filter((slot) => kit[slot] !== w.kits[craft][slot]);
+  const missing = changes.find((slot) => available(w, kit[slot]) < 1);
+  let reason = "";
+  if (missing) {
+    const other = craftIds.find((c) => w.kits[c][missing] === kit[missing]);
+    reason =
+      part(kit[missing]).name +
+      (other
+        ? " sur " + craftOf(other).name + ". Libère la pièce dans l’atelier."
+        : " indisponible.");
+  }
+  return { kit, changes, reason };
+}
+export function applyConfiguration(
+  bank: Legacy,
+  craft: Craft,
+  name: Preset,
+): Legacy {
+  const plan = configuration(bank, craft, name);
+  if (!plan || !plan.changes.length || plan.reason) return bank;
+  const w = workshopOf(bank);
+  const workshop = { ...w, kits: { ...w.kits, [craft]: { ...plan.kit } } };
+  return validWorkshop(workshop) ? { ...bank, workshop } : bank;
+}

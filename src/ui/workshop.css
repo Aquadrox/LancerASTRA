@@ -351,3 +351,88 @@
     display: flex;
   }
 }
+.shop-title,
+.hulls {
+  flex-wrap: wrap;
+}
+.plan-toggle {
+  padding: 0.76em 1.1em;
+  margin-right: auto;
+  border: var(--line);
+  color: var(--ice);
+  background: #10293d;
+}
+.plan-toggle:hover,
+.plans button:hover:not(:disabled) {
+  border-color: var(--orange);
+}
+.plans .shop-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.plans p {
+  margin: 0 0 1.1em;
+  color: #c6daec;
+}
+.plans .shop-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  min-height: 15em;
+}
+.plans h2,
+.plan-part {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4em;
+  flex-wrap: wrap;
+}
+.plans h2 {
+  font-size: 1.26em;
+  margin-bottom: 0.5em;
+}
+.plans small {
+  color: var(--ice);
+  font-size: 0.64em;
+  gap: 0.3em;
+}
+.plan-part {
+  color: #b0c8e1;
+  border-bottom: var(--line);
+  padding-bottom: 0.5em;
+}
+.plan-part strong {
+  color: white;
+}
+.plan-part.change strong {
+  color: var(--ice);
+}
+.plan-empty {
+  display: grid;
+  place-items: center;
+  gap: 0.8em;
+  margin: auto;
+  color: #adc2d7;
+}
+.plan-actions {
+  display: grid;
+  gap: 0.45em;
+  margin-top: auto;
+}
+.plans button {
+  padding: 0.76em;
+  border: var(--line);
+  justify-content: center;
+}
+.plans button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 740px) {
+  .plans .shop-grid {
+    grid-template-columns: 1fr;
+  }
+  .hulls {
+    gap: 0.3em;
+  }
+}

@@ -131,6 +131,7 @@ export const relic = (tier: number) =>
       : "";
 export type Legacy = {
   workshop?: Workshop;
+  presets?: Partial<Record<Craft, Partial<Record<"A" | "B", Kit>>>>;
   aurore?: boolean;
   economy?: Economy;
   mira?: Port;

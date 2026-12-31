@@ -1,3 +1,4 @@
+import { Presets } from "./Presets";
 import { useState, type CSSProperties } from "react";
 import {
   ArrowLeft,
@@ -220,6 +221,7 @@ type Props = {
   close: () => void;
 };
 export function Workshop({ bank, initial, invest, close }: Props) {
+  const [plans, toggle] = useState(false);
   const [craft, choose] = useState(initial);
   const [id, select] = useState<PartId>("prism");
   const [message, tell] = useState("");
@@ -289,6 +291,16 @@ export function Workshop({ bank, initial, invest, close }: Props) {
         </div>
         <div className="shop-title">
           <h1>Atelier</h1>
+          <button
+            className="plan-toggle"
+            aria-pressed={plans}
+            onClick={() => {
+              toggle(!plans);
+              tell("");
+            }}
+          >
+            {plans ? "Catalogue" : "Mes montages"}
+          </button>
           <div className="hulls">
             {craftIds.map((c) => (
               <button
@@ -313,8 +325,11 @@ export function Workshop({ bank, initial, invest, close }: Props) {
             return (
               <button
                 key={s}
-                onClick={() => pick(kit[s])}
-                aria-pressed={slot === s}
+                onClick={() => {
+                  toggle(false);
+                  pick(kit[s]);
+                }}
+                aria-pressed={!plans && slot === s}
               >
                 <Icon size={24} />
                 <span>
@@ -325,157 +340,163 @@ export function Workshop({ bank, initial, invest, close }: Props) {
             );
           })}
         </div>
-        <div className="shop-grid">
-          <div className="catalog">
-            <small>Catalogue　 /　 {slots[slot]}</small>
-            {picks.map(({ key, check, stock, mounted, cost }) => {
-              const p = part(key);
-              return (
-                <button
-                  key={key}
-                  style={tone(key)}
-                  aria-pressed={id === key}
-                  onClick={() => pick(key)}
-                  className={check.problems.length ? "blocked" : ""}
-                >
-                  <span>{p.name}</span>
-                  <span>
-                    {check.problems.length ? (
-                      <>
-                        <LockKeyhole size={13} />
-                        Incompatible
-                      </>
-                    ) : mounted ? (
-                      <>
-                        <Check size={14} />
-                        Installé
-                      </>
-                    ) : stock ? (
-                      <>
-                        <Package size={13} />
-                        Stock × {stock}
-                      </>
-                    ) : cost ? (
-                      cost + " CR"
-                    ) : (
-                      "Indisponible"
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="part-preview">
-            <div className="plate">
-              <small>
-                {item.slot === "reactor"
-                  ? "Connecteur " + item.connector
-                  : "Support " + item.mount.toLowerCase()}
-              </small>
-              <span>{item.mass} t</span>
-            </div>
-            <Blueprint id={id} />
-            <h2>{item.name}</h2>
-            <p>{item.description}</p>
-            <small>Avec talents　 /　 Écart</small>
-            {(slot === "reactor" ? reactorRows : weaponRows).map(
-              ([label, unit], i) => {
-                const delta = after[i] - before[i];
+        {plans ? (
+          <Presets key={craft} craft={craft} bank={bank} invest={invest} />
+        ) : (
+          <div className="shop-grid">
+            <div className="catalog">
+              <small>Catalogue　 /　 {slots[slot]}</small>
+              {picks.map(({ key, check, stock, mounted, cost }) => {
+                const p = part(key);
                 return (
-                  <div key={label} className="reading">
-                    <span>{label}</span>
-                    <strong>
-                      {fmt.format(after[i])} {unit}
-                    </strong>
-                    <span
-                      className={
-                        !delta
-                          ? ""
-                          : (i === 3 ? delta < 0 : delta > 0)
-                            ? "gain"
-                            : "loss"
-                      }
-                    >
-                      {delta ? (delta > 0 ? "+" : "") + fmt.format(delta) : "—"}
+                  <button
+                    key={key}
+                    style={tone(key)}
+                    aria-pressed={id === key}
+                    onClick={() => pick(key)}
+                    className={check.problems.length ? "blocked" : ""}
+                  >
+                    <span>{p.name}</span>
+                    <span>
+                      {check.problems.length ? (
+                        <>
+                          <LockKeyhole size={13} />
+                          Incompatible
+                        </>
+                      ) : mounted ? (
+                        <>
+                          <Check size={14} />
+                          Installé
+                        </>
+                      ) : stock ? (
+                        <>
+                          <Package size={13} />
+                          Stock × {stock}
+                        </>
+                      ) : cost ? (
+                        cost + " CR"
+                      ) : (
+                        "Indisponible"
+                      )}
                     </span>
-                  </div>
+                  </button>
                 );
-              },
-            )}
-          </div>
-          <div className="fit-review">
-            <small>Montage　 /　 {craftOf(craft).name}</small>
-            {gauges.map(([label, load, max, unit]) => (
-              <div
-                key={label}
-                className={"fit-meter" + (load > max ? " loss" : "")}
-              >
-                <div>
-                  {label}
-                  <span>
-                    {load} / {max} {unit}
-                  </span>
-                </div>
-                <div>
-                  <i
-                    style={{ width: Math.min(100, (load / max) * 100) + "%" }}
-                  />
-                </div>
+              })}
+            </div>
+            <div className="part-preview">
+              <div className="plate">
+                <small>
+                  {item.slot === "reactor"
+                    ? "Connecteur " + item.connector
+                    : "Support " + item.mount.toLowerCase()}
+                </small>
+                <span>{item.mass} t</span>
               </div>
-            ))}
-            <div className="fit-info" aria-live="polite">
-              {check.problems.length ? (
-                <>
-                  <strong className="loss">
-                    <TriangleAlert size={16} /> Incompatible
-                  </strong>
-                  {check.problems.join(" ")}
-                  {upgrade ? (
-                    <button onClick={() => pick(upgrade)}>
-                      Réacteur compatible · {part(upgrade).name}
-                      <ArrowRight size={14} />
-                    </button>
-                  ) : (
-                    alternative && (
-                      <button onClick={() => pick(alternative.key)}>
-                        En stock · {part(alternative.key).name}
-                        <ArrowRight size={14} />
-                      </button>
-                    )
-                  )}
-                </>
-              ) : mounted ? (
-                <>
-                  <strong className="gain">
-                    <Check size={16} />
-                    Installé
-                  </strong>
-                  {message || "Sélectionne une autre pièce pour comparer."}
-                </>
-              ) : (
-                <>
-                  <strong>
-                    {part(old).name} <ArrowRight size={14} /> {item.name}
-                  </strong>
-                  {reason ||
-                    (cost
-                      ? "Solde après achat · " + (bank.credits - cost) + " CR"
-                      : "Pièce en stock · Montage gratuit")}
-                </>
+              <Blueprint id={id} />
+              <h2>{item.name}</h2>
+              <p>{item.description}</p>
+              <small>Avec talents　 /　 Écart</small>
+              {(slot === "reactor" ? reactorRows : weaponRows).map(
+                ([label, unit], i) => {
+                  const delta = after[i] - before[i];
+                  return (
+                    <div key={label} className="reading">
+                      <span>{label}</span>
+                      <strong>
+                        {fmt.format(after[i])} {unit}
+                      </strong>
+                      <span
+                        className={
+                          !delta
+                            ? ""
+                            : (i === 3 ? delta < 0 : delta > 0)
+                              ? "gain"
+                              : "loss"
+                        }
+                      >
+                        {delta
+                          ? (delta > 0 ? "+" : "") + fmt.format(delta)
+                          : "—"}
+                      </span>
+                    </div>
+                  );
+                },
               )}
             </div>
-            <button className="engage" onClick={confirm} disabled={!!reason}>
-              {mounted
-                ? "Installé"
-                : check.problems.length
-                  ? "Montage impossible"
-                  : cost
-                    ? "Acheter et monter · " + cost + " CR"
-                    : "Installer"}
-              {!reason && <ArrowRight size={16} />}
-            </button>
+            <div className="fit-review">
+              <small>Montage　 /　 {craftOf(craft).name}</small>
+              {gauges.map(([label, load, max, unit]) => (
+                <div
+                  key={label}
+                  className={"fit-meter" + (load > max ? " loss" : "")}
+                >
+                  <div>
+                    {label}
+                    <span>
+                      {load} / {max} {unit}
+                    </span>
+                  </div>
+                  <div>
+                    <i
+                      style={{ width: Math.min(100, (load / max) * 100) + "%" }}
+                    />
+                  </div>
+                </div>
+              ))}
+              <div className="fit-info" aria-live="polite">
+                {check.problems.length ? (
+                  <>
+                    <strong className="loss">
+                      <TriangleAlert size={16} /> Incompatible
+                    </strong>
+                    {check.problems.join(" ")}
+                    {upgrade ? (
+                      <button onClick={() => pick(upgrade)}>
+                        Réacteur compatible · {part(upgrade).name}
+                        <ArrowRight size={14} />
+                      </button>
+                    ) : (
+                      alternative && (
+                        <button onClick={() => pick(alternative.key)}>
+                          En stock · {part(alternative.key).name}
+                          <ArrowRight size={14} />
+                        </button>
+                      )
+                    )}
+                  </>
+                ) : mounted ? (
+                  <>
+                    <strong className="gain">
+                      <Check size={16} />
+                      Installé
+                    </strong>
+                    {message || "Sélectionne une autre pièce pour comparer."}
+                  </>
+                ) : (
+                  <>
+                    <strong>
+                      {part(old).name} <ArrowRight size={14} /> {item.name}
+                    </strong>
+                    {reason ||
+                      (cost
+                        ? "Solde après achat · " + (bank.credits - cost) + " CR"
+                        : "Pièce en stock · Montage gratuit")}
+                  </>
+                )}
+              </div>
+              <button className="engage" onClick={confirm} disabled={!!reason}>
+                {mounted
+                  ? "Installé"
+                  : check.problems.length
+                    ? "Montage impossible"
+                    : cost
+                      ? "Acheter et monter · " + cost + " CR"
+                      : "Installer"}
+                {!reason && <ArrowRight size={16} />}
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

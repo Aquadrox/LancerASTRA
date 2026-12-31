@@ -21,6 +21,16 @@ test("monter le Prisme, comparer un canon incompatible et décoller après recha
   await button("Atelier").click();
   await button("Installer").click();
   await expect(page.locator(".mounts")).toContainText("Prisme");
+  await button("Mes montages").click();
+  await button("Enregistrer en A").click();
+  await button("Monter · Série").click();
+  await expect(page.locator(".mounts")).toContainText("Laser double");
+  await page.reload();
+  await button("Expédition").click();
+  await button("Atelier").click();
+  await button("Mes montages").click();
+  await button("Monter · A").click();
+  await expect(page.locator(".mounts")).toContainText("Prisme");
   await slot("Canon");
   await pick("Canon de siège");
   await expect(page.locator(".part-preview")).toContainText("64 pts");
