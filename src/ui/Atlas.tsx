@@ -19,6 +19,7 @@ import {
   price,
   destinationText,
   restricted,
+  radioRange,
   objective,
   cargo,
   type System,
@@ -258,7 +259,7 @@ export function Atlas({
           {n.convoy && (
             <button onClick={tessa}>
               Tessa · Nacre · {n.convoy.remaining} s ·{" "}
-              {n.convoy.intercepted ? "Saisie prévue" : "60 CR"} ·{" "}
+              {n.convoy.intercepted ? "Saisie prévue" : n.convoy.fee + " CR"} ·{" "}
               {n.convoy.paused ? "Reprendre" : "Suspendre"}
             </button>
           )}
@@ -275,6 +276,8 @@ export function Navigator({
   receipt,
   dock,
   assist,
+  signal,
+  answer,
   guide,
   cruise,
   act,
@@ -286,6 +289,8 @@ export function Navigator({
   receipt: string;
   dock: string;
   assist: string;
+  signal: string;
+  answer: () => void;
   guide: boolean;
   cruise: boolean;
   act: (job?: Job) => void;
@@ -299,6 +304,8 @@ export function Navigator({
     p = objective(nav),
     n = network(b),
     ready = p.to ? s.distance <= p.radius : s.dockable;
+  const range = radioRange(s, n),
+    job = n.convoy;
   const choices = options(s, b),
     gate = !!p.to;
   const arrival = nav.arrival !== undefined && s.time - nav.arrival < 2.6;
@@ -365,6 +372,24 @@ export function Navigator({
         {nav.system === "oris" && restricted(n) && n.rebels < 2 && (
           <p>Blocus · Patrouille des Déliés</p>
         )}
+        {job &&
+          Number.isFinite(range) &&
+          !job.paused &&
+          (job.cover === undefined
+            ? job.remaining >= 26 &&
+              range <= 240 && (
+                <button className="distress" onClick={answer}>
+                  <kbd>{signal}</kbd>Tessa · Couvrir 8 s · +30 CR
+                </button>
+              )
+            : job.cover < 8 && (
+                <p style={{ color: range <= 155 ? "#79ffcb" : "#ffd283" }}>
+                  Tessa · {Math.round(range)} m / 155 m · {job.cover}/8 s<br />
+                  {job.remaining - 18 < 8 - job.cover
+                    ? "Fenêtre manquée"
+                    : "Reste près du cargo"}
+                </p>
+              ))}
         {ready &&
           choices.slice(1).map((o) => (
             <button className="distress" key={o.job} onClick={() => act(o.job)}>

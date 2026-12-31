@@ -6,6 +6,9 @@ import {
   nearRoute,
   mist,
   field,
+  tessaPosition,
+  tessaVelocity,
+  type Network,
   type Navigation,
   type Haul,
 } from "./atlas";
@@ -333,7 +336,7 @@ export class ShipState {
   get forward() {
     return V.Forward().applyRotationQuaternion(this.q);
   }
-  tick(input: FlightInput): GameState {
+  tick(input: FlightInput, network?: Network): GameState {
     let { keys, x, y } = input;
     this.time += step;
     this.hit = Math.max(0, this.hit - step);
@@ -451,6 +454,30 @@ export class ShipState {
         ),
       );
     }
+    const cargo = network?.convoy;
+    if (
+      assist &&
+      aligned &&
+      this.nav?.system === "oris" &&
+      this.nav.index === 0 &&
+      network &&
+      cargo &&
+      cargo.remaining > 18 &&
+      cargo.cover !== undefined &&
+      cargo.cover < 8
+    ) {
+      const along = V.Dot(
+        tessaPosition(network, this.time).subtract(this.pos),
+        forward,
+      );
+      this.throttle = Math.min(
+        this.throttle,
+        Math.max(
+          0,
+          (cargo.paused ? 0 : tessaVelocity.length()) + (along - 56) * 1.2,
+        ),
+      );
+    }
     this.drive.tick(keys.has("boost"), !assist && !keys.has("drift"), step);
     if (this.nav && this.perks?.coolant && this.drive.cooling > 0)
       this.drive.cooling = Math.max(0, this.drive.cooling - step * 0.2);
@@ -502,7 +529,7 @@ export class ShipState {
         this.damage(10 + impact * 0.42);
       }
     }
-    if (this.group) wings(this, step);
+    if (this.group) wings(this, step, network);
     if (!this.hit)
       this.shield = Math.min(
         this.specs.shield,

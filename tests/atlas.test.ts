@@ -293,3 +293,92 @@ it("accorde les technologies en navigation et laisse le trajet classique inchang
   expect(s.shield).toBeGreaterThan(4 / 60);
   expect(s.drive.cooling).toBeCloseTo(1.98, 5);
 });
+import {
+  coverTessa,
+  radioRange,
+  tessaPosition,
+  patrolPosition,
+} from "../src/flight/atlas";
+it("couverture en vol, sauvegarde et paiement unique pendant un blocus", () => {
+  for (const craft of allCraft) {
+    const base = {
+      ...bank,
+      craft,
+      network: { ...bank.network!, watch: 2, elapsed: 90 },
+    };
+    let s = enterSector(base);
+    plot(s, base, 0);
+    guide(s);
+    jump(s);
+    plot(s, base, 2);
+    guide(s);
+    organize(s, 3, "Auto");
+    let b = transact(s, base, "delegate");
+    expect(b.network!.convoy?.intercepted).toBe(true);
+    b = coverTessa(s, b);
+    expect(b.network!.convoy?.cover).toBe(0);
+    expect(coverTessa(s, b)).toBe(b);
+    const input = newInput();
+    input.cruise = true;
+    for (let i = 0; i < 60 * 15; i++) {
+      const before = Math.floor(s.time);
+      s.tick(input, b.network);
+      if (Math.floor(s.time) > before) b = simulate(b, s);
+      if (i === 210) {
+        s = enterSector(b, structuredClone(sectorSave(s)));
+        b = structuredClone(b);
+      }
+    }
+    expect(b.network!.convoy?.cover, craft).toBe(8);
+    expect(b.network!.convoy?.intercepted).toBe(false);
+    expect(b.network!.convoy?.fee).toBe(90);
+    for (let i = 0; i < 55; i++) b = simulate(b, s);
+    expect(b.credits).toBe(590);
+    expect(market(b, "nacre").imports).toBe(6);
+  }
+});
+it("une couverture interrompue, suspendue ou hors secteur ne valide pas le bonus", () => {
+  const base = {
+    ...bank,
+    network: { ...bank.network!, watch: 2, elapsed: 90 },
+  };
+  const s = enterSector(base);
+  visit(s, base, 0);
+  jump(s);
+  visit(s, base, 2);
+  let b = transact(s, base, "delegate");
+  s.pos.setAll(0);
+  expect(coverTessa(s, b)).toBe(b);
+  s.pos.copyFrom(tessaPosition(b.network!));
+  b = coverTessa(s, b);
+  b.network!.convoy!.paused = true;
+  b = simulate(b, s);
+  expect(b.network!.convoy!.cover).toBe(0);
+  b.network!.convoy!.paused = false;
+  b = simulate(b, s);
+  expect(b.network!.convoy!.cover).toBe(1);
+  visit(s, b, 0);
+  jump(s);
+  s.pos.copyFrom(tessaPosition(b.network!));
+  expect(radioRange(s, b.network!)).toBe(Infinity);
+  for (let i = 0; i < 48; i++) b = simulate(b, s);
+  expect(b.credits).toBe(500);
+});
+it("les ailiers dégagent la trajectoire de Tessa et de la patrouille", () => {
+  const s = enterSector(bank);
+  visit(s, bank, 0);
+  jump(s);
+  const n = {
+    ...bank.network!,
+    elapsed: 91,
+    convoy: { remaining: 37, fee: 60, paused: false, intercepted: true },
+  };
+  organize(s, 2, "V");
+  const ships = [tessaPosition(n), patrolPosition(s.time)];
+  for (const [i, w] of s.group!.members.entries()) w.p = ships[i].asArray();
+  s.tick(newInput(), n);
+  for (const [i, w] of s.group!.members.entries()) {
+    expect(w.avoiding).toBe(true);
+    expect(V.Distance(V.FromArray(w.p), ships[i])).toBeGreaterThan(18);
+  }
+});

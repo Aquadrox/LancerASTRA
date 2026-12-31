@@ -331,7 +331,7 @@ export function cosmos(scene: Scene) {
               freighter = cormoran(scene);
               freighter.root.parent = root;
             }
-            freighter.root.position.copyFrom(tessaPosition(n));
+            freighter.root.position.copyFrom(tessaPosition(n, s.time));
             freighter.root.rotationQuaternion = heading(
               sites.oris[0].pos.subtract(freighter.root.position),
             );

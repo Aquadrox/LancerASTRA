@@ -39,5 +39,11 @@ test("carte, fret interstellaire, traversée, reprise et mine", async ({
   await page.locator(".freight-prompt.ready").click();
   await expect(page.locator(".account")).toContainText("100 CR");
   await expect(page.locator(".objective")).toContainText("Veilleurs +2");
+  await click("Affréter Tessa · +60 CR");
+  await page.keyboard.press("KeyC");
+  await expect(page.locator(".objective")).toContainText("155 m");
+  await expect(page.locator(".manifest")).toContainText("90 CR à l’arrivée", {
+    timeout: 60000,
+  });
   expect(errors).toEqual([]);
 });

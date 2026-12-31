@@ -1,6 +1,13 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import type { ShipState } from "./model";
 import { xyz, sign, pirate, type Order } from "./escort";
+import {
+  patrolPosition,
+  restricted,
+  tessaPosition,
+  tessaVelocity,
+  type Network,
+} from "./atlas";
 import { routePosition } from "./convoy";
 
 export const layouts = ["Auto", "File", "V", "Escorte"] as const;
@@ -65,12 +72,28 @@ export function regroup(s: ShipState) {
   organize(s, members.length, layout);
   s.group!.order = order;
 }
-export function wings(s: ShipState, dt: number) {
+export function wings(s: ShipState, dt: number, network?: Network) {
   const group = s.group;
   if (!group) return;
   const job = s.courier,
     raid = job?.escort;
   const neighbors = [{ pos: s.pos, vel: s.vel }];
+  if (network && s.nav?.system === "oris") {
+    if (network.convoy && network.convoy.remaining > 18)
+      neighbors.push({
+        pos: tessaPosition(network, s.time),
+        vel: network.convoy.paused ? V.Zero() : tessaVelocity,
+      });
+    if (restricted(network) && network.rebels < 2) {
+      const pos = patrolPosition(s.time);
+      neighbors.push({
+        pos,
+        vel: patrolPosition(s.time + dt)
+          .subtract(pos)
+          .scale(1 / dt),
+      });
+    }
+  }
   if (job && !s.abroad)
     neighbors.push({
       pos: routePosition(job),

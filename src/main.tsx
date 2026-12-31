@@ -2,6 +2,7 @@ import { Atlas, Navigator } from "./ui/Atlas";
 import { organize, type Layout } from "./flight/formation";
 import { createRun } from "./flight/expedition";
 import {
+  coverTessa,
   jump,
   technology,
   crossing,
@@ -377,6 +378,17 @@ function formation(count: number, layout: Layout) {
   checkpoint();
   refresh();
 }
+function answerTessa() {
+  if (mode !== "flight") return;
+  const b = bank(),
+    next = coverTessa(ship, b);
+  if (next === b) return;
+  pilot = { ...pilot, legacy: next };
+  input.cruise = true;
+  audio.play("select");
+  checkpoint();
+  refresh();
+}
 function convoyControl() {
   const b = bank(),
     n = network(b);
@@ -566,6 +578,7 @@ window.addEventListener("keydown", (e) => {
             targets(ship.nav, !!network(bank()).clue).length,
         );
       if (!e.repeat && match === "dock") travel();
+      if (!e.repeat && match === "ability") answerTessa();
       return;
     }
     if (ship.freight?.echo === "cache" && match === "weapon") {
@@ -1236,6 +1249,8 @@ function HUD() {
           guide={guide}
           cruise={input.cruise}
           act={travel}
+          signal={key("ability")}
+          answer={answerTessa}
           toggle={toggleCruise}
           run={!!pilot.run}
           tab={key("cycle")}
@@ -1611,18 +1626,26 @@ async function init() {
           scanning = ship.fight?.scan?.remaining,
           wasHot = ship.fight?.hot,
           wasReady = ship.drive.ready,
-          result = ship.tick(input);
+          result = ship.tick(input, pilot.legacy?.network);
         if (ship.freight && result === "flight") {
           if (crossing(ship, prev)) travel();
           if (bank().network && Math.floor(ship.time) > clockBefore) {
             const job = bank().network?.convoy,
-              next = simulate(bank());
+              next = simulate(bank(), ship);
             pilot = { ...pilot, legacy: next };
+            if (job && job.cover !== 8 && next.network?.convoy?.cover === 8) {
+              receipt = {
+                text: "Tessa protégée · 90 CR à l’arrivée",
+                until: ship.time + 4,
+              };
+              audio.play("ready");
+              checkpoint();
+            }
             if (job && !next.network?.convoy) {
               receipt = {
                 text: job.intercepted
                   ? "Tessa · Fret intercepté"
-                  : "Tessa · +60 CR",
+                  : "Tessa · +" + job.fee + " CR",
                 until: ship.time + 5,
               };
               audio.play(job.intercepted ? "warning" : "loot");

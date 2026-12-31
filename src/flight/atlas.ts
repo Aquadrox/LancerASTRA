@@ -114,6 +114,7 @@ export type Network = {
     fee: number;
     paused: boolean;
     intercepted: boolean;
+    cover?: number;
   };
 };
 export function network(b: Legacy): Network {
@@ -277,11 +278,36 @@ export function patrolPosition(t: number) {
     915 + Math.sin(a) * 195,
   );
 }
-export function tessaPosition(n: Network) {
-  const t = 1 - (n.convoy?.remaining ?? 48) / 48;
-  return V.Lerp(sites.oris[2].pos, sites.oris[0].pos, Math.min(1, t * 1.6)).add(
-    new V(48, 24, 0),
+const transit = sites.oris[0].pos.subtract(sites.oris[2].pos);
+export const tessaVelocity = transit.scale(1 / 30);
+export function tessaPosition(n: Network, time = 0) {
+  const job = n.convoy;
+  const seconds = job ? 48 - job.remaining + (job.paused ? 0 : time % 1) : 0;
+  // Parallel track outside the mine hull, merging with the portal at the end.
+  return V.Lerp(
+    sites.oris[2].pos.add(new V(60, 16, -24)),
+    sites.oris[0].pos,
+    Math.min(1, seconds / 30),
   );
+}
+export function radioRange(s: ShipState, n: Network) {
+  return s.nav?.system === "oris" && n.convoy && n.convoy.remaining > 18
+    ? V.Distance(s.pos, tessaPosition(n, s.time))
+    : Infinity;
+}
+export function coverTessa(s: ShipState, b: Legacy) {
+  const n = network(b),
+    job = n.convoy;
+  if (
+    !job ||
+    job.paused ||
+    job.cover !== undefined ||
+    job.remaining < 26 ||
+    radioRange(s, n) > 240 ||
+    !plot(s, b, 0)
+  )
+    return b;
+  return { ...b, network: { ...n, convoy: { ...job, cover: 0 } } };
 }
 export function localBodies(nav: Navigation) {
   const id = nav.system + nav.seed;
@@ -483,7 +509,7 @@ function refine(b: Legacy) {
   };
 }
 // One strategic tick per second of actual flight. Nothing accrues in menus.
-export function simulate(b: Legacy): Legacy {
+export function simulate(b: Legacy, s?: ShipState): Legacy {
   if (!b.network) return b;
   const n = { ...b.network, elapsed: b.network.elapsed + 1 };
   let next = { ...b, network: n };
@@ -506,6 +532,22 @@ export function simulate(b: Legacy): Legacy {
   }
   if (n.convoy && !n.convoy.paused) {
     n.convoy = { ...n.convoy, remaining: n.convoy.remaining - 1 };
+    const job = n.convoy;
+    if (
+      s &&
+      job.cover !== undefined &&
+      job.cover < 8 &&
+      job.remaining >= 18 &&
+      s.nav?.system === "oris" &&
+      s.hull &&
+      V.DistanceSquared(s.pos, tessaPosition(n)) <= 155 ** 2
+    ) {
+      job.cover++;
+      if (job.cover === 8) {
+        job.intercepted = false;
+        job.fee += 30;
+      }
+    }
     if (!n.convoy.remaining) {
       if (!n.convoy.intercepted || n.rebels >= 2) {
         next.credits += n.convoy.fee;
