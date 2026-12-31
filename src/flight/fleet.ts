@@ -57,7 +57,30 @@ export const fleet = {
       boostSpeed: 180,
     },
   },
+  orage: {
+    code: "BM-04",
+    name: "Orage",
+    role: "Bombardier",
+    detail:
+      "En expédition, 12 missiles et des salves de trois au clic droit. Vise les cibles blindées et surveille tes réserves.",
+    hold: 10,
+    speed: 102,
+    thrust: 69,
+    turn: 1.55,
+    strafe: 46,
+    shield: 115,
+    drive: {
+      ...vanguardDrive,
+      capacity: 112,
+      costPerSecond: 36,
+      rechargePerSecond: 14,
+      cooldownSeconds: 3.1,
+      boostSpeed: 196,
+    },
+  },
 } as const;
 export type Craft = keyof typeof fleet;
 export const craftIds = Object.keys(fleet) as Craft[];
 export const craftOf = (id?: Craft) => fleet[id ?? "vanguard"];
+
+export const magazine = (craft?: Craft) => (craft === "orage" ? 12 : 6);

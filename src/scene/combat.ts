@@ -151,6 +151,10 @@ export function combatScene(s: Scene) {
     return { base, halo, ring };
   }
   const shots: ReturnType<typeof projectile>[] = [];
+  const wakes: ReturnType<typeof projectile>[] = [];
+  const plasma = paint(s, "#ffa229", 2.4);
+  plasma.alpha = 0.55;
+  plasma.disableDepthWrite = true;
   const bursts: ReturnType<typeof burst>[] = [];
   const cells: ReturnType<typeof cell>[] = [];
   return (ship: ShipState, menu: boolean) => {
@@ -191,6 +195,8 @@ export function combatScene(s: Scene) {
     });
     // Allocate on peak demand only. Inactive meshes stay disabled for reuse.
     shots.forEach((p) => p.setEnabled(false));
+    let missiles = 0;
+    wakes.forEach((p) => p.setEnabled(false));
     f?.shots.forEach((v, i) => {
       const p = (shots[i] ??= projectile());
       p.setEnabled(true);
@@ -210,6 +216,18 @@ export function combatScene(s: Scene) {
         v.kind === "laser" ? 21 : v.kind === "missile" ? 12 : 7,
       );
       p.rotationQuaternion = heading(v.vel);
+      if (v.kind === "missile") {
+        const trail = (wakes[missiles] ??= projectile());
+        missiles++;
+        trail.setEnabled(true);
+        trail.material = plasma;
+        const length = Math.min(33, Math.max(1, (5 - v.life) * 330));
+        trail.scaling.set(0.62, 0.62, length);
+        trail.position.copyFrom(
+          v.pos.subtract(v.vel.normalizeToNew().scale(3 + length * 0.5)),
+        );
+        trail.rotationQuaternion = p.rotationQuaternion;
+      }
     });
     bursts.forEach((b) => b.root.setEnabled(false));
     f?.bursts.forEach((v, i) => {

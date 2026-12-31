@@ -45,7 +45,7 @@ export const catalogue = {
     boost: 0,
     cooldown: 0,
     description:
-      "Réacteur de série du Vanguard et du Cormoran. Alimente les deux armes standard.",
+      "Réacteur de série du Vanguard, du Cormoran et de l’Orage. Alimente les deux armes standard.",
   },
   cruise: {
     slot: "reactor",
@@ -214,6 +214,7 @@ export const partIds = Object.keys(catalogue) as PartId[];
 export const part = (id: PartId): Part => catalogue[id];
 export type Kit = Record<Slot, PartId>;
 export const limits = {
+  orage: { connector: "M", mount: "Moyen", mass: 72, thermal: 94 },
   cormoran: { connector: "M", mount: "Léger", mass: 76, thermal: 80 },
   vanguard: { connector: "M", mount: "Moyen", mass: 66, thermal: 84 },
   sillage: { connector: "S", mount: "Léger", mass: 44, thermal: 70 },
@@ -230,11 +231,12 @@ export type Workshop = {
 export function starter(): Workshop {
   return {
     kits: {
+      orage: standard("orage"),
       cormoran: standard("cormoran"),
       vanguard: standard("vanguard"),
       sillage: standard("sillage"),
     },
-    owned: { coreM: 2, coreS: 1, twin: 3, heavy: 3, prism: 1 },
+    owned: { coreM: 3, coreS: 1, twin: 4, heavy: 4, prism: 1 },
   };
 }
 
@@ -299,12 +301,14 @@ export function validWorkshop(w: Workshop) {
 }
 export function workshopOf(bank: Legacy) {
   let w = bank.workshop;
-  // Alpha 4 stored exactly two hulls. Add the cargo and its own stock once.
-  if (w?.kits && !w.kits.cormoran && w.owned) {
-    const owned = { ...w.owned };
-    const kit = standard("cormoran");
-    for (const id of Object.values(kit)) owned[id] = (owned[id] ?? 0) + 1;
-    w = { kits: { ...w.kits, cormoran: kit }, owned };
+  // Complete older saves with exactly one standard outfit for each new hull.
+  for (const id of ["cormoran", "orage"] as const) {
+    if (!w?.kits || !w.owned || w.kits[id]) continue;
+    const owned = { ...w.owned },
+      kit = standard(id);
+    for (const piece of Object.values(kit))
+      owned[piece] = (owned[piece] ?? 0) + 1;
+    w = { kits: { ...w.kits, [id]: kit }, owned };
   }
   return w && validWorkshop(w) ? w : starter();
 }

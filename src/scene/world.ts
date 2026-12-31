@@ -1,3 +1,4 @@
+import { orage } from "./orage";
 import { AdaptiveResolution } from "./quality";
 import { dockLights } from "./docks";
 import { cormoran } from "./cormoran";
@@ -294,6 +295,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   const rock = basalt(s);
   const { sky, moon, world } = space(s, rock),
     fighters = {
+      orage: orage(s),
       cormoran: cormoran(s),
       vanguard: vanguard(s),
       sillage: sillage(s),

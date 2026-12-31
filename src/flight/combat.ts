@@ -1,3 +1,4 @@
+import { magazine } from "./fleet";
 import { catalogue, type Weapon } from "./equipment";
 import { skills, type Skill } from "./talents";
 import { solution } from "./aim";
@@ -153,7 +154,7 @@ export class Encounter {
       case "salvage":
         s.shield = Math.min(s.specs.shield, s.shield + 45);
         this.missiles = Math.min(
-          6 + (this.mods?.extra ?? 0),
+          magazine(s.craft) + (this.mods?.extra ?? 0),
           this.missiles + 2,
         );
         break;
@@ -301,16 +302,22 @@ export class Encounter {
       else if (!target || this.lock < 1)
         this.note("Garde la cible dans le viseur");
       else if (!this.reload) {
-        this.shots.push({
-          pos: s.pos.clone(),
-          vel: forward.scale(320),
-          kind: "missile",
-          damage: 82 * (this.mods?.missile ?? 1),
-          life: 5,
-          seek: target,
-        });
-        this.reload = 1.6;
-        this.missiles--;
+        const bomber = s.craft === "orage";
+        const count = Math.min(this.missiles, bomber ? 3 : 1);
+        const right = V.Right().applyRotationQuaternion(s.q);
+        for (let n = 0; n < count; n++) {
+          const side = n - (count - 1) / 2;
+          this.shots.push({
+            pos: s.pos.add(right.scale(side * 2.7)),
+            vel: forward.scale(320).add(right.scale(side * 185)),
+            kind: "missile",
+            damage: 82 * (this.mods?.missile ?? 1),
+            life: 5,
+            seek: target,
+          });
+        }
+        this.reload = bomber ? 2.45 : 1.6;
+        this.missiles -= count;
         this.events.push("salvo");
       }
     }
@@ -534,7 +541,10 @@ export class Encounter {
       });
       s.hull = Math.min(100, s.hull + 12);
       s.shield = Math.min(s.specs.shield, s.shield + 20);
-      this.missiles = Math.min(6 + (this.mods?.extra ?? 0), this.missiles + 1);
+      this.missiles = Math.min(
+        magazine(s.craft) + (this.mods?.extra ?? 0),
+        this.missiles + 1,
+      );
       this.note("Récupération · Coque, bouclier et missile");
     }
     return "flight";

@@ -167,7 +167,8 @@ export function Dock({ edit, bank, inspect, close, select }: Props) {
             );
           })}
           <button className="engage" onClick={() => select(id)}>
-            {id === current ? "Conserver" : "Choisir"} le {spec.name}
+            {id === current ? "Conserver" : "Choisir"}{" "}
+            {id === "orage" ? "l’Orage" : "le " + spec.name}
             <ArrowRight size={18} />
           </button>
         </div>

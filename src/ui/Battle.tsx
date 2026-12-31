@@ -148,7 +148,9 @@ export function Battle({
               {f.reload
                 ? f.reload.toFixed(1) + " s"
                 : f.lock === 1
-                  ? "Clic droit"
+                  ? s.craft === "orage" && f.missiles
+                    ? "Clic droit ×" + Math.min(f.missiles, 3)
+                    : "Clic droit"
                   : Math.floor(f.lock * 100) + " %"}
             </span>
           </div>

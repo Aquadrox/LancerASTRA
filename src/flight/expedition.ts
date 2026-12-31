@@ -10,7 +10,7 @@ import {
   type Path,
 } from "./talents";
 export { buy } from "./talents";
-import type { Craft } from "./fleet";
+import { magazine, type Craft } from "./fleet";
 import { equipment, workshopOf, type Kit, type Workshop } from "./equipment";
 import { random } from "./random";
 
@@ -179,7 +179,7 @@ export function createRun(
     phase: "choice",
     cards: [],
     hull: 100,
-    missiles: 6,
+    missiles: magazine(craft),
     cargo: 0,
     kills: 0,
     time: 0,

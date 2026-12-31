@@ -1,4 +1,4 @@
-import type { Craft } from "./fleet";
+import { magazine, type Craft } from "./fleet";
 import { equipment, workshopOf, standard } from "./equipment";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { ShipState } from "./model";
@@ -110,7 +110,10 @@ export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
   const f = (ship.fight = new Encounter(run.path.at(-1)!, mods));
   ship.pos.copyFrom(patrol);
   ship.hull = run.hull;
-  f.missiles = Math.min(6 + mods.extra, run.missiles + mods.extra);
+  f.missiles = Math.min(
+    magazine(run.craft) + mods.extra,
+    run.missiles + mods.extra,
+  );
   if (!saved) return ship;
   restoreFlight(ship, saved);
   Object.assign(f, saved.combat);
