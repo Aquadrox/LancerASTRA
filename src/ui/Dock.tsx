@@ -151,6 +151,7 @@ export function Dock({ edit, bank, inspect, close, select }: Props) {
             return (
               <button
                 key={key}
+                aria-label={f.code + " · " + f.name + " · " + f.role}
                 aria-pressed={id === key}
                 onClick={() => choose(key)}
               >
