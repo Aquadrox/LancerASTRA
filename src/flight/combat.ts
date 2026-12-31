@@ -57,6 +57,7 @@ export type Pickup = {
   radius: number;
 };
 export type Cue =
+  | "rupture"
   | "shoot"
   | "hit"
   | "salvo"
@@ -145,6 +146,7 @@ export class Encounter {
     return this.sector ? this.sector.count + Number(this.sector.boss) : 4;
   }
   get bossName() {
+    if (this.sector?.janus) return "Janus";
     return this.sector?.sentinel
       ? "Le Zénith"
       : !this.sector
@@ -287,8 +289,14 @@ export class Encounter {
       (this.searching ? this.archive! : this.pickups.find((p) => p.core)!)
     );
   }
+  splitAt?: number;
+  get janusBeam() {
+    if (!this.sector?.janus) return false;
+    const boss = this.enemies[0];
+    return !!boss?.boss && boss.hp <= boss.max / 2;
+  }
   get warning() {
-    return this.focus?.boss && this.focus.shot < 1.2;
+    return this.focus?.boss && !this.janusBeam && this.focus.shot < 1.2;
   }
   selectNext() {
     if (!this.enemies.length) {
@@ -304,7 +312,14 @@ export class Encounter {
     this.duration = seconds;
   }
   private strike(s: ShipState, enemy: Enemy, damage: number, where: V) {
+    const split = this.sector?.janus && enemy.boss && enemy.hp > enemy.max / 2;
     enemy.hp = Math.max(0, enemy.hp - damage);
+    if (split && enemy.hp && enemy.hp <= enemy.max / 2) {
+      this.splitAt = this.time;
+      enemy.shot = 1.35;
+      this.events.push("rupture");
+      this.note("Janus · Faisceau de rupture", 2);
+    }
     this.lastPan = enemy.pos
       .subtract(s.pos)
       .normalize()
@@ -345,6 +360,10 @@ export class Encounter {
           : this.sector.level === 4
             ? 1100
             : 350 + 110 * this.sector.level;
+      if (this.sector?.janus) {
+        boss.max = boss.hp = this.sector.janus === "breach" ? 675 : 900;
+        boss.shot = 2.2 * this.janusDelay;
+      }
       this.enemies.push(boss);
       this.note("Renfort hostile · " + boss.name, 3);
       this.events.push("warning");
@@ -473,6 +492,9 @@ export class Encounter {
     }
     this.events.push(this.gun ? "cannon" : "shoot");
   }
+  private get janusDelay() {
+    return this.sector?.janus === "jam" ? 1.35 : 1;
+  }
   private fly(s: ShipState, e: Enemy) {
     const t = this.time * (e.boss ? 0.45 : 0.76) + e.id * 2.15;
     const delta = s.pos.subtract(e.pos),
@@ -496,13 +518,13 @@ export class Encounter {
     e.bank = lateral * 0.007;
     e.flash = Math.max(0, e.flash - dt);
     e.shot -= dt;
-    if (e.elite) {
+    if (e.elite || (e.boss && this.janusBeam)) {
       if (!this.beam && e.shot <= 1.35 && range < 850) {
         this.beam = {
           source: e.id,
           aim: s.pos.asArray(),
           charge: 1.35,
-          burn: 0.68,
+          burn: e.boss ? 1.25 : 0.68,
         };
         this.events.push("warning");
       }
@@ -523,6 +545,14 @@ export class Encounter {
     if (cross) {
       const up = V.Cross(dir, side).normalize();
       for (const v of [-0.12, -0.06, 0.06, 0.12]) directions.push(up.scale(v));
+    }
+    if (e.boss && this.sector?.janus) {
+      // Two horizontal banks, with a clear route to either side of the salvo.
+      const up = V.Cross(dir, side).normalize();
+      directions.length = 0;
+      for (const y of [-0.02, 0.02])
+        for (const x of [-0.18, -0.09, 0, 0.09, 0.18])
+          directions.push(side.scale(x).addInPlace(up.scale(y)));
     }
     if (e.boss && this.sector?.sentinel) {
       const up = V.Cross(dir, side).normalize();
@@ -555,13 +585,15 @@ export class Encounter {
       });
     }
     e.shot =
-      (e.boss && this.eclipse
-        ? 1.7
-        : cross
-          ? 2.15
-          : e.boss
-            ? 2.65
-            : 2.8 + e.id * 0.2) *
+      (e.boss && this.sector?.janus
+        ? 2.6 * this.janusDelay
+        : e.boss && this.eclipse
+          ? 1.7
+          : cross
+            ? 2.15
+            : e.boss
+              ? 2.65
+              : 2.8 + e.id * 0.2) *
       (this.sector?.danger && this.sector.level < 4 ? 0.87 : 1);
   }
   beamLine() {
@@ -598,7 +630,12 @@ export class Encounter {
     b.burn -= dt;
     if (b.burn <= 0) {
       const enemy = this.enemies.find((e) => e.id === b.source);
-      if (enemy) enemy.shot = this.sector?.shadow ? 2.9 : 4.5;
+      if (enemy)
+        enemy.shot = enemy.boss
+          ? 3 * this.janusDelay
+          : this.sector?.shadow
+            ? 2.9
+            : 4.5;
       this.beam = undefined;
     }
   }

@@ -420,7 +420,9 @@ export function Journal({
                 <div className="log-actions">
                   {port && first && (
                     <button className="take-job" onClick={() => change(0)}>
-                      Offres du quai
+                      {briefs(b)[first].chapter
+                        ? "Suite · " + briefs(b)[first].title
+                        : "Offres du quai"}
                     </button>
                   )}
                   <button className="take-job" onClick={() => change(5)}>

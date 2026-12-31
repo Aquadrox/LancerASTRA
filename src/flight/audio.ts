@@ -13,6 +13,8 @@ const sounds = { burst, drive, heavy, laser, missile, impact, boost, button };
 type Sample = keyof typeof sounds;
 type Effect =
   | Cue
+  | "resonance"
+  | "miss"
   | "button"
   | "select"
   | "damage"
@@ -24,6 +26,15 @@ type Effect =
   | "ready";
 type Layer = [Sample, number, number, number?]; // sample, level, pitch ratio, delay (seconds)
 const layers: Record<Effect, Layer[]> = {
+  resonance: [
+    ["button", 0.28, 1.4],
+    ["boost", 0.12, 1.7, 0.045],
+  ],
+  miss: [["button", 0.23, 0.55]],
+  rupture: [
+    ["heavy", 0.48, 0.62],
+    ["burst", 0.32, 0.72, 0.14],
+  ],
   button: [["button", 0.48, 1]],
   select: [
     ["button", 0.48, 0.76],

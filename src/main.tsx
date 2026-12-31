@@ -9,6 +9,11 @@ import {
   fail,
   objectiveFor,
   resolve,
+  rescueDial,
+  returnCourse,
+  synchronize,
+  visiblePods,
+  capsuleCount,
 } from "./flight/pacts";
 import type { PactAction } from "./ui/Contracts";
 import { Journal } from "./ui/Journal";
@@ -189,6 +194,10 @@ function conclude(run: Run, lost: boolean, cause?: "destruction") {
   pilot = {
     ...pilot,
     legacy,
+    sector:
+      contract && !lost
+        ? returnCourse(legacy, run, pilot.sector)
+        : pilot.sector,
     run: undefined,
     snapshot: undefined,
   };
@@ -373,6 +382,22 @@ function navigate(i: number, track?: number) {
   audio.play("select");
   checkpoint();
   change("flight");
+}
+function interactPact() {
+  if (mode !== "flight") return;
+  const dial = rescueDial(ship, bank());
+  if (!dial) return openJournal();
+  const next = synchronize(ship, bank());
+  if (next === bank()) return;
+  pilot = { ...pilot, legacy: next };
+  const done = next.pacts?.active?.ready;
+  if (done) {
+    receipt = { text: "Trois capsules · Cap sur Umbra", until: ship.time + 5 };
+    clear();
+  }
+  audio.play(done ? "success" : dial.hit ? "resonance" : "miss");
+  checkpoint();
+  refresh();
 }
 function managePact(action: PactAction) {
   if (mode !== "journal" || !ship.freight) return;
@@ -731,7 +756,7 @@ window.addEventListener("keydown", (e) => {
     )
       input.keys.delete("assist");
     if (match === "dock" && ship.nav && decisionAt(ship, bank())) {
-      if (!e.repeat) openJournal();
+      if (!e.repeat) interactPact();
       return;
     }
     const raid = ship.courier?.escort;
@@ -1439,7 +1464,9 @@ function HUD() {
   const label =
     m &&
     active &&
-    (decisionAt(ship, bank()) ?? objectiveFor(m, !!active.ready).label);
+    (m.kind === "Sauvetage" && !active.ready
+      ? "Capsules · " + (active.rescued ?? 0) + "/" + capsuleCount
+      : (decisionAt(ship, bank()) ?? objectiveFor(m, !!active.ready).label));
   return (
     <div
       className={
@@ -1466,7 +1493,7 @@ function HUD() {
       ) : ship.nav ? (
         <Navigator
           decision={decisionAt(ship, bank())}
-          journal={openJournal}
+          interactPact={interactPact}
           silence={() => {
             if (ship.haul?.kind !== "sealed") return;
             ship.haul = { ...ship.haul, quiet: !ship.haul.quiet };
@@ -2100,6 +2127,7 @@ async function init() {
       pilot.legacy?.craft ?? "vanguard",
       pilot.legacy?.network,
       pilot.legacy?.scans,
+      visiblePods(ship, pilot.legacy),
     );
     if (!ready && world.eng.frameId > 1) {
       ready = true;

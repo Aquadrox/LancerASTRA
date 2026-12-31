@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Radio,
   Shield,
   Package,
   Crosshair,
@@ -12,6 +13,7 @@ import {
   book,
   briefs,
   chapters,
+  capsuleCount,
   standing,
   lock,
   houses,
@@ -45,7 +47,12 @@ export type ContractProps = {
   suspended?: Run;
   onPact: (a: PactAction) => void;
 };
-const icons = { Escorte: Shield, Contrebande: Package, Prime: Crosshair };
+const icons = {
+  Sauvetage: Radio,
+  Escorte: Shield,
+  Contrebande: Package,
+  Prime: Crosshair,
+};
 export function Listing({
   b,
   id,
@@ -68,7 +75,9 @@ export function Listing({
       <Icon size={17} />
       <span>
         <small>
-          {m.chapter ? "Fracture " + m.chapter + "/3 · " : ""}
+          {m.chapter
+            ? "Fracture " + m.chapter + "/" + chapters.length + " · "
+            : ""}
           {m.kind} · {houses[m.employer][0]}
         </small>
         {m.title}
@@ -107,17 +116,22 @@ export function ContractDetail({
         : ""
     : lock(s, b, m, suspended);
   const tip =
-    m.kind === "Escorte"
-      ? "Le guidage suit Mira. Maintiens le clic gauche pour repousser trois vagues."
-      : m.kind === "Contrebande"
-        ? "Six caisses. Sous 72 m/s près des passages, tu échappes au contrôle. À 100 % de détection, demi-prime et Ligue −1."
-        : "Rejoins l’anomalie, lance l’interception dans le journal et rapporte le noyau au quai.";
+    m.kind === "Sauvetage"
+      ? (a ? (a.rescued ?? 0) + " / " + capsuleCount + " · " : "") +
+        "À l’anomalie, synchronise les trois capsules dans la bande claire. Un raté élargit la zone."
+      : id === "janus"
+        ? "Au mirage, élimine la garde puis Janus. Évite les salves puis le laser. Rapporte son noyau."
+        : m.kind === "Escorte"
+          ? "Le guidage suit Mira. Maintiens le clic gauche pour repousser trois vagues."
+          : m.kind === "Contrebande"
+            ? "Six caisses. Sous 72 m/s près des passages, tu échappes au contrôle. À 100 % de détection, demi-prime et Ligue −1."
+            : "Rejoins l’anomalie, lance l’interception dans le journal et rapporte le noyau au quai.";
   const fee = a?.fee ?? bonus(b, m);
   return (
     <article className="dispatch-detail contract-detail">
       <small>
         {m.chapter
-          ? "La Fracture · Acte " + m.chapter + " / 3"
+          ? "La Fracture · Acte " + m.chapter + " / " + chapters.length
           : "Renouvelable"}
         　/　{m.kind} · {h} {signed(standing(b, m.employer))}
       </small>
@@ -188,11 +202,13 @@ export function ContractDetail({
             disabled={!!reason}
             onClick={() => onPact({ action: "accept", id })}
           >
-            {m.kind === "Escorte"
-              ? "Escorter Mira"
-              : m.kind === "Prime"
-                ? "Prendre la prime"
-                : "Charger les caisses"}
+            {m.kind === "Sauvetage"
+              ? "Localiser les capsules"
+              : m.kind === "Escorte"
+                ? "Escorter Mira"
+                : m.kind === "Prime"
+                  ? "Prendre la prime"
+                  : "Charger les caisses"}
           </button>
         ) : confirm === "drop" ? (
           <>
@@ -229,7 +245,11 @@ export function ContractDetail({
                 disabled={!!s.courier?.escort}
                 onClick={() => onPact({ action: "guide" })}
               >
-                {s.courier?.escort ? "Escorte en vol" : "Tracer le cap"}
+                {s.courier?.escort
+                  ? "Escorte en vol"
+                  : m.kind === "Sauvetage" && !ready && there
+                    ? "Retour aux capsules"
+                    : "Tracer le cap"}
                 <ArrowUpRight size={15} />
               </button>
             )}
@@ -298,15 +318,17 @@ export function Diplomacy({
         })}
       </div>
       <article className="dispatch-detail">
-        <small>La Fracture · {log.story.length} / 3</small>
-        <h2>{m ? m.title : "Le sort du passage"}</h2>
+        <small>
+          La Fracture · {log.story.length} / {chapters.length}
+        </small>
+        <h2>{m ? m.title : "La Fracture · Épilogue"}</h2>
         {m ? (
           <p>
             Acte {m.chapter} · {portName(m.from)}. Retrouve la suite de la
             campagne dans les offres de la station.
           </p>
         ) : (
-          <p>{log.story[2].after}</p>
+          <p>{log.story.at(-1)?.after}</p>
         )}
         {m && !log.active && station(s) !== m.from && (
           <button
@@ -319,6 +341,7 @@ export function Diplomacy({
             Cap sur {portName(m.from)} <ArrowUpRight size={14} />
           </button>
         )}
+        {log.story[2] && <p>{log.story[2].after}</p>}
         {log.story.map((x) => (
           <p className="story-line" key={x.id}>
             <Check size={14} /> {x.title} · {x.decision}

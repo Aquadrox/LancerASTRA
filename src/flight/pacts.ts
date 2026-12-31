@@ -1,4 +1,12 @@
-import { cargo, network, plot, stars, surveyIndex, type System } from "./atlas";
+import {
+  cargo,
+  network,
+  plot,
+  stars,
+  signals,
+  surveyIndex,
+  type System,
+} from "./atlas";
 import { docks, portName, station, waypoint, type Port } from "./missions";
 import { createRun, type Run, type Legacy } from "./expedition";
 import { market } from "./freight";
@@ -50,6 +58,7 @@ type Brief = {
 } & (
   | { kind: "Escorte"; to: "outpost" | "forge" }
   | { kind: "Contrebande"; to: Port }
+  | { kind: "Sauvetage"; zone: System }
   | { kind: "Prime"; zone: System; ace: string }
 );
 const vote = (
@@ -105,6 +114,8 @@ export type PactID =
   | "ferry"
   | "doses"
   | "truth"
+  | "echoes"
+  | "janus"
   | "outbound"
   | "inbound"
   | "masks"
@@ -124,21 +135,38 @@ export type RecordEntry = {
   delta: string;
 };
 export type Pacts = {
-  active?: { id: PactID; serial: number; fee: number; ready?: boolean };
+  active?: {
+    id: PactID;
+    serial: number;
+    fee: number;
+    ready?: boolean;
+    rescued?: number;
+    retry?: number;
+    pulseAt?: number;
+  };
   serial: number;
   history: RecordEntry[];
   story: RecordEntry[];
 };
 export const book = (b: Legacy): Pacts =>
   b.pacts ?? { serial: 0, story: [], history: [] };
-export const chapters: PactID[] = ["ferry", "doses", "truth"];
-// Reuse the four narrative variants between HUD frames. Never key a branch on translated dialogue.
+export const chapters: PactID[] = [
+  "ferry",
+  "doses",
+  "truth",
+  "echoes",
+  "janus",
+];
+// Reuse narrative variants between HUD frames. Never key a branch on translated dialogue.
 const variants = new Map<number, Record<PactID, Brief>>();
 export function briefs(b: Legacy): Record<PactID, Brief> {
   const story = book(b).story;
   const leak = story[0]?.choice === 0;
   const aid = story[1]?.choice === 0;
-  const key = Number(leak) + 2 * Number(aid);
+  const open = story[2]?.choice === 0;
+  const jam = story[3]?.choice === 0;
+  const key =
+    Number(leak) + 2 * Number(aid) + 4 * Number(open) + 8 * Number(jam);
   const known = variants.get(key);
   if (known) return known;
   const table: Record<PactID, Brief> = {
@@ -194,6 +222,70 @@ export function briefs(b: Legacy): Record<PactID, Brief> {
           "league",
           "rebels",
           "La Ligue verrouille le corridor et ajoute 40 CR à chaque contrat de prime réussi.",
+        ),
+      ],
+    },
+    echoes: {
+      chapter: 4,
+      kind: "Sauvetage",
+      title: "Les voix jumelles",
+      from: "refuge",
+      zone: open ? "voile" : "lyr",
+      employer: open ? "rebels" : "league",
+      story:
+        (open
+          ? "Trois capsules ont raté la traversée du passage libre. Leurs appels se mêlent aux brumes du Voile."
+          : "Depuis le blocus, trois capsules dérivent dans les glaces de Lyr.") +
+        (leak
+          ? " Mira reconnaît les voix des six rescapés. Pourtant, ils sont tous à Nacre."
+          : " L’inspecteur reconnaît six voix sur le registre des morts."),
+      choices: [
+        vote(
+          "Brouiller la balise",
+          285,
+          "watch",
+          "forge",
+          "Les six voix sont des copies. Janus, la machine qui effaçait les noms, les utilise comme appâts. Les Veilleurs allongent de 35 % le délai de réarmement de Janus.",
+        ),
+        vote(
+          "Décoder le blindage",
+          245,
+          "forge",
+          "watch",
+          "Les capsules ne contenaient que des voix copiées par Janus. Les Forges ont trouvé une faille dans son blindage. Janus perd 25 % de sa coque initiale.",
+        ),
+      ],
+    },
+    janus: {
+      chapter: 5,
+      kind: "Prime",
+      title: "La dernière mémoire",
+      from: "refuge",
+      zone: "umbra",
+      ace: "Janus",
+      employer: jam ? "watch" : "forge",
+      story:
+        (aid
+          ? "La survivante a fait taire les leurres."
+          : "La douane a isolé le signal original.") +
+        " Janus garde les identités volées près du trou noir. " +
+        (jam
+          ? "Brouillage actif · réarmement +35 %."
+          : "Coque de Janus −25 %."),
+      choices: [
+        vote(
+          "Rendre les noms aux familles",
+          420,
+          "rebels",
+          "league",
+          "Les six rescapés retrouvent leur identité. Mira fait voler des navettes de secours. En navigation, la coque se répare de 1 % par seconde après les impacts.",
+        ),
+        vote(
+          "Fonder une escorte civile",
+          475,
+          "league",
+          "rebels",
+          "La Ligue délivre six nouvelles identités. Les rescapés escortent les convois de Mira. Les contrats d’escorte renouvelables rapportent 60 CR de plus.",
         ),
       ],
     },
@@ -431,6 +523,9 @@ export function bonus(b: Legacy, m: Brief) {
   const ending = book(b).story[2]?.choice;
   return (
     (standing(b, m.employer) >= 5 ? 35 : 0) +
+    (m.kind === "Escorte" && !m.chapter && book(b).story[4]?.choice === 1
+      ? 60
+      : 0) +
     ((m.kind === "Prime" && ending === 1) ||
     (m.kind === "Contrebande" && ending === 0)
       ? 40
@@ -495,9 +590,11 @@ export function accept(
   return next;
 }
 export function objectiveFor(m: Brief, ready: boolean) {
+  if (m.kind === "Sauvetage" && !ready)
+    return { star: m.zone, index: surveyIndex, label: signals[m.zone].name };
   if (m.kind === "Prime" && !ready)
     return { star: m.zone, index: surveyIndex, label: "Intercepter " + m.ace };
-  const port = m.kind === "Prime" ? m.from : m.to;
+  const port = m.kind === "Prime" || m.kind === "Sauvetage" ? m.from : m.to;
   const [star, index] = docks[port];
   return { star, index, label: portName(port) };
 }
@@ -505,15 +602,73 @@ export function decisionAt(s: ShipState, b: Legacy) {
   const a = b.pacts?.active,
     m = current(b);
   if (!a || !m || !atTarget(s, m, !!a.ready)) return;
+  if (m.kind === "Sauvetage" && !a.ready) return "Synchroniser";
   if (m.kind === "Prime" && !a.ready) return "Lancer l’interception";
   if (a.ready || m.kind === "Contrebande") return "Choisir une issue";
 }
 export function atTarget(s: ShipState, m: Brief, ready: boolean) {
-  if (m.kind === "Prime" && !ready)
+  if ((m.kind === "Prime" || m.kind === "Sauvetage") && !ready)
     return (
       s.nav?.system === m.zone && s.nav.index === surveyIndex && !!s.dockable
     );
-  return station(s) === (m.kind === "Prime" ? m.from : m.to);
+  return (
+    station(s) ===
+    (m.kind === "Prime" || m.kind === "Sauvetage" ? m.from : m.to)
+  );
+}
+// The same simulation clock drives the dial and the input window. A miss
+// widens the next window, without losing any capsules or paying out early.
+export const capsuleCount = 3;
+export function visiblePods(s: ShipState, b?: Legacy) {
+  const a = b?.pacts?.active;
+  if (!b || a?.id !== "echoes" || a.ready || !s.nav) return;
+  const m = briefs(b).echoes;
+  if (m.kind === "Sauvetage" && m.zone === s.nav.system) return a.rescued ?? 0;
+}
+export function rescueDial(s: ShipState, b: Legacy) {
+  const a = b.pacts?.active;
+  if (a?.id !== "echoes" || a.ready || !atTarget(s, briefs(b).echoes, false))
+    return;
+  const count = a.rescued ?? 0,
+    retry = a.retry ?? 0;
+  const age = s.time - (a.pulseAt ?? 0);
+  const phase = (age / (3.6 - count * 0.25)) % 1;
+  const half = Math.min(0.5, 0.17 + retry * 0.11);
+  const hit = Math.abs(phase - 0.5) <= half;
+  return {
+    count,
+    phase,
+    half,
+    hit,
+    retry,
+    cooldown: a.pulseAt !== undefined && age < 0.45,
+  };
+}
+export function synchronize(s: ShipState, b: Legacy): Legacy {
+  const dial = rescueDial(s, b),
+    log = book(b),
+    a = log.active;
+  if (!dial || !a || dial.cooldown) return b;
+  const rescued = dial.count + Number(dial.hit);
+  const ready = rescued === capsuleCount;
+  if (ready) {
+    const goal = objectiveFor(briefs(b).echoes, true);
+    if (!plot(s, b, waypoint(s.nav!.system, goal))) return b;
+    s.nav!.mandate = a.serial;
+  }
+  return {
+    ...b,
+    pacts: {
+      ...log,
+      active: {
+        ...a,
+        rescued,
+        ready,
+        pulseAt: s.time,
+        retry: dial.hit ? 0 : dial.retry + 1,
+      },
+    },
+  };
 }
 export function encounter(
   s: ShipState,
@@ -534,6 +689,7 @@ export function encounter(
   )
     return;
   const seed = (s.nav!.seed + 7919 * a.serial) >>> 0;
+  const finale = a.id === "janus";
   return {
     ...createRun(seed, s.craft, b),
     fromRift: true,
@@ -548,10 +704,15 @@ export function encounter(
         formation: seed,
         angle: 0.6,
         danger: true,
-        elite: true,
+        elite: !finale,
         count: m.premium ? 3 : 2,
-        level: m.premium ? 2 : 0,
-        boss: false,
+        level: finale ? 1 : m.premium ? 2 : 0,
+        boss: finale,
+        janus: finale
+          ? book(b).story[3].choice === 0
+            ? "jam"
+            : "breach"
+          : undefined,
         credits: 0,
         anomaly: seed % 4,
       },
@@ -668,8 +829,46 @@ export function arriveEscort(s: ShipState, b: Legacy): Legacy {
   s.courier = undefined;
   return raid.integrity > 0 ? complete(b, courier.mandate) : fail(b);
 }
+// Plot the return only when the saved pilot actually won this interception.
+export function returnCourse(
+  b: Legacy,
+  run: Run,
+  sector?: import("./checkpoint").SectorSave,
+) {
+  const nav = sector?.flight.nav;
+  const a = b.pacts?.active,
+    m = current(b);
+  if (
+    !nav ||
+    !sector ||
+    !a?.ready ||
+    m?.kind !== "Prime" ||
+    run.path.at(-1)?.mandate !== a.serial
+  )
+    return sector;
+  const index = waypoint(nav.system, objectiveFor(m, true));
+  return {
+    ...sector,
+    flight: {
+      ...sector.flight,
+      nav: {
+        system: nav.system,
+        seed: nav.seed,
+        reverse: nav.reverse,
+        index,
+        mandate: a.serial,
+      },
+    },
+  };
+}
 export function afterBattle(b: Legacy, run: Run, lost: boolean) {
   const serial = run.path.at(-1)?.mandate;
-  if (!serial || serial !== b.pacts?.active?.serial) return b;
+  if (
+    !serial ||
+    serial !== b.pacts?.active?.serial ||
+    b.pacts.active.ready ||
+    current(b)?.kind !== "Prime"
+  )
+    return b;
   return lost ? fail(b) : complete(b, serial);
 }

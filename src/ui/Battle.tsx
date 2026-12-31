@@ -90,10 +90,17 @@ export function Battle({
   const active = f.mods?.ability;
   const warning = f.beam
     ? f.beam.charge > 0
-      ? "Laser dans " + f.beam.charge.toFixed(1) + " s · Décale-toi"
+      ? "Laser dans " +
+        f.beam.charge.toFixed(1) +
+        " s · " +
+        left +
+        " / " +
+        right
       : "Laser actif · Écarte-toi"
     : f.warning
-      ? "Salve imminente · Évite les tirs"
+      ? f.sector?.janus
+        ? "Double salve · " + left + " / " + right
+        : "Salve imminente · Évite les tirs"
       : "";
   const tracking = input.keys.has("assist");
   const scale = Math.tan(s.fov / 2);
@@ -139,7 +146,9 @@ export function Battle({
                 ? "Détruis le Spectre"
                 : target.elite && f.sector?.ace
                   ? "Neutralise " + f.sector.ace
-                  : "Intercepte les pirates"}
+                  : f.sector?.janus
+                    ? "Détruis la garde"
+                    : "Intercepte les pirates"}
         </strong>
         <span>
           {input.toggleGuide
@@ -178,10 +187,19 @@ export function Battle({
           {f.sector && (
             <>
               <br />
-              {anomalies[f.sector.anomaly]} ·{" "}
-              {f.sector.ace
-                ? "Noyau requis"
-                : "+" + f.sector.credits + (f.sector.daily ? " pts" : " CR")}
+              {f.sector.janus && target
+                ? f.janusBeam
+                  ? "Phase 2 · Laser"
+                  : f.focus?.boss
+                    ? "Phase 1 · Salves"
+                    : "Janus en approche"
+                : anomalies[f.sector.anomaly]}{" "}
+              ·{" "}
+              {f.sector.janus && target
+                ? anomalies[f.sector.anomaly]
+                : f.sector.ace
+                  ? "Noyau requis"
+                  : "+" + f.sector.credits + (f.sector.daily ? " pts" : " CR")}
             </>
           )}
         </span>

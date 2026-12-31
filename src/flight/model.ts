@@ -596,8 +596,11 @@ export class ShipState {
       }
     }
     if (this.group) wings(this, step, network);
-    if (anomaly === "oris" && !this.hit && this.hull > 0)
-      this.hull = Math.min(100, this.hull + step * 2);
+    if (this.nav && !this.hit && this.hull > 0 && this.hull < 100) {
+      const repair =
+        (anomaly === "oris" ? 2 : 0) + Number(!!this.perks?.repair);
+      this.hull = Math.min(100, this.hull + step * repair);
+    }
     if (!this.hit)
       this.shield = Math.min(
         this.specs.shield,

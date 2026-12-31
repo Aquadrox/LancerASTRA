@@ -381,6 +381,7 @@ export function restricted(n: Network) {
 export function technology(b: Legacy) {
   const n = network(b);
   return {
+    repair: b.pacts?.story[4]?.choice === 0,
     shield: market(b, "khepri").trust >= 2,
     coolant: market(b, "nacre").trust >= 2,
     scanner: n.watch >= 2,

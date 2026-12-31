@@ -254,3 +254,59 @@
 .customs-scan button[aria-pressed="true"] {
   color: #87ffbb;
 }
+.hud button.rescue-sync.freight-prompt {
+  display: grid;
+  gap: 0.65em;
+  width: clamp(214px, 27vw, 320px);
+  bottom: 18%;
+  color: #f3ce90;
+  background: linear-gradient(115deg, #0d1e36fa, #071225f5);
+  border: 1px solid #8fa5be;
+  border-radius: 4px;
+  text-align: center;
+  padding: 0.8em 1em;
+}
+.rescue-sync > span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rescue-sync strong {
+  font: 600 1.12em "Space Grotesk";
+  color: white;
+}
+.hud button.rescue-sync.freight-prompt.ready[data-hit="true"] {
+  color: #8fffdf;
+  border-color: currentColor;
+  box-shadow: 0 0 16px #33efc538;
+}
+.pulse-rail {
+  display: block;
+  position: relative;
+  background: #31405a;
+  height: 8px;
+  margin: 3px 0;
+}
+.pulse-rail i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: repeating-linear-gradient(115deg, #88efdf 0 4px, #bafaff 4px 7px);
+}
+.pulse-rail b {
+  position: absolute;
+  width: 5px;
+  height: 19px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  border: 1px solid #001831;
+  box-shadow: 0 0 4px #000;
+}
+@media (max-height: 610px) {
+  .hud button.rescue-sync.freight-prompt {
+    bottom: 16%;
+    gap: 0.36em;
+    padding: 0.5em 0.9em;
+  }
+}

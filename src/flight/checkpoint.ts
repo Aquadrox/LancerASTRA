@@ -97,7 +97,11 @@ export function snapshot(ship: ShipState) {
     ship.fight!;
   return {
     ...flightData(ship),
-    combat: combat.scan ? { ...combat, scan: { ...combat.scan } } : combat,
+    combat: {
+      ...combat,
+      scan: combat.scan && { ...combat.scan },
+      beam: combat.beam && { ...combat.beam, aim: [...combat.beam.aim] },
+    },
     enemies: enemies.map(({ pos, vel, ...e }) => ({
       ...e,
       pos: vector(pos),
@@ -134,6 +138,8 @@ export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
   restoreFlight(ship, saved);
   Object.assign(f, saved.combat);
   if (saved.combat.scan) f.scan = { ...saved.combat.scan };
+  if (saved.combat.beam)
+    f.beam = { ...saved.combat.beam, aim: [...saved.combat.beam.aim] };
   f.enemies = saved.enemies.map((e) => ({
     ...e,
     pos: V.FromArray(e.pos),

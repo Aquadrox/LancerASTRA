@@ -465,6 +465,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     selected: Craft,
     network?: import("../flight/atlas").Network,
     scans?: import("../flight/atlas").System[],
+    rescued?: number,
   ) {
     inspectionChanged = false;
     const id = menu ? (inspection ?? selected) : ship.craft;
@@ -649,6 +650,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       eco,
       network,
       scans,
+      rescued,
     );
     s.render();
   }

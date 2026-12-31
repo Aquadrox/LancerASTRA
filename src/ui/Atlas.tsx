@@ -46,6 +46,7 @@ import { eta } from "../flight/convoy";
 import { skills, insurance } from "../flight/talents";
 import type { ShipState } from "../flight/model";
 import type { Legacy } from "../flight/expedition";
+import { rescueDial, capsuleCount } from "../flight/pacts";
 import "./atlas.css";
 type Props = {
   ship: ShipState;
@@ -336,7 +337,7 @@ export function Navigator({
   close,
   receipt,
   decision,
-  journal,
+  interactPact,
   silence,
   dock,
   assist,
@@ -352,7 +353,7 @@ export function Navigator({
 }: Props & {
   receipt: string;
   decision?: string;
-  journal: () => void;
+  interactPact: () => void;
   dock: string;
   assist: string;
   signal: string;
@@ -371,14 +372,16 @@ export function Navigator({
     p = objective(nav),
     n = network(b),
     ready = p.to ? s.distance <= p.radius : s.dockable;
+  const dial = rescueDial(s, b);
   const effect = nearbySignal(s);
   const range = radioRange(s, n),
     job = n.convoy;
   const choices = options(s, b).filter((o) => !run || o.job !== "hunt"),
     gate = !!p.to;
   const arrival = nav.arrival !== undefined && s.time - nav.arrival < 2.6;
-  const prompt =
-    p.action === "signal"
+  const prompt = dial
+    ? "Trois signaux · Vise la bande claire"
+    : p.action === "signal"
       ? b.scans?.includes(nav.system)
         ? discoveries[nav.system].story
         : ready
@@ -547,12 +550,43 @@ export function Navigator({
           </div>
         )}
       </div>
-      {ready ? (
+      {dial ? (
+        <button
+          className="rescue-sync freight-prompt ready"
+          aria-label="Synchroniser"
+          aria-description={dock + " · " + dial.count + " capsules récupérées"}
+          onClick={interactPact}
+          data-hit={dial.hit && !dial.cooldown}
+        >
+          <span>
+            <strong>
+              Capsules · {dial.count}/{capsuleCount}
+            </strong>
+            <kbd>{dock}</kbd>
+          </span>
+          <span className="pulse-rail">
+            <i
+              style={{
+                left: 50 - 100 * dial.half + "%",
+                width: 200 * dial.half + "%",
+              }}
+            />
+            <b style={{ left: dial.phase * 100 + "%" }} />
+          </span>
+          {dial.cooldown
+            ? dial.retry
+              ? "Raté · Zone élargie"
+              : "Capsule récupérée"
+            : dial.hit
+              ? "Synchroniser maintenant"
+              : "Vise la bande claire"}
+        </button>
+      ) : ready ? (
         <button
           className="freight-prompt ready"
           onClick={() =>
             decision
-              ? journal()
+              ? interactPact()
               : gate || choices.length
                 ? act(choices[0]?.job)
                 : close()

@@ -611,7 +611,7 @@ export function Expedition({
               <p>
                 {report.outcome === "lost"
                   ? "Mandat annulé · " + bank.pacts?.history[0]?.delta
-                  : "Reviens au quai de départ et choisis le destinataire du noyau dans le journal pour toucher ta prime."}
+                  : "Cap tracé vers le quai de départ. Rejoins-le puis choisis le destinataire du noyau dans le journal pour toucher ta prime."}
               </p>
             ) : (
               <>

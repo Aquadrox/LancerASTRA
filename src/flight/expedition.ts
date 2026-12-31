@@ -69,6 +69,7 @@ export type Sector = {
   mandate?: number;
   ace?: string;
   region?: import("./atlas").System;
+  janus?: "jam" | "breach";
   sentinel?: boolean;
   passage?: Passage;
   relay?: boolean;

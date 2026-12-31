@@ -1,3 +1,4 @@
+import { iris } from "./janus";
 import { customsField } from "./customs";
 import { supportScene } from "./support";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
@@ -163,6 +164,7 @@ export function combatScene(s: Scene) {
   const plasma = paint(s, "#ffa229", 2.4);
   plasma.alpha = 0.55;
   plasma.disableDepthWrite = true;
+  let armor: ReturnType<typeof iris> | undefined;
   let crown: TransformNode | undefined;
   let scythes: TransformNode | undefined;
   function spectre() {
@@ -226,6 +228,13 @@ export function combatScene(s: Scene) {
       field.root.setEnabled(true);
       field.update(f.scan, ship.pos.z, ship.pos.y);
     } else field?.root.setEnabled(false);
+    const janus = !!(f?.sector?.janus && f.enemies.some((e) => e.boss));
+    if (janus) armor ??= iris(s, opponents[3].root);
+    armor?.(
+      janus,
+      f?.splitAt === undefined ? 0 : f.time - f.splitAt,
+      ship.time,
+    );
     const zenith = f?.sector?.sentinel && f.enemies.find((e) => e.boss);
     if (zenith) {
       if (!crown) {
@@ -282,15 +291,17 @@ export function combatScene(s: Scene) {
       if (e) {
         root.position.copyFrom(e.pos);
         root.rotationQuaternion = heading(
-          e.elite && beam
+          beam && f?.beam?.source === e.id
             ? beam.end.subtract(beam.start)
             : ship.pos.subtract(e.pos),
           e.bank,
         );
         shield.setEnabled(e.flash > 0);
         flash.scaling.setAll(
-          (e.elite && beam ? 1.35 : 0.28) +
-            (e.boss && e.shot < 1.2 ? (1.2 - e.shot) * 1.6 : 0),
+          (beam && f?.beam?.source === e.id ? 1.35 : 0.28) +
+            (e.boss && !f?.janusBeam && e.shot < 1.2
+              ? (1.2 - e.shot) * 1.6
+              : 0),
         );
       }
     });

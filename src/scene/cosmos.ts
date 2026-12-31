@@ -8,6 +8,7 @@ import { Texture } from "@babylonjs/core/Materials/Textures/texture";
 import { Color3 as C } from "@babylonjs/core/Maths/math.color";
 import type { Scene } from "@babylonjs/core/scene";
 import { random } from "../flight/random";
+import { polarPods } from "./janus";
 import { interceptor } from "./combat";
 import { cormoran } from "./cormoran";
 import {
@@ -453,6 +454,8 @@ export function cosmos(scene: Scene) {
     if (id === "lyr") iceGiant(scene, sky);
     if (id === "solis") binary(scene, sky);
     const signal = resonance(scene, id, objects);
+    let pods: ReturnType<typeof polarPods> | undefined;
+    let anchor: TransformNode | undefined;
     const vault = id === "lyr" ? outpost(scene, secret(1)) : undefined;
     if (vault) {
       vault.parent = root;
@@ -518,9 +521,20 @@ export function cosmos(scene: Scene) {
         eco: boolean,
         n?: Network,
         scans: System[] = [],
+        rescued?: number,
       ) {
         objects.setEnabled(!s.fight);
         signal(s.time, scans.includes(id));
+        if (rescued !== undefined) {
+          if (!anchor) {
+            anchor = new TransformNode("Appel de détresse", scene);
+            anchor.parent = objects;
+            anchor.position.copyFrom(signals[id].pos);
+            pods = polarPods(scene, anchor);
+          }
+          pods!(s.time, rescued);
+        }
+        anchor?.setEnabled(rescued !== undefined);
         if (s.customs && s.nav) {
           const gate = sites[id].find(
             (g) =>
@@ -627,6 +641,7 @@ export function cosmos(scene: Scene) {
     eco: boolean,
     n?: Network,
     scans?: System[],
+    rescued?: number,
   ) => {
     const id = s.fight?.sector?.sentinel
       ? "solis"
@@ -638,7 +653,7 @@ export function cosmos(scene: Scene) {
       active = next;
       active?.root.setEnabled(true);
     }
-    active?.update(s, eye, eco, n, scans);
+    active?.update(s, eye, eco, n, scans, rescued);
     const density = enabled && id === "voile" ? mist(s.pos) : 0;
     scene.fogMode = enabled && id === "voile" ? 2 : 0;
     scene.fogDensity = 0.00089 * density;
