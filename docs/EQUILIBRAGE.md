@@ -45,3 +45,31 @@ Lance `npm run balance:solo` pour reproduire cette série avec le même pilote, 
 | Alcyon | 48,7 | 62,0 | 2 |
 
 Graines utilisées avec le protocole de l’alpha 8 — 36721, 1, 7, 33, 78, 246, 404, 720, 1023, 36722, 43, 91, 144, 256, 512, 999, 4, 123, 7341 et 39120. Le simulateur court garde la graine 36721 et considère le journal de Noor déjà livré pour éviter un détour propre à ce personnage.
+
+## Fin de la 0.4 · Vol sans guidage et progression
+
+`npm run balance:compare` rejoue 360 sorties avec les six coques de série de la 0.4, seules puis avec chaque spécialiste. Les graines sont 36721, 1, 7, 33 et 78. Le simulateur choisit le premier module et la route dangereuse. Il maintient le laser et tire les missiles au verrouillage. Le second pilote automatisé simule une souris à 1280 × 720, ajuste le cap et les gaz dix fois par seconde et pousse au-delà de 320 m. La limite est de 90 secondes par secteur. Un abandon sur délai compte comme un secteur non terminé.
+
+| Coque | Solo guidé, secteurs sur 25 | Solo sans guidage | Sans guidage avec Lio | Coque restaurée par Noor sans guidage, cumul | Relance solo puis Yuna en s | Dernière réaction pour Pax 1 puis 2 en s |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| Vanguard | 25 | 20 | 21 | 40 | 4,93 → 4,43 | 2,55 / 2,15 |
+| Sillage | 25 | 19 | 19 | 46 | 3,35 → 2,85 | 2,75 / 2,45 |
+| Cormoran | 25 | 22 | 23 | 8 | 6,77 → 6,27 | 2,25 / 1,75 |
+| Orage | 25 | 20 | 21 | 40 | 5,10 → 4,60 | 2,35 / 1,95 |
+| Rempart | 25 | 23 | 24 | 6 | 6,68 → 6,18 | 2,05 / 1,45 |
+| Alcyon | 25 | 20 | 23 | 24 | 4,37 → 3,87 | 2,45 / 2,05 |
+
+L’Alcyon termine les 25 secteurs guidés en 330 s contre 389 s pour le Sillage. Les drones tirent même en surchauffe mais l’Alcyon ne domine pas le classement sans guidage. Noor répare surtout les coques légères, sans augmenter le nombre de secteurs terminés ici. Les combats courts ne déclenchent aucune relance après épuisement. Un essai dédié vide chaque réacteur, relâche la touche et la presse de nouveau dès que possible. Yuna fait gagner 0,50 s partout.
+
+Les contrôles de Pax sont mesurés séparément sur les deux patrouilles de la graine 36721. Le pilote garde le nez droit et maintient la translation à droite après un délai variable par pas de 0,05 s. Même le Rempart peut réagir après une seconde. Conserver les fenêtres actuelles pour les essais humains. Une double prime de 180 CR finance un réacteur Forge. Elle représente 72 % du butin de deux patrouilles, puis 0 CR sur les sorties suivantes. Le bonus permanent de Pax demeure. Les autres missions accordent aussi une récompense unique. Les pièces de Noor et Lio restent utilisables au fil des sorties, une seconde pièce déjà possédée étant compensée en crédits.
+
+### Cinq compétences
+
+Calcul économique sur des extractions toujours réussies, avec des graines croissantes à partir de 1. Le pilote cherche toutes les archives ou choisit systématiquement la première route et achète les deux rangs et le premier embranchement de chaque arbre, dans l’ordre.
+
+| Profondeur par sortie | Archives | Crédits seuls |
+| --- | --- | --- |
+| 1 secteur | 5 sorties, 500 CR restants | 23 sorties, 80 CR restants |
+| 4 secteurs | 2 sorties, 1 695 CR restants | 5 sorties, 238 CR restants |
+
+Les archives encouragent les détours. Le coût total des cinq déblocages par achat est de 2 250 CR. Après une découverte, le premier rang et une spécialisation coûtent 250 CR et ajoutent toujours un effet passif, par exemple +10 % de cadence avec Culasse. Les deux approches se combinent. Les mesures ne représentent ni la précision ni les préférences d’un joueur humain. Garder les montants pour cette passe et revoir l’écart en bêta avec les retours du pilote.

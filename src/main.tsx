@@ -1,3 +1,20 @@
+import { Atlas, Navigator } from "./ui/Atlas";
+import { organize, type Layout } from "./flight/formation";
+import { createRun } from "./flight/expedition";
+import {
+  jump,
+  technology,
+  crossing,
+  objective,
+  network,
+  options as siteOptions,
+  plot,
+  simulate,
+  transact,
+  targets,
+  destinationText,
+  type Job,
+} from "./flight/atlas";
 import { canRead } from "./flight/echo";
 import { toggleLane, pulse, leaveLane } from "./flight/lane";
 import { busy, dispatch, capsule, rescuePay } from "./flight/rescue";
@@ -81,8 +98,6 @@ import {
   bindings,
   route,
   isDock,
-  sectorRocks,
-  rocks,
   type GameSettings,
   type Action,
   type GameState,
@@ -107,8 +122,10 @@ function sector() {
   checkpoint();
 }
 function checkpoint() {
-  if (ship.freight) pilot = { ...pilot, sector: sectorSave(ship) };
-  else if (ship.fight?.sector && pilot.run?.phase === "combat")
+  if (ship.freight) {
+    ship.perks = technology(bank());
+    pilot = { ...pilot, sector: sectorSave(ship) };
+  } else if (ship.fight?.sector && pilot.run?.phase === "combat")
     pilot = { ...pilot, snapshot: snapshot(ship) };
   else return;
   lastCheckpoint = ship.time;
@@ -177,12 +194,15 @@ function clear() {
   capture = null;
 }
 function change(next: GameState) {
-  if (next === "pause" || next === "market") checkpoint();
+  if (next === "atlas" || next === "pause" || next === "market") checkpoint();
   const keepFormation = !!ship.courier?.escort && input.cruise;
   clear();
   if (
     keepFormation &&
-    (next === "pause" || next === "market" || next === "flight")
+    (next === "atlas" ||
+      next === "pause" ||
+      next === "market" ||
+      next === "flight")
   )
     input.cruise = true;
   mode = next;
@@ -218,7 +238,8 @@ function back() {
   if (capture) capture = null;
   else if (panel) panel = "";
   else if (mode === "flight") change("pause");
-  else if (mode === "pause" || mode === "market") change("flight");
+  else if (mode === "atlas" || mode === "pause" || mode === "market")
+    change("flight");
   else if (mode !== "menu") change("menu");
   refresh();
 }
@@ -274,7 +295,108 @@ function toggleCruise() {
   audio.play("select");
   refresh();
 }
+function atlas() {
+  if (!ship.freight || !(mode === "flight" || mode === "atlas")) return;
+  sound();
+  change(mode === "atlas" ? "flight" : "atlas");
+}
+function navigate(i: number) {
+  if (!ship.freight || !(mode === "flight" || mode === "atlas")) return;
+  const b = bank();
+  const next = b.network
+    ? b
+    : {
+        ...b,
+        network: { ...network(b), seed: Math.floor(Math.random() * 1e6) + 1 },
+      };
+  if (!plot(ship, next, i)) return;
+  pilot = { ...pilot, legacy: next };
+  audio.play("select");
+  checkpoint();
+  change("flight");
+}
+function travel(job?: Job) {
+  if (!ship.nav || mode !== "flight") return;
+  const p = objective(ship.nav);
+  if (p.to) {
+    if (!jump(ship)) return;
+    prev.copyFrom(ship.pos);
+    orientation.copyFrom(ship.q);
+    clear();
+    audio.play("boost");
+    receipt = { text: "", until: 0 };
+  } else {
+    if (!ship.dockable) return;
+    const choice = siteOptions(ship, bank()).find((o) => !job || o.job === job);
+    if (!choice) return;
+    if (choice.job === "rift") {
+      checkpoint();
+      if (pilot.run) {
+        pilot = { ...pilot, run: { ...pilot.run, fromRift: true } };
+        persist();
+        expedition(pilot.run);
+      } else
+        storeRun({
+          ...createRun(
+            100000 + Math.floor(Math.random() * 900000),
+            ship.craft,
+            bank(),
+          ),
+          fromRift: true,
+          kit: ship.kit,
+        });
+      return;
+    }
+    const next = transact(ship, bank(), choice.job);
+    const delta = next.credits - bank().credits;
+    pilot = { ...pilot, legacy: next };
+    receipt = {
+      text: delta
+        ? (delta > 0 ? "+" : "") + delta + " CR"
+        : choice.job === "recover"
+          ? "Plans · Retour à Khepri"
+          : choice.job === "scan"
+            ? "Épave repérée à Oris"
+            : choice.job === "restore"
+              ? "Spectre au hangar"
+              : choice.job === "take"
+                ? destinationText(ship)
+                : choice.job === "delegate"
+                  ? "Tessa en route"
+                  : "",
+      until: ship.time + 4,
+    };
+    audio.play("loot");
+  }
+  checkpoint();
+  refresh();
+}
+function formation(count: number, layout: Layout) {
+  organize(ship, count, layout);
+  sound();
+  checkpoint();
+  refresh();
+}
+function convoyControl() {
+  const b = bank(),
+    n = network(b);
+  if (!n.convoy) return;
+  pilot = {
+    ...pilot,
+    legacy: {
+      ...b,
+      network: { ...n, convoy: { ...n.convoy, paused: !n.convoy.paused } },
+    },
+  };
+  sound();
+  checkpoint();
+  refresh();
+}
 function toggleMarket() {
+  if (ship.nav) {
+    atlas();
+    return;
+  }
   if (ship.freight && (mode === "flight" || mode === "market")) {
     sound();
     change(mode === "market" ? "flight" : "market");
@@ -308,8 +430,9 @@ function sendIris() {
 }
 function directWing(order: Order) {
   const raid = ship.courier?.escort;
-  if (!raid || busy(raid) || mode !== "flight") return;
-  raid.order = order;
+  if ((mode !== "flight" && mode !== "atlas") || (raid && busy(raid))) return;
+  if (raid) raid.order = order;
+  if (ship.group) ship.group.order = order;
   audio.play("select");
   checkpoint();
   refresh();
@@ -322,7 +445,7 @@ function cancelEscort() {
   refresh();
 }
 function orderCourier() {
-  if (mode !== "market") return;
+  if (mode !== "market" && mode !== "atlas") return;
   pilot = { ...pilot, legacy: command(ship, bank()) };
   sound();
   checkpoint();
@@ -404,6 +527,13 @@ window.addEventListener("keydown", (e) => {
     capture = null;
     update({ keys });
   } else if (
+    match === "atlas" &&
+    ship.freight &&
+    (mode === "flight" || mode === "atlas")
+  ) {
+    e.preventDefault();
+    if (!e.repeat) atlas();
+  } else if (
     match === "market" &&
     ship.freight &&
     (mode === "flight" || mode === "market")
@@ -424,6 +554,18 @@ window.addEventListener("keydown", (e) => {
         raid.gun = raid.gun === "laser" ? "cannon" : "laser";
         audio.play("select");
       }
+      return;
+    }
+    if (
+      ship.nav &&
+      ["cycle", "dock", "weapon", "ability", "wing"].includes(match)
+    ) {
+      if (!e.repeat && match === "cycle")
+        navigate(
+          (ship.nav.index + 1) %
+            targets(ship.nav, !!network(bank()).clue).length,
+        );
+      if (!e.repeat && match === "dock") travel();
       return;
     }
     if (ship.freight?.echo === "cache" && match === "weapon") {
@@ -686,7 +828,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.4.0-alpha.13</span>
+        <span>V 0.5.0-alpha.1</span>
       </footer>
     </div>
   );
@@ -863,9 +1005,11 @@ function Overlay() {
                   <p>
                     {ship.specs.name} · {ship.target.name}
                     <br />
-                    {units(ship.freight) > 0
-                      ? ports[ship.freight.from].cargo + " en soute"
-                      : "Soute vide"}{" "}
+                    {ship.haul
+                      ? destinationText(ship)
+                      : units(ship.freight) > 0
+                        ? ports[ship.freight.from].cargo + " en soute"
+                        : "Soute vide"}{" "}
                     · {bank().credits} CR à quai
                   </p>
                 )}
@@ -905,7 +1049,9 @@ function Overlay() {
                 </p>
                 {ship.freight ? (
                   <p>
-                    {units(ship.freight) > 0 ? "Cargaison perdue. " : ""}
+                    {ship.haul || units(ship.freight) > 0
+                      ? "Cargaison perdue. "
+                      : ""}
                     Tes crédits à quai sont conservés.
                   </p>
                 ) : ship.fight ? (
@@ -1033,7 +1179,7 @@ function HUD() {
   const rel = (p: V) =>
     p.subtract(ship.pos).applyRotationQuaternion(ship.q.conjugate());
   const r = rel(ship.target.pos);
-  const ally = ship.courier && rel(routePosition(ship.courier));
+  const ally = ship.courier && !ship.abroad && rel(routePosition(ship.courier));
   const raid = ship.courier?.escort;
   const wing = raid && rel(V.FromArray(raid.wing));
   const pod =
@@ -1077,8 +1223,27 @@ function HUD() {
           guide={guide}
           toggle={toggleCruise}
         />
+      ) : ship.nav ? (
+        <Navigator
+          ship={ship}
+          bank={bank()}
+          receipt={receipt.until > ship.time ? receipt.text : ""}
+          select={navigate}
+          close={atlas}
+          atlasKey={key("atlas")}
+          dock={key("dock")}
+          assist={key("assist")}
+          guide={guide}
+          cruise={input.cruise}
+          act={travel}
+          toggle={toggleCruise}
+          run={!!pilot.run}
+          tab={key("cycle")}
+        />
       ) : ship.freight ? (
         <FreightHUD
+          atlas={atlas}
+          atlasKey={key("atlas")}
           ship={ship}
           bank={bank()}
           assist={key("assist")}
@@ -1132,7 +1297,7 @@ function HUD() {
       </button>
       {!ship.fight &&
         !raid &&
-        !(ship.freight && (ship.dockable || canRead(ship))) && (
+        !(ship.freight && (ship.dockable || (!ship.nav && canRead(ship)))) && (
           <div
             className="target"
             style={
@@ -1218,7 +1383,7 @@ function HUD() {
         <circle r="102" />
         <circle r="55" />
         <path d="M-102 0H102M0 -102V102M-55 -85L0 0 55 -85" />
-        {(ship.freight ? sectorRocks : rocks).map(({ pos }, idx) => {
+        {ship.debris.map(({ pos }, idx) => {
           if (V.DistanceSquared(pos, ship.pos) > 250000) return null;
           const p = rel(pos);
           return (
@@ -1252,6 +1417,19 @@ function HUD() {
             strokeWidth="4"
           />
         )}
+        {ship.group?.members.slice(0, raid ? 2 : 3).map((w, i) => {
+          const p = rel(V.FromArray(w.p)),
+            m = 98 / Math.max(500, Math.hypot(p.x, p.z));
+          return (
+            <circle
+              key={"ally" + i}
+              cx={p.x * m}
+              cy={-p.z * m}
+              r={4}
+              fill="#60ffdf"
+            />
+          );
+        })}
         {wing && (
           <circle
             cx={(wing.x * 95) / Math.max(500, Math.hypot(wing.x, wing.z))}
@@ -1296,7 +1474,8 @@ function App() {
   }, []);
   const overlay =
     panel ||
-    (mode !== "market" &&
+    (mode !== "atlas" &&
+      mode !== "market" &&
       mode !== "menu" &&
       mode !== "flight" &&
       mode !== "expedition");
@@ -1325,7 +1504,21 @@ function App() {
           }}
           exit={() => change("menu")}
           settle={(lost) => conclude(pilot.run!, lost)}
-          again={() => expedition()}
+          again={() =>
+            report?.run.fromRift && pilot.sector ? sector() : expedition()
+          }
+        />
+      )}
+      {mode === "atlas" && (
+        <Atlas
+          ship={ship}
+          bank={bank()}
+          select={navigate}
+          close={atlas}
+          group={formation}
+          order={directWing}
+          mira={orderCourier}
+          tessa={convoyControl}
         />
       )}
       {mode === "market" && (
@@ -1412,12 +1605,31 @@ async function init() {
           lastHit = raid?.hit,
           kills = raid?.kills,
           wave = raid?.wave;
+        const clockBefore = Math.floor(ship.time);
         const stage = ship.stage,
           hit = ship.hit,
           scanning = ship.fight?.scan?.remaining,
           wasHot = ship.fight?.hot,
           wasReady = ship.drive.ready,
           result = ship.tick(input);
+        if (ship.freight && result === "flight") {
+          if (crossing(ship, prev)) travel();
+          if (bank().network && Math.floor(ship.time) > clockBefore) {
+            const job = bank().network?.convoy,
+              next = simulate(bank());
+            pilot = { ...pilot, legacy: next };
+            if (job && !next.network?.convoy) {
+              receipt = {
+                text: job.intercepted
+                  ? "Tessa · Fret intercepté"
+                  : "Tessa · +60 CR",
+                until: ship.time + 5,
+              };
+              audio.play(job.intercepted ? "warning" : "loot");
+              checkpoint();
+            }
+          }
+        }
         if (ship.fight) {
           for (const cue of ship.fight.events.splice(0)) {
             audio.play(
@@ -1511,6 +1723,7 @@ async function init() {
       (panel ||
         (mode === "expedition" && !world.inspectionChanged) ||
         mode === "pause" ||
+        mode === "atlas" ||
         mode === "market" ||
         mode === "success" ||
         mode === "lost") &&
@@ -1530,6 +1743,7 @@ async function init() {
       pose.pos,
       pose.q,
       pilot.legacy?.craft ?? "vanguard",
+      pilot.legacy?.network,
     );
     if (!ready && world.eng.frameId > 1) {
       ready = true;

@@ -142,6 +142,8 @@ export function purchase(
 ): Result | undefined {
   const f = ship.freight;
   if (
+    ship.nav ||
+    ship.haul ||
     !f ||
     f.detour ||
     f.phase !== "offer" ||
@@ -200,7 +202,8 @@ function settleFreight(bank: Legacy, f: Freight): Legacy {
 }
 export function divert(ship: ShipState, bank?: Legacy) {
   const f = ship.freight;
-  if (ship.courier?.escort || !f || ship.hull <= 0) return false;
+  if (ship.nav || ship.haul || ship.courier?.escort || !f || ship.hull <= 0)
+    return false;
   const echo =
     f.salvaged && bank && !f.detour ? nextEcho(ship, bank) : undefined;
   if (!f.detour && !echo && (!f.discovered || f.salvaged)) return false;
@@ -220,7 +223,14 @@ export function interact(
   sellArchive = false,
 ): Result | undefined {
   const f = ship.freight;
-  if (!f || (!ship.dockable && !canRead(ship)) || ship.hull <= 0) return;
+  if (
+    ship.nav ||
+    ship.haul ||
+    !f ||
+    (!ship.dockable && !canRead(ship)) ||
+    ship.hull <= 0
+  )
+    return;
   if (f.detour && f.echo) {
     const change = readEcho(f, bank, sellArchive);
     if (!change) return;

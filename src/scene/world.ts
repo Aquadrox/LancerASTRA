@@ -1,3 +1,5 @@
+import { wingModels } from "./formation";
+import { cosmos } from "./cosmos";
 import { rempart, alcyon } from "./capital";
 import { orage } from "./orage";
 import { AdaptiveResolution } from "./quality";
@@ -89,6 +91,8 @@ async function engine(canvas: HTMLCanvasElement): Promise<AbstractEngine> {
 
 function space(scene: Scene, rock: Texture) {
   const sky = new TransformNode("Orbite", scene);
+  const local = new TransformNode("Khepri", scene);
+  local.parent = sky;
   const stars = CreateSphere(
     "Voie lactée",
     { diameter: 72000, segments: 28, sideOrientation: Mesh.BACKSIDE },
@@ -106,7 +110,7 @@ function space(scene: Scene, rock: Texture) {
       { diameter: 2 * r, segments: earth ? 54 : 20 },
       scene,
     );
-    sphere.parent = sky;
+    sphere.parent = local;
     sphere.position = p;
     const m = paint(scene, earth ? "#daeaff" : "#b8bfca", 0, 0.015);
     m.diffuseTexture = new Texture(
@@ -128,12 +132,12 @@ function space(scene: Scene, rock: Texture) {
   }
   const world = planet("Khepri", vec(6400, -14000, 13500), 12700, true);
   world.rotation.x = 0.43;
-  limb(sky, world.position, 12700);
+  limb(local, world.position, 12700);
   const moon = planet("Ioé", vec(1500, 2550, 11800), 450);
   const star = vec(10200, 5250, 19800);
   const sun = CreateSphere("Soleil", { diameter: 540, segments: 16 }, scene);
   sun.position = star;
-  sun.parent = sky;
+  sun.parent = local;
   sun.material = paint(scene, "#fff9db", 2);
   for (const [size, color, aspect] of [
     [15500, "#ff9348", 1],
@@ -141,9 +145,9 @@ function space(scene: Scene, rock: Texture) {
     [21000, "#ff914b", 70],
     [2500, "#fff1c8", 1],
   ] as const) {
-    flare(scene, color, size, sky, aspect).position.copyFrom(star);
+    flare(scene, color, size, local, aspect).position.copyFrom(star);
   }
-  return { sky, moon, world };
+  return { sky, moon, world, local, stars };
 }
 function belt(scene: Scene, rock: Texture) {
   const rand = random(678);
@@ -152,16 +156,19 @@ function belt(scene: Scene, rock: Texture) {
   stone.diffuseTexture = new Texture("./rock.webp", scene);
   const field = new TransformNode("Ceinture", scene);
   const batches: Mesh[] = [];
-  const bodies = rocks.map(({ pos, radius }) => ({
-    pos,
-    radius,
-    hiddenInSector: onLane(pos, radius),
-    matrix: Matrix.Compose(
-      vec(radius, radius, radius),
-      Q.RotationYawPitchRoll(rand() * 6, rand() * 6, rand() * 6),
+  let source = rocks;
+  const compose = (list: typeof rocks) =>
+    list.map(({ pos, radius }) => ({
       pos,
-    ),
-  }));
+      radius,
+      hiddenInSector: list === rocks && onLane(pos, radius),
+      matrix: Matrix.Compose(
+        vec(radius, radius, radius),
+        Q.RotationYawPitchRoll(rand() * 6, rand() * 6, rand() * 6),
+        pos,
+      ),
+    }));
+  let bodies = compose(rocks);
   for (let k = 0; k < 6; k++) {
     const mesh = CreateIcoSphere(
       "Astéroïde",
@@ -184,7 +191,13 @@ function belt(scene: Scene, rock: Texture) {
     commercial: boolean,
     forward: V,
     cone: number,
+    list: typeof rocks,
   ) {
+    if (list !== source) {
+      source = list;
+      bodies = compose(list);
+      lastQuality = "";
+    }
     if (
       V.DistanceSquared(previous, pos) < 60 ** 2 &&
       V.Dot(look, forward) > 0.985 &&
@@ -294,8 +307,18 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   edge.diffuse = new C(0.45, 0.7, 1);
   edge.intensity = 0.26;
   const rock = basalt(s);
-  const { sky, moon, world } = space(s, rock);
-  const factories = { vanguard, sillage, cormoran, orage, rempart, alcyon };
+  const { sky, moon, world, local, stars } = space(s, rock);
+  const universe = cosmos(s),
+    wings = wingModels(s);
+  const factories = {
+    spectre: (s: Scene) => sillage(s, true),
+    vanguard,
+    sillage,
+    cormoran,
+    orage,
+    rempart,
+    alcyon,
+  };
   const hangar = new Map<Craft, ReturnType<typeof vanguard>>();
   let visible: ReturnType<typeof vanguard> | undefined;
   const combat = combatScene(s);
@@ -413,6 +436,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     pos: V,
     q: Q,
     selected: Craft,
+    network?: import("../flight/atlas").Network,
   ) {
     inspectionChanged = false;
     const id = menu ? (inspection ?? selected) : ship.craft;
@@ -436,6 +460,31 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     timer += dt;
     combat(ship, menu);
     active.setEnabled(!menu);
+    const region = menu ? undefined : ship.nav?.system;
+    const far = !menu && ship.abroad;
+    local.setEnabled(!far);
+    stationMesh.setEnabled(!far);
+    stars.rotation.x =
+      region === "oris"
+        ? 1.5
+        : region === "voile"
+          ? 2.9
+          : region === "umbra"
+            ? 4
+            : 0;
+    if (region === "oris") {
+      key.diffuse.set(1, 0.59, 0.31);
+      fill.diffuse.set(0.86, 0.61, 0.54);
+    } else if (region === "voile") {
+      key.diffuse.set(0.46, 0.79, 1);
+      fill.diffuse.set(0.95, 0.39, 1);
+    } else if (region === "umbra") {
+      key.diffuse.set(1, 0.47, 0.32);
+      fill.diffuse.set(0.66, 0.61, 1);
+    } else {
+      key.diffuse.set(1, 0.82, 0.6);
+      fill.diffuse.set(0.7, 0.82, 1);
+    }
     stationMesh.rotation.z = 0.19 * Math.sin(timer * 0.13);
     world.rotation.y = timer * 0.004;
     moon.rotation.y = -timer * 0.01;
@@ -480,8 +529,8 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         trade = commerce(s);
         trade.root.parent = active;
       }
-      trade?.root.setEnabled(!!ship.freight);
-      if (ship.freight) trade?.update(ship);
+      trade?.root.setEnabled(!!ship.freight && !far);
+      if (ship.freight && !far) trade?.update(ship);
       const view = ship.view(q);
       const cone = Math.atan(Math.tan(ship.fov / 2) * Math.hypot(aspect, 1));
       update(
@@ -490,6 +539,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         !!ship.freight,
         V.Forward().applyRotationQuaternion(view),
         cone,
+        far ? ship.debris : rocks,
       );
       gates.forEach((g, i) =>
         g.setEnabled(!ship.freight && !ship.fight && i >= ship.stage),
@@ -523,6 +573,14 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     sky.rotation.y = sector?.angle ?? 0;
     sky.rotation.z = sector ? (sector.anomaly - 1.5) * 0.43 : 0;
     sky.position.copyFrom(camera.position);
+    wings(ship, !menu && !!ship.freight);
+    universe(
+      ship,
+      camera.position,
+      !menu && !!ship.freight,
+      quality === "Éco",
+      network,
+    );
     s.render();
   }
   return {

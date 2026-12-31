@@ -1,4 +1,4 @@
-import { craftIds, craftOf, type Craft } from "./fleet";
+import { allCraft, hangar, craftIds, craftOf, type Craft } from "./fleet";
 import type { Legacy } from "./expedition";
 
 export const slots = { reactor: "Réacteur", laser: "Laser", cannon: "Canon" };
@@ -214,6 +214,7 @@ export const partIds = Object.keys(catalogue) as PartId[];
 export const part = (id: PartId): Part => catalogue[id];
 export type Kit = Record<Slot, PartId>;
 export const limits = {
+  spectre: { connector: "S", mount: "Léger", mass: 49, thermal: 76 },
   rempart: { connector: "M", mount: "Moyen", mass: 85, thermal: 106 },
   alcyon: { connector: "M", mount: "Léger", mass: 58, thermal: 78 },
   orage: { connector: "M", mount: "Moyen", mass: 72, thermal: 94 },
@@ -222,7 +223,7 @@ export const limits = {
   sillage: { connector: "S", mount: "Léger", mass: 44, thermal: 70 },
 } as const;
 export const standard = (craft: Craft): Kit => ({
-  reactor: craft === "sillage" ? "coreS" : "coreM",
+  reactor: craft === "sillage" || craft === "spectre" ? "coreS" : "coreM",
   laser: "twin",
   cannon: "heavy",
 });
@@ -287,12 +288,13 @@ export function inspectKit(craft: Craft, kit: Kit) {
 export function available(w: Workshop, id: PartId) {
   return (
     (w.owned[id] ?? 0) -
-    craftIds.filter((c) => w.kits[c][part(id).slot] === id).length
+    allCraft.filter((c) => w.kits[c]?.[part(id).slot] === id).length
   );
 }
 export function validWorkshop(w: Workshop) {
   if (!w?.owned || !w.kits) return false;
-  for (const craft of craftIds) {
+  for (const craft of allCraft) {
+    if (craft === "spectre" && !w.kits.spectre) continue;
     const kit = w.kits[craft];
     if (!kit || inspectKit(craft, kit)?.problems.length !== 0) return false;
   }
@@ -301,9 +303,9 @@ export function validWorkshop(w: Workshop) {
   );
 }
 export function workshopOf(bank: Legacy) {
-  let w = bank.workshop;
+  let w = bank.workshop ?? starter();
   // Complete older saves with exactly one standard outfit for each new hull.
-  for (const id of ["cormoran", "orage", "rempart", "alcyon"] as const) {
+  for (const id of hangar(bank).slice(2)) {
     if (!w?.kits || !w.owned || w.kits[id]) continue;
     const owned = { ...w.owned },
       kit = standard(id);
@@ -340,7 +342,7 @@ export function preview(bank: Legacy, craft: Craft, id: PartId) {
   return { kit, check, stock, mounted, cost, old, reason };
 }
 export function install(bank: Legacy, craft: Craft, id: PartId): Legacy {
-  if (!partIds.includes(id) || !craftIds.includes(craft)) return bank;
+  if (!partIds.includes(id) || !hangar(bank).includes(craft)) return bank;
   const { kit, cost, reason } = preview(bank, craft, id);
   if (reason) return bank;
   const w = workshopOf(bank);
@@ -379,7 +381,7 @@ export function configuration(bank: Legacy, craft: Craft, name: Preset) {
   const missing = changes.find((slot) => available(w, kit[slot]) < 1);
   let reason = "";
   if (missing) {
-    const other = craftIds.find((c) => w.kits[c][missing] === kit[missing]);
+    const other = hangar(bank).find((c) => w.kits[c][missing] === kit[missing]);
     reason =
       part(kit[missing]).name +
       (other

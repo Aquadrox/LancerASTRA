@@ -7,7 +7,7 @@ import {
   archiveReward,
 } from "../flight/echo";
 import { bonus } from "../flight/escort";
-import { fleet, craftIds, type Craft } from "../flight/fleet";
+import { fleet, hangar, type Craft } from "../flight/fleet";
 import {
   canEscort,
   contract,
@@ -286,7 +286,7 @@ export function Market({
               role="group"
               aria-label="Changer de vaisseau dans ce secteur"
             >
-              {craftIds.map((id) => (
+              {hangar(bank).map((id) => (
                 <button
                   key={id}
                   aria-pressed={id === ship.craft}

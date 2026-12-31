@@ -2,15 +2,18 @@ import type { Scene } from "@babylonjs/core/scene";
 import { exhaust, flare, paint, workshop } from "./parts";
 
 // An exposed axial drive between two swept-forward radiator wings.
-export function sillage(s: Scene) {
-  const { root, hull, box, tube, finish } = workshop(s, "VX-02");
-  const shell = paint(s, "#afc5ce"),
+export function sillage(s: Scene, prototype = false) {
+  const { root, hull, box, tube, finish } = workshop(
+    s,
+    prototype ? "SP-07" : "VX-02",
+  );
+  const shell = paint(s, prototype ? "#354068" : "#afc5ce"),
     carbon = paint(s, "#182634"),
     nickel = paint(s, "#657e95"),
     glass = paint(s, "#071929"),
-    aqua = paint(s, "#03a9b5"),
+    aqua = paint(s, prototype ? "#8933b5" : "#03a9b5"),
     gold = paint(s, "#ffb438"),
-    lamp = paint(s, "#5afff8", 1.7),
+    lamp = paint(s, prototype ? "#f280ff" : "#5afff8", 1.7),
     nav = paint(s, "#ff7839", 1.6);
   hull(
     carbon,
@@ -77,6 +80,21 @@ export function sillage(s: Scene) {
   }
   for (const k of [-1, 1]) {
     const x = (n: number) => k * n;
+    if (prototype) {
+      hull(
+        shell,
+        [-5.7, x(6.7), 0.12, 0.8, 0.08],
+        [-3.1, x(4.7), 1.3, 0.32, 0.28],
+        [0, x(2.6), 2, 0.15, 0.22],
+        [1.8, x(1.7), 0.3, 0, 0.1],
+      );
+      hull(
+        lamp,
+        [-5.72, x(6.7), 0.12, 0.87, 0.04],
+        [-3.1, x(5.8), 0.12, 0.5, 0.1],
+        [0, x(4.46), 0.08, 0.2, 0.08],
+      );
+    }
     // A broad wing root and a thin blade wrap around the central negative space.
     hull(
       carbon,

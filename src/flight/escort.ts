@@ -94,6 +94,12 @@ export function blockedShot(s: ShipState, cargo: V, target: V) {
   if (nearLine(s.pos, target, cargo, 8)) return "Mira dans l’axe";
   if (nearLine(s.pos, target, V.FromArray(s.courier!.escort!.wing), 6))
     return "Iris dans l’axe";
+  if (
+    s.group?.members
+      .slice(0, 2)
+      .some((w) => nearLine(s.pos, target, V.FromArray(w.p), 6))
+  )
+    return "Ailier dans l’axe";
   return "";
 }
 export function canShoot(s: ShipState, cargo: V, target: V) {
@@ -205,9 +211,31 @@ export function defend(
     r.order !== "Regrouper" &&
     V.DistanceSquared(wing, target) < 355 ** 2 &&
     !nearLine(wing, target, s.pos, 7) &&
-    !nearLine(wing, target, cargo, 9)
+    !nearLine(wing, target, cargo, 9) &&
+    !s.group?.members
+      .slice(0, 2)
+      .some((w) => nearLine(wing, target, V.FromArray(w.p), 7))
   ) {
-    r.hp -= r.order === "Attaquer" ? 14 : 7;
+    const allies =
+      s.group?.members.slice(0, 2).filter((w) => {
+        const p = V.FromArray(w.p);
+        return (
+          !w.avoiding &&
+          V.DistanceSquared(p, target) < 355 ** 2 &&
+          !nearLine(p, target, cargo, 12) &&
+          !nearLine(p, target, s.pos, 10) &&
+          !nearLine(p, target, wing, 7) &&
+          !s.group?.members
+            .slice(0, 2)
+            .some(
+              (other) =>
+                other !== w && nearLine(p, target, V.FromArray(other.p), 7),
+            )
+        );
+      }).length ?? 0;
+    r.hp -=
+      (r.order === "Attaquer" ? 14 : 7) +
+      allies * (r.order === "Attaquer" ? 6 : 3);
     r.pulse = 0.56;
     r.allyFlash = 0.14;
   }

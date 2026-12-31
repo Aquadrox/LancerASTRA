@@ -13,7 +13,7 @@ import {
   TriangleAlert,
   Wrench,
 } from "lucide-react";
-import { craftOf, craftIds, type Craft } from "../flight/fleet";
+import { craftOf, hangar, type Craft } from "../flight/fleet";
 import {
   part,
   partIds,
@@ -302,7 +302,7 @@ export function Workshop({ bank, initial, invest, close }: Props) {
             {plans ? "Catalogue" : "Mes montages"}
           </button>
           <div className="hulls">
-            {craftIds.map((c) => (
+            {hangar(bank).map((c) => (
               <button
                 key={c}
                 aria-pressed={craft === c}

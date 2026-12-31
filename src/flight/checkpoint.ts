@@ -1,5 +1,6 @@
+import { technology } from "./atlas";
 import { finished } from "./echo";
-import { magazine, type Craft } from "./fleet";
+import { hangar, magazine, type Craft } from "./fleet";
 import { equipment, workshopOf, standard } from "./equipment";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { ShipState } from "./model";
@@ -13,6 +14,7 @@ function flightData(ship: ShipState) {
   return {
     flight: {
       ...flight,
+      group: flight.group ? structuredClone(flight.group) : undefined,
       courier: flight.courier ? structuredClone(flight.courier) : undefined,
     },
     spin: vector(spin),
@@ -24,6 +26,7 @@ function flightData(ship: ShipState) {
 }
 function restoreFlight(ship: ShipState, saved: ReturnType<typeof flightData>) {
   Object.assign(ship, saved.flight);
+  if (ship.group) ship.group = structuredClone(ship.group);
   if (ship.courier) ship.courier = structuredClone(ship.courier);
   ship.pos.copyFrom(V.FromArray(saved.pos));
   ship.spin.copyFrom(V.FromArray(saved.spin));
@@ -51,6 +54,7 @@ export function enterSector(bank: Legacy, saved?: SectorSave) {
     ? { ...saved.freight }
     : { from: "khepri", phase: "offer" };
   if (saved) restoreFlight(ship, saved);
+  ship.perks = technology(bank);
   if (bank.aurore) {
     const f = ship.freight;
     const echo = f.detour && !finished(bank) ? f.echo : undefined;
@@ -62,11 +66,14 @@ export function enterSector(bank: Legacy, saved?: SectorSave) {
 export function switchAtPort(ship: ShipState, bank: Legacy, craft: Craft) {
   const f = ship.freight;
   if (
+    ship.nav ||
+    ship.haul ||
     !f ||
     f.phase !== "offer" ||
     f.detour ||
     !ship.dockable ||
     ship.hull <= 0 ||
+    !hangar(bank).includes(craft) ||
     ship.craft === craft
   )
     return ship;

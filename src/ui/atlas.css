@@ -1,0 +1,209 @@
+.atlas .deck {
+  width: min(92vw, 1120px);
+  gap: 1.75vh;
+}
+.atlas-grid,
+.atlas-info {
+  display: grid;
+  grid-template-columns: 1.14fr 1fr;
+  gap: 3vw;
+}
+.atlas-local h1 {
+  font-size: clamp(28px, 4vw, 58px);
+  margin: 0.1em 0;
+  line-height: 1;
+}
+.atlas p,
+.voyager p {
+  font-size: 0.92em;
+  line-height: 1.35;
+  color: #bfd6ec;
+  margin: 0.6em 0;
+}
+.star-chart {
+  position: relative;
+  min-height: 230px;
+  border: var(--line);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 49px, #8abaff0a 50px),
+    repeating-linear-gradient(0deg, transparent 0 49px, #8abaff0a 50px),
+    radial-gradient(ellipse at 75% 75%, #501b664d, transparent 53%),
+    radial-gradient(ellipse at 10% 12%, #11597966, transparent 60%), #02091aa8;
+}
+.star-chart svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  stroke-width: 0.4;
+  fill: none;
+}
+.star-chart button {
+  position: absolute;
+  transform: translate(-50%, -24px);
+  width: 38%;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 0;
+}
+.star-chart i {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 100%;
+  background: radial-gradient(
+    circle at 35% 33%,
+    #fff,
+    var(--star) 19%,
+    #011021 66%
+  );
+  box-shadow: 0 0 34px color-mix(in srgb, var(--star) 55%, transparent);
+}
+.star-chart button:last-child i {
+  background: radial-gradient(
+    circle,
+    #010510 30%,
+    #ffb765 35%,
+    #ac4133 42%,
+    #040815 55%
+  );
+}
+.star-chart button[aria-current] i,
+.star-chart button:hover i {
+  outline: 1px solid var(--star);
+  outline-offset: 5px;
+}
+.star-chart strong {
+  font-size: 1.12em;
+  margin-top: 3px;
+}
+.star-chart span {
+  color: var(--star);
+  font: 500 0.78em var(--mono);
+  text-shadow: 1px 1px 4px #010615;
+}
+.atlas .waypoint,
+.atlas-controls button,
+.atlas-jobs button {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  border: var(--line);
+  background: #102038ae;
+  padding: 0.62em 0.8em;
+  font-size: 0.93em;
+}
+.atlas .waypoint {
+  width: 100%;
+  margin-top: 5px;
+}
+.waypoint span {
+  margin-left: auto;
+  color: #95b9d1;
+  font: 500 0.84em var(--mono);
+}
+.atlas button[aria-pressed="true"],
+.atlas button:not(:disabled):hover:not(.star-chart button) {
+  border-color: var(--ice);
+  background: #103750;
+  color: var(--ice);
+}
+.atlas-info {
+  border-top: var(--line);
+  padding-top: 1.4vh;
+}
+.atlas-controls > div,
+.atlas-jobs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+.atlas-controls button {
+  padding: 0.37em 0.77em;
+}
+.atlas-info p:last-child {
+  color: #ffd199;
+}
+.voyager p {
+  max-width: 23em;
+  text-shadow: 0 1px 3px #000;
+}
+.hud .jump-flash {
+  inset: 0;
+  pointer-events: none;
+  animation: arrival 2.6s both;
+  text-align: center;
+  padding-top: 12vh;
+}
+.jump-flash strong {
+  display: block;
+  font: 700 3.2em "Space Grotesk";
+  text-shadow: 0 1px 10px #020416;
+}
+.jump-flash small {
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+@keyframes arrival {
+  0% {
+    box-shadow: inset 0 0 19vw var(--star);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: inset 0 0 1vw transparent;
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud .jump-flash {
+    animation: none;
+  }
+}
+@media (max-height: 600px) {
+  .atlas .deck {
+    padding: 1.4vh 0;
+  }
+  .star-chart i {
+    width: 33px;
+    height: 33px;
+  }
+  .atlas .waypoint {
+    padding: 0.44em;
+  }
+  .atlas p {
+    margin: 0.32em 0;
+  }
+  .atlas-controls button {
+    padding: 0.28em 0.56em;
+  }
+  .atlas .expbar {
+    padding-bottom: 0.5vh;
+  }
+}
+@media (max-width: 700px) {
+  .atlas-grid,
+  .atlas-info {
+    grid-template-columns: 1fr;
+  }
+  .star-chart {
+    min-height: 275px;
+  }
+  .voyager p {
+    max-width: 16em;
+  }
+  .hud .manifest.voyager {
+    top: 26%;
+  }
+}
+.atlas summary {
+  font: 500 0.84em var(--mono);
+  color: var(--ice);
+  cursor: pointer;
+}
+.atlas details {
+  padding: 0.25em 0;
+}

@@ -477,7 +477,8 @@ export function Expedition({
               acquis.
             </p>
             <button className="engage" onClick={again}>
-              Retour au hangar <ArrowRight size={18} />
+              {report.run.fromRift ? "Retour au secteur" : "Retour au hangar"}{" "}
+              <ArrowRight size={18} />
             </button>
           </div>
         ) : run ? (

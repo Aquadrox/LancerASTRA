@@ -40,6 +40,7 @@ export function pulse(s: ShipState) {
 export function canJoin(s: ShipState) {
   const f = s.freight;
   return !!(
+    !s.nav &&
     f &&
     f.phase !== "offer" &&
     !f.detour &&
@@ -55,6 +56,7 @@ export function canJoin(s: ShipState) {
 export function canCalibrate(s: ShipState, b: Legacy) {
   const f = s.freight;
   return !!(
+    !s.nav &&
     f &&
     b.deliveries &&
     !b.laneMapped &&

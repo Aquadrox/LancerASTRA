@@ -47,6 +47,8 @@ export function FreightHUD({
   pulse,
   receipt,
   board,
+  atlas,
+  atlasKey,
   signal,
   open,
   divert,
@@ -68,6 +70,8 @@ export function FreightHUD({
   pulse: () => void;
   receipt: string;
   board: string;
+  atlas: () => void;
+  atlasKey: string;
   signal: string;
   open: () => void;
   divert: () => void;
@@ -255,6 +259,10 @@ export function FreightHUD({
             {offer ? "Voyager à vide" : "Revoir le contrat"}
           </div>
         )}
+        <button className="board-link" onClick={atlas}>
+          <kbd>{atlasKey}</kbd>Carte stellaire
+          <Radio size={16} />
+        </button>
         <button className="board-link" onClick={open}>
           <kbd>{board}</kbd>Marché et contrats
           <ChartNoAxesCombined size={17} />

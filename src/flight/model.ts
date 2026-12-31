@@ -1,3 +1,14 @@
+import { wings, type Group } from "./formation";
+import {
+  objective,
+  sites,
+  localBodies,
+  nearRoute,
+  mist,
+  field,
+  type Navigation,
+  type Haul,
+} from "./atlas";
 import { crossGate, leaveLane, laneSpeed } from "./lane";
 import { sign } from "./escort";
 import { advance, routePosition, type Courier } from "./convoy";
@@ -31,6 +42,7 @@ export const bindings = {
   ability: "KeyC",
   market: "KeyB",
   wing: "KeyV",
+  atlas: "KeyN",
 };
 export type Action = keyof typeof bindings;
 export const labels: Record<Action, string> = {
@@ -49,6 +61,7 @@ export const labels: Record<Action, string> = {
   ability: "Compétence / Signal",
   market: "Marché et contrats",
   wing: "Voie rapide / Ailier",
+  atlas: "Carte stellaire",
 };
 export type GameSettings = {
   quality: "Auto" | "Éco" | "Standard" | "Ultra";
@@ -83,7 +96,14 @@ export type SaveGame = {
   sector?: SectorSave;
 };
 export type GameState =
-  "menu" | "flight" | "pause" | "success" | "lost" | "market" | "expedition";
+  | "menu"
+  | "flight"
+  | "pause"
+  | "success"
+  | "lost"
+  | "atlas"
+  | "market"
+  | "expedition";
 export type FlightInput = {
   cruise: boolean;
   keys: Set<Action>;
@@ -169,6 +189,7 @@ export const rocks = course();
 // Keep approaches to the optional salvage site clear, even if the pilot
 // leaves the main lane halfway. Training and combat keep the original belt.
 export function onLane(p: V, r: number) {
+  if (nearRoute(p, r, sites.khepri)) return true;
   if (p.z >= -330 && p.z <= 2250 && Math.hypot(p.x, p.y) < r + 205) return true;
   const t = Math.max(0, Math.min(1, p.x / wreck.pos.x));
   const minZ = ports.khepri.pos.z * (1 - t) + wreck.pos.z * t;
@@ -201,6 +222,27 @@ export function curve(v: number, sensitivity: number) {
 export class ShipState {
   fight?: Encounter;
   freight?: Freight;
+  perks?: ReturnType<typeof import("./atlas").technology>;
+  group?: Group;
+  nav?: Navigation;
+  haul?: Haul;
+  get abroad() {
+    return !!this.nav && this.nav.system !== "khepri";
+  }
+  get debris() {
+    return this.nav && this.abroad
+      ? field(this.nav)
+      : this.freight
+        ? sectorRocks
+        : rocks;
+  }
+  get bodies() {
+    return this.nav && this.abroad
+      ? localBodies(this.nav)
+      : this.freight
+        ? sectorObstacles
+        : obstacles;
+  }
   courier?: Courier;
   kit?: Kit;
   drive: Thruster;
@@ -260,6 +302,7 @@ export class ShipState {
     return this.drive.active;
   }
   get target() {
+    if (this.nav) return objective(this.nav);
     return this.freight
       ? destination(this.freight)
       : (this.fight?.goal ?? route[this.stage]);
@@ -267,11 +310,20 @@ export class ShipState {
   get distance() {
     return V.Distance(this.pos, this.target.pos);
   }
+  get reach() {
+    if (
+      this.nav &&
+      this.perks?.scanner &&
+      ["scan", "wreck"].includes(objective(this.nav).action ?? "")
+    )
+      return 180;
+    return this.target.radius;
+  }
   get dockable() {
     return (
       !this.courier?.escort &&
       (this.freight || isDock(this.stage)) &&
-      this.distance <= this.target.radius &&
+      this.distance <= this.reach &&
       this.vel.length() < 35
     );
   }
@@ -360,11 +412,13 @@ export class ShipState {
               (this.distance -
                 (this.fight?.focus
                   ? 120
-                  : this.freight?.detour
-                    ? 76
-                    : dock
-                      ? 45
-                      : 0)) *
+                  : this.nav
+                    ? 55
+                    : this.freight?.detour
+                      ? 76
+                      : dock
+                        ? 45
+                        : 0)) *
                 0.78,
             ),
           )
@@ -398,6 +452,8 @@ export class ShipState {
       );
     }
     this.drive.tick(keys.has("boost"), !assist && !keys.has("drift"), step);
+    if (this.nav && this.perks?.coolant && this.drive.cooling > 0)
+      this.drive.cooling = Math.max(0, this.drive.cooling - step * 0.2);
     if (assist || !keys.has("drift")) {
       const strafe =
         assist && !this.fight
@@ -430,7 +486,7 @@ export class ShipState {
       input.tap = false;
     }
     this.nearest = Infinity;
-    for (const body of this.freight ? sectorObstacles : obstacles) {
+    for (const body of this.bodies) {
       const distance2 = V.DistanceSquared(this.pos, body.pos);
       if (distance2 >= (this.nearest + body.radius + collisionRadius) ** 2)
         continue;
@@ -446,12 +502,14 @@ export class ShipState {
         this.damage(10 + impact * 0.42);
       }
     }
+    if (this.group) wings(this, step);
     if (!this.hit)
       this.shield = Math.min(
         this.specs.shield,
         this.shield +
           step *
-            4 *
+            (this.nav && this.perks?.shield ? 5 : 4) *
+            (this.nav?.system === "voile" ? 1 - 0.8 * mist(this.pos) : 1) *
             (this.fight?.mods?.regen ?? 1) *
             (this.fight?.sector?.anomaly === 1 ? 0.5 : 1),
       );
@@ -465,6 +523,7 @@ export class ShipState {
         this.throttle = 0;
       }
       if (
+        !this.abroad &&
         !this.freight.discovered &&
         !this.freight.salvaged &&
         V.DistanceSquared(this.pos, wreck.pos) < 675 ** 2

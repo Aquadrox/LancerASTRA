@@ -8,7 +8,7 @@ import {
   ArrowRight,
   RotateCcw,
 } from "lucide-react";
-import { craftOf, craftIds, type Craft } from "../flight/fleet";
+import { craftOf, hangar, type Craft } from "../flight/fleet";
 import { build, type Legacy } from "../flight/expedition";
 import "./dock.css";
 
@@ -57,7 +57,7 @@ export function Dock({ edit, bank, inspect, close, select }: Props) {
   const spec = craftOf(id);
   const values = stats(id, bank);
   const comparison =
-    id === current ? craftIds.find((other) => other !== id)! : current;
+    id === current ? hangar(bank).find((other) => other !== id)! : current;
   const other = stats(comparison, bank);
   return (
     <div className="expedition drydock">
@@ -146,7 +146,7 @@ export function Dock({ edit, bank, inspect, close, select }: Props) {
           </div>
         </div>
         <div className="fleet-row">
-          {craftIds.map((key) => {
+          {hangar(bank).map((key) => {
             const f = craftOf(key);
             return (
               <button

@@ -63,6 +63,8 @@ export function command(s: ShipState, b: Legacy): Legacy {
 export function canEscort(s: ShipState, b: Legacy) {
   const f = s.freight;
   return !!(
+    !s.nav &&
+    !s.haul &&
     f &&
     f.phase === "offer" &&
     !f.detour &&
@@ -79,6 +81,7 @@ export function escort(s: ShipState, b: Legacy): Legacy {
   const next = command(s, b);
   const job = s.courier!;
   job.escort = launchWing(job, s);
+  if (s.group) job.escort.order = s.group.order;
   if (!b.pilotRescued) job.escort.rescue = { phase: "veille", transfer: 0 };
   s.freight = { ...s.freight!, phase: "free" };
   s.q.copyFromFloats(
@@ -96,6 +99,7 @@ export function advance(s: ShipState, dt: number, input?: FlightInput) {
   const job = s.courier;
   if (!job) return;
   if (!job.paused) job.elapsed = Math.min(duration, job.elapsed + dt);
+  if (s.abroad) return;
   const cargo = routePosition(job);
   if (job.escort) defend(s, job, cargo, dt, input);
   const relative = s.pos.subtract(cargo);

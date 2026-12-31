@@ -141,6 +141,7 @@ export const relic = (tier: number) =>
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
 export type Legacy = {
+  network?: import("./atlas").Network;
   paxPaid?: Passage;
   pilotRescued?: boolean;
   laneMapped?: boolean;
@@ -171,6 +172,7 @@ export const freshLegacy = (): Legacy => ({
   wins: 0,
 });
 export type Run = {
+  fromRift?: boolean;
   passage?: Passage;
   parcel?: Parcel;
   crew?: Specialist;

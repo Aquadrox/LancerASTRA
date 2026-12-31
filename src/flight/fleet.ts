@@ -120,9 +120,32 @@ export const fleet = {
       boostSpeed: 202,
     },
   },
+  spectre: {
+    code: "SP-07",
+    name: "Spectre",
+    role: "Éclaireur furtif",
+    detail:
+      "Prototype des Veilleurs retrouvé dans la ceinture. Excellente translation et longue poussée, bouclier fragile.",
+    hold: 9,
+    speed: 138,
+    thrust: 98,
+    turn: 2.08,
+    strafe: 83,
+    shield: 65,
+    drive: {
+      ...vanguardDrive,
+      capacity: 130,
+      rechargePerSecond: 16,
+      cooldownSeconds: 2.6,
+      boostSpeed: 235,
+    },
+  },
 } as const;
 export type Craft = keyof typeof fleet;
-export const craftIds = Object.keys(fleet) as Craft[];
+export const allCraft = Object.keys(fleet) as Craft[];
+export const craftIds: Craft[] = allCraft.filter((c) => c !== "spectre");
+export const hangar = (b: import("./expedition").Legacy) =>
+  b.network?.prototype ? allCraft : craftIds;
 export const craftOf = (id?: Craft) => fleet[id ?? "vanguard"];
 
 export const magazine = (craft?: Craft) => (craft === "orage" ? 12 : 6);

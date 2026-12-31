@@ -292,3 +292,20 @@
     font-size: 0.94em;
   }
 }
+@media (min-width: 1051px) {
+  .fleet-row:has(button:nth-child(8)) {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) 1.36fr;
+  }
+}
+@media (min-width: 721px) and (max-width: 1050px) {
+  .fleet-row:has(button:nth-child(8)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .fleet-row:has(button:nth-child(8)) .engage {
+    grid-area: auto;
+  }
+}
+.dock-fleet,
+.fitting .hulls:has(button:nth-child(7)) {
+  flex-wrap: wrap;
+}

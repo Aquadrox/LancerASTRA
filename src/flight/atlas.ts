@@ -1,0 +1,519 @@
+import {
+  Vector3 as V,
+  Quaternion as Q,
+} from "@babylonjs/core/Maths/math.vector";
+import { random } from "./random";
+import type { ShipState } from "./model";
+import type { Legacy } from "./expedition";
+import { market, units } from "./freight";
+import { regroup } from "./formation";
+import { leaveLane } from "./lane";
+
+export const stars = {
+  khepri: {
+    name: "Khepri",
+    landscape: "Orbites habitées",
+    color: "#62dfff",
+    info: "Deux quais, un marché et une voie rapide.",
+  },
+  oris: {
+    name: "Oris",
+    landscape: "Ceinture minière",
+    color: "#ffb15e",
+    info: "Les mineurs cherchent des cellules. Reste dans les trouées ou coupe entre les roches.",
+  },
+  voile: {
+    name: "Le Voile",
+    landscape: "Nébuleuse ionisée",
+    color: "#cf97ff",
+    info: "La brume absorbe la lumière et ralentit la recharge du bouclier.",
+  },
+  umbra: {
+    name: "Umbra",
+    landscape: "Trou noir",
+    color: "#ff795a",
+    info: "Observe le disque d’accrétion depuis le refuge des Déliés. Une faille mène à la Fracture.",
+  },
+} as const;
+export type System = keyof typeof stars;
+export type Site = {
+  name: string;
+  pos: V;
+  radius: number;
+  to?: System;
+  worm?: boolean;
+  action?: "mine" | "scan" | "refuge" | "rift" | "wreck" | "outpost" | "forge";
+};
+const gate = (
+  to: System,
+  x: number,
+  y: number,
+  z: number,
+  worm = false,
+): Site => ({
+  name: (worm ? "Trou de ver · " : "Portail · ") + stars[to].name,
+  pos: new V(x, y, z),
+  radius: 90,
+  to,
+  worm,
+});
+const point = (
+  action: Site["action"],
+  name: string,
+  x: number,
+  y: number,
+  z: number,
+): Site => ({ name, action, pos: new V(x, y, z), radius: 95 });
+export const sites: Record<System, Site[]> = {
+  khepri: [
+    gate("oris", 339, 56, 522),
+    gate("umbra", 470, -95, 1340, true),
+    point("outpost", "Station Khepri", 0, 0, -94),
+    point("forge", "Raffinerie de Nacre", 0, 0, 1870),
+  ],
+  oris: [
+    gate("khepri", 0, 0, -150),
+    gate("voile", 0, 35, 2060),
+    point("mine", "Mines d’Oris", 395, 85, 914),
+  ],
+  voile: [
+    gate("oris", 0, 0, -150),
+    gate("umbra", 0, -60, 1880, true),
+    point("scan", "Balise des brumes", -480, 155, 935),
+  ],
+  umbra: [
+    gate("voile", 0, 0, -150, true),
+    gate("khepri", 0, 0, 2050, true),
+    point("refuge", "Refuge des Déliés", 460, -120, 1090),
+    point("rift", "Faille de la Fracture", -510, 120, 1360),
+  ],
+};
+export type Navigation = {
+  system: System;
+  index: number;
+  seed: number;
+  reverse?: boolean;
+  arrival?: number;
+};
+export type Haul = { kind: "cells" | "ore" | "aid"; fee: number };
+export type Network = {
+  seed: number;
+  relief?: number;
+  front?: number;
+  clue?: boolean;
+  plans?: boolean;
+  prototype?: boolean;
+  supply: number;
+  ore: number;
+  watch: number;
+  rebels: number;
+  refinery?: boolean;
+  elapsed: number;
+  convoy?: {
+    remaining: number;
+    fee: number;
+    paused: boolean;
+    intercepted: boolean;
+  };
+};
+export function network(b: Legacy): Network {
+  return (
+    b.network ?? { seed: 1, supply: 1, ore: 6, watch: 0, rebels: 0, elapsed: 0 }
+  );
+}
+export function cache(seed: number): Site {
+  const rng = random(Math.imul(seed, 7919));
+  return point(
+    "wreck",
+    "Épave du Spectre",
+    -550 - rng() * 230,
+    115 + rng() * 160,
+    580 + rng() * 720,
+  );
+}
+export function targets(nav: Navigation, clue: boolean) {
+  const list = sites[nav.system];
+  return nav.system === "oris" && clue ? [...list, cache(nav.seed)] : list;
+}
+export function objective(nav: Navigation) {
+  return sites[nav.system][nav.index] ?? cache(nav.seed);
+}
+export function plot(s: ShipState, b: Legacy, index: number) {
+  if (!s.freight || s.courier?.escort || !s.hull) return false;
+  const system = s.nav?.system ?? "khepri",
+    n = network(b);
+  if (index === -1 && system === "khepri" && !s.haul) {
+    s.nav = undefined;
+    return true;
+  }
+  const next = { system, index, seed: n.seed, reverse: s.nav?.reverse };
+  if (!targets(next, !!n.clue)[index]) return false;
+  leaveLane(s);
+  s.nav = next;
+  return true;
+}
+export function gateAxis(p: Site) {
+  return sites.khepri.includes(p)
+    ? p.pos.normalizeToNew()
+    : p.action === "rift"
+      ? new V(-1, 0, 1).normalize()
+      : V.Forward();
+}
+export function crossing(s: ShipState, prev: V) {
+  if (!s.nav || s.speed < 36 || s.distance > 78) return false;
+  const p = objective(s.nav);
+  if (!p.to) return false;
+  const axis = gateAxis(p);
+  const before = V.Dot(axis, prev.subtract(p.pos)),
+    after = V.Dot(axis, s.pos.subtract(p.pos));
+  return before * after <= 0 && before !== after;
+}
+export function jump(s: ShipState) {
+  if (
+    !s.nav ||
+    !s.hull ||
+    !s.freight ||
+    s.courier?.escort ||
+    s.distance > s.target.radius
+  )
+    return false;
+  const { system, seed } = s.nav,
+    gate = objective(s.nav);
+  if (!gate.to) return false;
+  const dest = gate.to,
+    entry = sites[dest].findIndex((x) => x.to === system);
+  const exit = sites[dest][entry],
+    next = sites[dest][entry === 0 ? 1 : 0];
+  const dir = next.pos.subtract(exit.pos).normalize();
+  s.nav = {
+    system: dest,
+    seed,
+    index: entry === 0 ? 1 : 0,
+    reverse: entry === 1,
+    arrival: s.time,
+  };
+  s.pos.copyFrom(exit.pos.add(dir.scale(132)));
+  s.q.copyFrom(
+    Q.RotationYawPitchRoll(Math.atan2(dir.x, dir.z), -Math.asin(dir.y), 0),
+  );
+  s.spin.setAll(0);
+  s.bank = 0;
+  s.throttle = Math.min(s.specs.speed, s.speed);
+  s.vel.copyFrom(dir.scale(s.throttle));
+  regroup(s);
+  return true;
+}
+export const mist = (pos: V) =>
+  Math.max(0, 1 - Math.abs(pos.z - 860) / 990) *
+  Math.max(0, 1 - Math.abs(pos.x) / 1620);
+export type Body = { pos: V; radius: number };
+export function nearRoute(pos: V, radius: number, points: Site[]) {
+  return points.some((a, i) =>
+    points.slice(i + 1).some((b) => {
+      const d = b.pos.subtract(a.pos),
+        t = Math.max(
+          0,
+          Math.min(1, V.Dot(pos.subtract(a.pos), d) / d.lengthSquared()),
+        );
+      return V.DistanceSquared(pos, a.pos.add(d.scale(t))) < (radius + 90) ** 2;
+    }),
+  );
+}
+const belts = new Map<string, Body[]>();
+export function field(nav: Navigation) {
+  const id = nav.system + nav.seed;
+  let bodies = belts.get(id);
+  if (bodies) return bodies;
+  bodies = [];
+  const oris = nav.system === "oris",
+    rng = random(oris ? 642 : nav.system === "voile" ? 127 : 508);
+  const points = targets(nav, true);
+  for (let i = 0; i < (oris ? 1250 : 135); i++) {
+    const pos = new V(
+      rng() * 3300 - 1650,
+      (rng() - 0.5) * (oris ? 980 : 1800),
+      rng() * 3800 - 860,
+    );
+    const radius = 7 + rng() ** 4 * (oris ? 86 : 44);
+    if (
+      nearRoute(pos, radius, points) ||
+      bodies.some(
+        (b) => V.DistanceSquared(b.pos, pos) < (radius + b.radius) ** 2,
+      )
+    )
+      continue;
+    bodies.push({ pos, radius });
+  }
+  belts.set(id, bodies);
+  return bodies;
+}
+// A convoy war alternates between a raid, a counterattack and a ceasefire.
+// Cargo deliveries change the next front. Diplomacy can end an ongoing raid.
+export function war(n: Network) {
+  if ((n.relief ?? 0) > n.elapsed) return "Trêve négociée";
+  const cycle = n.elapsed % 270;
+  if (cycle < 90) return "Route ouverte";
+  if (cycle < 180)
+    return (n.front ?? 0) >= 3 ? "Oris défendue" : "Blocus des Déliés";
+  return (n.front ?? 0) < 0 ? "Repli des Veilleurs" : "Contre-offensive";
+}
+export function restricted(n: Network) {
+  return war(n) === "Blocus des Déliés";
+}
+export function technology(b: Legacy) {
+  const n = network(b);
+  return {
+    shield: market(b, "khepri").trust >= 2,
+    coolant: market(b, "nacre").trust >= 2,
+    scanner: n.watch >= 2,
+    stealth: n.rebels >= 2,
+  };
+}
+export function patrolPosition(t: number) {
+  const a = t * 0.22;
+  return new V(
+    Math.cos(a) * 195,
+    100 + 35 * Math.sin(2 * a),
+    915 + Math.sin(a) * 195,
+  );
+}
+export function tessaPosition(n: Network) {
+  const t = 1 - (n.convoy?.remaining ?? 48) / 48;
+  return V.Lerp(sites.oris[2].pos, sites.oris[0].pos, Math.min(1, t * 1.6)).add(
+    new V(48, 24, 0),
+  );
+}
+export function localBodies(nav: Navigation) {
+  const id = nav.system + nav.seed;
+  let bodies = solids.get(id);
+  if (bodies) return bodies;
+  bodies = [
+    ...field(nav),
+    ...sites[nav.system]
+      .filter(
+        (p) =>
+          p.action === "mine" || p.action === "refuge" || p.action === "scan",
+      )
+      .map((p) => ({ pos: p.pos, radius: p.action === "scan" ? 13 : 46 })),
+  ];
+  solids.set(id, bodies);
+  return bodies;
+}
+const solids = new Map<string, Body[]>();
+export function price(n: Network) {
+  return (
+    (n.ore <= 6 ? 140 : 105) +
+    (restricted(n) ? 45 : 0) +
+    (n.watch >= 2 ? 15 : 0)
+  );
+}
+export function cargo(s: ShipState) {
+  return s.haul ? 6 : s.freight ? units(s.freight) : 0;
+}
+export function destinationText(s: ShipState) {
+  return s.haul?.kind === "cells"
+    ? "Cellules → Oris"
+    : s.haul?.kind === "ore"
+      ? "Minerai → Nacre"
+      : "Secours → Umbra";
+}
+export type Job =
+  | "peace"
+  | "take"
+  | "deliver"
+  | "upgrade"
+  | "delegate"
+  | "scan"
+  | "recover"
+  | "restore"
+  | "dock"
+  | "rift";
+export type Option = { job: Job; label: string };
+export function options(s: ShipState, b: Legacy): Option[] {
+  if (!s.nav || !s.freight || !s.hull) return [];
+  const site = objective(s.nav),
+    n = network(b),
+    empty = !cargo(s),
+    list: Option[] = [];
+  const offer = (job: Job, label: string) => list.push({ job, label });
+  const at = site.action;
+  if (at === "outpost" || at === "forge") {
+    if (at === "forge" && s.haul?.kind === "ore")
+      offer("deliver", "Livrer le minerai · +" + s.haul.fee + " CR");
+    if (at === "outpost" && empty && market(b, "khepri").stock >= 6)
+      offer("take", "Cellules pour Oris · +" + (n.supply ? 100 : 145) + " CR");
+    if (at === "outpost" && n.plans && !n.prototype)
+      offer("restore", "Reconstruire le Spectre");
+    if (!s.haul && !units(s.freight) && !s.freight.detour)
+      offer("dock", "Ouvrir le quai");
+  }
+  if (at === "mine") {
+    if (s.haul?.kind === "cells")
+      offer("deliver", "Alimenter la mine · +" + s.haul.fee + " CR");
+    if (empty && n.ore >= 6 && n.watch >= 0)
+      offer("take", "Minerai pour Nacre · +" + price(n) + " CR");
+    if (!n.refinery && n.watch >= 2 && b.credits >= 160)
+      offer("upgrade", "Construire l’extracteur · −160 CR");
+    if (!n.convoy && n.watch >= 2 && n.ore >= 6)
+      offer(
+        "delegate",
+        restricted(n) && n.rebels < 2
+          ? "Forcer le blocus · 6 minerais en danger"
+          : "Affréter Tessa · +60 CR",
+      );
+  }
+  if (at === "scan") {
+    if (!n.clue) offer("scan", "Scanner la balise");
+    if (empty) offer("take", "Aider les Déliés · +115 CR · Oris −1");
+  }
+  if (at === "refuge" && restricted(n) && n.rebels >= 1 && !s.haul)
+    offer("peace", "Négocier la trêve · Déliés −1");
+  if (at === "refuge" && s.haul?.kind === "aid")
+    offer("deliver", "Livrer les secours · +115 CR");
+  if (at === "wreck" && n.clue && !n.plans)
+    offer("recover", "Sauver les plans");
+  if (at === "rift" && empty) offer("rift", "Entrer dans la Fracture");
+  return list;
+}
+export function transact(s: ShipState, b: Legacy, job: Job): Legacy {
+  if (
+    !s.dockable ||
+    !s.nav ||
+    !s.freight ||
+    !options(s, b).some((o) => o.job === job)
+  )
+    return b;
+  const at = objective(s.nav).action,
+    n = { ...network(b) };
+  let credits = b.credits,
+    economy = b.economy;
+  const m = {
+    khepri: { ...market(b, "khepri") },
+    nacre: { ...market(b, "nacre") },
+  };
+  switch (job) {
+    case "take":
+      if (at === "outpost") {
+        m.khepri.stock -= 6;
+        economy = m;
+        s.haul = { kind: "cells", fee: n.supply ? 100 : 145 };
+      } else if (at === "mine") {
+        s.haul = { kind: "ore", fee: price(n) };
+        n.ore -= 6;
+      } else s.haul = { kind: "aid", fee: 115 };
+      break;
+    case "deliver": {
+      const { kind, fee } = s.haul!;
+      credits += fee;
+      s.haul = undefined;
+      n.front = Math.min(
+        4,
+        Math.max(-3, (n.front ?? 0) + (kind === "aid" ? -2 : 1)),
+      );
+      if (kind === "cells") {
+        n.supply = Math.min(5, n.supply + 1);
+        n.ore = Math.min(24, n.ore + 6);
+        n.watch = Math.min(10, n.watch + 2);
+      } else if (kind === "ore") {
+        economy = refine({ ...b, economy: m });
+        n.watch = Math.min(10, n.watch + 1);
+      } else {
+        n.rebels = Math.min(10, n.rebels + 2);
+        n.watch = Math.max(-2, n.watch - 1);
+        if (n.convoy) n.convoy = { ...n.convoy, intercepted: false };
+      }
+      break;
+    }
+    case "peace":
+      n.relief = n.elapsed + 90;
+      n.rebels--;
+      if (n.convoy) n.convoy = { ...n.convoy, intercepted: false };
+      break;
+    case "upgrade":
+      credits -= 160;
+      n.refinery = true;
+      break;
+    case "delegate":
+      n.ore -= 6;
+      n.convoy = {
+        remaining: 48,
+        fee: 60,
+        paused: false,
+        intercepted: restricted(n) && n.rebels < 2,
+      };
+      break;
+    case "scan":
+      n.clue = true;
+      break;
+    case "recover":
+      n.plans = true;
+      break;
+    case "restore":
+      n.prototype = true;
+      break;
+    case "dock":
+      s.freight = {
+        ...s.freight,
+        order: undefined,
+        phase: "offer",
+        from: at === "forge" ? "nacre" : "khepri",
+        scans: undefined,
+        synced: undefined,
+        armed: undefined,
+      };
+      s.nav = undefined;
+      break;
+    default:
+      return b;
+  }
+  s.vel.setAll(0);
+  s.throttle = 0;
+  return { ...b, credits, economy, network: n };
+}
+function refine(b: Legacy) {
+  const a = market(b, "nacre");
+  return {
+    khepri: market(b, "khepri"),
+    nacre: {
+      ...a,
+      stock: Math.min(24, a.stock + 6),
+      imports: Math.min(30, a.imports + 6),
+      trust: Math.min(10, a.trust + 1),
+    },
+  };
+}
+// One strategic tick per second of actual flight. Nothing accrues in menus.
+export function simulate(b: Legacy): Legacy {
+  if (!b.network) return b;
+  const n = { ...b.network, elapsed: b.network.elapsed + 1 };
+  let next = { ...b, network: n };
+  if (n.elapsed % 270 === 0) n.front = Math.trunc((n.front ?? 0) / 2);
+  if (n.elapsed % 45 === 0) {
+    if (n.supply && n.ore < 24) {
+      n.supply--;
+      n.ore = Math.min(24, n.ore + (n.refinery ? 12 : 6));
+    }
+    const k = market(b, "khepri"),
+      a = market(b, "nacre");
+    next.economy = {
+      khepri: { ...k, stock: Math.min(24, k.stock + 2) },
+      nacre: {
+        ...a,
+        stock: Math.max(0, a.stock - 2),
+        imports: Math.max(0, a.imports - 3),
+      },
+    };
+  }
+  if (n.convoy && !n.convoy.paused) {
+    n.convoy = { ...n.convoy, remaining: n.convoy.remaining - 1 };
+    if (!n.convoy.remaining) {
+      if (!n.convoy.intercepted || n.rebels >= 2) {
+        next.credits += n.convoy.fee;
+        n.front = Math.min(4, (n.front ?? 0) + 1);
+        next.economy = refine(next);
+      } else n.front = Math.max(-3, (n.front ?? 0) - 1);
+      n.convoy = undefined;
+    }
+  }
+  return next;
+}
