@@ -114,3 +114,10 @@
   top: calc(50% + max(7.7vh, 53px));
   bottom: auto;
 }
+.hud .enemy.elite,
+.hud .enemy.elite .id-tag b {
+  color: #ff95df;
+}
+.hud .enemy.elite .hp i {
+  background: #ff61bf;
+}

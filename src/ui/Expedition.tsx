@@ -150,7 +150,17 @@ function Chart({
       <div className="routegrid">
         {routes.map(
           (
-            { name, danger, credits, anomaly, boss, count, angle, archive },
+            {
+              name,
+              danger,
+              credits,
+              anomaly,
+              boss,
+              count,
+              angle,
+              archive,
+              elite,
+            },
             index,
           ) => (
             <button
@@ -169,7 +179,9 @@ function Chart({
                 </small>
                 <strong>{name}</strong>
                 <div>
-                  {count} intercepteurs
+                  {elite
+                    ? count - 1 + " intercepteurs + Lynx élite"
+                    : count + " intercepteurs"}
                   {boss
                     ? run.path.length === 4
                       ? " + Gardien"
@@ -183,7 +195,7 @@ function Chart({
                 )}
                 {danger && routes.length > 1 && (
                   <div className="unique">
-                    Meilleures chances de module rare
+                    Laser continu · 1 choix rare ou mieux
                   </div>
                 )}
                 <div className="link">

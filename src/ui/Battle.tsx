@@ -80,6 +80,13 @@ export function Battle({
   const f = s.fight!,
     target = f.focus;
   const active = f.mods?.ability;
+  const warning = f.beam
+    ? f.beam.charge > 0
+      ? "Laser dans " + f.beam.charge.toFixed(1) + " s · Décale-toi"
+      : "Laser actif · Écarte-toi"
+    : f.warning
+      ? "Salve imminente · Évite les tirs"
+      : "";
   const tracking = input.keys.has("assist");
   const scale = Math.tan(s.fov / 2);
 
@@ -182,6 +189,7 @@ export function Battle({
           <div
             className={
               "enemy " +
+              (e.elite ? "elite " : "") +
               (selected ? "selected " : "") +
               (selected && f.lock === 1 ? "locked" : "")
             }
@@ -251,9 +259,9 @@ export function Battle({
           </div>
         );
       })}
-      {(f.warning || f.duration > 0) && (
-        <div className={"notice " + (f.warning ? "danger" : "")}>
-          {f.warning ? "Salve imminente · Évite les tirs" : f.message}
+      {(warning || f.duration > 0) && (
+        <div className={"notice " + (warning ? "danger" : "")}>
+          {warning || f.message}
         </div>
       )}
     </>

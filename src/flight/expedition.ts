@@ -52,6 +52,7 @@ export const effects = [
   "Verrouillage des missiles deux fois plus rapide",
 ];
 export type Sector = {
+  elite?: boolean;
   name: string;
   level: number;
   danger: boolean;
@@ -213,6 +214,7 @@ export function destinations(run: Run, bank: Legacy = freshLegacy()): Sector[] {
         (10 + Math.floor(rng() * 90)),
     level,
     danger,
+    elite: danger && !final,
     archive: !final && i === wreck ? archive : undefined,
     anomaly: (anomaly + i * (1 + Math.floor(rng() * 3))) % anomalies.length,
     credits: bounty(
@@ -236,12 +238,16 @@ export function offers(run: Run): Card[] {
   const ids = modules
     .map((_, i) => i)
     .filter((i) => !run.cards.some((c) => c.id === i));
-  return Array.from({ length: 3 }, () => {
+  const choices = Array.from({ length: 3 }, () => {
     const id = ids.splice(Math.floor(rng() * ids.length), 1)[0];
     const roll = rng() + run.path.length * 0.06 + (last?.danger ? 0.1 : 0);
     const tier = [0.45, 0.75, 0.98, 1.15, 1.29].filter((t) => roll >= t).length;
     return { id, tier };
   });
+  // Guarantee a useful choice after an elite without rerolling IDs or routes.
+  if (last?.elite && choices.every((c) => c.tier < 2))
+    choices[last.formation % 3].tier = 2;
+  return choices;
 }
 export function build(
   cards: Card[],

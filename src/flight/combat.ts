@@ -17,6 +17,7 @@ function opponent(id: number, x: number, y: number, z: number) {
   return {
     id,
     boss,
+    elite: false,
     name: boss ? "Le Briseur" : "Épervier 0" + (id + 1),
     pos: patrol.add(new V(x, y, z)),
     vel: V.Zero(),
@@ -94,7 +95,18 @@ export class Encounter {
         (heavy ? 145 : 95) * (1 + sector.level * 0.19),
       );
     }
+    if (sector.elite) {
+      const ace = this.enemies[0];
+      ace.name = "Lynx · Élite";
+      ace.elite = true;
+      ace.max = ace.hp = Math.round(205 * (1 + sector.level * 0.18));
+      ace.shot = 3.1 + (mods?.delay ?? 0);
+      ace.radius = 16;
+    }
   }
+  // Coordinates stored as plain numbers for IndexedDB. The aim point stops
+  // tracking the pilot as soon as the telegraph starts.
+  beam?: { source: number; aim: number[]; charge: number; burn: number };
   get total() {
     return this.sector ? this.sector.count + Number(this.sector.boss) : 4;
   }
@@ -132,6 +144,7 @@ export class Encounter {
         s.shield = Math.min(s.specs.shield, s.shield + 25);
         break;
       case "jam":
+        this.beam = undefined;
         this.shots = this.shots.filter(
           (p) => p.kind !== "plasma" && p.kind !== "hostile",
         );
@@ -209,6 +222,7 @@ export class Encounter {
       this.bursts.push({ pos: where.clone(), size: 9, age: 0, color: "hit" });
       return;
     }
+    if (this.beam?.source === enemy.id) this.beam = undefined;
     this.kills++;
     s.hull = Math.min(100, s.hull + (this.mods?.leech ?? 0));
     this.events.push("explosion");
@@ -343,8 +357,8 @@ export class Encounter {
       range = delta.length(),
       dir = delta.normalize();
     const side = V.Cross(dir, V.Up()).normalize();
-    const preferred = e.boss ? 260 : 155;
-    const speed = e.boss ? 45 : 81;
+    const preferred = e.boss ? 260 : e.elite ? 320 : 155;
+    const speed = e.boss ? 45 : e.elite ? 92 : 81;
     const chase = dir.scale(
       Math.max(-speed, Math.min(speed, (range - preferred) * 0.55)),
     );
@@ -360,6 +374,18 @@ export class Encounter {
     e.bank = lateral * 0.007;
     e.flash = Math.max(0, e.flash - dt);
     e.shot -= dt;
+    if (e.elite) {
+      if (!this.beam && e.shot <= 1.35 && range < 850) {
+        this.beam = {
+          source: e.id,
+          aim: s.pos.asArray(),
+          charge: 1.35,
+          burn: 0.68,
+        };
+        this.events.push("warning");
+      }
+      return;
+    }
     if (e.boss && e.shot <= 1.2 && e.shot > 1.2 - dt)
       this.events.push("warning");
     if (e.shot > 0 || range > 850) return;
@@ -389,6 +415,41 @@ export class Encounter {
       (cross ? 2.15 : e.boss ? 2.65 : 2.8 + e.id * 0.2) *
       (this.sector?.danger && this.sector.level < 4 ? 0.87 : 1);
   }
+  beamLine() {
+    const b = this.beam;
+    if (!b) return;
+    const source = this.enemies.find((e) => e.id === b.source);
+    if (!source) return;
+    const start = source.pos;
+    const direction = V.FromArray(b.aim).subtract(start).normalize();
+    return {
+      start,
+      end: start.add(direction.scale(920)),
+      charging: b.charge > 0,
+    };
+  }
+  private discharge(s: ShipState, blocked: (a: V, b: V) => boolean) {
+    const b = this.beam;
+    if (!b) return;
+    if (b.charge > 0) {
+      b.charge = Math.max(0, b.charge - dt);
+      return;
+    }
+    const line = this.beamLine();
+    if (
+      line &&
+      segmentHit(line.start, line.end, s.pos, 6.5) &&
+      !blocked(line.start, s.pos) &&
+      !(this.mods?.ability === "phase" && this.skillTime > 0)
+    )
+      s.damage(45 * dt * (1 + 0.1 * (this.sector?.level ?? 0)));
+    b.burn -= dt;
+    if (b.burn <= 0) {
+      const enemy = this.enemies.find((e) => e.id === b.source);
+      if (enemy) enemy.shot = 4.5;
+      this.beam = undefined;
+    }
+  }
   tick(s: ShipState, i: FlightInput, blocked: (a: V, b: V) => boolean) {
     this.time += dt;
     this.skillTime = Math.max(0, this.skillTime - dt);
@@ -398,6 +459,8 @@ export class Encounter {
       (b) => (b.age += dt) < (b.color === "hit" ? 0.19 : 0.85),
     );
     for (const enemy of this.enemies) this.fly(s, enemy);
+    this.discharge(s, blocked);
+    if (!s.hull) return "lost";
     if (this.enemies.length) this.fire(s, i);
     for (const shot of this.shots) {
       if (shot.seek?.hp) {

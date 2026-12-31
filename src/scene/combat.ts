@@ -71,6 +71,26 @@ export function combatScene(s: Scene) {
   const opponents = [false, false, false, true].map((boss) =>
     interceptor(s, boss),
   );
+  const beamCore = CreateBox("Rayon du Lynx", {}, s),
+    beamGlow = CreateBox("Couronne laser", {}, s);
+  const energy = paint(s, "#ff4bbd", 2.4),
+    core = paint(s, "#fff2e3", 2.2),
+    glow = paint(s, "#ed208c", 1.9);
+  glow.alpha = 0.31;
+  beamGlow.material = glow;
+  const crest = workshop(s, "Lynx");
+  for (const k of [-1, 1]) {
+    crest.hull(
+      energy,
+      [-11, k * 7, 0.38, 1.2, 1.1],
+      [-5, k * 8, 0.6, 2.4, 1.9],
+      [5, k * 11, 0.38, 3, 0.94],
+      [12, k * 13, 0.16, 2, 0.56],
+    );
+    crest.tube(energy, k * 2, 0, 9, 1.5, 5);
+  }
+  crest.finish();
+  crest.root.parent = opponents[0].root;
   const colors = {
     laser: "#55e9ff",
     prism: "#ad80ff",
@@ -137,18 +157,37 @@ export function combatScene(s: Scene) {
   const cells: ReturnType<typeof cell>[] = [];
   return (ship: ShipState, menu: boolean) => {
     const f = menu ? undefined : ship.fight;
+    const beam = f?.beamLine();
+    beamCore.setEnabled(!!beam);
+    beamGlow.setEnabled(!!beam);
+    if (beam) {
+      const delta = beam.end.subtract(beam.start);
+      const q = Q.FromLookDirectionLH(delta.normalizeToNew(), V.Up());
+      beamCore.material = beam.charging ? energy : core;
+      const r = beam.charging ? 0.34 : 2.1;
+      for (const mesh of [beamCore, beamGlow]) {
+        mesh.position.copyFrom(V.Center(beam.start, beam.end));
+        mesh.rotationQuaternion = q;
+        const w = r * (mesh === beamCore ? 1 : 3.5);
+        mesh.scaling.set(w, w, delta.length());
+      }
+    }
+    crest.root.setEnabled(!!f?.enemies.some((e) => e.elite));
     opponents.forEach(({ root, shield, flash }, id) => {
       const e = f?.enemies.find((v) => v.id === id);
       root.setEnabled(!!e);
       if (e) {
         root.position.copyFrom(e.pos);
         root.rotationQuaternion = Q.FromLookDirectionLH(
-          e.pos.subtract(ship.pos).normalize(),
+          e.elite && beam
+            ? beam.start.subtract(beam.end).normalize()
+            : e.pos.subtract(ship.pos).normalize(),
           V.Up(),
         ).multiply(Q.RotationAxis(V.Forward(), e.bank));
         shield.setEnabled(e.flash > 0);
         flash.scaling.setAll(
-          0.28 + (e.boss && e.shot < 1.2 ? (1.2 - e.shot) * 1.6 : 0),
+          (e.elite && beam ? 1.35 : 0.28) +
+            (e.boss && e.shot < 1.2 ? (1.2 - e.shot) * 1.6 : 0),
         );
       }
     });
