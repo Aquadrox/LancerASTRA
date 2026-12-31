@@ -25,7 +25,13 @@ import {
   type System,
   type Job,
 } from "../flight/atlas";
-import { layouts, type Layout } from "../flight/formation";
+import {
+  cruiseLimit,
+  wingStatus,
+  wingTypes,
+  layouts,
+  type Layout,
+} from "../flight/formation";
 import { orders, type Order } from "../flight/escort";
 import { market, ports } from "../flight/freight";
 import { eta } from "../flight/convoy";
@@ -51,10 +57,12 @@ export function Atlas({
   select,
   close,
   group,
+  sync,
   order,
   mira,
   tessa,
 }: Props & {
+  sync: () => void;
   group: (count: number, layout: Layout) => void;
   order: (order: Order) => void;
   mira: () => void;
@@ -233,6 +241,17 @@ export function Atlas({
                     </button>
                   ))}
                 </div>
+                <div>
+                  <button aria-pressed={!!s.group?.sync} onClick={sync}>
+                    Lier · {cruiseLimit(s.group!)} m/s
+                  </button>
+                </div>
+                <small>
+                  {wingTypes
+                    .slice(0, size)
+                    .map((w) => w.name)
+                    .join(" · ")}
+                </small>
                 <div>
                   {orders.map((o) => (
                     <button
@@ -424,10 +443,7 @@ export function Navigator({
         </button>
         {s.group && (
           <div className="skip">
-            {s.group.members.length} en formation ·{" "}
-            {s.group.members.some((w) => w.avoiding)
-              ? "Évitement"
-              : s.group.layout}
+            {s.group.members.length} en formation · {wingStatus(s)}
           </div>
         )}
       </div>

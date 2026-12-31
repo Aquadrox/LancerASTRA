@@ -17,6 +17,7 @@ import {
   otherEcho,
   scanRange,
 } from "../flight/echo";
+import { wingStatus } from "../flight/formation";
 import { eta } from "../flight/convoy";
 import {
   Package,
@@ -210,6 +211,7 @@ export function FreightHUD({
             Soute {count}/{ship.specs.hold}
           </span>
         </div>
+        {ship.group && <div className="skip">{wingStatus(ship)}</div>}
         {receipt && (
           <div className="paid">
             <CheckCircle2 size={16} />

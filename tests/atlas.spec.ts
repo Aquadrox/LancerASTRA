@@ -33,6 +33,7 @@ test("carte, fret interstellaire, traversée, reprise et mine", async ({
   await page.keyboard.press("KeyN");
   await click("3");
   await click("Escorte");
+  await click("Lier · 94 m/s");
   await page.locator(".waypoint").filter({ hasText: "Mines d’Oris" }).click();
   await expect(page.locator(".manifest")).toContainText("3 en formation");
   await page.locator(".freight-prompt.cruise").click();

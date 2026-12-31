@@ -382,3 +382,61 @@ it("les ailiers dégagent la trajectoire de Tessa et de la patrouille", () => {
     expect(V.Distance(V.FromArray(w.p), ships[i])).toBeGreaterThan(18);
   }
 });
+import { wingTypes, cruiseLimit } from "../src/flight/formation";
+it("réserve le quai à un ailier à la fois, reprend la file et décolle sans ordre supplémentaire", () => {
+  let s = enterSector(bank);
+  organize(s, 3, "File");
+  s.group!.sync = true;
+  const input = newInput();
+  for (let i = 0; i < 660; i++) {
+    const prev = s.group!.berth?.count ?? 0;
+    s.tick(input);
+    if (s.group!.berth!.count > prev + 1) throw Error("arrivée simultanée");
+    if (i === 90) s = enterSector(bank, structuredClone(sectorSave(s)));
+  }
+  expect(s.group!.berth?.count).toBe(3);
+  plot(s, bank, 0);
+  input.cruise = true;
+  s.tick(input);
+  expect(s.group!.berth).toBeUndefined();
+  guide(s);
+  jump(s);
+  plot(s, bank, 2);
+  guide(s);
+  expect(s.group!.sync).toBe(true);
+  for (let i = 0; i < 720; i++) s.tick(newInput());
+  expect(s.group!.berth?.count).toBe(3);
+});
+it("trois coques de vitesses différentes, demi-tour en poussée, freinage et vitesse liée", () => {
+  const s = enterSector({ ...bank, craft: "sillage" });
+  organize(s, 3, "V");
+  expect(new Set(wingTypes.map((w) => w.speed)).size).toBe(3);
+  expect(cruiseLimit(s.group!)).toBe(94);
+  s.group!.sync = true;
+  plot(s, bank, 1);
+  const input = newInput();
+  input.keys.add("forward");
+  for (let i = 0; i < 600; i++) {
+    if (i === 150) {
+      expect(s.speed).toBeCloseTo(94, 0);
+      input.keys.add("boost");
+      input.x = 1;
+    }
+    if (i === 230) {
+      input.x = 0;
+      input.keys.clear();
+      input.keys.add("brake");
+    }
+    s.tick(input);
+    const around = [s.pos];
+    for (const w of s.group!.members) {
+      const p = V.FromArray(w.p);
+      if (around.some((q) => V.DistanceSquared(p, q) < 16 ** 2))
+        throw Error("contact");
+      around.push(p);
+    }
+  }
+  expect(
+    s.group!.members.every((w) => V.Distance(V.FromArray(w.p), s.pos) < 110),
+  ).toBe(true);
+});

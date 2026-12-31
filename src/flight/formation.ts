@@ -1,7 +1,9 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
+import { fleet } from "./fleet";
 import type { ShipState } from "./model";
 import { xyz, sign, pirate, type Order } from "./escort";
 import {
+  sites,
   patrolPosition,
   restricted,
   tessaPosition,
@@ -13,12 +15,49 @@ import { routePosition } from "./convoy";
 export const layouts = ["Auto", "File", "V", "Escorte"] as const;
 export type Layout = (typeof layouts)[number];
 type Wing = { p: number[]; v: number[]; avoiding: boolean };
-export type Group = { layout: Layout; order: Order; members: Wing[] };
+export const wingTypes = [
+  fleet.sillage,
+  fleet.vanguard,
+  fleet.cormoran,
+] as const;
+export type Group = {
+  layout: Layout;
+  order: Order;
+  members: Wing[];
+  sync?: boolean;
+  berth?: { site: string; count: number };
+};
+export function cruiseLimit(g: Group) {
+  return wingTypes[g.members.length - 1].speed;
+}
+export function wingStatus(s: ShipState) {
+  const g = s.group;
+  if (!g) return "";
+  if (g.berth) return "À quai · " + g.berth.count + "/" + g.members.length;
+  if (g.members.some((w) => w.avoiding)) return "Évitement";
+  if (
+    g.members.some((w) => V.DistanceSquared(s.pos, V.FromArray(w.p)) > 215 ** 2)
+  )
+    return "Retard · Vérifie la vitesse";
+  return g.sync ? "Vitesse liée · " + g.layout : g.layout;
+}
+function dockingSite(s: ShipState) {
+  if (!s.dockable) return;
+  if (!s.nav) return s.freight?.detour ? undefined : s.target.name;
+  return ["outpost", "mine", "forge", "refuge"].includes(
+    sites[s.nav.system][s.nav.index]?.action ?? "",
+  )
+    ? s.target.name
+    : undefined;
+}
 
 function slot(s: ShipState, i: number, layout: Layout) {
   const side = i === 0 ? -1 : i === 1 ? 1 : 0;
   const job = s.courier,
     raid = job?.escort;
+  const berth = s.group?.berth;
+  if (berth && i <= berth.count)
+    return s.target.pos.add(new V(side * 42, 67, 0));
   const narrow =
     layout === "File" ||
     (layout === "Auto" && (s.nearest < 100 || s.speed > 155));
@@ -62,21 +101,32 @@ export function organize(s: ShipState, count: number, layout: Layout) {
   s.group = {
     members,
     layout,
+    sync: s.group?.sync,
+    berth: s.group?.berth && {
+      ...s.group.berth,
+      count: Math.min(count, s.group.berth.count),
+    },
     order: s.courier?.escort?.order ?? s.group?.order ?? "Protéger",
   };
 }
 export function regroup(s: ShipState) {
   if (!s.group) return;
-  const { members, layout, order } = s.group;
+  const { members, layout, order, sync } = s.group;
   s.group = undefined;
   organize(s, members.length, layout);
   s.group!.order = order;
+  s.group!.sync = sync;
 }
 export function wings(s: ShipState, dt: number, network?: Network) {
   const group = s.group;
   if (!group) return;
   const job = s.courier,
     raid = job?.escort;
+  const site = dockingSite(s);
+  if (!site) group.berth = undefined;
+  else if (group.berth?.site !== site) group.berth = { site, count: 0 };
+  const berth = group.berth,
+    incoming = berth?.count;
   const neighbors = [{ pos: s.pos, vel: s.vel }];
   if (network && s.nav?.system === "oris") {
     if (network.convoy && network.convoy.remaining > 18)
@@ -114,9 +164,11 @@ export function wings(s: ShipState, dt: number, network?: Network) {
     const p = V.FromArray(w.p),
       v = V.FromArray(w.v);
     const goal = slot(s, i, group.layout);
-    const desired = goal.subtract(p).scale(2.6).addInPlace(s.vel);
-    if (desired.lengthSquared() > 415 ** 2)
-      desired.normalize().scaleInPlace(415);
+    const desired = goal.subtract(p).scale(2.6);
+    if (!berth || i > berth.count) desired.addInPlace(s.vel);
+    const limit = s.freight?.lane ? 415 : wingTypes[i].drive.boostSpeed;
+    if (desired.lengthSquared() > limit ** 2)
+      desired.normalize().scaleInPlace(limit);
     w.avoiding = false;
     const nearby = s.bodies.filter(
       (b) => V.DistanceSquared(p, b.pos) < (b.radius + 245) ** 2,
@@ -165,6 +217,13 @@ export function wings(s: ShipState, dt: number, network?: Network) {
       p.copyFrom(b.pos.add(normal.scale(b.radius + 6)));
       v.subtractInPlace(normal.scale(Math.min(0, V.Dot(normal, v))));
     }
+    if (
+      berth &&
+      incoming === i &&
+      V.DistanceSquared(p, goal) < 12 ** 2 &&
+      v.length() < 18
+    )
+      berth.count++;
     neighbors.push({ pos: p, vel: v });
     w.p = xyz(p);
     w.v = xyz(v);

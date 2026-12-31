@@ -2,6 +2,9 @@ import { Atlas, Navigator } from "./ui/Atlas";
 import { organize, type Layout } from "./flight/formation";
 import { createRun } from "./flight/expedition";
 import {
+  tessaPosition,
+  patrolPosition,
+  restricted,
   coverTessa,
   jump,
   technology,
@@ -1192,7 +1195,11 @@ function HUD() {
   const rel = (p: V) =>
     p.subtract(ship.pos).applyRotationQuaternion(ship.q.conjugate());
   const r = rel(ship.target.pos);
-  const ally = ship.courier && !ship.abroad && rel(routePosition(ship.courier));
+  const traffic = ship.nav?.system === "oris" && pilot.legacy?.network;
+  const ally =
+    traffic && traffic.convoy && traffic.convoy.remaining > 18
+      ? rel(tessaPosition(traffic, ship.time))
+      : ship.courier && !ship.abroad && rel(routePosition(ship.courier));
   const raid = ship.courier?.escort;
   const wing = raid && rel(V.FromArray(raid.wing));
   const pod =
@@ -1200,9 +1207,11 @@ function HUD() {
     (busy(raid) || raid.rescue?.phase === "appel") &&
     rel(capsule(ship.courier!));
   const enemy =
-    raid &&
-    raid.hp > 0 &&
-    rel(pirate(ship.courier!, routePosition(ship.courier!)));
+    traffic && restricted(traffic) && traffic.rebels < 2
+      ? rel(patrolPosition(ship.time))
+      : raid &&
+        raid.hp > 0 &&
+        rel(pirate(ship.courier!, routePosition(ship.courier!)));
   const {
     style,
     angle,
@@ -1530,6 +1539,14 @@ function App() {
           bank={bank()}
           select={navigate}
           close={atlas}
+          sync={() => {
+            if (ship.group) {
+              ship.group.sync = !ship.group.sync;
+              sound();
+              checkpoint();
+              refresh();
+            }
+          }}
           group={formation}
           order={directWing}
           mira={orderCourier}

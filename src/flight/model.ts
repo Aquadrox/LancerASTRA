@@ -1,4 +1,4 @@
-import { wings, type Group } from "./formation";
+import { cruiseLimit, wings, type Group } from "./formation";
 import {
   objective,
   sites,
@@ -478,6 +478,8 @@ export class ShipState {
         ),
       );
     }
+    if (this.group?.sync && !lane && !convoy)
+      this.throttle = Math.min(this.throttle, cruiseLimit(this.group));
     this.drive.tick(keys.has("boost"), !assist && !keys.has("drift"), step);
     if (this.nav && this.perks?.coolant && this.drive.cooling > 0)
       this.drive.cooling = Math.max(0, this.drive.cooling - step * 0.2);
