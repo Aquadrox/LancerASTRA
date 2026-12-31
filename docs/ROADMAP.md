@@ -2,6 +2,8 @@
 
 Les cases cochées correspondent aux jalons réalisés. Chaque version doit rester jouable.
 
+Le [carnet de revue du pilote](REVUE.md) regroupe les parcours de test et les retours en attente. L’actualiser à chaque changement jouable en conservant les points qui restent à vérifier.
+
 - [x] **0.1 — Premier vol** · Khepri, Vanguard, caméra, vol libre, balises, collisions, observation et amarrage. Menu animé, pause, réglages, audio, HUD et tests.
 - [x] **0.2 — Combat** · IA hostile, canons, lasers, missiles, verrouillage, boucliers, dégâts, explosions, premier boss et récupération.
 - [x] **0.3 — Roguelite** · Génération par graine, trois choix par niveau, synergies, six raretés, extraction, mort, héritage, suspension et reprise.

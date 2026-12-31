@@ -1,5 +1,7 @@
 # LancerASTRA · La Fracture 0.4.0-alpha.7
 
+[Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
+
 Jeu solo en 3D pour navigateur sur ordinateur. Pilote le chasseur Vanguard, l’intercepteur Sillage, le cargo Cormoran ou le bombardier Orage. Explore la liaison Khepri–Nacre, finance tes équipements par le commerce ou pars en expédition dans la Fracture. Le premier vol et la défense de Khepri restent accessibles pour t’entraîner.
 
 ![Le bombardier Orage au chantier de Khepri](docs/orage.jpg)
