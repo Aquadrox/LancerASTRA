@@ -467,9 +467,11 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       ? undefined
       : ship.fight?.sector?.sentinel
         ? "solis"
-        : ship.nav?.system;
+        : (ship.fight?.sector?.region ?? ship.nav?.system);
     const far = !menu && ship.abroad;
-    local.setEnabled(!far && !ship.fight?.sector?.sentinel);
+    local.setEnabled(
+      !far && !ship.fight?.sector?.sentinel && !ship.fight?.sector?.region,
+    );
     stationMesh.setEnabled(!far);
     stars.rotation.x =
       region === "oris"
@@ -601,7 +603,10 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     universe(
       ship,
       camera.position,
-      !menu && (!!ship.freight || !!ship.fight?.sector?.sentinel),
+      !menu &&
+        (!!ship.freight ||
+          !!ship.fight?.sector?.sentinel ||
+          !!ship.fight?.sector?.region),
       quality === "Éco",
       network,
       scans,

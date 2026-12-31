@@ -217,7 +217,7 @@ export function Atlas({
               {market(b, "nacre").stock} alliages
             </p>
             <p>
-              Veilleurs {n.watch} · Déliés +{n.rebels}　/　Minerai vers Nacre ·{" "}
+              Veilleurs {n.watch} · Déliés {n.rebels}　/　Minerai vers Nacre ·{" "}
               {price(n)} CR
             </p>
             {restricted(n) && (
@@ -335,6 +335,9 @@ export function Navigator({
   select,
   close,
   receipt,
+  decision,
+  journal,
+  silence,
   dock,
   assist,
   signal,
@@ -348,6 +351,8 @@ export function Navigator({
   atlasKey,
 }: Props & {
   receipt: string;
+  decision?: string;
+  journal: () => void;
   dock: string;
   assist: string;
   signal: string;
@@ -356,6 +361,7 @@ export function Navigator({
   cruise: boolean;
   act: (job?: Job) => void;
   toggle: () => void;
+  silence: () => void;
   run: boolean;
   tab: string;
   atlasKey: string;
@@ -413,7 +419,7 @@ export function Navigator({
                       ? "Extracteur · 160 CR"
                       : "Licence à +2")
                 : p.action === "refuge"
-                  ? "Déliés +" +
+                  ? "Déliés " +
                     n.rebels +
                     " · Secours au Voile · Sauf-conduit à +2"
                   : p.action === "scan"
@@ -474,7 +480,7 @@ export function Navigator({
                 </p>
               ))}
         {ready &&
-          choices.slice(1).map((o) => (
+          choices.slice(decision ? 0 : 1).map((o) => (
             <button className="distress" key={o.job} onClick={() => act(o.job)}>
               {o.label}
             </button>
@@ -485,12 +491,44 @@ export function Navigator({
           {b.credits} CR<span>{s.specs.name}</span>
         </div>
         {receipt && <div className="paid">{receipt}</div>}
-        {cargo(s) > 0 && (
-          <div className="skip">
-            {s.haul
-              ? destinationText(s) + " · +" + s.haul.fee + " CR"
-              : "Fret → " + ports[ports[s.freight!.from].to].short}
+        {s.haul?.kind === "sealed" ? (
+          <div className={"customs-scan " + (s.customs ? "scanning" : "")}>
+            <strong>
+              {s.haul.trace >= 1
+                ? "Identifié · demi-prime"
+                : s.customs
+                  ? "Contrôle douanier"
+                  : "Fret clandestin × 6"}{" "}
+              · {Math.floor(s.haul.trace * 100)} %
+            </strong>
+            <progress
+              value={s.haul.trace}
+              max={1}
+              aria-label="Signature détectée"
+            />
+            <span>
+              {s.haul.trace >= 1
+                ? "Ligue −1 à la livraison"
+                : "Sous 72 m/s pour éviter le scan"}
+            </span>
+            <button
+              className="board-link"
+              onClick={silence}
+              aria-pressed={s.haul.quiet}
+            >
+              {s.haul.quiet
+                ? "Mode furtif · 62 m/s ✓"
+                : "Activer le mode furtif"}
+            </button>
           </div>
+        ) : (
+          cargo(s) > 0 && (
+            <div className="skip">
+              {s.haul
+                ? destinationText(s) + " · +" + s.haul.fee + " CR"
+                : "Fret → " + ports[ports[s.freight!.from].to].short}
+            </div>
+          )
         )}
         <button className="board-link" onClick={close}>
           <kbd>{atlasKey}</kbd>Carte stellaire
@@ -513,15 +551,21 @@ export function Navigator({
         <button
           className="freight-prompt ready"
           onClick={() =>
-            gate || choices.length ? act(choices[0]?.job) : close()
+            decision
+              ? journal()
+              : gate || choices.length
+                ? act(choices[0]?.job)
+                : close()
           }
         >
-          <kbd>{gate || choices.length ? dock : atlasKey}</kbd>
-          {gate
-            ? "Traverser vers " + stars[p.to!].name
-            : choices[0]?.job === "rift" && run
-              ? "Reprendre l’expédition"
-              : (choices[0]?.label ?? "Choisir une destination")}
+          <kbd>{decision || gate || choices.length ? dock : atlasKey}</kbd>
+          {decision
+            ? decision
+            : gate
+              ? "Traverser vers " + stars[p.to!].name
+              : choices[0]?.job === "rift" && run
+                ? "Reprendre l’expédition"
+                : (choices[0]?.label ?? "Choisir une destination")}
         </button>
       ) : (
         <button

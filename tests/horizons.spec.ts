@@ -29,6 +29,7 @@ test("du premier signal à l’achat du Sillage, avec reprise du journal", async
   await click("Menu principal");
   await click("Secteur libre");
   await key("KeyJ");
+  await page.getByRole("button", { name: /La marée silencieuse/ }).click();
   await click("Accepter la mission");
   await click("Suivre et tracer le cap");
   await fly();

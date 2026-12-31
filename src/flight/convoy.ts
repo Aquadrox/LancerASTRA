@@ -7,6 +7,7 @@ import { market, ports, type Port, deliver } from "./freight";
 
 // Mira operates her own Cormoran. Only simulated sector time advances a trip.
 export type Courier = {
+  mandate?: number;
   escort?: Raid;
   from: Port;
   elapsed: number;
@@ -126,7 +127,7 @@ export function advance(s: ShipState, dt: number, input?: FlightInput) {
 }
 export function collect(s: ShipState, b: Legacy) {
   const job = s.courier;
-  if (!job || s.hull <= 0 || !s.freight) return;
+  if (!job || job.mandate || s.hull <= 0 || !s.freight) return;
   if (job.escort?.integrity === 0) {
     s.courier = undefined;
     return b;

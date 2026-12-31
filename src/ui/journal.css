@@ -195,3 +195,166 @@
   color: var(--accent);
   font-size: 1.15em;
 }
+.journal .requests .chapter {
+  border-left: 3px solid #ffce80;
+}
+.journal .chapter small {
+  color: #ffce80;
+}
+.journal .decision {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.75em;
+  border: 1px solid #6386a355;
+  background: #12243a88;
+  margin: 0.55em 0;
+}
+.journal button.decision:hover,
+.journal button.decision[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #20527477;
+}
+.decision span {
+  flex: 1;
+}
+.decision small {
+  margin-top: 0.25em;
+}
+.journal .decision b {
+  color: #ffdc94;
+  white-space: nowrap;
+}
+.journal .contract-detail {
+  padding: 1.45em;
+}
+.contract-detail .legs {
+  padding-top: 0.75em;
+}
+.journal .contract-detail p {
+  margin-bottom: 0.75em;
+}
+.contract-detail .log-actions {
+  margin-top: 0.9em;
+}
+.journal .caution {
+  color: #ffb680;
+}
+.journal .standing {
+  padding: 1em;
+}
+.standing p {
+  margin: 0.25em 0 0;
+  font-size: 0.92em;
+}
+.ticks {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  margin: 0.7em 0;
+}
+.ticks i {
+  height: 0.34em;
+  background: #51688b66;
+}
+.ticks .on {
+  background: var(--accent);
+}
+.ticks .red {
+  background: #ff8266;
+}
+.ticks i:nth-child(2) {
+  margin-right: 5px;
+}
+.journal .log-report {
+  border-left: 2px solid var(--accent);
+}
+.journal .log-report p {
+  margin: 0;
+}
+.journal .log-report h3 {
+  margin: 0.45em 0;
+}
+@media (min-width: 721px) {
+  .journal .requests {
+    max-height: 62vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding-right: 0.3em;
+    align-content: start;
+  }
+  .journal nav {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}
+.journal .story-line {
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+}
+.journal .contract-detail .log-actions {
+  justify-content: space-between;
+}
+@media (min-width: 721px) and (max-height: 700px) {
+  .journal .deck {
+    gap: 0.65em;
+    padding: 1.55vh 0;
+  }
+  .journal .expbar {
+    padding-bottom: 0.42em;
+  }
+  .journal .log-head h1 {
+    font-size: 1.5em;
+  }
+  .journal nav button {
+    padding: 0.44em 0;
+  }
+  .journal .contract-detail,
+  .journal .dispatch-detail {
+    padding: 1em;
+  }
+  .journal .dispatch-detail h2 {
+    font-size: 1.38em;
+    margin: 0.32em 0;
+  }
+  .journal .dispatch-detail p {
+    line-height: 1.29;
+    margin: 0.45em 0;
+  }
+  .journal .contract-detail .legs {
+    padding: 0.55em 0 0.1em;
+  }
+  .journal .decision {
+    padding: 0.47em 0.7em;
+    margin: 0.4em 0;
+  }
+  .journal .log-actions {
+    margin-top: 0.65em;
+    gap: 0.62em;
+  }
+  .journal button.take-job {
+    padding: 0.7em 1em;
+  }
+  .journal .requests {
+    max-height: 69vh;
+    gap: 0.4em;
+  }
+  .journal .requests button {
+    padding: 0.64em;
+  }
+  .journal .requests span {
+    font-size: 0.97em;
+  }
+  .journal .standing {
+    padding: 0.55em 0.86em;
+  }
+  .standing p {
+    margin-bottom: 0;
+  }
+  .ticks {
+    margin: 0.32em 0;
+  }
+}

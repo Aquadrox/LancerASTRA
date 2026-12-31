@@ -236,7 +236,7 @@ export function pinned(b: Legacy) {
   return { ...goal(b, m), title: m.title, id };
 }
 export function cargoGoal(s: ShipState): Goal | undefined {
-  if (!cargo(s)) return;
+  if (!cargo(s) || s.haul?.kind === "sealed") return;
   const kind = s.haul?.kind;
   const dest =
     kind === "ore"

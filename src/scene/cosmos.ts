@@ -506,6 +506,7 @@ export function cosmos(scene: Scene) {
       wreck.scaling.setAll(0.29);
       wreck.rotation.x = 1.3;
     }
+    let sweep: Mesh | undefined;
     let patrol: ReturnType<typeof interceptor> | undefined,
       freighter: ReturnType<typeof cormoran> | undefined;
     return {
@@ -520,8 +521,45 @@ export function cosmos(scene: Scene) {
       ) {
         objects.setEnabled(!s.fight);
         signal(s.time, scans.includes(id));
+        if (s.customs && s.nav) {
+          const gate = sites[id].find(
+            (g) =>
+              g.to &&
+              V.DistanceSquared(g.pos, s.pos) < 465 ** 2 &&
+              V.Dot(g.pos.subtract(s.pos), s.vel) > 0,
+          );
+          if (gate) {
+            if (!sweep) {
+              sweep = sheet(scene, objects, "Douane", 460, 192, (x, y, r) => {
+                const circle = Math.exp(-Math.abs(r - 0.77) * 80);
+                const grid = Math.pow(
+                  Math.max(Math.cos(42 * x), Math.cos(42 * y), 0),
+                  25,
+                );
+                return [
+                  255,
+                  148,
+                  55,
+                  r > 0.79 ? 0 : circle * 230 + grid * 46 + 6,
+                ];
+              });
+              sweep.billboardMode = 0;
+              sweep.material!.alphaMode = 1;
+            }
+            const dir = s.pos.subtract(gate.pos).normalize();
+            sweep.rotationQuaternion = heading(dir);
+            sweep.position
+              .copyFrom(gate.pos)
+              .addInPlace(dir.scale(40 + (s.time % 2) * 177));
+            sweep.material!.alpha = s.speed > 72 ? 0.95 : 0.33;
+          }
+        }
+        sweep?.setEnabled(s.customs);
+        vault?.setEnabled(
+          !!s.nav && scans.includes("lyr") && scans.length >= 2,
+        );
+        wreck?.setEnabled(!!s.nav && !!n?.clue);
         if (vault && s.nav) {
-          vault.setEnabled(scans.includes("lyr") && scans.length >= 2);
           vault.position.copyFrom(secret(s.nav.seed).pos);
           vault.rotation.x = 0.18 * s.time;
         }
@@ -530,7 +568,7 @@ export function cosmos(scene: Scene) {
           : s.nav?.reverse
             ? Math.PI
             : 0;
-        if (id === "oris" && n) {
+        if (id === "oris" && n && !s.fight) {
           const hostile = restricted(n) && n.rebels < 2;
           if (hostile) {
             if (!patrol) {
@@ -557,6 +595,10 @@ export function cosmos(scene: Scene) {
           }
           freighter?.root.setEnabled(!!n.convoy && n.convoy.remaining > 18);
         }
+        if (s.fight) {
+          patrol?.root.setEnabled(false);
+          freighter?.root.setEnabled(false);
+        }
         sky.position.copyFrom(eye);
         gates.forEach((g) => {
           if (g) {
@@ -570,10 +612,9 @@ export function cosmos(scene: Scene) {
           l.setEnabled(!eco || i % 3 !== 0);
           l.rotation.z = i * 1.36 + s.time * 0.018;
         });
-        extension?.setEnabled(!!n?.refinery);
+        extension?.setEnabled(!s.fight && !!n?.refinery);
         if (wreck && s.nav) {
           wreck.position.copyFrom(cache(s.nav.seed).pos);
-          wreck.setEnabled(!!n?.clue);
         }
       },
     };
@@ -589,7 +630,7 @@ export function cosmos(scene: Scene) {
   ) => {
     const id = s.fight?.sector?.sentinel
       ? "solis"
-      : (s.nav?.system ?? "khepri");
+      : (s.fight?.sector?.region ?? s.nav?.system ?? "khepri");
     if (enabled && !regions.has(id)) regions.set(id, region(id));
     const next = enabled ? regions.get(id) : undefined;
     if (next !== active) {

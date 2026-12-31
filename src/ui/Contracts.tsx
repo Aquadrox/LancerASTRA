@@ -1,0 +1,345 @@
+import { useState } from "react";
+import {
+  Shield,
+  Package,
+  Crosshair,
+  Waypoints,
+  ArrowUpRight,
+  ChevronRight,
+  Check,
+} from "lucide-react";
+import {
+  book,
+  briefs,
+  chapters,
+  standing,
+  lock,
+  houses,
+  factions,
+  bonus,
+  atTarget,
+  objectiveFor,
+  result,
+  impact,
+  signed,
+  type PactID,
+} from "../flight/pacts";
+import { cargo, stars } from "../flight/atlas";
+import {
+  docks,
+  type Port,
+  portName,
+  route,
+  waypoint,
+  station,
+} from "../flight/missions";
+import type { ShipState } from "../flight/model";
+import type { Legacy, Run } from "../flight/expedition";
+export type PactAction =
+  | { action: "accept"; id: PactID }
+  | { action: "launch" | "guide" | "drop" }
+  | { action: "resolve"; index: 0 | 1 };
+export type ContractProps = {
+  s: ShipState;
+  b: Legacy;
+  suspended?: Run;
+  onPact: (a: PactAction) => void;
+};
+const icons = { Escorte: Shield, Contrebande: Package, Prime: Crosshair };
+export function Listing({
+  b,
+  id,
+  select,
+  selected,
+}: {
+  b: Legacy;
+  id: PactID;
+  select: () => void;
+  selected: boolean;
+}) {
+  const m = briefs(b)[id],
+    Icon = icons[m.kind];
+  return (
+    <button
+      className={m.chapter ? "chapter" : ""}
+      onClick={select}
+      aria-pressed={selected}
+    >
+      <Icon size={17} />
+      <span>
+        <small>
+          {m.chapter ? "Fracture " + m.chapter + "/3 · " : ""}
+          {m.kind} · {houses[m.employer][0]}
+        </small>
+        {m.title}
+      </span>
+      <b>
+        {b.pacts?.active?.id === id
+          ? "En cours"
+          : Math.max(...m.choices.map((v) => v.pay)) + bonus(b, m) + " CR"}
+      </b>
+    </button>
+  );
+}
+export function ContractDetail({
+  s,
+  b,
+  suspended,
+  id,
+  onPact,
+  active,
+}: { id: PactID; active: boolean } & ContractProps) {
+  const [confirm, set] = useState<0 | 1 | "drop">();
+  const m = briefs(b)[id],
+    a = active ? b.pacts?.active : undefined,
+    h = houses[m.employer][0],
+    ready = !!a?.ready;
+  const goal = objectiveFor(m, ready),
+    here = s.nav?.system ?? "khepri";
+  const there = atTarget(s, m, ready),
+    chase = m.kind === "Prime" && !ready;
+  const decide = there && !chase && (ready || m.kind === "Contrebande");
+  const reason = active
+    ? chase && suspended
+      ? "Termine l’expédition en cours."
+      : chase && cargo(s)
+        ? "Vide ta soute pour intercepter la cible."
+        : ""
+    : lock(s, b, m, suspended);
+  const tip =
+    m.kind === "Escorte"
+      ? "Le guidage suit Mira. Maintiens le clic gauche pour repousser trois vagues."
+      : m.kind === "Contrebande"
+        ? "Six caisses. Sous 72 m/s près des passages, tu échappes au contrôle. À 100 % de détection, demi-prime et Ligue −1."
+        : "Rejoins l’anomalie, lance l’interception dans le journal et rapporte le noyau au quai.";
+  const fee = a?.fee ?? bonus(b, m);
+  return (
+    <article className="dispatch-detail contract-detail">
+      <small>
+        {m.chapter
+          ? "La Fracture · Acte " + m.chapter + " / 3"
+          : "Renouvelable"}
+        　/　{m.kind} · {h} {signed(standing(b, m.employer))}
+      </small>
+      <h2>{m.title}</h2>
+      {!decide && <p>{m.story}</p>}
+      <div className="legs">
+        <Waypoints size={15} />
+        {route(here, goal.star)
+          .map((i) => stars[i].name)
+          .join(" → ")}{" "}
+        · {goal.label}
+      </div>
+      {!decide && (
+        <p>
+          {ready
+            ? "Objectif atteint. Rejoins le quai et choisis le destinataire."
+            : tip}
+        </p>
+      )}
+      {a && s.haul?.kind === "sealed" && (
+        <small>Signature détectée · {Math.floor(s.haul.trace * 100)} %</small>
+      )}
+      {decide ? (
+        <strong>À toi de décider</strong>
+      ) : (
+        <small>
+          À l’arrivée · {fee ? "bonus de " + fee + " CR inclus" : "deux issues"}
+        </small>
+      )}
+      {([0, 1] as const).map((i) => {
+        const v = m.choices[i],
+          r = active ? result(s, b, i) : undefined;
+        const summary = (
+          <>
+            <span>
+              {v.text}
+              <small>{r?.delta ?? impact(b, v).delta}</small>
+            </span>
+            <b>{r?.pay ?? v.pay + fee} CR</b>
+          </>
+        );
+        return decide ? (
+          <button
+            className="decision"
+            key={i}
+            aria-pressed={confirm === i}
+            onClick={() => set(i)}
+          >
+            {summary}
+            <ChevronRight size={16} />
+          </button>
+        ) : (
+          <div className="decision" key={i}>
+            {summary}
+          </div>
+        );
+      })}
+      {reason && <p className="caution">{reason}</p>}
+
+      {typeof confirm === "number" && decide && (
+        <p>{m.choices[confirm].after}</p>
+      )}
+      <div className="log-actions">
+        {!active && <small>Échec ou abandon · {h} −1</small>}
+        {!active ? (
+          <button
+            className="take-job"
+            disabled={!!reason}
+            onClick={() => onPact({ action: "accept", id })}
+          >
+            {m.kind === "Escorte"
+              ? "Escorter Mira"
+              : m.kind === "Prime"
+                ? "Prendre la prime"
+                : "Charger les caisses"}
+          </button>
+        ) : confirm === "drop" ? (
+          <>
+            <button
+              className="take-job"
+              onClick={() => onPact({ action: "drop" })}
+            >
+              Rompre · {h} −1
+            </button>
+            <button onClick={() => set(undefined)}>Annuler</button>
+          </>
+        ) : (
+          <>
+            {decide ? (
+              typeof confirm === "number" && (
+                <button
+                  className="take-job"
+                  onClick={() => onPact({ action: "resolve", index: confirm })}
+                >
+                  Confirmer le choix
+                </button>
+              )
+            ) : chase && there ? (
+              <button
+                className="take-job"
+                disabled={!!reason}
+                onClick={() => onPact({ action: "launch" })}
+              >
+                Intercepter {m.ace}
+              </button>
+            ) : (
+              <button
+                className="take-job"
+                disabled={!!s.courier?.escort}
+                onClick={() => onPact({ action: "guide" })}
+              >
+                {s.courier?.escort ? "Escorte en vol" : "Tracer le cap"}
+                <ArrowUpRight size={15} />
+              </button>
+            )}
+            <button
+              disabled={!!suspended?.path.at(-1)?.mandate}
+              onClick={() => set("drop")}
+            >
+              Rompre le contrat
+            </button>
+          </>
+        )}
+      </div>
+    </article>
+  );
+}
+export function Diplomacy({
+  b,
+  s,
+  fly,
+}: {
+  b: Legacy;
+  s: ShipState;
+  fly: (i: number) => void;
+}) {
+  const log = book(b),
+    next = chapters[log.story.length],
+    m = next && briefs(b)[next];
+  return (
+    <div className="dispatch">
+      <div className="requests">
+        {factions.map((h) => {
+          const value = standing(b, h),
+            [name, tech, repair] = houses[h];
+          return (
+            <article className="standing" key={h}>
+              <small>
+                {name}　{signed(value)} / 10　·　
+                {value < 0
+                  ? "Méfiance"
+                  : value >= 5
+                    ? "Allié"
+                    : value >= 2
+                      ? "Partenaire"
+                      : "Neutre"}
+              </small>
+              <div className="ticks">
+                {Array.from({ length: 12 }, (_, i) => (
+                  <i
+                    key={i}
+                    className={
+                      i < 2 && value < 0 && i >= 2 + value
+                        ? "red"
+                        : i >= 2 && i < value + 2
+                          ? "on"
+                          : ""
+                    }
+                  />
+                ))}
+              </div>
+              <span>
+                {value >= 2 ? "✓" : "+2 ·"} {tech}
+              </span>
+              <p>{repair}</p>
+            </article>
+          );
+        })}
+      </div>
+      <article className="dispatch-detail">
+        <small>La Fracture · {log.story.length} / 3</small>
+        <h2>{m ? m.title : "Le sort du passage"}</h2>
+        {m ? (
+          <p>
+            Acte {m.chapter} · {portName(m.from)}. Retrouve la suite de la
+            campagne dans les offres de la station.
+          </p>
+        ) : (
+          <p>{log.story[2].after}</p>
+        )}
+        {m && !log.active && station(s) !== m.from && (
+          <button
+            className="take-job"
+            disabled={!!s.courier?.escort}
+            onClick={() =>
+              fly(waypoint(s.nav?.system ?? "khepri", home(m.from)))
+            }
+          >
+            Cap sur {portName(m.from)} <ArrowUpRight size={14} />
+          </button>
+        )}
+        {log.story.map((x) => (
+          <p className="story-line" key={x.id}>
+            <Check size={14} /> {x.title} · {x.decision}
+          </p>
+        ))}
+        <div className="legs">Conditions des contrats</div>
+        <p>
+          Sous zéro, la faction suspend les offres renouvelables. La Ligue et
+          les Forges majorent aussi leurs prix de 3 CR par unité. La campagne et
+          les livraisons de secours restent accessibles.
+        </p>
+        <p>
+          À +2, services et contrats réservés. À +5, prime de fidélité de 35 CR.
+          Les gains sont plafonnés à 10 et les pertes à −2.
+        </p>
+      </article>
+    </div>
+  );
+}
+
+function home(port: Port) {
+  const [star, index] = docks[port];
+  return { star, index, label: portName(port) };
+}

@@ -112,9 +112,11 @@ export function Battle({
       <div className="objective">
         <small>
           {f.sector
-            ? f.sector.sentinel
-              ? "Solis · La Couronne"
-              : f.sector.name + " · " + (f.sector.level + 1) + "/5"
+            ? f.sector.ace
+              ? f.sector.name + " · Prime"
+              : f.sector.sentinel
+                ? "Solis · La Couronne"
+                : f.sector.name + " · " + (f.sector.level + 1) + "/5"
             : "Défense de Khepri"}
           　/　{f.kills} sur {f.total}
         </small>
@@ -127,7 +129,9 @@ export function Battle({
               : "Récupère le noyau"
             : target.boss
               ? "Détruis " + f.bossName.replace(/^Le /, "le ")
-              : "Intercepte les pirates"}
+              : target.elite && f.sector?.ace
+                ? "Neutralise " + f.sector.ace
+                : "Intercepte les pirates"}
         </strong>
         <span>
           {tracking ? "Poursuite active" : assist + " · Maintenir pour suivre"}
@@ -155,7 +159,8 @@ export function Battle({
           {f.sector && (
             <>
               <br />
-              {anomalies[f.sector.anomaly]} · +{f.sector.credits} CR
+              {anomalies[f.sector.anomaly]} ·{" "}
+              {f.sector.ace ? "Noyau requis" : "+" + f.sector.credits + " CR"}
             </>
           )}
         </span>

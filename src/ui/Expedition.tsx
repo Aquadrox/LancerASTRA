@@ -418,18 +418,23 @@ export function Expedition({
           <div className="brief result">
             <small>
               Bilan de vol　/　
-              {report.run.path.at(-1)?.sentinel
-                ? "Solis"
-                : report.run.path.length + " sur 5"}
+              {report.run.path.at(-1)?.ace ??
+                (report.run.path.at(-1)?.sentinel
+                  ? "Solis"
+                  : report.run.path.length + " sur 5")}
             </small>
             <h1>
-              {report.outcome === "lost"
-                ? "Expédition perdue"
-                : report.run.path.at(-1)?.sentinel
-                  ? "Zénith vaincu"
-                  : report.outcome === "win"
-                    ? "Gardien vaincu"
-                    : "Extraction réussie"}
+              {report.run.path.at(-1)?.mandate
+                ? report.outcome === "lost"
+                  ? "Interception manquée"
+                  : "Noyau récupéré"
+                : report.outcome === "lost"
+                  ? "Expédition perdue"
+                  : report.run.path.at(-1)?.sentinel
+                    ? "Zénith vaincu"
+                    : report.outcome === "win"
+                      ? "Gardien vaincu"
+                      : "Extraction réussie"}
             </h1>
             <p>
               {report.run.kills} cibles détruites　·　
@@ -473,18 +478,28 @@ export function Expedition({
                 Journal perdu · Retourne au relais avec Noor.
               </p>
             )}
-            <strong>+{report.income} CR à quai</strong>
-            <p>
-              {report.outcome === "lost"
-                ? "L’assurance couvre " +
-                  insurance(bank) +
-                  " % de ta cargaison. Perte de " +
-                  (report.run.cargo - report.income) +
-                  " CR."
-                : "Toute ta cargaison a été mise à l’abri."}{" "}
-              Les modules temporaires ont été démontés. Ton héritage reste
-              acquis.
-            </p>
+            {report.run.path.at(-1)?.mandate ? (
+              <p>
+                {report.outcome === "lost"
+                  ? "Mandat annulé · " + bank.pacts?.history[0]?.delta
+                  : "Reviens au quai de départ et choisis le destinataire du noyau dans le journal pour toucher ta prime."}
+              </p>
+            ) : (
+              <>
+                <strong>+{report.income} CR à quai</strong>
+                <p>
+                  {report.outcome === "lost"
+                    ? "L’assurance couvre " +
+                      insurance(bank) +
+                      " % de ta cargaison. Perte de " +
+                      (report.run.cargo - report.income) +
+                      " CR."
+                    : "Toute ta cargaison a été mise à l’abri."}{" "}
+                  Les modules temporaires ont été démontés. Ton héritage reste
+                  acquis.
+                </p>
+              </>
+            )}
             <button className="engage" onClick={again}>
               {report.run.fromRift ? "Retour au secteur" : "Retour au hangar"}{" "}
               <ArrowRight size={18} />

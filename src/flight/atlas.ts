@@ -134,8 +134,11 @@ export type Navigation = {
   reverse?: boolean;
   arrival?: number;
   tracking?: number;
+  mandate?: number;
 };
-export type Haul = { kind: "cells" | "ore" | "aid"; fee: number };
+export type Haul =
+  | { kind: "sealed"; fee: 0; trace: number; quiet: boolean }
+  | { kind: "cells" | "ore" | "aid"; fee: number };
 export type Network = {
   seed: number;
   relief?: number;
@@ -450,11 +453,13 @@ export function cargo(s: ShipState) {
   return s.haul ? 6 : s.freight ? units(s.freight) : 0;
 }
 export function destinationText(s: ShipState) {
-  return s.haul?.kind === "cells"
-    ? "Cellules → Oris"
-    : s.haul?.kind === "ore"
-      ? "Minerai → Nacre"
-      : "Secours → Umbra";
+  return s.haul?.kind === "sealed"
+    ? "Fret clandestin × 6"
+    : s.haul?.kind === "cells"
+      ? "Cellules → Oris"
+      : s.haul?.kind === "ore"
+        ? "Minerai → Nacre"
+        : "Secours → Umbra";
 }
 export type Job =
   | "analyze"

@@ -67,10 +67,16 @@ export function market(bank: Legacy, p: Port): Market {
   return bank.economy?.[p] ?? { stock: 24, imports: 0, trust: 0 };
 }
 export function rank(trust: number) {
-  return trust >= 5 ? "Allié" : trust >= 2 ? "Partenaire" : "Neutre";
+  return trust < 0
+    ? "Méfiance"
+    : trust >= 5
+      ? "Allié"
+      : trust >= 2
+        ? "Partenaire"
+        : "Neutre";
 }
 export const discount = (trust: number) =>
-  trust >= 5 ? 4 : trust >= 2 ? 2 : 0;
+  trust < 0 ? -3 : trust >= 5 ? 4 : trust >= 2 ? 2 : 0;
 export function rates(bank: Legacy, from: Port) {
   const a = market(bank, from),
     p = ports[from],

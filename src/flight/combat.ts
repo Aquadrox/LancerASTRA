@@ -119,7 +119,7 @@ export class Encounter {
     }
     if (sector.elite) {
       const ace = this.enemies[0];
-      ace.name = "Lynx · Élite";
+      ace.name = (sector.ace ?? "Lynx") + " · Élite";
       ace.elite = true;
       ace.max = ace.hp = Math.round(205 * (1 + sector.level * 0.18));
       ace.shot = 3.1 + (mods?.delay ?? 0);

@@ -232,3 +232,25 @@
     display: none;
   }
 }
+.customs-scan {
+  padding: 0.85em;
+  display: grid;
+  gap: 0.45em;
+  color: #9be7fe;
+  background: #071b2f;
+  border: 1px solid currentColor;
+}
+.customs-scan.scanning {
+  color: #ffbf73;
+}
+.customs-scan progress {
+  width: 100%;
+  height: 0.5em;
+  accent-color: currentColor;
+}
+.customs-scan span {
+  font-size: 0.92em;
+}
+.customs-scan button[aria-pressed="true"] {
+  color: #87ffbb;
+}

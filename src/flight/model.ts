@@ -306,6 +306,16 @@ export class ShipState {
   time = 0;
   hit = 0;
   nearest = Infinity;
+  // Customs fields surround every exit. Changing the selected target cannot evade a scan.
+  get customs() {
+    if (!this.nav || this.haul?.kind !== "sealed") return false;
+    return sites[this.nav.system].some(
+      (g) =>
+        g.to &&
+        V.DistanceSquared(g.pos, this.pos) < 465 ** 2 &&
+        V.Dot(g.pos.subtract(this.pos), this.vel) > 0,
+    );
+  }
   get boosting() {
     return this.drive.active;
   }
@@ -487,7 +497,25 @@ export class ShipState {
     }
     if (this.group?.sync && !lane && !convoy)
       this.throttle = Math.min(this.throttle, cruiseLimit(this.group));
-    this.drive.tick(keys.has("boost"), !assist && !keys.has("drift"), step);
+    const silent = this.haul?.kind === "sealed" && this.haul.quiet;
+    if (silent) this.throttle = Math.min(62, this.throttle);
+    this.drive.tick(
+      keys.has("boost"),
+      !silent && !assist && !keys.has("drift"),
+      step,
+    );
+    if (
+      this.haul?.kind === "sealed" &&
+      this.haul.trace < 1 &&
+      this.customs &&
+      this.speed > 72
+    ) {
+      const factor = (this.perks?.stealth ? 0.35 : 1) * (this.boosting ? 2 : 1);
+      this.haul = {
+        ...this.haul,
+        trace: Math.min(1, this.haul.trace + (step * factor) / 2.6),
+      };
+    }
     const anomaly = nearbySignal(this);
     if (anomaly === "solis" && this.drive.cooling > 0)
       this.drive.cooling = Math.max(0, this.drive.cooling - step);

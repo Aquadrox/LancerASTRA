@@ -1,3 +1,16 @@
+import {
+  abandon,
+  accept,
+  afterBattle,
+  arriveEscort,
+  decisionAt,
+  current,
+  encounter,
+  fail,
+  objectiveFor,
+  resolve,
+} from "./flight/pacts";
+import type { PactAction } from "./ui/Contracts";
 import { Journal } from "./ui/Journal";
 import {
   hunt,
@@ -128,6 +141,10 @@ let lastCheckpoint = 0;
 const bank = () => pilot.legacy ?? freshLegacy();
 let receipt = { text: "", until: 0 };
 function sector() {
+  if (pilot.run?.path.at(-1)?.mandate) {
+    expedition(pilot.run);
+    return;
+  }
   ship = enterSector(bank(), pilot.sector);
   prev = ship.pos.clone();
   orientation = ship.q.clone();
@@ -163,10 +180,12 @@ function storeRun(run: Run) {
 }
 function conclude(run: Run, lost: boolean) {
   const result = settle(run, bank(), lost);
+  const contract = run.path.at(-1)?.mandate;
+  const legacy = contract ? afterBattle(bank(), run, lost) : result.bank;
   report = result.report;
   pilot = {
     ...pilot,
-    legacy: result.bank,
+    legacy,
     run: undefined,
     snapshot: undefined,
   };
@@ -230,7 +249,7 @@ function change(next: GameState) {
   mode = next;
   if (next === "flight") pose = { pos: ship.pos, q: ship.q };
   if (next === "lost" && ship.freight) {
-    pilot = { ...pilot, sector: undefined };
+    pilot = { ...pilot, legacy: fail(bank()), sector: undefined };
     persist();
   }
   if (next === "success") {
@@ -352,14 +371,70 @@ function navigate(i: number, track?: number) {
   checkpoint();
   change("flight");
 }
+function managePact(action: PactAction) {
+  if (mode !== "journal" || !ship.freight) return;
+  const b = bank(),
+    a = b.pacts?.active,
+    m = current(b);
+  let next = b;
+  switch (action.action) {
+    case "accept":
+      next = accept(ship, b, action.id, pilot.run);
+      break;
+    case "drop":
+      next = abandon(ship, b, pilot.run);
+      break;
+    case "resolve":
+      next = resolve(ship, b, action.index);
+      break;
+    case "launch": {
+      const run = encounter(ship, b, pilot.run);
+      if (run) {
+        checkpoint();
+        storeRun(run);
+      }
+      return;
+    }
+    case "guide": {
+      if (!m || !a) return;
+      const i = waypoint(
+        ship.nav?.system ?? "khepri",
+        objectiveFor(m, !!a.ready),
+      );
+      if (!plot(ship, b, i) || !ship.nav) return;
+      ship.nav.mandate = a.serial;
+      break;
+    }
+  }
+  if (next === b && action.action !== "guide") return;
+  pilot = { ...pilot, legacy: next };
+  orientation.copyFrom(ship.q);
+  checkpoint();
+  audio.play(action.action === "resolve" ? "loot" : "select");
+  if (action.action === "accept" || action.action === "guide") {
+    receipt = { text: "", until: 0 };
+    change("flight");
+    if (ship.courier?.mandate) input.cruise = true;
+  }
+  refresh();
+}
 function travel(job?: Job) {
   if (!ship.nav || mode !== "flight") return;
   const p = objective(ship.nav);
   if (p.to) {
-    const tracking = ship.nav.tracking;
+    const tracking = ship.nav.tracking,
+      mandate = ship.nav.mandate;
     if (!jump(ship)) return;
     const goal = pinned(bank());
-    if (goal && tracking === goal.id) {
+    const m = current(bank()),
+      active = bank().pacts?.active;
+    if (m && active && active.serial === mandate) {
+      ship.nav.index = waypoint(
+        ship.nav.system,
+        objectiveFor(m, !!active.ready),
+      );
+      ship.nav.mandate = mandate;
+    } else if (goal && tracking === goal.id) {
       ship.nav.index = waypoint(ship.nav.system, goal);
       ship.nav.tracking = tracking;
     }
@@ -522,7 +597,8 @@ function directWing(order: Order) {
   refresh();
 }
 function cancelEscort() {
-  if (mode !== "market" || !ship.courier?.escort) return;
+  if (mode !== "market" || !ship.courier?.escort || ship.courier.mandate)
+    return;
   ship.courier.escort = undefined;
   sound();
   checkpoint();
@@ -633,6 +709,10 @@ window.addEventListener("keydown", (e) => {
     if (!e.repeat) toggleMarket();
   } else if (mode === "flight" && match) {
     e.preventDefault();
+    if (match === "dock" && ship.nav && decisionAt(ship, bank())) {
+      if (!e.repeat) openJournal();
+      return;
+    }
     const raid = ship.courier?.escort;
     if (
       raid &&
@@ -879,11 +959,17 @@ function Menu() {
           {ready ? (
             <>
               <Row icon={<Orbit />} primary go={() => expedition(pilot.run)}>
-                {pilot.run ? "Reprendre l’expédition" : "Expédition"}
+                {pilot.run?.path.at(-1)?.mandate
+                  ? "Reprendre l’interception"
+                  : pilot.run
+                    ? "Reprendre l’expédition"
+                    : "Expédition"}
               </Row>
-              <Row icon={<Waypoints />} go={sector}>
-                {pilot.sector ? "Reprendre le secteur" : "Secteur libre"}
-              </Row>
+              {!pilot.run?.path.at(-1)?.mandate && (
+                <Row icon={<Waypoints />} go={sector}>
+                  {pilot.sector ? "Reprendre le secteur" : "Secteur libre"}
+                </Row>
+              )}
               <Row icon={<Crosshair />} go={() => launch(true)}>
                 Défense de Khepri
               </Row>
@@ -1177,6 +1263,9 @@ function Overlay() {
                         <p>
                           Retourner à Khepri et abandonner le vol en cours ? La
                           cargaison en vol sera perdue.{" "}
+                          {bank().pacts?.active
+                            ? "Contrat rompu, confiance de l’employeur −1. "
+                            : ""}
                           {ship.courier
                             ? "La mission de Mira sera annulée."
                             : ""}
@@ -1187,7 +1276,11 @@ function Overlay() {
                         <Row
                           icon={<X />}
                           go={() => {
-                            pilot = { ...pilot, sector: undefined };
+                            pilot = {
+                              ...pilot,
+                              legacy: fail(bank()),
+                              sector: undefined,
+                            };
                             persist();
                             change("menu");
                           }}
@@ -1223,8 +1316,14 @@ function Overlay() {
                 {abandon ? (
                   <>
                     <p>
-                      Tu perdras {100 - insurance(bank())} % des crédits en
-                      soute, tes archives et tes modules temporaires.
+                      {mission.path.at(-1)?.mandate ? (
+                        "Abandonner l’interception annule le contrat et coûte un point de confiance auprès de l’employeur."
+                      ) : (
+                        <>
+                          Tu perdras {100 - insurance(bank())} % des crédits en
+                          soute, tes archives et tes modules temporaires.
+                        </>
+                      )}
                     </p>
                     <Row icon={<ArrowLeft />} go={() => setAbandon(false)}>
                       Annuler
@@ -1297,6 +1396,12 @@ function HUD() {
   const dock = isDock(ship.stage);
   const guide = input.keys.has("assist") || input.cruise;
   const pin = ship.freight && pinned(bank());
+  const m = ship.freight && current(bank()),
+    active = bank().pacts?.active;
+  const label =
+    m &&
+    active &&
+    (decisionAt(ship, bank()) ?? objectiveFor(m, !!active.ready).label);
   return (
     <div
       className={
@@ -1321,6 +1426,15 @@ function HUD() {
         />
       ) : ship.nav ? (
         <Navigator
+          decision={decisionAt(ship, bank())}
+          journal={openJournal}
+          silence={() => {
+            if (ship.haul?.kind !== "sealed") return;
+            ship.haul = { ...ship.haul, quiet: !ship.haul.quiet };
+            sound();
+            checkpoint();
+            refresh();
+          }}
           ship={ship}
           bank={bank()}
           receipt={receipt.until > ship.time ? receipt.text : ""}
@@ -1394,11 +1508,12 @@ function HUD() {
         <button className="journal-key" onClick={openJournal}>
           <kbd>{key("journal")}</kbd>
           <span>
-            {pin
-              ? pin.label
-              : station(ship)
-                ? "Panneau des missions"
-                : "Journal de bord"}
+            {label ||
+              (pin
+                ? pin.label
+                : station(ship)
+                  ? "Panneau des missions"
+                  : "Journal de bord")}
           </span>
         </button>
       )}
@@ -1622,6 +1737,8 @@ function App() {
       )}
       {mode === "journal" && (
         <Journal
+          suspended={pilot.run}
+          onPact={managePact}
           buy={buyAtStation}
           board={boardCraft}
           s={ship}
@@ -1749,6 +1866,7 @@ async function init() {
           lastHit = raid?.hit,
           kills = raid?.kills,
           wave = raid?.wave;
+        const trace = ship.haul?.kind === "sealed" && ship.haul.trace;
         const clockBefore = Math.floor(ship.time);
         const stage = ship.stage,
           hit = ship.hit,
@@ -1757,6 +1875,15 @@ async function init() {
           wasReady = ship.drive.ready,
           result = ship.tick(input, pilot.legacy?.network);
         if (ship.freight && result === "flight") {
+          if (
+            trace !== false &&
+            trace < 1 &&
+            ship.haul?.kind === "sealed" &&
+            ship.haul.trace >= 1
+          ) {
+            audio.play("warning");
+            checkpoint();
+          }
           if (crossing(ship, prev)) travel();
           if (bank().network && Math.floor(ship.time) > clockBefore) {
             const job = bank().network?.convoy,
@@ -1815,6 +1942,22 @@ async function init() {
               checkpoint();
             }
           }
+          if (ship.courier.mandate) {
+            const updated = arriveEscort(ship, bank());
+            if (updated !== bank()) {
+              pilot = { ...pilot, legacy: updated };
+              const ok = !!updated.pacts?.active;
+              receipt = {
+                text: ok
+                  ? "Mira sauvée · Décision à quai"
+                  : "Échec · " + updated.pacts!.history[0].delta,
+                until: ship.time + 6,
+              };
+              input.fire = input.tap = false;
+              audio.play(ok ? "success" : "lost");
+              checkpoint();
+            }
+          }
           const settled = collect(ship, bank());
           if (settled) {
             const rescued = !bank().pilotRescued && settled.pilotRescued;
@@ -1853,6 +1996,7 @@ async function init() {
             if (
               lost ||
               next.path.at(-1)?.sentinel ||
+              next.path.at(-1)?.mandate ||
               next.path.length === zones.length
             )
               conclude(next, lost);

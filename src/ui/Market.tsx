@@ -365,16 +365,20 @@ export function Market({
                         : "Protège le cargo jusqu’à destination. Les pirates visent Mira."}
                 </p>
                 <div className="amount">
-                  <span>Prime totale</span>
-                  <strong>
-                    +
-                    {job.fee +
-                      bonus +
-                      (job.escort.rescue?.phase === "à bord"
-                        ? rescuePay
-                        : 0)}{" "}
-                    CR
-                  </strong>
+                  <span>
+                    {job.mandate ? "Arbitrage à quai" : "Prime totale"}
+                  </span>
+                  {!job.mandate && (
+                    <strong>
+                      +
+                      {job.fee +
+                        bonus +
+                        (job.escort.rescue?.phase === "à bord"
+                          ? rescuePay
+                          : 0)}{" "}
+                      CR
+                    </strong>
+                  )}
                 </div>
                 <button className="engage" onClick={close}>
                   Reprendre l’escorte
@@ -382,17 +386,30 @@ export function Market({
               </div>
               <div className="deal spot">
                 <small>Retour au commerce</small>
-                <h2>Laisser Mira finir seule</h2>
-                <p>
-                  Le cargo poursuit sa livraison en voie sûre. Tu renonces au
-                  bonus de {bonus} CR et à la réputation.
-                  {(busy(job.escort) ||
-                    job.escort.rescue?.phase === "à bord") &&
-                    " Tu perds aussi la prime de Sol."}
-                </p>
-                <button className="engage" onClick={cancel}>
-                  Quitter l’escorte · Garder {job.fee} CR à l’arrivée
-                </button>
+                {job.mandate ? (
+                  <>
+                    <h2>Contrat de protection</h2>
+                    <p>
+                      Le paiement dépend de ta décision au quai. Pour renoncer,
+                      ouvre le journal en vol. Ton employeur perdra un point de
+                      confiance.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h2>Laisser Mira finir seule</h2>
+                    <p>
+                      Le cargo poursuit sa livraison en voie sûre. Tu renonces
+                      au bonus de {bonus} CR et à la réputation.
+                      {(busy(job.escort) ||
+                        job.escort.rescue?.phase === "à bord") &&
+                        " Tu perds aussi la prime de Sol."}
+                    </p>
+                    <button className="engage" onClick={cancel}>
+                      Quitter l’escorte · Garder {job.fee} CR à l’arrivée
+                    </button>
+                  </>
+                )}
               </div>
             </>
           ) : f.phase === "offer" && !f.echo ? (
@@ -617,7 +634,11 @@ export function Market({
                   <strong>{p.faction}</strong>
                   <span>
                     {rank(m.trust)} · {m.trust}/10 ·{" "}
-                    {d ? "−" + d + " CR / unité" : "−2 CR dès 2 pts"}
+                    {d < 0
+                      ? "+3 CR / unité"
+                      : d
+                        ? "−" + d + " CR / unité"
+                        : "−2 CR dès 2 pts"}
                   </span>
                 </div>
                 <div>

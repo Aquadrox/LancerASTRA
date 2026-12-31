@@ -61,6 +61,9 @@ export const effects = [
   "Verrouillage des missiles deux fois plus rapide",
 ];
 export type Sector = {
+  mandate?: number;
+  ace?: string;
+  region?: import("./atlas").System;
   sentinel?: boolean;
   passage?: Passage;
   relay?: boolean;
@@ -142,6 +145,7 @@ export const relic = (tier: number) =>
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
 export type Legacy = {
+  pacts?: import("./pacts").Pacts;
   ships?: Craft[];
   scans?: import("./atlas").System[];
   sentinel?: boolean;

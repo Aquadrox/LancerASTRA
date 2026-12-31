@@ -1,3 +1,10 @@
+import {
+  Listing,
+  Diplomacy,
+  ContractDetail,
+  type ContractProps,
+} from "./Contracts";
+import { book, briefs, offersAt, type PactID } from "../flight/pacts";
 import { useState, type CSSProperties } from "react";
 import {
   ArrowLeft,
@@ -30,8 +37,7 @@ import {
   destinationText,
   type Job,
 } from "../flight/atlas";
-import type { ShipState } from "../flight/model";
-import type { Legacy } from "../flight/expedition";
+
 import { fleet, hangar, prices, type Craft } from "../flight/fleet";
 import "./journal.css";
 export function Journal({
@@ -43,11 +49,11 @@ export function Journal({
   quick,
   buy,
   board,
-}: {
+  suspended,
+  onPact,
+}: ContractProps & {
   buy: (id: Craft) => void;
   board: (id: Craft) => void;
-  s: ShipState;
-  b: Legacy;
   act: (id: number, a: Parameters<typeof updateJob>[3]) => void;
   fly: (i: number, track?: number) => void;
   close: () => void;
@@ -63,11 +69,22 @@ export function Journal({
       (i) =>
         jobs[i].port === port && !j.active.includes(i) && !j.done.includes(i),
     );
+  const log = book(b),
+    active = log.active;
+  const local = offersAt(b, port);
+  const first =
+    local.find((id) => briefs(b)[id].chapter) ??
+    (!available.length ? local[0] : undefined);
+
   const [tab, set] = useState(
-    port &&
+    !active &&
+      port &&
       !j.active.some((i) => jobs[i].port === port && goal(b, jobs[i]).returning)
       ? 0
       : 1,
+  );
+  const [pact, show] = useState<PactID | undefined>(
+    tab === 1 ? active?.id : first,
   );
   const [craft, choose] = useState<Craft>(s.craft);
   const owned = hangar(b),
@@ -87,9 +104,11 @@ export function Journal({
     g = m && goal(b, m);
   const select = (i: number) => {
     confirm(false);
+    show(undefined);
     pick(i);
   };
   const change = (i: number) => {
+    show(i === 0 ? first : i === 1 ? active?.id : undefined);
     set(i);
     pick(undefined);
     confirm(false);
@@ -99,6 +118,12 @@ export function Journal({
   const extras = options(s, b).filter((o) =>
     ["take", "deliver", "delegate", "upgrade", "dock", "peace"].includes(o.job),
   );
+  const contract =
+    tab === 0
+      ? (pact ?? (!available.length ? local[0] : undefined))
+      : tab === 1 && active?.id === pact
+        ? pact
+        : undefined;
   return (
     <div
       className="expedition journal"
@@ -121,34 +146,42 @@ export function Journal({
           <span>{b.scans?.length ?? 0} / 6 fréquences</span>
         </div>
         <nav>
-          {["Station", "En cours", "Terminées", "Découvertes", "Hangar"].map(
-            (t, i) => (
-              <button
-                key={i}
-                disabled={(i === 0 || i === 4) && !port}
-                aria-pressed={i === tab}
-                onClick={() => change(i)}
-              >
-                {t}{" "}
-                <b>
-                  {
-                    [
-                      available.length,
-                      j.active.length +
-                        Number(!!cargo) +
-                        Number(!!s.courier) +
-                        Number(!!b.network?.convoy),
-                      j.done.length,
-                      b.scans?.length ?? 0,
-                      owned.length,
-                    ][i]
-                  }
-                </b>
-              </button>
-            ),
-          )}
+          {[
+            "Station",
+            "En cours",
+            "Terminées",
+            "Découvertes",
+            "Hangar",
+            "Factions",
+          ].map((t, i) => (
+            <button
+              key={i}
+              disabled={(i === 0 || i === 4) && !port}
+              aria-pressed={i === tab}
+              onClick={() => change(i)}
+            >
+              {t}{" "}
+              <b>
+                {
+                  [
+                    available.length + local.length,
+                    j.active.length +
+                      Number(!!cargo && s.haul?.kind !== "sealed") +
+                      Number(!!active) +
+                      Number(!!s.courier && !s.courier.mandate) +
+                      Number(!!b.network?.convoy),
+                    j.done.length + log.history.length,
+                    b.scans?.length ?? 0,
+                    owned.length,
+                  ][i]
+                }
+              </b>
+            </button>
+          ))}
         </nav>
-        {tab === 4 && port ? (
+        {tab === 5 ? (
+          <Diplomacy b={b} s={s} fly={fly} />
+        ) : tab === 4 && port ? (
           <div className="dispatch">
             <div className="requests">
               {[...new Set([...owned, ...stock[port]])].map((id) => (
@@ -186,6 +219,7 @@ export function Journal({
                   className="take-job"
                   disabled={
                     s.craft === craft ||
+                    !!s.haul ||
                     !!cargo ||
                     (!s.nav && s.freight?.phase !== "offer")
                   }
@@ -193,7 +227,7 @@ export function Journal({
                 >
                   {s.craft === craft
                     ? "À bord"
-                    : cargo
+                    : cargo || s.haul
                       ? "Livre le fret avant de changer"
                       : !s.nav && s.freight?.phase !== "offer"
                         ? "Amarre-toi avec F"
@@ -248,8 +282,37 @@ export function Journal({
           </div>
         ) : (
           <div className="dispatch">
-            <div className="requests">
-              {tab === 1 && cargo && (
+            <div className="requests" key={tab}>
+              {tab === 0 &&
+                local.map((k) => (
+                  <Listing
+                    key={k}
+                    id={k}
+                    b={b}
+                    selected={contract === k}
+                    select={() => show(k)}
+                  />
+                ))}
+              {tab === 1 && active && (
+                <Listing
+                  id={active.id}
+                  b={b}
+                  selected={contract === active.id}
+                  select={() => show(active.id)}
+                />
+              )}
+              {tab === 2 &&
+                log.history.map((x, i) => (
+                  <article className="log-report" key={i}>
+                    <small>
+                      {x.title} · {x.pay} CR
+                    </small>
+                    <h3>{x.decision}</h3>
+                    <p>{x.after}</p>
+                    <small>{x.delta}</small>
+                  </article>
+                ))}
+              {tab === 1 && cargo && s.haul?.kind !== "sealed" && (
                 <button
                   disabled={blocked}
                   onClick={() =>
@@ -272,7 +335,15 @@ export function Journal({
                   <button
                     key={i}
                     onClick={() => select(i)}
-                    aria-pressed={i === id}
+                    aria-pressed={
+                      !contract &&
+                      !(
+                        tab === 2 &&
+                        selected === undefined &&
+                        log.history.length
+                      ) &&
+                      i === id
+                    }
                   >
                     {tab === 2 ? (
                       <Check size={17} />
@@ -311,7 +382,7 @@ export function Journal({
                   )}
                 </>
               )}
-              {tab === 1 && s.courier && (
+              {tab === 1 && s.courier && !s.courier.mandate && (
                 <p>
                   Mira · {blocked ? "Escorte" : "Transport"} ·{" "}
                   {s.courier.paused ? "En attente" : "En route"}
@@ -324,7 +395,40 @@ export function Journal({
                 </p>
               )}
             </div>
-            {m && g ? (
+            {contract ? (
+              <ContractDetail
+                key={contract}
+                id={contract}
+                active={tab === 1}
+                b={b}
+                s={s}
+                suspended={suspended}
+                onPact={(action) => {
+                  onPact(action);
+                  if (action.action === "resolve" || action.action === "drop")
+                    change(2);
+                }}
+              />
+            ) : tab === 2 &&
+              selected === undefined &&
+              log.history.length > 0 ? (
+              <article className="dispatch-detail">
+                <small>Dernier rapport · {log.history[0].pay} CR</small>
+                <h2>{log.history[0].decision}</h2>
+                <p>{log.history[0].after}</p>
+                <strong>{log.history[0].delta}</strong>
+                <div className="log-actions">
+                  {port && first && (
+                    <button className="take-job" onClick={() => change(0)}>
+                      Offres du quai
+                    </button>
+                  )}
+                  <button className="take-job" onClick={() => change(5)}>
+                    Voir les factions
+                  </button>
+                </div>
+              </article>
+            ) : m && g ? (
               <article className="dispatch-detail">
                 <small>
                   {tab === 2
@@ -353,6 +457,7 @@ export function Journal({
                           onClick={() => {
                             act(id, "accept");
                             change(1);
+                            select(id);
                           }}
                         >
                           Accepter la mission
