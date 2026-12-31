@@ -60,7 +60,11 @@ export const effects = [
   "Dégâts et chaleur des armes +25 %",
   "Verrouillage des missiles deux fois plus rapide",
 ];
+export type Wreck = { name: string; craft: Craft; credits: number };
 export type Sector = {
+  wreck?: Wreck;
+  daily?: boolean;
+  shadow?: boolean;
   mandate?: number;
   ace?: string;
   region?: import("./atlas").System;
@@ -145,6 +149,8 @@ export const relic = (tier: number) =>
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
 export type Legacy = {
+  wreck?: Wreck;
+  records?: Record<string, number>;
   pacts?: import("./pacts").Pacts;
   ships?: Craft[];
   scans?: import("./atlas").System[];
@@ -182,6 +188,10 @@ export const freshLegacy = (): Legacy => ({
   wins: 0,
 });
 export type Run = {
+  day?: string;
+  salvage?: number;
+  tech?: keyof typeof forbidden;
+  corruption?: number;
   fromRift?: boolean;
   passage?: Passage;
   parcel?: Parcel;
@@ -221,6 +231,32 @@ export function createRun(
     time: 0,
   };
 }
+export const dailyLength = 2;
+export const dailyPrize = 180;
+export function utcDay(now = new Date()) {
+  return now.toISOString().slice(0, 10);
+}
+export function dailyRun(day = utcDay()): Run {
+  return { ...createRun(Number(day.replaceAll("-", ""))), day };
+}
+export function flightLength(run: Run) {
+  return run.day ? dailyLength : zones.length;
+}
+export const forbidden = {
+  ember: { name: "Braise", effect: "Armes +50 % de dégâts", cost: 2 },
+  aegis: { name: "Égide", effect: "Dégâts subis −35 %", cost: 1 },
+} as const;
+export const threshold = 3;
+export function exposure(run: Run) {
+  return Math.max(
+    0,
+    (run.corruption ?? 0) + (run.tech ? forbidden[run.tech].cost : -1),
+  );
+}
+export function switchTech(run: Run, tech: keyof typeof forbidden): Run {
+  if (run.phase !== "map") return run;
+  return { ...run, tech: run.tech === tech ? undefined : tech };
+}
 // Separate streams keep encounters stable when the pilot chooses a different module.
 function stream(seed: number, index: number) {
   let n = (seed ^ Math.imul(index + 1, 0x9e3779b9)) >>> 0;
@@ -229,7 +265,9 @@ function stream(seed: number, index: number) {
 }
 export function destinations(run: Run, bank: Legacy = freshLegacy()): Sector[] {
   const level = run.path.length;
-  if (level >= zones.length) return [];
+  if (level >= flightLength(run)) return [];
+  if (run.day) bank = freshLegacy();
+  const shadow = exposure(run) >= threshold;
   const final = level === zones.length - 1;
   const rng = stream(run.seed, level);
   // Stable separate stream so adding wrecks never rerolls the original routes.
@@ -240,7 +278,12 @@ export function destinations(run: Run, bank: Legacy = freshLegacy()): Sector[] {
       (skill) => !learned(bank, skill) && !run.recoveredSkills?.includes(skill),
     );
   const wreck = level === 0 ? 0 : Math.floor(scan() * 2);
-  const archive = available[Math.floor(scan() * available.length)];
+  const archive =
+    run.day || final
+      ? undefined
+      : available[Math.floor(scan() * available.length)];
+  const relay = level === 0 && run.crew === "noor" && !bank.relayDelivered;
+  const salvage = !final && !run.salvage && !relay ? bank.wreck : undefined;
   const start = Math.floor(rng() * systems.length);
   const anomaly = Math.floor(rng() * anomalies.length);
   return (final ? [true] : [false, true]).map((danger, i) => ({
@@ -251,12 +294,13 @@ export function destinations(run: Run, bank: Legacy = freshLegacy()): Sector[] {
         (10 + Math.floor(rng() * 90)),
     level,
     danger,
-    elite: danger && !final,
+    elite: shadow || (danger && !final),
+    ...(shadow ? { shadow: true } : {}),
+    ...(run.day ? { daily: true } : {}),
+    ...(salvage && i !== wreck ? { wreck: salvage } : {}),
     // At level zero the skill archive is always on the patrol route.
-    ...(level === 0 && danger && run.crew === "noor" && !bank.relayDelivered
-      ? { relay: true }
-      : {}),
-    archive: !final && i === wreck ? archive : undefined,
+    ...(relay && danger ? { relay: true } : {}),
+    archive: i === wreck ? archive : undefined,
     anomaly: (anomaly + i * (1 + Math.floor(rng() * 3))) % anomalies.length,
     credits:
       bounty(
@@ -264,7 +308,9 @@ export function destinations(run: Run, bank: Legacy = freshLegacy()): Sector[] {
           [100, 150, 200, 300, 500][level] * (danger && !final ? 1.65 : 1),
         ),
         bank,
-      ) + (danger && run.crew === "pax" ? 25 : 0),
+      ) +
+      (danger && run.crew === "pax" ? 25 : 0) +
+      (shadow ? 75 : 0),
     count: Math.min(3, 2 + i + Math.floor(level / 2)),
     boss: final || danger || level === 3,
     formation: Math.floor(rng() * 1000000),
@@ -361,7 +407,14 @@ export function depart(
   if (run.phase !== "map" || !sector) return run;
   const { passage, ...rest } = run;
   if (passage && passage === offer(run, bank)) sector.passage = passage;
-  return { ...rest, phase: "combat", path: [...run.path, sector] };
+  return {
+    ...rest,
+    ...(run.tech || run.corruption
+      ? { corruption: sector.shadow ? 0 : exposure(run) }
+      : {}),
+    phase: "combat",
+    path: [...run.path, sector],
+  };
 }
 export function relayReward(bank: Legacy) {
   return workshopOf(bank).owned.cruise
@@ -369,24 +422,76 @@ export function relayReward(bank: Legacy) {
     : catalogue.cruise.name;
 }
 export type Report = {
+  score?: number;
+  wreck?: Wreck;
   paxBonus?: number;
   reward?: string;
   outcome: "lost" | "extract" | "win";
   run: Run;
   income: number;
 };
-export function settle(run: Run, bank: Legacy, lost: boolean) {
+export function scoreParts(run: Run) {
+  const hull = Math.ceil(run.hull);
+  const speed = Math.max(0, 180 - Math.floor(run.time));
+  return { hull, speed, total: run.cargo + hull + speed };
+}
+function settleDaily(run: Run, bank: Legacy, lost: boolean) {
+  const day = run.day!;
+  const complete =
+    !lost && run.path.length === dailyLength && run.phase === "choice";
+  const score = complete ? scoreParts(run).total : 0;
+  const best = bank.records?.[day] ?? 0;
+  const income = complete && !best ? dailyPrize : 0;
+  const report: Report = {
+    run,
+    income,
+    score,
+    outcome: complete ? "win" : "lost",
+  };
+  return {
+    report,
+    bank:
+      score > best
+        ? {
+            ...bank,
+            credits: bank.credits + income,
+            records: { ...bank.records, [day]: score },
+          }
+        : bank,
+  };
+}
+export function settle(
+  run: Run,
+  bank: Legacy,
+  lost: boolean,
+  cause?: "destruction",
+): { report: Report; bank: Legacy } {
+  if (run.day) return settleDaily(run, bank, lost);
   const win = !lost && run.path.length === zones.length;
   const paxBonus = lost ? 0 : premium(run, bank);
   const income = lost
     ? Math.floor((run.cargo * insurance(bank)) / 100)
-    : run.cargo + paxBonus;
+    : run.cargo + paxBonus + (run.salvage ?? 0);
+  // Only the uninsured portion can generate a new distress signal.
+  const last = run.path.at(-1);
+  const credits = Math.floor((run.cargo - income) / 2);
+  const wreck =
+    lost &&
+    cause === "destruction" &&
+    last &&
+    !last.mandate &&
+    !last.sentinel &&
+    credits > 0 &&
+    !bank.wreck
+      ? { credits, craft: run.craft ?? "vanguard", name: last.name }
+      : undefined;
   const delivered =
     !lost && run.crew === "noor" && run.relayLog && !bank.relayDelivered;
   const reward = delivered ? relayReward(bank) : undefined;
   const workshop = delivered ? workshopOf(bank) : undefined;
   const bonus = workshop?.owned.cruise ? catalogue.cruise.price : 0;
   const report: Report = {
+    ...(wreck ? { wreck } : {}),
     ...(reward ? { reward } : {}),
     ...(paxBonus ? { paxBonus } : {}),
     outcome: lost ? "lost" : win ? "win" : "extract",
@@ -397,6 +502,7 @@ export function settle(run: Run, bank: Legacy, lost: boolean) {
     report,
     bank: {
       ...bank,
+      ...(wreck ? { wreck } : !lost && run.salvage ? { wreck: undefined } : {}),
       ...(!lost && run.recoveredSkills?.length
         ? {
             archives: [

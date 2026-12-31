@@ -164,6 +164,57 @@ export function combatScene(s: Scene) {
   plasma.alpha = 0.55;
   plasma.disableDepthWrite = true;
   let crown: TransformNode | undefined;
+  let scythes: TransformNode | undefined;
+  function spectre() {
+    const a = workshop(s, "Spectre");
+    const armor = paint(s, "#322249"),
+      edge = paint(s, "#be71ff", 1.8);
+    for (const side of [-1, 1]) {
+      a.hull(
+        armor,
+        [-11, side * 5, 2, 0, 1.5],
+        [-6, side * 10, 3, 0, 2.5],
+        [3, side * 16, 2.4, 0, 2],
+        [16, side * 13, 0.3, 0, 0.5],
+      );
+      a.hull(
+        edge,
+        [-6, side * 12, 0.6, 0, 1.2],
+        [3, side * 18, 0.75, 0, 1.3],
+        [16, side * 13, 0.3, 0, 0.6],
+      );
+      a.tube(edge, 0, side * 4, 1, 1.2, 13);
+    }
+    const root = a.finish();
+    root.parent = opponents[0].root;
+    return root;
+  }
+  let debris: TransformNode | undefined;
+  function wreck() {
+    const a = workshop(s, "Épave de la Fracture");
+    const metal = paint(s, "#565970"),
+      dark = paint(s, "#191c2e");
+    a.hull(metal, [-10, 0, 4, 0, 2], [0, 0, 5, 0, 3], [12, 0, 1, 0, 1]);
+    a.hull(dark, [0, 0, 3, 2, 1], [4, 0, 2, 2, 2], [10, 0, 1, 1, 0.7]);
+    a.hull(metal, [-12, -14, 2, 1, 1.3], [-6, -9, 6, 0, 1], [4, -4, 2, 0, 1]);
+    a.box(metal, 11, 2, 0, 10, 1.4, 6).rotation.z = 0.66;
+    for (let j = 0; j < 9; j++) {
+      const t = j * 2.4;
+      a.box(
+        j % 3 ? dark : mats.shell,
+        7 + 5 * Math.cos(t),
+        Math.sin(t) * 5,
+        j - 8,
+        1,
+        1.8,
+        1,
+      ).rotation.x = t;
+    }
+    a.box(mats.shell, 0, 0, -10, 6, 1, 0.4);
+    const root = a.finish();
+    flare(s, "#ffa440", 28, root).position.z = -10;
+    return root;
+  }
   const bursts: ReturnType<typeof burst>[] = [];
   const cells: ReturnType<typeof cell>[] = [];
   let field: ReturnType<typeof customsField> | undefined;
@@ -217,7 +268,14 @@ export function combatScene(s: Scene) {
         mesh.scaling.set(w, w, delta.length());
       }
     }
-    crest.root.setEnabled(!!f?.enemies.some((e) => e.elite));
+    const elite = f?.enemies.some((e) => e.elite);
+    const shadow = !!(elite && f?.sector?.shadow);
+    crest.root.setEnabled(!!elite && !shadow);
+    if (shadow) {
+      scythes ??= spectre();
+      scythes.rotation.z = f!.time * (beam ? 0.25 : 0.08);
+    }
+    scythes?.setEnabled(shadow);
     opponents.forEach(({ root, shield, flash }, id) => {
       const e = f?.enemies.find((v) => v.id === id);
       root.setEnabled(!!e);
@@ -293,10 +351,19 @@ export function combatScene(s: Scene) {
       shell.visibility = sparks.visibility = 1 - t;
       shell.rotation.x = 1.3 + t;
     });
+    debris?.setEnabled(false);
     for (let i = f?.pickups.length ?? 0; i < cells.length; i++)
       cells[i].base.setEnabled(false);
     f?.pickups.forEach((v, i) => {
       const { base, ring, halo } = (cells[i] ??= cell());
+      if (v.salvage) {
+        base.setEnabled(false);
+        debris ??= wreck();
+        debris.setEnabled(true);
+        debris.position.copyFrom(v.pos);
+        debris.rotation.set(f.time * 0.07, 0.9, 0.3 + f.time * 0.12);
+        return;
+      }
       base.setEnabled(true);
       base.position.copyFrom(v.pos);
       const archive = v.archive || v.relay;

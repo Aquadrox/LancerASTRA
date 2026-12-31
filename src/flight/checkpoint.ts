@@ -6,7 +6,7 @@ import { equipment, workshopOf, standard } from "./equipment";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { ShipState } from "./model";
 import { Encounter, patrol } from "./combat";
-import { build, type Run, type Legacy } from "./expedition";
+import { freshLegacy, build, type Run, type Legacy } from "./expedition";
 
 // IndexedDB does not retain Babylon prototypes. Persist coordinates and target ids.
 const vector = (v: V) => [v.x, v.y, v.z];
@@ -115,10 +115,12 @@ export type Snapshot = ReturnType<typeof snapshot>;
 export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
   const mods = build(
     run.cards,
-    { ...bank, crew: run.crew },
+    run.day ? freshLegacy() : { ...bank, crew: run.crew },
     run.craft,
     run.kit ?? standard(run.craft ?? "vanguard"),
   );
+  if (run.tech === "ember") mods.damage *= 1.5;
+  if (run.tech === "aegis") mods.resistance *= 0.65;
   const ship = new ShipState(false, mods.drive, run.craft);
   const f = (ship.fight = new Encounter(run.path.at(-1)!, mods));
   ship.pos.copyFrom(patrol);
@@ -153,6 +155,7 @@ export function finishSector(run: Run, ship: ShipState, lost: boolean): Run {
     ...(fight.scan?.cleared !== undefined
       ? { parcel: fight.scan.cleared ? fight.scan.stage : ("saisi" as const) }
       : {}),
+    ...(!lost && fight.salvage ? { salvage: fight.salvage } : {}),
     ...(!lost && fight.relayLog ? { relayLog: true } : {}),
     ...(!lost && fight.archived
       ? { recoveredSkills: [...(run.recoveredSkills ?? []), fight.archived] }

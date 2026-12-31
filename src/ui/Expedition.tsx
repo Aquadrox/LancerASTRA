@@ -9,6 +9,7 @@ import { TalentStrip, Talents } from "./Talents";
 import { skills, insurance } from "../flight/talents";
 import { useState, useEffect, type CSSProperties } from "react";
 import {
+  CalendarDays,
   Users,
   Wrench,
   ArrowLeft,
@@ -31,6 +32,16 @@ import {
 } from "lucide-react";
 import {
   anomalies,
+  dailyRun,
+  utcDay,
+  dailyPrize,
+  scoreParts,
+  dailyLength,
+  flightLength,
+  exposure,
+  forbidden,
+  threshold,
+  switchTech,
   choose,
   createRun,
   depart,
@@ -136,10 +147,12 @@ function Chart({
   store: Props["store"];
 }) {
   const routes = destinations(run, bank);
+  const charge = exposure(run);
+  const hunted = charge >= threshold;
   return (
     <>
       <div className="starmap" aria-label="Progression dans la Fracture">
-        {zones.map((name, i) => {
+        {zones.slice(0, flightLength(run)).map((name, i) => {
           const cleared = i < run.path.length;
           return (
             <div
@@ -151,6 +164,33 @@ function Chart({
               <i />
               <small>{cleared ? run.path[i].name : name}</small>
             </div>
+          );
+        })}
+      </div>
+      <div className={"blackbox" + (hunted ? " hunted" : "")}>
+        <div>
+          <small>
+            Tech interdite · Corruption {run.corruption ?? 0} →{" "}
+            {Math.min(charge, threshold)}/{threshold}
+          </small>
+          {hunted
+            ? "Spectre au saut · +75 inclus · Retour à 0"
+            : "À 3, le Spectre attaque · Sans tech −1"}
+        </div>
+        {(Object.keys(forbidden) as (keyof typeof forbidden)[]).map((key) => {
+          const tech = forbidden[key];
+          return (
+            <button
+              key={key}
+              aria-pressed={run.tech === key}
+              onClick={() => store(switchTech(run, key))}
+            >
+              <strong>
+                {run.tech === key ? "Couper " : ""}
+                {tech.name} · +{tech.cost}
+              </strong>
+              <span>{tech.effect}</span>
+            </button>
           );
         })}
       </div>
@@ -168,6 +208,8 @@ function Chart({
               relay,
               archive,
               elite,
+              wreck,
+              shadow,
             },
             index,
           ) => (
@@ -183,12 +225,16 @@ function Chart({
               />
               <div className="routebody">
                 <small>
-                  {danger ? "Danger élevé" : "Patrouille"}　/　+{credits} CR
+                  {danger ? "Danger élevé" : "Patrouille"}　/　+{credits}{" "}
+                  {run.day ? "pts" : "CR"}
                 </small>
                 <strong>{name}</strong>
                 <div>
                   {elite
-                    ? count - 1 + " intercepteurs + Lynx élite"
+                    ? (count === 2
+                        ? "1 intercepteur"
+                        : count - 1 + " intercepteurs") +
+                      (shadow ? " + Spectre" : " + Lynx élite")
                     : count + " intercepteurs"}
                   {boss
                     ? run.path.length === 4
@@ -196,6 +242,12 @@ function Chart({
                       : " + Ravageur"
                     : ""}
                 </div>
+                {wreck && (
+                  <div className="found">
+                    Épave · {craftOf(wreck.craft).name} de {wreck.name} ·{" "}
+                    {wreck.credits} CR
+                  </div>
+                )}
                 {relay && (
                   <div className="found">
                     Noor · Journal du relais · {relayReward(bank)}
@@ -206,9 +258,12 @@ function Chart({
                     ⬡ Archive · {skills[archive].name}
                   </div>
                 )}
-                {danger && routes.length > 1 && (
+                {elite && (
                   <div className="unique">
-                    Laser continu · 1 choix rare ou mieux
+                    {shadow ? "Laser accéléré" : "Laser continu"}
+                    {run.path.length + 1 < flightLength(run)
+                      ? " · 1 choix rare ou mieux"
+                      : ""}
                   </div>
                 )}
                 <div className="link">
@@ -245,6 +300,12 @@ function Hangar({
   store: Props["store"];
 }) {
   const seat = aboard(bank);
+  const [today, setToday] = useState(utcDay());
+  useEffect(() => {
+    const timer = setInterval(() => setToday(utcDay()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const best = bank.records?.[today];
   return (
     <>
       <div className="bay">
@@ -305,6 +366,23 @@ function Hangar({
           </button>
         </div>
       </div>
+      <button className="daily" onClick={() => store(dailyRun())}>
+        <CalendarDays size={24} />
+        <span>
+          <strong>Défi du jour</strong>
+          <small>{today} UTC</small>
+        </span>
+        <span>
+          Vanguard de série · {dailyLength} noyaux{" "}
+          <small>Routes + coque + vitesse</small>
+        </span>
+        <strong>
+          {best
+            ? "Record · " + best + " pts"
+            : "Prime unique · " + dailyPrize + " CR"}
+        </strong>
+        <ArrowRight size={19} />
+      </button>
       <div className="legacy">
         <small>
           <Warehouse size={18} /> Talents du pilote　/　Héritage
@@ -393,6 +471,7 @@ export function Expedition({
         back={() => open(null)}
       />
     );
+  const score = report?.score ? scoreParts(report.run) : undefined;
   const level = run?.path.length ?? 0;
   const chooseCard = run?.phase === "choice";
   const extra = run ? premium(run, bank) : 0;
@@ -406,7 +485,9 @@ export function Expedition({
           <small>
             <Orbit size={19} />{" "}
             {run || report
-              ? "Graine " + (run ?? report!.run).seed
+              ? (run ?? report!.run).day
+                ? "Défi · " + (run ?? report!.run).day
+                : "Graine " + (run ?? report!.run).seed
               : "Station Khepri"}
           </small>
           <small>
@@ -418,23 +499,29 @@ export function Expedition({
           <div className="brief result">
             <small>
               Bilan de vol　/　
-              {report.run.path.at(-1)?.ace ??
-                (report.run.path.at(-1)?.sentinel
-                  ? "Solis"
-                  : report.run.path.length + " sur 5")}
+              {report.run.day
+                ? "Défi du jour"
+                : (report.run.path.at(-1)?.ace ??
+                  (report.run.path.at(-1)?.sentinel
+                    ? "Solis"
+                    : report.run.path.length + " sur 5"))}
             </small>
             <h1>
-              {report.run.path.at(-1)?.mandate
+              {report.run.day
                 ? report.outcome === "lost"
-                  ? "Interception manquée"
-                  : "Noyau récupéré"
-                : report.outcome === "lost"
-                  ? "Expédition perdue"
-                  : report.run.path.at(-1)?.sentinel
-                    ? "Zénith vaincu"
-                    : report.outcome === "win"
-                      ? "Gardien vaincu"
-                      : "Extraction réussie"}
+                  ? "Défi manqué"
+                  : "Défi réussi"
+                : report.run.path.at(-1)?.mandate
+                  ? report.outcome === "lost"
+                    ? "Interception manquée"
+                    : "Noyau récupéré"
+                  : report.outcome === "lost"
+                    ? "Expédition perdue"
+                    : report.run.path.at(-1)?.sentinel
+                      ? "Zénith vaincu"
+                      : report.outcome === "win"
+                        ? "Gardien vaincu"
+                        : "Extraction réussie"}
             </h1>
             <p>
               {report.run.kills} cibles détruites　·　
@@ -478,7 +565,41 @@ export function Expedition({
                 Journal perdu · Retourne au relais avec Noor.
               </p>
             )}
-            {report.run.path.at(-1)?.mandate ? (
+            {report.wreck && (
+              <p className="found">
+                Épave de {report.wreck.name} · {report.wreck.credits} CR à
+                retrouver en expédition
+              </p>
+            )}
+            {report.run.salvage && (
+              <p className="found">
+                {report.outcome === "lost"
+                  ? "Épave toujours en dérive"
+                  : "Épave extraite · " + report.run.salvage + " CR inclus"}
+              </p>
+            )}
+            {report.run.day ? (
+              <>
+                <strong>
+                  {report.score} pts · +{report.income} CR à quai
+                </strong>
+                <p>
+                  {score && (
+                    <>
+                      Routes {report.run.cargo} · Coque +{score.hull} · Vitesse
+                      +{score.speed}
+                      <br />
+                    </>
+                  )}
+                  Record local · {bank.records?.[report.run.day] ?? 0} pts　/　
+                  {report.income
+                    ? "Prime du jour versée"
+                    : bank.records?.[report.run.day]
+                      ? "Prime déjà versée"
+                      : "Prime disponible à la première réussite"}
+                </p>
+              </>
+            ) : report.run.path.at(-1)?.mandate ? (
               <p>
                 {report.outcome === "lost"
                   ? "Mandat annulé · " + bank.pacts?.history[0]?.delta
@@ -510,18 +631,27 @@ export function Expedition({
             <div className="runline">
               <div>
                 <small>
-                  {chooseCard
-                    ? "Niveau 0" + (level + 1) + "　/　Module temporaire"
-                    : "Secteur 0" + (level + 1) + "　/　" + zones[level]}
+                  {run.day
+                    ? "Noyau " +
+                      (level + 1) +
+                      " / " +
+                      dailyLength +
+                      " · Extraction automatique"
+                    : chooseCard
+                      ? "Niveau 0" + (level + 1) + "　/　Module temporaire"
+                      : "Secteur 0" + (level + 1) + "　/　" + zones[level]}
                 </small>
                 <h1>{chooseCard ? "Choisis un module" : "Choisis ta route"}</h1>
               </div>
               <div className="cargo">
                 <small>
                   {craftOf(run.craft).name}
-                  {run.crew && " · " + roster[run.crew].name} · En soute
+                  {run.crew && " · " + roster[run.crew].name} ·{" "}
+                  {run.day ? "Routes" : "En soute"}
                 </small>
-                <strong>{run.cargo} CR</strong>
+                <strong>
+                  {run.cargo} {run.day ? "pts" : "CR"}
+                </strong>
                 <span>
                   Coque {Math.ceil(run.hull)} %　·　Missiles × {run.missiles}
                 </span>
@@ -537,6 +667,11 @@ export function Expedition({
               <div className="found">
                 Pax · Colis à bord · +{extra} CR à l’extraction · Prime non
                 assurée
+              </div>
+            )}
+            {run.salvage && (
+              <div className="found">
+                Épave en soute · +{run.salvage} CR à l’extraction
               </div>
             )}
             {run.relayLog && (
@@ -592,9 +727,14 @@ export function Expedition({
                   </span>
                 )}
               </div>
-              {level > 0 ? (
+              {run.day ? (
+                <span>
+                  Bonus final · Coque restante + 1 pt par seconde sous 3 min
+                </span>
+              ) : level > 0 ? (
                 <button className="engage" onClick={() => settle(false)}>
-                  Extraire {run.cargo + extra} CR <ArrowRight size={18} />
+                  Extraire {run.cargo + extra + (run.salvage ?? 0)} CR{" "}
+                  <ArrowRight size={18} />
                 </button>
               ) : (
                 <span>{assist} · Guidage　/　Clic gauche · Tir</span>
@@ -604,12 +744,18 @@ export function Expedition({
               {confirm ? (
                 <>
                   <span>
-                    Abandonner ce vol et perdre {100 - insurance(bank)} % du
-                    butin, les archives
-                    {extra
-                      ? " et la prime de Pax"
-                      : " et tout journal en soute"}{" "}
-                    ?
+                    {run.day ? (
+                      "Abandonner cette tentative sans marquer de points ?"
+                    ) : (
+                      <>
+                        Abandonner ce vol et perdre {100 - insurance(bank)} % du
+                        butin, les archives
+                        {extra
+                          ? " et la prime de Pax"
+                          : " et tout journal en soute"}{" "}
+                        ?
+                      </>
+                    )}
                   </span>
                   <button onClick={() => setConfirm(false)}>Annuler</button>
                   <button onClick={() => settle(true)}>Confirmer</button>

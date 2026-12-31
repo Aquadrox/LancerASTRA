@@ -70,7 +70,8 @@ import { Expedition } from "./ui/Expedition";
 import {
   freshLegacy,
   settle,
-  zones,
+  flightLength,
+  forbidden,
   modules,
   type Run,
   type Report,
@@ -178,8 +179,8 @@ function storeRun(run: Run) {
   persist();
   expedition(run);
 }
-function conclude(run: Run, lost: boolean) {
-  const result = settle(run, bank(), lost);
+function conclude(run: Run, lost: boolean, cause?: "destruction") {
+  const result = settle(run, bank(), lost, cause);
   const contract = run.path.at(-1)?.mandate;
   const legacy = contract ? afterBattle(bank(), run, lost) : result.bank;
   report = result.report;
@@ -1190,7 +1191,10 @@ function Overlay() {
                 )}
                 {mission && (
                   <p>
-                    {ship.fight!.sector!.name} · {mission.cargo} CR en soute
+                    {ship.fight!.sector!.name} · {mission.cargo}{" "}
+                    {mission.day ? "pts de route" : "CR en soute"}
+                    {mission.tech && " · " + forbidden[mission.tech].name}
+                    {mission.salvage && " · Épave +" + mission.salvage + " CR"}
                     <br />
                     {mission.cards.map((c) => modules[c.id].name).join(" · ")}
                     {mission.crew && (
@@ -1200,7 +1204,7 @@ function Overlay() {
                         {roster[mission.crew].effect}
                       </>
                     )}
-                    {pilot.legacy?.equipped && (
+                    {!mission?.day && pilot.legacy?.equipped && (
                       <>
                         <br />
                         {key("ability")} · {skills[pilot.legacy.equipped].name}{" "}
@@ -1316,7 +1320,9 @@ function Overlay() {
                 {abandon ? (
                   <>
                     <p>
-                      {mission.path.at(-1)?.mandate ? (
+                      {mission.day ? (
+                        "Abandonner cette tentative sans marquer de points ?"
+                      ) : mission.path.at(-1)?.mandate ? (
                         "Abandonner l’interception annule le contrat et coûte un point de confiance auprès de l’employeur."
                       ) : (
                         <>
@@ -1997,9 +2003,9 @@ async function init() {
               lost ||
               next.path.at(-1)?.sentinel ||
               next.path.at(-1)?.mandate ||
-              next.path.length === zones.length
+              next.path.length === flightLength(next)
             )
-              conclude(next, lost);
+              conclude(next, lost, lost ? "destruction" : undefined);
             else storeRun(next);
           } else change(result);
           audio.play(result === "success" ? "success" : "lost");

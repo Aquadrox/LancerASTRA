@@ -48,6 +48,7 @@ export type Burst = {
   color: "hit" | "blast" | "repair";
 };
 export type Pickup = {
+  salvage?: number;
   relay?: boolean;
   archive?: Skill;
   pos: V;
@@ -119,9 +120,13 @@ export class Encounter {
     }
     if (sector.elite) {
       const ace = this.enemies[0];
-      ace.name = (sector.ace ?? "Lynx") + " · Élite";
+      ace.name = sector.shadow
+        ? "Spectre · Élite"
+        : (sector.ace ?? "Lynx") + " · Élite";
       ace.elite = true;
-      ace.max = ace.hp = Math.round(205 * (1 + sector.level * 0.18));
+      ace.max = ace.hp = Math.round(
+        (sector.shadow ? 290 : 205) * (1 + sector.level * 0.18),
+      );
       ace.shot = 3.1 + (mods?.delay ?? 0);
       ace.radius = 16;
     }
@@ -200,11 +205,12 @@ export class Encounter {
   selected = 0;
   skillUsed = false;
   skillTime = 0;
+  salvage?: number;
   relayLog?: boolean;
   archived?: Skill;
   skipArchive = false;
   get archive() {
-    return this.pickups.find((p) => p.archive || p.relay);
+    return this.pickups.find((p) => p.archive || p.relay || p.salvage);
   }
   get searching() {
     return !this.skipArchive && !!this.archive;
@@ -338,7 +344,17 @@ export class Encounter {
     } else if (core) {
       this.shots = [];
       const archive = this.sector?.archive;
-      if (this.sector?.relay) {
+      if (this.sector?.wreck) {
+        const { credits, name } = this.sector.wreck;
+        this.pickups.push({
+          pos: patrol.add(new V(310, 110, 405)),
+          core: false,
+          name: "Épave · " + credits + " CR",
+          salvage: credits,
+          radius: 55,
+        });
+        this.note("Balise de " + name + " · Ton épave", 3);
+      } else if (this.sector?.relay) {
         this.pickups.push({
           pos: patrol.add(new V(-315, -96, 235)),
           core: false,
@@ -575,7 +591,7 @@ export class Encounter {
     b.burn -= dt;
     if (b.burn <= 0) {
       const enemy = this.enemies.find((e) => e.id === b.source);
-      if (enemy) enemy.shot = 4.5;
+      if (enemy) enemy.shot = this.sector?.shadow ? 2.9 : 4.5;
       this.beam = undefined;
     }
   }
@@ -638,16 +654,19 @@ export class Encounter {
           return "success";
         continue;
       }
-      if (drop.archive || drop.relay) {
+      if (drop.archive || drop.relay || drop.salvage) {
         if (this.skipArchive) continue;
-        if (drop.relay) this.relayLog = true;
+        if (drop.salvage) this.salvage = drop.salvage;
+        else if (drop.relay) this.relayLog = true;
         else this.archived = drop.archive;
         this.pickups.splice(this.pickups.indexOf(drop), 1);
         this.events.push("loot");
         this.note(
-          drop.relay
-            ? "Journal en soute · Récupère le noyau"
-            : "Archive en soute · Récupère le noyau",
+          drop.salvage
+            ? "Épave récupérée · Rejoins le noyau"
+            : drop.relay
+              ? "Journal en soute · Récupère le noyau"
+              : "Archive en soute · Récupère le noyau",
           3,
         );
         continue;

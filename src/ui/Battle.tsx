@@ -4,7 +4,7 @@ import { skills } from "../flight/talents";
 import { Navigation } from "lucide-react";
 import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { ShipState, FlightInput } from "../flight/model";
-import { anomalies } from "../flight/expedition";
+import { anomalies, dailyLength } from "../flight/expedition";
 
 import { screenPoint, type Pose } from "../flight/aim";
 export function project(s: ShipState, pos: Vector3, pose: Pose) {
@@ -116,22 +116,30 @@ export function Battle({
               ? f.sector.name + " · Prime"
               : f.sector.sentinel
                 ? "Solis · La Couronne"
-                : f.sector.name + " · " + (f.sector.level + 1) + "/5"
+                : (f.sector.daily ? "Défi · " : "") +
+                  f.sector.name +
+                  " · " +
+                  (f.sector.level + 1) +
+                  (f.sector.daily ? "/" + dailyLength : "/5")
             : "Défense de Khepri"}
           　/　{f.kills} sur {f.total}
         </small>
         <strong>
           {!target
             ? f.searching
-              ? f.archive?.relay
-                ? "Rejoins le relais"
-                : "Rejoins l’archive"
+              ? f.archive?.salvage
+                ? "Rejoins ton épave"
+                : f.archive?.relay
+                  ? "Rejoins le relais"
+                  : "Rejoins l’archive"
               : "Récupère le noyau"
             : target.boss
               ? "Détruis " + f.bossName.replace(/^Le /, "le ")
-              : target.elite && f.sector?.ace
-                ? "Neutralise " + f.sector.ace
-                : "Intercepte les pirates"}
+              : target.elite && f.sector?.shadow
+                ? "Détruis le Spectre"
+                : target.elite && f.sector?.ace
+                  ? "Neutralise " + f.sector.ace
+                  : "Intercepte les pirates"}
         </strong>
         <span>
           {tracking ? "Poursuite active" : assist + " · Maintenir pour suivre"}
@@ -151,16 +159,20 @@ export function Battle({
               {cycle} ·{" "}
               {f.searching
                 ? "Passer au noyau"
-                : f.archive.relay
-                  ? "Viser le relais"
-                  : "Viser l’archive"}
+                : f.archive.salvage
+                  ? "Viser l’épave"
+                  : f.archive.relay
+                    ? "Viser le relais"
+                    : "Viser l’archive"}
             </>
           )}
           {f.sector && (
             <>
               <br />
               {anomalies[f.sector.anomaly]} ·{" "}
-              {f.sector.ace ? "Noyau requis" : "+" + f.sector.credits + " CR"}
+              {f.sector.ace
+                ? "Noyau requis"
+                : "+" + f.sector.credits + (f.sector.daily ? " pts" : " CR")}
             </>
           )}
         </span>
@@ -295,12 +307,15 @@ export function Battle({
         return (
           <div
             key={id}
-            className={"drop " + (p.archive || p.relay ? "archive-drop" : "")}
+            className={
+              "drop " +
+              (p.archive || p.relay || p.salvage ? "archive-drop" : "")
+            }
             style={style}
           >
             {off ? (
               <Navigation style={{ transform: "rotate(" + angle + "rad)" }} />
-            ) : p.archive || p.relay ? (
+            ) : p.archive || p.relay || p.salvage ? (
               "⬡"
             ) : p.core ? (
               "◇"
@@ -309,7 +324,7 @@ export function Battle({
             )}
             {selected && (
               <span>
-                {p.archive || p.relay ? p.name : "Noyau"} ·{" "}
+                {p.archive || p.relay || p.salvage ? p.name : "Noyau"} ·{" "}
                 {Math.round(s.distance)} m
               </span>
             )}
