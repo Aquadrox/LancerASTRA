@@ -158,7 +158,14 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Vol groupé** — Passer en file pendant le détour et retrouver la formation choisie. Vérifier les écarts entre le pilote, trois ailiers et les roches pour les quatre formations sur deux approches.
 - [x] **Rendu des ceintures** — Mesurer et réduire les mises à jour des matrices d’astéroïdes à détail constant. [Protocole et résultats](EQUILIBRAGE.md).
 - [ ] **Essais pilote** — Juger la lisibilité du passage, la reprise manuelle, le comportement des ailiers et la fluidité réelle dans Brave. Voir [D1 à D5](REVUE.md).
-- [ ] **Suite vers la 1.0** — Améliorer les arrivées en escouade aux quais et portails, signaler un ailier en retard et faciliter le regroupement sans ouvrir la carte. Conserver les essais de pilotage, de mixage, d’équilibrage et de traduction dans Brave.
+
+## Vers la 1.0 · Ralliement · 0.9 bêta 10
+
+- [x] **Cockpit** — Identifier l’ailier le plus éloigné et les retardataires au radar. Proposer un regroupement temporaire avec **Y** ou un clic, sans interrompre le guidage ni modifier la formation ou les ordres d’escorte.
+- [x] **Portails et stations** — Afficher les ailiers prêts au saut, resserrer le groupe à la sortie et adapter les places à l’angle d’arrivée aux six quais. Conserver la file après suspension. Laisser le pilote repartir immédiatement.
+- [x] **Fluidité** — Lisser l’orientation des ailiers, réduire les jets à l’amarrage et partager la recherche des obstacles proches dans les ceintures. [Fonctionnement](MONDE_OUVERT.md#vol-en-groupe).
+- [ ] **Essais pilote** — Comparer la lecture du radar, le rappel après poussée, le retour à la vitesse de croisière et les amarrages dans Brave. Voir [R1 à R5](REVUE.md).
+- [ ] **Suite vers la 1.0** — Faciliter l’arrivée au quai en indiquant le service utile à la mission suivie et permettre d’y accéder depuis le cockpit. Vérifier les priorités entre livraison, prime et départ, en français et en anglais. Garder ouverts les essais de pilotage, de mixage et d’équilibrage.
 
 ## Validation de la 0.3
 

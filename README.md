@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.9
+# LancerASTRA · La Fracture 0.9.0-beta.10
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,14 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Ralliement · 0.9.0-beta.10
+
+En **Secteur libre**, choisis jusqu’à trois ailiers avec **N → Escouade**. Si l’un d’eux décroche, le cockpit indique son nom et sa distance. Repère le losange orange sur le radar. Clique sur **Rappeler** ou appuie sur **Y** pour laisser l’escouade te rejoindre. Le vaisseau conserve son cap et retrouve son allure une fois le groupe reformé. Tu peux annuler à tout moment.
+
+À l’approche d’un portail, le compteur indique combien d’ailiers sont en position. Tu peux attendre **3/3** ou passer immédiatement avec **F** à portée. Après le saut, les ailiers se rangent derrière toi, puis reprennent la formation choisie. [Détails et limites du rappel](docs/MONDE_OUVERT.md#vol-en-groupe).
+
+![Un Cormoran en retard au portail du Voile. Sur ce profil, la touche de rappel est U](docs/ralliement.jpg)
 
 ## Passage en ceinture · 0.9.0-beta.9
 

@@ -137,6 +137,15 @@ Au rang 2, la Ligue apporte un point de recharge de bouclier par seconde, les Fo
 
 Dans **N**, choisis de zéro à trois ailiers, puis **Auto**, **File**, **V** ou **Escorte**. Les trois ordres de combat s’appliquent en escorte de Mira, où Iris occupe une place et deux renforts au maximum peuvent tirer avec elle. En dehors de cette escorte, les ailiers arrivent dans l’ordre Sillage, Vanguard, Cormoran. **Lier** plafonne ta vitesse de croisière à celle de la coque la plus lente du groupe, 94 m/s pour trois ailiers. La poussée et la voie rapide restent libres. Le groupe évite les obstacles, la patrouille et les cargos, puis laisse passer un seul ailier à la fois vers les points d’amarrage extérieurs. Le compteur « À quai » indique les arrivées. Le pilote reste libre de repartir à tout moment. La sauvegarde conserve les positions et les vitesses. Un saut reforme le groupe à la sortie.
 
+#### Ralliement depuis le cockpit · 0.9 bêta 10
+
+Les trois segments du panneau suivent l’ordre des ailiers sur la carte. Un segment vide indique une manœuvre, le vert confirme la mise en position. Au-delà de 215 m, le segment devient orange et le radar affiche un losange. Si plusieurs ailiers ont décroché, le panneau indique le nom et la distance du plus éloigné.
+
+- **Y** ou **Rappeler** rapproche les ailiers derrière toi. Le rappel réduit temporairement la vitesse de croisière à 58 m/s au maximum. Si tu es à l’arrêt, tu le restes. Le guidage et le cap ne changent pas. La limitation cesse au rassemblement ou après 12 secondes de vol. La vitesse liée reste réglée comme avant.
+- Pour annuler, rappuie sur **Y**, clique sur **Annuler**, accélère, freine, passe en dérive ou utilise la postcombustion. Le raccourci est modifiable dans **Commandes → Rappeler l’escouade**. La voie rapide et l’escorte de Mira gardent leurs propres règles.
+- À moins de 300 m d’un portail ou d’un trou de ver ciblé, le compteur suit les ailiers en position pour sauter. **F** à 90 m ou le franchissement en vol restent possibles pendant le regroupement. La sortie de saut maintient une formation serrée pendant trois secondes.
+- Au quai, le groupe réserve trois places en fonction du côté d’arrivée. Le premier ailier libère l’approche pour le suivant. Tu peux commercer, consulter les missions et repartir sans attendre la fin de la manœuvre.
+
 ## Historique de la liaison locale
 
 ## Liaison jouable en alpha 5
