@@ -1,0 +1,51 @@
+import { test, expect } from "@playwright/test";
+test.use({ viewport: { width: 800, height: 500 } });
+test("commerce, escouade et cap vers Solis via Lyr avec reprise bilingue", async ({
+  page,
+}) => {
+  test.setTimeout(230000);
+  page.setDefaultTimeout(55000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const key = (code: string) => page.keyboard.press(code);
+  await page.goto("/?webgl");
+  await button("Language · English").click();
+  await button("Settings").click();
+  await button("Eco").click();
+  await button("Back").click();
+  await button("Free flight").click();
+  await key("KeyB");
+  await button("Accept and load").click();
+  await expect(page.locator(".account")).toContainText("8/12");
+  await key("KeyN");
+  await button("2").click();
+  await button("Column").click();
+  await button("Regroup").click();
+  await button("Solis").focus();
+  const itinerary = page.locator(".chart-itinerary");
+  await expect(itinerary).toContainText("Khepri → Lyr → Solis");
+  await expect(itinerary).toContainText("2 jumps");
+  await key("Enter");
+  await expect(page.locator(".objective")).toContainText("Gate · Lyr");
+  await expect(page.locator(".manifest")).toContainText("Freight → Nacre");
+  await page.locator(".freight-prompt.cruise").click();
+  await page.locator(".freight-prompt.ready").click();
+  await expect(page.locator(".objective")).toContainText("Gate · Solis");
+  await key("Escape");
+  await button("Suspend free flight").click();
+  await button("Langue · Français").click();
+  await page.reload();
+  await button("Reprendre le secteur").click();
+  await expect(page.locator(".objective")).toContainText("Cap sur Solis");
+  await key("KeyN");
+  await expect(button("File")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Regrouper")).toHaveAttribute("aria-pressed", "true");
+  await key("KeyN");
+  await page.locator(".freight-prompt.cruise").click();
+  await page.locator(".freight-prompt.ready").click();
+  await expect(page.locator(".objective")).toContainText("Station Hélios");
+  await expect(page.locator(".manifest")).toContainText("Fret → Nacre");
+  expect(errors).toEqual([]);
+});

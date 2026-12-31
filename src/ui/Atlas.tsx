@@ -1,3 +1,4 @@
+import { useText, sectorText } from "./language";
 import {
   ArrowLeft,
   Orbit,
@@ -8,9 +9,12 @@ import {
   Route,
 } from "lucide-react";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   stars,
+  route,
+  sites,
+  courseIndex,
   nextTarget,
   resonanceEffects,
   nearbySignal,
@@ -55,30 +59,167 @@ type Props = {
   close: () => void;
 };
 const position = {
-  khepri: [50, 25],
-  oris: [84, 25],
-  lyr: [16, 25],
-  voile: [84, 74],
-  umbra: [50, 74],
-  solis: [16, 74],
+  khepri: [50, 22],
+  oris: [84, 22],
+  lyr: [16, 22],
+  voile: [84, 67],
+  umbra: [50, 67],
+  solis: [16, 67],
 };
+const systems = Object.keys(stars) as System[];
+const edges = systems.flatMap((from) =>
+  sites[from].flatMap(({ to, worm }) => {
+    if (!to || systems.indexOf(from) >= systems.indexOf(to)) return [];
+    const [x, y] = position[from],
+      [u, v] = position[to];
+    const bend = from === "voile" && to === "solis";
+    return [
+      {
+        from,
+        to,
+        worm,
+        path: `M${x} ${y} ` + (bend ? "C84 108 16 108 " : "L") + u + " " + v,
+      },
+    ];
+  }),
+);
+
+function StarChart({
+  here,
+  destination,
+  locked,
+  plotRoute,
+}: {
+  here: System;
+  destination?: System;
+  locked: boolean;
+  plotRoute: (i: number, destination: System) => void;
+}) {
+  const t = useText();
+  const [preview, setPreview] = useState<System>();
+  const chosen = locked ? undefined : (preview ?? destination);
+  const path = chosen ? route(here, chosen) : [];
+  const legs = path
+    .slice(1)
+    .map((to, i) => sites[path[i]].find((site) => site.to === to)!);
+  const describe = (ids: System[]) =>
+    ids.map((id) => t(stars[id].name)).join(" → ");
+  return (
+    <div className="chart-panel">
+      <div className="star-chart">
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {edges.map(({ from, to, worm, path: d }) => {
+            const active = path.some(
+              (id, i) =>
+                (id === from && path[i + 1] === to) ||
+                (id === to && path[i + 1] === from),
+            );
+            return (
+              <path
+                key={from + to}
+                d={d}
+                stroke={active ? "#ffb873" : worm ? "#ac81da" : "#66abd0"}
+                strokeDasharray={worm ? "5 5" : undefined}
+                vectorEffect="non-scaling-stroke"
+                strokeWidth={active ? 3 : 1.5}
+                opacity={active ? 1 : 0.7}
+              />
+            );
+          })}
+        </svg>
+        {systems.map((id) => {
+          const [x, y] = position[id],
+            st = stars[id];
+          return (
+            <button
+              key={id}
+              style={
+                {
+                  left: x + "%",
+                  top: y + "%",
+                  "--star": st.color,
+                } as CSSProperties
+              }
+              data-system={id}
+              data-route={
+                id === chosen ? "end" : path.includes(id) ? "via" : undefined
+              }
+              aria-label={t(st.name)}
+              aria-description={
+                id === here ? t("Position actuelle") : describe(route(here, id))
+              }
+              aria-current={id === here ? "location" : undefined}
+              disabled={id === here || locked}
+              onMouseEnter={() => {
+                if (id !== here && !locked) setPreview(id);
+              }}
+              onMouseLeave={() => setPreview(undefined)}
+              onFocus={() => setPreview(id)}
+              onBlur={() => setPreview(undefined)}
+              onClick={() => plotRoute(courseIndex(here, id), id)}
+            >
+              <i />
+              <strong>{t(st.name)}</strong>
+              <span>
+                {id === here ? t("Position actuelle") : t(st.landscape)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="chart-itinerary" aria-live="polite">
+        <Route size={17} />
+        <div>
+          {chosen && legs.length ? (
+            <>
+              <strong>{describe(path)}</strong>
+              <span>
+                {legs.length === 1
+                  ? t("Saut direct")
+                  : legs.length + " " + t("sauts")}{" "}
+                ·{" "}
+                {legs
+                  .map((l) => t(l.worm ? "Trou de ver" : "Portail"))
+                  .join(" → ")}
+              </span>
+            </>
+          ) : locked ? (
+            t(
+              "Escorte en cours · Termine ou quitte l’escorte avant de changer de cap.",
+            )
+          ) : (
+            t("Choisis un système pour tracer le cap")
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Atlas({
   ship: s,
   bank: b,
   select,
   close,
   group,
+  plotRoute,
   sync,
   order,
   mira,
   tessa,
 }: Props & {
+  plotRoute: (index: number, destination: System) => void;
   sync: () => void;
   group: (count: number, layout: Layout) => void;
   order: (order: Order) => void;
   mira: () => void;
   tessa: () => void;
 }) {
+  const t = useText();
   const n = network(b),
     here = s.nav?.system ?? "khepri",
     star = stars[here],
@@ -91,68 +232,30 @@ export function Atlas({
   const size = s.group?.members.length ?? 0,
     layout = s.group?.layout ?? "Auto";
   return (
-    <div lang="fr" className="expedition atlas">
+    <div className="expedition atlas">
       <div className="deck">
         <div className="expbar">
           <button onClick={close}>
             <ArrowLeft size={17} />
-            Retour au vol
+            {t("Retour au vol")}
           </button>
           <small>
             <Orbit size={18} />
-            Carte stellaire
+            {t("Carte stellaire")}
           </small>
           <span>{b.credits} CR</span>
         </div>
         <div className="atlas-grid">
-          <div className="star-chart">
-            <svg
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path d="M16 74 V25 H84 V74" stroke="#75dcfb" />
-              <path
-                d="M16 74 C16 104 84 104 84 74 M50 74 V25 M50 74 H84"
-                stroke="#d88aff"
-                strokeDasharray="2 2"
-              />
-            </svg>
-            {(Object.keys(stars) as System[]).map((id) => {
-              const [x, y] = position[id],
-                st = stars[id],
-                i = list.findIndex((l) => l.to === id);
-              return (
-                <button
-                  key={id}
-                  style={
-                    {
-                      left: x + "%",
-                      top: y + "%",
-                      "--star": st.color,
-                    } as CSSProperties
-                  }
-                  aria-current={id === here ? "location" : undefined}
-                  disabled={i < 0 || !!raid}
-                  onClick={() => select(i)}
-                >
-                  <i />
-                  <strong>{st.name}</strong>
-                  <span>
-                    {id === here ? "Position actuelle" : st.landscape}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <StarChart
+            here={here}
+            destination={s.nav?.destination}
+            locked={!!raid}
+            plotRoute={plotRoute}
+          />
           <div className="atlas-local">
-            <small style={{ color: star.color }}>{star.landscape}</small>
-            <h1>{star.name}</h1>
-            <p>
-              {raid
-                ? "Escorte en cours · Termine ou quitte l’escorte avant de changer de cap."
-                : star.info}
-            </p>
+            <small style={{ color: star.color }}>{t(star.landscape)}</small>
+            <h1>{t(star.name)}</h1>
+            <p>{t(star.info)}</p>
             {!raid &&
               list.map((p, i) => (
                 <button
@@ -161,7 +264,8 @@ export function Atlas({
                   onClick={() => select(i)}
                   aria-pressed={i === s.nav?.index}
                 >
-                  {p.to ? <Route size={16} /> : <Radio size={16} />} {p.name}
+                  {p.to ? <Route size={16} /> : <Radio size={16} />}{" "}
+                  {sectorText(p.name, t)}
                   <span>{Math.round(V.Distance(s.pos, p.pos))} m</span>
                   <Navigation size={15} />
                 </button>
@@ -174,8 +278,8 @@ export function Atlas({
               >
                 <Radio size={16} />{" "}
                 {b.scans?.includes(here)
-                  ? signals[here].name + " ✓"
-                  : "Fréquence inconnue"}{" "}
+                  ? t(signals[here].name) + " ✓"
+                  : t("Fréquence inconnue")}{" "}
                 <span>
                   {Math.round(V.Distance(s.pos, signals[here].pos))} m
                 </span>
@@ -190,19 +294,19 @@ export function Atlas({
                   className="waypoint survey"
                   onClick={() => select(secretIndex)}
                 >
-                  {secret(n.seed).name}
-                  <span>Signal déchiffré</span>
+                  {t(secret(n.seed).name)}
+                  <span>{t("Signal déchiffré")}</span>
                 </button>
               )}
             {here === "khepri" && !s.haul && !raid && (
               <button className="waypoint" onClick={() => select(-1)}>
-                Liaison Khepri – Nacre{" "}
+                {t("Liaison Khepri – Nacre")}{" "}
                 <span>
                   {s.freight?.detour
-                    ? "Détour"
+                    ? t("Détour")
                     : cargo(s)
-                      ? "Reprendre le fret"
-                      : "Marché local"}
+                      ? t("Reprendre le fret")
+                      : t("Marché local")}
                 </span>
                 <ArrowRight size={16} />
               </button>
@@ -211,54 +315,71 @@ export function Atlas({
         </div>
         <div className="atlas-info">
           <div>
-            <small>Trafic · {war(n)}</small>
+            <small>
+              {t("Trafic ·") + " "}
+              {t(war(n))}
+            </small>
             <p>
-              Khepri · {market(b, "khepri").stock} cellules　/　Oris · {n.ore}{" "}
-              minerais {n.supply ? "" : "· Pénurie de cellules"}　/　Nacre ·{" "}
-              {market(b, "nacre").stock} alliages
+              Khepri · {market(b, "khepri").stock}
+              {" " + t("cellules　/　Oris ·") + " "}
+              {n.ore} {t("minerais") + " "}
+              {n.supply ? "" : t("· Pénurie de cellules")}　/　Nacre ·{" "}
+              {market(b, "nacre").stock}
+              {" " + t("alliages")}
             </p>
             <p>
-              Veilleurs {n.watch} · Déliés {n.rebels}　/　Minerai vers Nacre ·{" "}
-              {price(n)} CR
+              {t("Veilleurs") + " "}
+              {n.watch}
+              {" " + t("· Déliés") + " "}
+              {n.rebels}
+              {"　" + t("/　Minerai vers Nacre ·")} {price(n)} CR
             </p>
             {restricted(n) && (
               <p>
                 {n.rebels >= 2
-                  ? "Sauf-conduit actif · Tessa peut passer"
-                  : "Patrouille à Oris · Livre les secours du Voile à Umbra"}
+                  ? t("Sauf-conduit actif · Tessa peut passer")
+                  : t("Patrouille à Oris · Livre les secours du Voile à Umbra")}
               </p>
             )}
             <details>
-              <summary>Technologies et alliances · rang 2</summary>
+              <summary>{t("Technologies et alliances · rang 2")}</summary>
               <p>
-                Ligue {market(b, "khepri").trust} · Bouclier +1/s{" "}
-                {tech.shield ? "✓" : ""}　/　Forges {market(b, "nacre").trust} ·
-                Refroidissement +20 % {tech.coolant ? "✓" : ""}
+                {t("Ligue") + " "}
+                {market(b, "khepri").trust}
+                {" " + t("· Bouclier +1/s")} {tech.shield ? "✓" : ""}
+                {"　" + t("/　Forges") + " "}
+                {market(b, "nacre").trust}
+                {" " + t("· Refroidissement +20 %") + " "}
+                {tech.coolant ? "✓" : ""}
               </p>
               <p>
-                Veilleurs · Scanner 180 m {tech.scanner ? "✓" : ""}　/　Déliés ·
-                Brouilleur de Tessa {tech.stealth ? "✓" : ""}
+                {t("Veilleurs · Scanner 180 m") + " "}
+                {tech.scanner ? "✓" : ""}
+                {"　" + t("/　Déliés · Brouilleur de Tessa") + " "}
+                {tech.stealth ? "✓" : ""}
               </p>
               <p>
-                Les cellules et le minerai renforcent Oris. Trois points
-                protègent la route. Les secours favorisent les Déliés et leur
-                retirent le motif de saisir le fret de Tessa.
+                {t(
+                  "Les cellules et le minerai renforcent Oris. Trois points protègent la route. Les secours favorisent les Déliés et leur retirent le motif de saisir le fret de Tessa.",
+                )}
               </p>
             </details>
             <p>
               {n.prototype
-                ? "Spectre disponible au hangar"
+                ? t("Spectre disponible au hangar")
                 : n.plans
-                  ? "Plans récupérés · Rejoins la station Khepri"
+                  ? t("Plans récupérés · Rejoins la station Khepri")
                   : n.clue
-                    ? "Signal déchiffré · Épave repérée à Oris"
-                    : "Signal inconnu · Examine la balise du Voile"}
+                    ? t("Signal déchiffré · Épave repérée à Oris")
+                    : t("Signal inconnu · Examine la balise du Voile")}
             </p>
           </div>
           <div className="atlas-controls">
             <small>
-              Escouade ·{" "}
-              {size ? size + " ailier" + (size > 1 ? "s" : "") : "Vol solo"}
+              {t("Escouade ·")}{" "}
+              {size
+                ? size + " " + t(size > 1 ? "ailiers" : "ailier")
+                : t("Vol solo")}
             </small>
             <div>
               {[0, 1, 2, 3].map((i) => (
@@ -280,13 +401,14 @@ export function Atlas({
                       aria-pressed={layout === l}
                       onClick={() => group(size, l)}
                     >
-                      {l}
+                      {t(l)}
                     </button>
                   ))}
                 </div>
                 <div>
                   <button aria-pressed={!!s.group?.sync} onClick={sync}>
-                    Lier · {cruiseLimit(s.group!)} m/s
+                    {t("Lier ·") + " "}
+                    {cruiseLimit(s.group!)} m/s
                   </button>
                 </div>
                 <small>
@@ -302,7 +424,7 @@ export function Atlas({
                       aria-pressed={(raid?.order ?? s.group?.order) === o}
                       onClick={() => order(o)}
                     >
-                      {o}
+                      {t(o)}
                     </button>
                   ))}
                 </div>
@@ -315,14 +437,18 @@ export function Atlas({
             <button disabled={!!raid} onClick={mira}>
               Mira · {ports[ports[s.courier.from].to].short} · {eta(s.courier)}{" "}
               s ·{" "}
-              {raid ? "Escorte" : s.courier.paused ? "Reprendre" : "Suspendre"}
+              {raid
+                ? t("Escorte")
+                : s.courier.paused
+                  ? t("Reprendre")
+                  : t("Suspendre")}
             </button>
           )}
           {n.convoy && (
             <button onClick={tessa}>
               Tessa · Nacre · {n.convoy.remaining} s ·{" "}
-              {n.convoy.intercepted ? "Saisie prévue" : n.convoy.fee + " CR"} ·{" "}
-              {n.convoy.paused ? "Reprendre" : "Suspendre"}
+              {n.convoy.intercepted ? t("Saisie prévue") : n.convoy.fee + " CR"}{" "}
+              · {n.convoy.paused ? t("Reprendre") : t("Suspendre")}
             </button>
           )}
         </div>
@@ -367,6 +493,7 @@ export function Navigator({
   tab: string;
   atlasKey: string;
 }) {
+  const t = useText();
   const nav = s.nav!,
     st = stars[nav.system],
     p = objective(nav),
@@ -380,57 +507,65 @@ export function Navigator({
     gate = !!p.to;
   const arrival = nav.arrival !== undefined && s.time - nav.arrival < 2.6;
   const prompt = dial
-    ? "Trois signaux · Vise la bande claire"
+    ? t("Trois signaux · Vise la bande claire")
     : p.action === "signal"
       ? b.scans?.includes(nav.system)
-        ? discoveries[nav.system].story
+        ? t(discoveries[nav.system].story)
         : ready
-          ? "Signal stable · Analyse disponible"
-          : "Signal instable · Approche pour analyser"
+          ? t("Signal stable · Analyse disponible")
+          : t("Signal instable · Approche pour analyser")
       : p.action === "hunt"
         ? b.sentinel
-          ? "La Couronne est libre"
+          ? t("La Couronne est libre")
           : cargo(s)
-            ? "Vide ta soute pour entrer"
+            ? t("Vide ta soute pour entrer")
             : run
-              ? "Termine l’expédition en cours"
-              : "Zénith · Chasseur de la Couronne · Retour à Solis"
+              ? t("Termine l’expédition en cours")
+              : t("Zénith · Chasseur de la Couronne · Retour à Solis")
         : p.action === "secret"
-          ? "Archive des glaces · EX-08"
+          ? t("Archive des glaces · EX-08")
           : p.action === "rift"
             ? cargo(s)
-              ? "Vide ta soute pour entrer"
+              ? t("Vide ta soute pour entrer")
               : run
-                ? "Reprendre l’expédition en cours"
+                ? t("Reprendre l’expédition en cours")
                 : s.specs.name +
                   " · " +
-                  (b.equipped ? skills[b.equipped].name : "Sans compétence") +
-                  " · Retour ici · Assurance " +
+                  (b.equipped
+                    ? t(skills[b.equipped].name)
+                    : t("Sans compétence")) +
+                  " " +
+                  t("· Retour ici · Assurance") +
+                  " " +
                   insurance(b) +
                   " %"
             : p.action === "mine" && n.watch < 0
-              ? "Quai fermé · Livre des cellules de Khepri"
+              ? t("Quai fermé · Livre des cellules de Khepri")
               : p.action === "mine"
-                ? "Veilleurs +" +
+                ? t("Veilleurs +") +
                   n.watch +
                   " · " +
                   n.ore +
-                  " minerais · " +
+                  " " +
+                  t("minerais ·") +
+                  " " +
                   (n.refinery
-                    ? "Extracteur actif"
+                    ? t("Extracteur actif")
                     : n.watch >= 2
-                      ? "Extracteur · 160 CR"
-                      : "Licence à +2")
+                      ? t("Extracteur · 160 CR")
+                      : t("Licence à +2"))
                 : p.action === "refuge"
-                  ? "Déliés " +
+                  ? t("Déliés") +
+                    " " +
                     n.rebels +
-                    " · Secours au Voile · Sauf-conduit à +2"
+                    " " +
+                    t("· Secours au Voile · Sauf-conduit à +2")
                   : p.action === "scan"
                     ? n.clue
-                      ? "Signal localisé à Oris"
-                      : "Transmission chiffrée"
+                      ? t("Signal localisé à Oris")
+                      : t("Transmission chiffrée")
                     : p.action === "wreck" && n.plans
-                      ? "Plans à rapporter à Khepri"
+                      ? t("Plans à rapporter à Khepri")
                       : "";
   return (
     <>
@@ -439,30 +574,38 @@ export function Navigator({
           className="jump-flash"
           style={{ "--star": st.color } as CSSProperties}
         >
-          <strong>{st.name}</strong>
-          <small>{st.landscape}</small>
+          <strong>{t(st.name)}</strong>
+          <small>{t(st.landscape)}</small>
         </div>
       )}
       <div className="objective voyager" style={{ borderColor: st.color }}>
         <small style={{ color: st.color }}>
-          {st.name}　/　{st.landscape}
+          {t(st.name)}
+          {"　/　"}
+          {nav.destination
+            ? t("Cap sur") + " " + t(stars[nav.destination].name)
+            : t(st.landscape)}
         </small>
-        <strong>{p.name}</strong>
+        <strong>{sectorText(p.name, t)}</strong>
         <span>
           {gate
-            ? "Traverse le centre ou active à 90 m"
+            ? t("Traverse le centre ou active à 90 m")
             : ready
-              ? "À portée"
+              ? t("À portée")
               : s.distance < s.reach
-                ? "Freine sous 35 m/s"
-                : "Approche à " + s.reach + " m · Vitesse < 35 m/s"}
+                ? t("Freine sous 35 m/s")
+                : t("Approche à") +
+                  " " +
+                  s.reach +
+                  " " +
+                  t("m · Vitesse < 35 m/s")}
         </span>
         {prompt && <p>{prompt}</p>}
         {effect && (
-          <p style={{ color: "#ffdc8c" }}>{resonanceEffects[effect]}</p>
+          <p style={{ color: "#ffdc8c" }}>{t(resonanceEffects[effect])}</p>
         )}
         {nav.system === "oris" && restricted(n) && n.rebels < 2 && (
-          <p>Blocus · Patrouille des Déliés</p>
+          <p>{t("Blocus · Patrouille des Déliés")}</p>
         )}
         {job &&
           Number.isFinite(range) &&
@@ -471,21 +614,22 @@ export function Navigator({
             ? job.remaining >= 26 &&
               range <= 240 && (
                 <button className="distress" onClick={answer}>
-                  <kbd>{signal}</kbd>Tessa · Couvrir 8 s · +30 CR
+                  <kbd>{signal}</kbd>
+                  {t("Tessa · Couvrir 8 s · +30 CR")}
                 </button>
               )
             : job.cover < 8 && (
                 <p style={{ color: range <= 155 ? "#79ffcb" : "#ffd283" }}>
                   Tessa · {Math.round(range)} m / 155 m · {job.cover}/8 s<br />
                   {job.remaining - 18 < 8 - job.cover
-                    ? "Fenêtre manquée"
-                    : "Reste près du cargo"}
+                    ? t("Fenêtre manquée")
+                    : t("Reste près du cargo")}
                 </p>
               ))}
         {ready &&
           choices.slice(decision ? 0 : 1).map((o) => (
             <button className="distress" key={o.job} onClick={() => act(o.job)}>
-              {o.label}
+              {sectorText(o.label, t)}
             </button>
           ))}
       </div>
@@ -493,26 +637,26 @@ export function Navigator({
         <div className="account">
           {b.credits} CR<span>{s.specs.name}</span>
         </div>
-        {receipt && <div className="paid">{receipt}</div>}
+        {receipt && <div className="paid">{sectorText(receipt, t)}</div>}
         {s.haul?.kind === "sealed" ? (
           <div className={"customs-scan " + (s.customs ? "scanning" : "")}>
             <strong>
               {s.haul.trace >= 1
-                ? "Identifié · demi-prime"
+                ? t("Identifié · demi-prime")
                 : s.customs
-                  ? "Contrôle douanier"
-                  : "Fret clandestin × 6"}{" "}
+                  ? t("Contrôle douanier")
+                  : t("Fret clandestin × 6")}{" "}
               · {Math.floor(s.haul.trace * 100)} %
             </strong>
             <progress
               value={s.haul.trace}
               max={1}
-              aria-label="Signature détectée"
+              aria-label={t("Signature détectée")}
             />
             <span>
               {s.haul.trace >= 1
-                ? "Ligue −1 à la livraison"
-                : "Sous 72 m/s pour éviter le scan"}
+                ? t("Ligue −1 à la livraison")
+                : t("Sous 72 m/s pour éviter le scan")}
             </span>
             <button
               className="board-link"
@@ -520,47 +664,53 @@ export function Navigator({
               aria-pressed={s.haul.quiet}
             >
               {s.haul.quiet
-                ? "Mode furtif · 62 m/s ✓"
-                : "Activer le mode furtif"}
+                ? t("Mode furtif · 62 m/s ✓")
+                : t("Activer le mode furtif")}
             </button>
           </div>
         ) : (
           cargo(s) > 0 && (
             <div className="skip">
               {s.haul
-                ? destinationText(s) + " · +" + s.haul.fee + " CR"
-                : "Fret → " + ports[ports[s.freight!.from].to].short}
+                ? t(destinationText(s)) + " · +" + s.haul.fee + " CR"
+                : t("Fret →") + " " + ports[ports[s.freight!.from].to].short}
             </div>
           )
         )}
         <button className="board-link" onClick={close}>
-          <kbd>{atlasKey}</kbd>Carte stellaire
+          <kbd>{atlasKey}</kbd>
+          {t("Carte stellaire")}
           <Orbit size={16} />
         </button>
         <button
           className="board-link"
           onClick={() => select(nextTarget(nav, b))}
         >
-          <kbd>{tab}</kbd>Changer de cap
+          <kbd>{tab}</kbd>
+          {t("Changer de cap")}
           <ArrowRight size={16} />
         </button>
         {s.group && (
           <div className="skip">
-            {s.group.members.length} en formation · {wingStatus(s)}
+            {s.group.members.length}
+            {" " + t("en formation ·") + " "}
+            {sectorText(wingStatus(s), t)}
           </div>
         )}
       </div>
       {dial ? (
         <button
           className="rescue-sync freight-prompt ready"
-          aria-label="Synchroniser"
-          aria-description={dock + " · " + dial.count + " capsules récupérées"}
+          aria-label={t("Synchroniser")}
+          aria-description={
+            dock + " · " + dial.count + " " + t("capsules récupérées")
+          }
           onClick={interactPact}
           data-hit={dial.hit && !dial.cooldown}
         >
           <span>
             <strong>
-              Capsules · {dial.count}/{capsuleCount}
+              {t("Capsules")} · {dial.count}/{capsuleCount}
             </strong>
             <kbd>{dock}</kbd>
           </span>
@@ -575,11 +725,11 @@ export function Navigator({
           </span>
           {dial.cooldown
             ? dial.retry
-              ? "Raté · Zone élargie"
-              : "Capsule récupérée"
+              ? t("Raté · Zone élargie")
+              : t("Capsule récupérée")
             : dial.hit
-              ? "Synchroniser maintenant"
-              : "Vise la bande claire"}
+              ? t("Synchroniser maintenant")
+              : t("Vise la bande claire")}
         </button>
       ) : ready ? (
         <button
@@ -594,12 +744,12 @@ export function Navigator({
         >
           <kbd>{decision || gate || choices.length ? dock : atlasKey}</kbd>
           {decision
-            ? decision
+            ? t(decision)
             : gate
-              ? "Traverser vers " + stars[p.to!].name
+              ? t("Traverser vers") + " " + t(stars[p.to!].name)
               : choices[0]?.job === "rift" && run
-                ? "Reprendre l’expédition"
-                : (choices[0]?.label ?? "Choisir une destination")}
+                ? t("Reprendre l’expédition")
+                : sectorText(choices[0]?.label ?? "Choisir une destination", t)}
         </button>
       ) : (
         <button
@@ -608,12 +758,13 @@ export function Navigator({
           disabled={guide && !cruise}
         >
           {cruise ? (
-            "Reprendre les commandes"
+            t("Reprendre les commandes")
           ) : guide ? (
-            "Guidage actif"
+            t("Guidage actif")
           ) : (
             <>
-              Activer le guidage <kbd>{assist}</kbd>
+              {t("Activer le guidage") + " "}
+              <kbd>{assist}</kbd>
             </>
           )}
           <ChevronsRight size={14} />

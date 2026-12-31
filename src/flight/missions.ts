@@ -1,5 +1,6 @@
 import {
   sites,
+  route,
   stars,
   signals,
   surveyIndex,
@@ -210,20 +211,7 @@ export function updateJob(
   };
   return m.ship ? grant(next, m.ship) : next;
 }
-export function route(here: System, dest: System) {
-  const queue: System[][] = [[here]],
-    seen = new Set<System>([here]);
-  for (const path of queue) {
-    const current = path.at(-1)!;
-    if (current === dest) return path;
-    for (const site of sites[current])
-      if (site.to && !seen.has(site.to)) {
-        seen.add(site.to);
-        queue.push([...path, site.to]);
-      }
-  }
-  return [];
-}
+export { route } from "./atlas";
 export function waypoint(here: System, g: Goal) {
   if (here === g.star) return g.index;
   const next = route(here, g.star)[1];

@@ -1,3 +1,4 @@
+import { useText } from "./language";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { ShieldCheck, Crosshair, Users, Navigation } from "lucide-react";
 import { bearing, type Pose } from "../flight/aim";
@@ -49,6 +50,7 @@ export function EscortHUD({
   guide: boolean;
   toggle: () => void;
 }) {
+  const t = useText();
   const job = ship.courier!,
     r = job.escort!;
   const cargo = routePosition(job),
@@ -71,18 +73,23 @@ export function EscortHUD({
     <>
       <div className="objective convoy-goal">
         <small>
-          Escorte · {station.short} · {eta(job)} s
+          {t("Escorte ·") + " "}
+          {station.short} · {eta(job)} s
         </small>
         <strong>Mira · {r.integrity} %</strong>
-        <progress value={r.integrity} max={100} aria-label="Coque de Mira" />
+        <progress
+          value={r.integrity}
+          max={100}
+          aria-label={t("Coque de Mira")}
+        />
         <span>
           {r.hit > 0
-            ? "Mira est touchée"
+            ? t("Mira est touchée")
             : target
-              ? "Intercepte le pirate"
+              ? t("Intercepte le pirate")
               : next
-                ? "Contact dans " + Math.ceil(next - job.elapsed) + " s"
-                : "Approche du quai"}
+                ? t("Contact dans") + " " + Math.ceil(next - job.elapsed) + " s"
+                : t("Approche du quai")}
         </span>
       </div>
       <div className="escort-stats">
@@ -90,16 +97,16 @@ export function EscortHUD({
           <kbd>{boardKey}</kbd> Mission
         </button>
         <span>
-          <kbd>{weaponKey}</kbd> {equipped(ship, r).name}
+          <kbd>{weaponKey}</kbd> {t(equipped(ship, r).name)}
         </span>
         <b>
           {r.hot
-            ? "Surchauffe"
+            ? t("Surchauffe")
             : target
               ? locked
-                ? "Clic gauche · Tir"
-                : reason
-              : "Pirates abattus · " + r.kills + "/3"}
+                ? t("Clic gauche · Tir")
+                : t(reason ?? "")
+              : t("Pirates abattus ·") + " " + r.kills + "/3"}
         </b>
       </div>
       <div className="wing-orders">
@@ -108,16 +115,17 @@ export function EscortHUD({
             <span>
               Iris ·{" "}
               {inReach(V.FromArray(r.wing), capsule(job))
-                ? "Transfert en cours"
-                : "Approche de la capsule"}
+                ? t("Transfert en cours")
+                : t("Approche de la capsule")}
             </span>
             <progress
               max={transferSeconds}
               value={rescue.transfer}
-              aria-label="Sauvetage"
+              aria-label={t("Sauvetage")}
             />
             <button onClick={dispatch} className="recall">
-              <kbd>{rescueKey}</kbd>Rappeler Iris · Arrêter le secours
+              <kbd>{rescueKey}</kbd>
+              {t("Rappeler Iris · Arrêter le secours")}
             </button>
           </>
         ) : (
@@ -125,14 +133,14 @@ export function EscortHUD({
             <span>
               <kbd>{wingKey}</kbd> Iris ·{" "}
               {r.avoiding
-                ? "Évitement"
+                ? t("Évitement")
                 : r.order === "Regrouper"
-                  ? "Sur ton aile"
+                  ? t("Sur ton aile")
                   : r.order === "Attaquer"
-                    ? "Interception"
+                    ? t("Interception")
                     : guarding(r, cargo)
-                      ? "Garde du cargo"
-                      : "Retour vers Mira"}
+                      ? t("Garde du cargo")
+                      : t("Retour vers Mira")}
             </span>
             <div>
               {orders.map((o, i) => {
@@ -144,7 +152,7 @@ export function EscortHUD({
                     onClick={() => order(o)}
                   >
                     <Icon size={15} />
-                    {o}
+                    {t(o)}
                   </button>
                 );
               })}
@@ -155,17 +163,22 @@ export function EscortHUD({
       {call && (
         <button className="distress-call" onClick={dispatch}>
           <strong>
-            Sol · SOS de ma sœur · {Math.ceil(lastCall - job.elapsed)} s
+            {t("Sol · SOS de ma sœur ·") + " "}
+            {Math.ceil(lastCall - job.elapsed)} s
           </strong>
           <span>
-            <kbd>{rescueKey}</kbd> Envoyer Iris · +{rescuePay} CR
+            <kbd>{rescueKey}</kbd>
+            {" " + t("Envoyer Iris · +")}
+            {rescuePay} CR
           </span>
-          <small>Tu couvriras Mira seul.</small>
+          <small>{t("Tu couvriras Mira seul.")}</small>
         </button>
       )}
       {rescue?.phase === "à bord" && (
         <div className="rescue-done">
-          Pilote à bord · Sol +{rescuePay} CR à l’arrivée
+          {t("Pilote à bord · Sol +")}
+          {rescuePay}
+          {" " + t("CR à l’arrivée")}
         </div>
       )}
       {position && !position.off && (
@@ -214,13 +227,13 @@ export function EscortHUD({
             Pirate · {Math.round(rel.distance)} m
             {(rel.distance < 180 || aim.off) && (
               <div>
-                {rel.label} · {rel.degrees}°
+                {t(rel.label)} · {rel.degrees}°
               </div>
             )}
             <progress
               max={90 + 25 * r.wave}
               value={r.hp}
-              aria-label="Coque du pirate"
+              aria-label={t("Coque du pirate")}
             />
           </span>
         </div>
@@ -230,7 +243,7 @@ export function EscortHUD({
         onClick={toggle}
         aria-pressed={guide}
       >
-        {guide ? "Quitter la formation" : "Suivre Mira"}
+        {guide ? t("Quitter la formation") : t("Suivre Mira")}
       </button>
     </>
   );

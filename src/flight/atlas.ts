@@ -135,6 +135,7 @@ export type Navigation = {
   arrival?: number;
   tracking?: number;
   mandate?: number;
+  destination?: System;
 };
 export type Haul =
   | { kind: "sealed"; fee: 0; trace: number; quiet: boolean }
@@ -232,15 +233,55 @@ export function objective(nav: Navigation) {
   if (nav.index === secretIndex) return secret(nav.seed);
   return sites[nav.system][nav.index] ?? cache(nav.seed);
 }
-export function plot(s: ShipState, b: Legacy, index: number) {
+export function route(here: System, dest: System) {
+  const queue: System[][] = [[here]],
+    seen = new Set<System>([here]);
+  for (const path of queue) {
+    const current = path.at(-1)!;
+    if (current === dest) return path;
+    for (const site of sites[current])
+      if (site.to && !seen.has(site.to)) {
+        seen.add(site.to);
+        queue.push([...path, site.to]);
+      }
+  }
+  return [];
+}
+// Pin only the destination. Each crossing recomputes the next hop. A manual
+// waypoint replaces the pin, without touching the journal or the hold.
+export function courseIndex(here: System, destination: System) {
+  if (here === destination)
+    return sites[here].findIndex((site) => site.action !== undefined);
+  const next = route(here, destination)[1];
+  return next ? sites[here].findIndex((site) => site.to === next) : -1;
+}
+export function plot(
+  s: ShipState,
+  b: Legacy,
+  index: number,
+  destination?: System,
+) {
   if (!s.freight || s.courier?.escort || !s.hull) return false;
   const system = s.nav?.system ?? "khepri",
     n = network(b);
+  if (
+    destination &&
+    (destination === system ||
+      index < 0 ||
+      index !== courseIndex(system, destination))
+  )
+    return false;
   if (index === -1 && system === "khepri" && !s.haul) {
     s.nav = undefined;
     return true;
   }
-  const next = { system, index, seed: n.seed, reverse: s.nav?.reverse };
+  const next = {
+    system,
+    index,
+    seed: n.seed,
+    reverse: s.nav?.reverse,
+    destination,
+  };
   if (index === secretIndex) {
     if (
       system !== "lyr" ||
@@ -280,18 +321,26 @@ export function jump(s: ShipState) {
     s.distance > s.target.radius
   )
     return false;
-  const { system, seed } = s.nav,
+  const { system, seed, destination } = s.nav,
     gate = objective(s.nav);
   if (!gate.to) return false;
   const dest = gate.to,
     entry = sites[dest].findIndex((x) => x.to === system);
   const exit = sites[dest][entry],
-    next = sites[dest][entry === 0 ? 1 : 0];
+    planned =
+      destination === "khepri" && dest === destination && s.haul?.kind === "ore"
+        ? sites[dest].findIndex((site) => site.action === "forge")
+        : destination
+          ? courseIndex(dest, destination)
+          : -1,
+    index = planned >= 0 ? planned : entry === 0 ? 1 : 0,
+    next = sites[dest][index];
   const dir = next.pos.subtract(exit.pos).normalize();
   s.nav = {
     system: dest,
     seed,
-    index: entry === 0 ? 1 : 0,
+    index,
+    destination: planned >= 0 && dest !== destination ? destination : undefined,
     reverse: entry === 1,
     arrival: s.time,
   };
@@ -427,17 +476,29 @@ export function coverTessa(s: ShipState, b: Legacy) {
     return b;
   return { ...b, network: { ...n, convoy: { ...job, cover: 0 } } };
 }
+export function stationRadius(site: Site) {
+  switch (site.action) {
+    case "mine":
+    case "refuge":
+    case "ice":
+    case "solar":
+      return 46;
+    case "scan":
+      return 13;
+    default:
+      return 0;
+  }
+}
 export function localBodies(nav: Navigation) {
   const id = nav.system + nav.seed;
   let bodies = solids.get(id);
   if (bodies) return bodies;
   bodies = [
     ...field(nav),
-    ...sites[nav.system]
-      .filter((p) =>
-        ["mine", "refuge", "ice", "solar", "scan"].includes(p.action ?? ""),
-      )
-      .map((p) => ({ pos: p.pos, radius: p.action === "scan" ? 13 : 46 })),
+    ...sites[nav.system].flatMap((site) => {
+      const radius = stationRadius(site);
+      return radius ? [{ pos: site.pos, radius }] : [];
+    }),
   ];
   solids.set(id, bodies);
   return bodies;

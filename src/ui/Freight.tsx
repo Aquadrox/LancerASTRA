@@ -1,3 +1,4 @@
+import { useText, sectorText } from "./language";
 import {
   canJoin,
   canCalibrate,
@@ -82,6 +83,7 @@ export function FreightHUD({
   sellArchive: () => void;
   act: () => void;
 }) {
+  const t = useText();
   const f = ship.freight!,
     origin = ports[f.from],
     to = ports[origin.to];
@@ -104,21 +106,28 @@ export function FreightHUD({
   return (
     <>
       <div className="objective">
-        <small>Secteur libre　/　{ship.specs.name}</small>
-        <strong>{ship.target.name}</strong>
+        <small>
+          {t("Secteur libre　/") + "　"}
+          {ship.specs.name}
+        </small>
+        <strong>{t(ship.target.name)}</strong>
         <span>
           {beacon
             ? reading
-              ? "Lecture possible en vol"
-              : "Passe à moins de " + scanRange + " m"
+              ? t("Lecture possible en vol")
+              : t("Passe à moins de") + " " + scanRange + " m"
             : ready
-              ? (f.detour ? "Signal à portée" : "À portée du quai") +
+              ? (f.detour ? t("Signal à portée") : t("À portée du quai")) +
                 " · " +
                 Math.round(ship.distance) +
                 " m"
               : ship.distance <= ship.target.radius
-                ? "Freine sous 35 m/s"
-                : "Approche à " + ship.target.radius + " m · Vitesse < 35 m/s"}
+                ? t("Freine sous 35 m/s")
+                : t("Approche à") +
+                  " " +
+                  ship.target.radius +
+                  " " +
+                  t("m · Vitesse < 35 m/s")}
         </span>
         {onRoute && (f.lane || canJoin(ship)) && (
           <button
@@ -128,79 +137,85 @@ export function FreightHUD({
           >
             <ChevronsRight size={16} />
             <kbd>{laneKey}</kbd>
-            {f.lane ? "Quitter la voie" : "Voie rapide · " + laneSpeed + " m/s"}
+            {f.lane
+              ? t("Quitter la voie")
+              : t("Voie rapide ·") + " " + laneSpeed + " m/s"}
           </button>
         )}
         {onRoute && !bank.laneMapped && (mission || f.scans !== undefined) && (
           <div className="lane-task">
             <b>
-              Yuna · {scans}/{gates.length} anneaux
+              Yuna · {scans}/{gates.length}
+              {" " + t("anneaux")}
             </b>
             <span>
               {scans === gates.length
-                ? "À l’amarrage · +" + reward(f) + " CR"
+                ? t("À l’amarrage · +") + reward(f) + " CR"
                 : !mission
-                  ? "Anneau manqué · Réessaie au retour"
+                  ? t("Anneau manqué · Réessaie au retour")
                   : f.lane
-                    ? "Prime à l’arrivée · +" + reward(f) + " CR"
-                    : "Calibre la voie rapide · +" + reward(f) + " CR"}
+                    ? t("Prime à l’arrivée · +") + reward(f) + " CR"
+                    : t("Calibre la voie rapide · +") + reward(f) + " CR"}
             </span>
           </div>
         )}
         {survey && (
           <div className="echo-task">
             <b>
-              Lio · Archives ·{" "}
+              {t("Lio · Archives ·")}{" "}
               {survey === "cache"
-                ? "Cache localisée"
-                : (bank.survey ? 1 : 0) + "/2 relevés"}
+                ? t("Cache localisée")
+                : (bank.survey ? 1 : 0) + t("/2 relevés")}
             </b>
             <button className="distress" onClick={divert}>
               <Radio size={16} />
               <kbd>{signal}</kbd>
               {f.echo
-                ? "Reprendre la route"
+                ? t("Reprendre la route")
                 : survey === "cache"
-                  ? "Rejoindre la cache"
-                  : "Suivre les balises"}
+                  ? t("Rejoindre la cache")
+                  : t("Suivre les balises")}
             </button>
             {beacon && !bank.survey && (
               <button onClick={nextBeacon}>
-                <kbd>{cycle}</kbd>Viser{" "}
-                {echoes[otherEcho(beacon)].name.replace("Balise ", "")}
+                <kbd>{cycle}</kbd>
+                {t("Viser")}{" "}
+                {t(echoes[otherEcho(beacon)].name.replace("Balise ", ""))}
               </button>
             )}
           </div>
         )}
         {ready && f.echo === "cache" && (
           <div className="archive-choice">
-            <b>Archives de l’Aurore · Choix définitif</b>
+            <b>{t("Archives de l’Aurore · Choix définitif")}</b>
             <button onClick={act}>
-              <kbd>{dock}</kbd>Confier à Lio{" "}
-              <strong>{archiveReward(bank)}</strong>
+              <kbd>{dock}</kbd>
+              {t("Confier à Lio")} <strong>{t(archiveReward(bank))}</strong>
             </button>
             <button onClick={sellArchive}>
-              <kbd>{pulseKey}</kbd>Vendre <strong>+{archivePay} CR</strong>
+              <kbd>{pulseKey}</kbd>
+              {t("Vendre") + " "}
+              <strong>+{archivePay} CR</strong>
             </button>
           </div>
         )}
         {f.discovered && !f.salvaged && (
           <button className="distress" onClick={divert}>
             <Radio size={16} /> <kbd>{signal}</kbd>
-            {f.detour ? "Reprendre la route" : "Suivre le signal"}
+            {f.detour ? t("Reprendre la route") : t("Suivre le signal")}
           </button>
         )}
       </div>
       {mission && f.lane && (
         <button className="lane-pulse" onClick={pulse} disabled={!windowOpen}>
           {f.armed ? (
-            "Impulsion armée"
+            t("Impulsion armée")
           ) : (
             <>
               <kbd>{pulseKey}</kbd>
               {windowOpen
-                ? "Impulsion · +" + pulsePay + " CR"
-                : "Anneau à " + Math.ceil(remaining(ship)) + " m"}
+                ? t("Impulsion · +") + pulsePay + " CR"
+                : t("Anneau à") + " " + Math.ceil(remaining(ship)) + " m"}
             </>
           )}
         </button>
@@ -210,36 +225,39 @@ export function FreightHUD({
           <Coins size={15} />
           {bank.credits} CR{" "}
           <span>
-            Soute {count}/{ship.specs.hold}
+            {t("Soute") + " "}
+            {count}/{ship.specs.hold}
           </span>
         </div>
-        {ship.group && <div className="skip">{wingStatus(ship)}</div>}
+        {ship.group && (
+          <div className="skip">{sectorText(wingStatus(ship), t)}</div>
+        )}
         {receipt && (
           <div className="paid">
             <CheckCircle2 size={16} />
-            {receipt}
+            {sectorText(receipt, t)}
           </div>
         )}
         <div className="manifest-body">
           <small>
             <Package size={16} />
             {offer
-              ? "Contrat proposé"
+              ? t("Contrat proposé")
               : f.phase === "trade"
-                ? "Lot personnel"
+                ? t("Lot personnel")
                 : count
-                  ? "En soute"
-                  : "Vol libre"}
+                  ? t("En soute")
+                  : t("Vol libre")}
           </small>
           {f.phase === "free" ? (
             <>
-              <strong>Soute vide</strong>
-              <span>Accoste pour voir les contrats.</span>
+              <strong>{t("Soute vide")}</strong>
+              <span>{t("Accoste pour voir les contrats.")}</span>
             </>
           ) : (
             <>
               <strong>
-                {origin.cargo} × {count || origin.units}
+                {t(origin.cargo)} × {count || origin.units}
               </strong>
               <div className="itinerary">
                 {origin.short}
@@ -249,8 +267,8 @@ export function FreightHUD({
               </div>
               <div className="trust">
                 {f.phase === "trade"
-                  ? "Bénéfice +" + (cash - f.order.paid) + " CR · "
-                  : to.faction + " "}
+                  ? t("Bénéfice +") + (cash - f.order.paid) + " CR · "
+                  : t(to.faction) + " "}
                 {f.phase === "trade" ? to.short + " " : ""}+
                 {Math.min(10 - trust, reputation(f) || 2)}
               </div>
@@ -260,22 +278,24 @@ export function FreightHUD({
         {!count && !f.detour && (
           <div className="skip">
             <kbd>{cycle}</kbd>
-            {offer ? "Voyager à vide" : "Revoir le contrat"}
+            {offer ? t("Voyager à vide") : t("Revoir le contrat")}
           </div>
         )}
         <button className="board-link" onClick={atlas}>
-          <kbd>{atlasKey}</kbd>Carte stellaire
+          <kbd>{atlasKey}</kbd>
+          {t("Carte stellaire")}
           <Radio size={16} />
         </button>
         <button className="board-link" onClick={open}>
-          <kbd>{board}</kbd>Marché et contrats
+          <kbd>{board}</kbd>
+          {t("Marché et contrats")}
           <ChartNoAxesCombined size={17} />
         </button>
       </div>
       {ship.courier && (
         <button className="courier-hud" onClick={open}>
           Mira · {ports[ports[ship.courier.from].to].short} ·{" "}
-          {ship.courier.paused ? "En attente" : eta(ship.courier) + " s"} · +
+          {ship.courier.paused ? t("En attente") : eta(ship.courier) + " s"} · +
           {ship.courier.fee} CR
         </button>
       )}
@@ -283,22 +303,22 @@ export function FreightHUD({
         <button className="freight-prompt ready" onClick={act}>
           <kbd>{dock}</kbd>
           {beacon
-            ? "Relever le signal"
+            ? t("Relever le signal")
             : f.detour
-              ? "Fouiller l’épave"
+              ? t("Fouiller l’épave")
               : offer
-                ? "Accepter et charger"
+                ? t("Accepter et charger")
                 : f.phase === "trade"
-                  ? "Vendre le lot"
+                  ? t("Vendre le lot")
                   : count
-                    ? "Livrer la cargaison"
-                    : "S’amarrer"}
+                    ? t("Livrer la cargaison")
+                    : t("S’amarrer")}
         </button>
       ) : f.lane ? (
         <div
           className="lane-progress"
           role="progressbar"
-          aria-label="Trajet rapide"
+          aria-label={t("Trajet rapide")}
           aria-valuenow={Math.round(progress)}
         >
           <i style={{ width: progress + "%" }} />
@@ -311,13 +331,13 @@ export function FreightHUD({
           disabled={guided && !cruise}
         >
           {cruise ? (
-            "Reprendre les commandes"
+            t("Reprendre les commandes")
           ) : guided ? (
-            "Guidage actif"
+            t("Guidage actif")
           ) : (
             <>
-              Activer le guidage{" "}
-              <span>{toggleGuide ? "ou presser" : "ou maintenir"}</span>{" "}
+              {t("Activer le guidage")}{" "}
+              <span>{toggleGuide ? t("ou presser") : t("ou maintenir")}</span>{" "}
               <kbd>{assist}</kbd>
             </>
           )}

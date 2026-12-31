@@ -53,3 +53,27 @@ export function workshopText(text: string, t: typeof translate): string {
         t(item) + " fitted to " + ship + ". Remove it in the workshop.",
     );
 }
+
+// Simulation notices can outlive a language change in the pause menu.
+export function sectorText(text: string, t: typeof translate): string {
+  if (t === original || Object.hasOwn(dictionary, text)) return t(text);
+  return text
+    .replace(
+      /^(Trou de ver|Portail|Vitesse liée|Archive|Lio|Analyser|Rapporter|Capsules) · (.+)$/,
+      (_, kind, value) => t(kind) + " · " + t(value),
+    )
+    .replace(/^Intercepter /, "Intercept ")
+    .replace(/^À quai · /, "Docked · ")
+    .replace(/^(.+) · (\+\d+ CR)$/, (_, label, pay) => t(label) + " · " + pay)
+    .replace(/^Archives vendues · /, "Archives sold · ")
+    .replace(/^Mira · Livraison /, "Mira · Delivery ")
+    .replace(
+      /^Escorte réussie · (\+\d+ CR)(?: dont (\d+) de Sol)?$/,
+      (_, sum, extra) =>
+        "Escort complete · " +
+        sum +
+        (extra ? " including " + extra + " from Sol" : ""),
+    )
+    .replace(/^Échec · /, "Failed · ")
+    .replace(" · Gain ", " · Profit ");
+}

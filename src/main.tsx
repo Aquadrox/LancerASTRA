@@ -1,4 +1,9 @@
-import { useText, translator, LanguageContext } from "./ui/language";
+import {
+  useText,
+  translator,
+  LanguageContext,
+  sectorText,
+} from "./ui/language";
 import {
   abandon,
   accept,
@@ -48,6 +53,7 @@ import {
   nextTarget,
   destinationText,
   type Job,
+  type System,
 } from "./flight/atlas";
 import { canRead } from "./flight/echo";
 import { toggleLane, pulse, leaveLane } from "./flight/lane";
@@ -370,7 +376,7 @@ function openJournal() {
   sound();
   change(mode === "journal" ? "flight" : "journal");
 }
-function navigate(i: number, track?: number) {
+function navigate(i: number, track?: number, destination?: System) {
   if (
     !ship.freight ||
     !(mode === "flight" || mode === "atlas" || mode === "journal")
@@ -383,7 +389,7 @@ function navigate(i: number, track?: number) {
         ...b,
         network: { ...network(b), seed: Math.floor(Math.random() * 1e6) + 1 },
       };
-  if (!plot(ship, next, i)) return;
+  if (!plot(ship, next, i, destination)) return;
   if (track !== undefined && ship.nav) ship.nav.tracking = track;
   pilot = { ...pilot, legacy: next };
   audio.play("select");
@@ -1190,6 +1196,11 @@ function Controls() {
             "À gauche du viseur, l’arc bleu indique la poussée disponible. À droite, l’arc orange suit la chauffe. Suis la flèche vers la cible. Le centre devient vert quand les canons sont alignés. L’angle se mesure depuis le nez du vaisseau.",
           )}
         </p>
+        <p>
+          {t(
+            "Sur la carte stellaire, survole un système pour voir les étapes, puis clique pour tracer le cap. Après chaque saut, le prochain passage est ciblé. Choisir un autre repère remplace le trajet.",
+          )}
+        </p>
       </details>
       <div className="keylist">
         {actions.map((a) => (
@@ -1288,12 +1299,14 @@ function Overlay() {
                 </Row>
                 {ship.freight && (
                   <p>
-                    {ship.specs.name} · {t(ship.target.name)}
+                    {ship.specs.name} · {sectorText(ship.target.name, t)}
                     <br />
                     {ship.haul
-                      ? destinationText(ship)
+                      ? t(destinationText(ship))
                       : units(ship.freight) > 0
-                        ? ports[ship.freight.from].cargo + " " + t("en soute")
+                        ? t(ports[ship.freight.from].cargo) +
+                          " " +
+                          t("en soute")
                         : t("Soute vide")}{" "}
                     · {bank().credits}
                     {" " + t("CR à quai")}
@@ -1660,12 +1673,13 @@ function HUD() {
         <button className="journal-key" onClick={openJournal}>
           <kbd>{key("journal")}</kbd>
           <span>
-            {label ||
-              (pin
-                ? pin.label
+            {label
+              ? sectorText(label, t)
+              : pin
+                ? sectorText(pin.label, t)
                 : station(ship)
                   ? t("Panneau des missions")
-                  : t("Journal de bord"))}
+                  : t("Journal de bord")}
           </span>
         </button>
       )}
@@ -1944,6 +1958,9 @@ function App() {
       )}
       {mode === "atlas" && (
         <Atlas
+          plotRoute={(index, destination) =>
+            navigate(index, undefined, destination)
+          }
           ship={ship}
           bank={bank()}
           select={navigate}

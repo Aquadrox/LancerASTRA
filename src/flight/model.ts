@@ -5,6 +5,7 @@ import {
   signals,
   nearbySignal,
   localBodies,
+  stationRadius,
   nearRoute,
   mist,
   field,
@@ -388,6 +389,32 @@ export class ShipState {
   get forward() {
     return V.Forward().applyRotationQuaternion(this.q);
   }
+  // A departure can point straight through the dock. Steer around its hull
+  // until the outgoing leg clears it. Only inspect nearby station sites, not
+  // the whole asteroid belt, and never override manual control.
+  private departureHeading(target: V) {
+    if (!this.nav || !this.abroad) return;
+    for (const site of sites[this.nav.system]) {
+      const radius = stationRadius(site);
+      if (!radius || site.pos === target) continue;
+      if (V.DistanceSquared(this.pos, site.pos) > 155 ** 2) continue;
+      const outward = this.pos.subtract(site.pos).normalize();
+      const direction = target.subtract(this.pos).normalize();
+      const dot = V.Dot(direction, outward);
+      if (
+        dot >= 0 ||
+        segmentGap(site.pos, this.pos, target) > radius + collisionRadius + 24
+      )
+        continue;
+      let tangent = direction.subtract(outward.scale(dot));
+      if (tangent.lengthSquared() < 0.0001)
+        tangent = V.Cross(
+          outward,
+          Math.abs(outward.y) < 0.9 ? V.Up() : V.Right(),
+        );
+      return tangent.normalize().add(outward.scale(0.45)).normalize();
+    }
+  }
   tick(input: FlightInput, network?: Network): GameState {
     let { keys, x, y } = input;
     this.time += step;
@@ -409,15 +436,16 @@ export class ShipState {
       convoy &&
       routePosition(convoy).add(new V(-convoy.offset, -10, -sign(convoy) * 86));
     const dock = !!this.freight || isDock(this.stage);
+    const departure =
+      assist && this.nav ? this.departureHeading(this.target.pos) : undefined;
     if (assist) {
-      const relative = (
+      const goal =
         slot && convoy
           ? slot.add(new V(0, 0, sign(convoy) * 165))
-          : this.target.pos
-      )
-        .subtract(this.pos)
-        .normalize()
-        .applyRotationQuaternion(this.q.conjugate());
+          : this.target.pos;
+      const relative = (
+        departure ?? goal.subtract(this.pos).normalize()
+      ).applyRotationQuaternion(this.q.conjugate());
       x = Math.atan2(relative.x, relative.z) * 2.8;
       y = -Math.asin(Math.min(1, Math.max(-1, relative.y))) * 2.8;
     }
@@ -450,7 +478,10 @@ export class ShipState {
       ((input.direct ? 0 : tilt) - this.bank) * (1 - Math.exp(-step * 6));
     const forward = this.forward;
     const aligned =
-      V.Dot(forward, this.target.pos.subtract(this.pos).normalize()) > 0.9;
+      V.Dot(
+        forward,
+        departure ?? this.target.pos.subtract(this.pos).normalize(),
+      ) > (departure ? 0.98 : 0.9);
     if (assist)
       this.throttle = aligned
         ? Math.min(
@@ -482,6 +513,7 @@ export class ShipState {
               step,
         ),
       );
+    if (departure) this.throttle = Math.min(58, this.throttle);
     // Brake on approach using the same damped velocity control as normal guidance.
     if (lane && aligned)
       this.throttle = Math.min(
