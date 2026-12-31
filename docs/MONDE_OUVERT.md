@@ -1,4 +1,50 @@
-# Constellations · Monde ouvert
+# Horizons · Monde ouvert
+
+## Six systèmes en 0.6
+
+Depuis Khepri, deux boucles permettent de voyager dans les deux sens. La première passe par Oris, Le Voile et Umbra. La nouvelle relie Khepri, Lyr et Solis avant de rejoindre Le Voile par un trou de ver. Les liaisons bleues de **N** sont des portails, les pointillés violets des trous de ver. Un saut reste gratuit et conserve tes missions.
+
+### Panneaux et journal
+
+**J** suspend le vol. À quai, la station propose deux missions uniques, ses services et son hangar. Approche le repère ciblé à 95 m ou moins, sous 35 m/s. La liaison locale conserve sa tolérance de 102 m. À distance, **En cours** liste les missions, le fret et les convois. **Découvertes** conserve les indices. **Terminées** garde les rapports des missions de station.
+
+Accepte plusieurs missions, choisis celle à suivre et trace son cap. Le journal indique les systèmes intermédiaires. À la sortie de chaque portail, le guidage peut reprendre vers la prochaine étape. L’activation du guidage reste manuelle. Après un relevé ou un détour, rouvre le journal et recalcule ton cap. Une mission peut être abandonnée puis reprise sans effacer les découvertes. Un relevé sert à plusieurs contrats même si le pilote l’a effectué avant de consulter le panneau. Le paiement se réclame une seule fois à la station d’origine.
+
+| Quai | Missions | Coques à vendre |
+| --- | --- | --- |
+| Station Khepri | La marée silencieuse, Les six voix | Sillage, Cormoran |
+| Raffinerie de Nacre | Le métal qui chante, Four solaire | Cormoran, Orage |
+| Mines d’Oris | Phares dans le brouillard, Glace noire | Rempart, Cormoran |
+| Refuge des Déliés | L’escadrille fantôme, Lumière captive | Orage |
+| Observatoire de Lyr | Sous la banquise, Courants polaires | Sillage |
+| Station Hélios | Éclipse totale, Ombre portée | Rempart, Orage |
+
+**J → Hangar** permet d’acheter et de changer de vaisseau, soute vide pour embarquer. Les dégâts et la proportion d’énergie restent identiques. La sélection du chantier **Expédition** reste indépendante d’un secteur suspendu. Le chantier permet aussi de prévisualiser toutes les coques et d’acheter les quatre modèles commerciaux.
+
+Le Vanguard est fourni. Le Sillage coûte 140 CR, le Cormoran 210 CR, l’Orage 350 CR et le Rempart 480 CR. L’atelier et le marché ne proposent que les coques acquises. Les ailiers pilotent leurs propres vaisseaux.
+
+**Sauvegardes antérieures** — La 0.5 ne stockait aucun historique des coques pilotées. La migration conserve la sélection du chantier, les vaisseaux de l’expédition et du secteur suspendus, les montages enregistrés et les coques modifiées. Le Spectre reconstruit demeure acquis. Les autres modèles de série sont à déverrouiller. Garde le même profil et la même origine de stockage.
+
+### Anomalies
+
+Dans chaque système, suis **Fréquence inconnue** sur la carte ou repère les anneaux en vol libre. L’effet est local et reste disponible après le relevé. **Tab** change de cible. **F** analyse le signal à portée, sous 35 m/s. Une compétence déjà connue rapporte 60 CR à la place. Chaque fréquence donne sa récompense une seule fois.
+
+| Système | Phénomène | Effet dans un rayon de 210 m sauf mention | Première analyse |
+| --- | --- | --- | --- |
+| Khepri | Onde de marée | Bouclier +6/s | 60 CR |
+| Oris | Flèche de magnétite | Coque +2/s | Nanoréparation |
+| Le Voile | Écho des brumes | Neutralise la pénalité de recharge | Déphasage |
+| Umbra | Mirage gravitationnel | Régénération du bouclier triplée | Brouillage |
+| Lyr | Chœur des glaces | Bouclier +10/s | Siphon |
+| Solis | Jet de plasma | Refroidissement après épuisement deux fois plus rapide à moins de 340 m | Rupture |
+
+### Secrets et chasse
+
+- **Astre** — Analyse la fréquence de Lyr et celle d’un autre système, dans n’importe quel ordre. À Lyr, cible la crypte révélée sur la carte puis récupère l’explorateur avec **F**. Le site dépend du profil. La coque transporte 16 unités et accepte un réacteur M et des armes légères.
+- **Alcyon** — Accepte **L’escadrille fantôme** au refuge d’Umbra. Relève les fréquences d’Umbra et du Voile. Réclame 75 CR et le porte-drones au refuge. Le **Spectre** garde sa quête de reconstruction décrite plus bas.
+- **Zénith** — À Solis, approche **La Couronne**, soute vide et sans expédition suspendue. **F** lance le combat dans une arène séparée. Garde **Espace** pour poursuivre, tire au clic gauche et utilise le clic droit pour les missiles. Après deux chasseurs, le Zénith déclenche une double spirale sous la moitié de sa coque. Ramasse le noyau pour recevoir 240 CR puis sélectionne **Retour au secteur**. Une perte permet de réessayer. La mission **Éclipse totale** paie 200 CR de plus après le relevé de Solis et le retour à Hélios.
+
+## Constellations · Historique de la 0.5
 
 ## Réseau jouable en 0.5.0-alpha.1
 

@@ -9,7 +9,7 @@ Le [carnet de revue du pilote](REVUE.md) regroupe les parcours de test et les re
 - [x] **0.3 — Roguelite** · Génération par graine, trois choix par niveau, synergies, six raretés, extraction, mort, héritage, suspension et reprise.
 - [x] **0.4 — RPG** · Cinq arbres, six familles de vaisseaux, équipage, hangar, pièces compatibles, contrats, factions, commerce et réputation.
 - [x] **0.5 — Monde ouvert et univers vivant** · Systèmes reliés, vol en escouade, économie simulée, factions dissidentes, guerre commerciale, événements différés et station extensible.
-- [ ] **0.6 — Contenu** · Systèmes, coques, anomalies et boss supplémentaires.
+- [x] **0.6 — Contenu** · Six systèmes, huit coques à acquérir, anomalies, panneaux de station, suivi des missions et chasse au Zénith.
 - [ ] **0.7 — Narration** · Campagne de la Fracture et conséquences des choix.
 - [ ] **0.8 — Rejouabilité** · Défis quotidiens, épaves persistantes, technologies interdites.
 - [ ] **0.9 — Bêta** · Équilibrage, accessibilité et optimisation.
@@ -71,6 +71,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [ ] **Essais en escouade** — Vérifier en vol libre la stabilité en slalom et le croisement de plusieurs convois. Les places sont extérieures. Étudier l’entrée dans un hangar animé.
 - [ ] **Fluidité des transitions** — Mesurer le premier saut et la nébuleuse sur carte graphique. Tester le guidage après une déviation importante et l’approche d’un site depuis un cap libre.
 
+## 0.6 · Horizons
+
+- [x] **Lyr et Solis** — Deux nouvelles zones de vol libre reliées à Khepri et au Voile. Anneaux de glace, aurore, deux étoiles et jets de plasma. Les quatre systèmes de la 0.5 restent accessibles.
+- [x] **Exploration libre** — Six anomalies avec effets de proximité, relevés persistants et découverte d’archives. L’observatoire de Lyr permet de retrouver une coque cachée en croisant deux signaux.
+- [x] **Panneaux de station** — Deux missions par quai, douze au total. Journal **J** disponible en vol, itinéraire, épinglage, abandon avec confirmation et retour pour encaisser. Les livraisons immédiates restent accessibles.
+- [x] **Acquisition** — Vanguard au départ. Quatre achats, un porte-drones à gagner et deux coques à retrouver. Inventaire par station et atelier réservé aux coques acquises. Migration des coques enregistrées, des montages et des vols.
+- [x] **Chasse** — La Couronne de Solis ouvre une arène facultative. Vaincre deux chasseurs puis le Zénith, survivre aux spirales de sa seconde phase, ramasser le noyau et revenir dans le secteur.
+- [ ] **Suite du contenu** — Diversifier les objectifs au-delà des relevés, ajouter des missions renouvelables et des choix de faction. Étendre le journal aux récits personnels des spécialistes. Vérifier les prix et les transitions sur le matériel du pilote.
+
 ## Validation de la 0.3
 
 - [x] Reproduire les routes, les formations et les trois propositions de modules pour une même graine et les mêmes choix.
@@ -98,12 +107,12 @@ Les pistes suivantes gardent une date ouverte.
 
 ### Ambiances et musique
 
-- [ ] **Suno · Une identité musicale par système** — Préparer des morceaux originaux pour les orbites de Khepri, les mines d’Oris, les brumes du Voile et le trou noir d’Umbra. Prévoir des transitions souples aux sauts, une variation en combat, un volume indépendant et le silence à la demande. Étudier le poids du HTML autonome avant intégration.
+- [ ] **Suno · Une identité musicale par système** — Préparer des morceaux originaux pour les orbites de Khepri, les mines d’Oris, les brumes du Voile, le trou noir d’Umbra, les anneaux de Lyr et les soleils de Solis. Prévoir des transitions souples aux sauts, une variation en combat, un volume indépendant et le silence à la demande. Étudier le poids du HTML autonome avant intégration.
 
 ### Talents et exploration
 
 - [ ] **Approfondir les arbres** — Tester des embranchements qui modifient une compétence déjà maîtrisée. Présenter les effets avant achat et permettre de redistribuer les points pour essayer une autre spécialité.
-- [ ] **Compétences à découvrir dans les mondes** — Étendre les archives actuelles à des épaves, sanctuaires et anomalies propres à chaque système. Prévoir des indices à scanner, des détours facultatifs et une récompense de remplacement quand le pilote connaît déjà la compétence.
+- [x] **Compétences à découvrir dans les mondes** — Les anomalies de cinq systèmes donnent une compétence, ou 60 CR si elle est déjà connue. Étendre plus tard les découvertes aux sanctuaires.
 
 ### Apparitions d’élites et de boss
 

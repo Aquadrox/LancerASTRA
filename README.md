@@ -1,14 +1,22 @@
-# LancerASTRA · La Fracture 0.5.0-alpha.1
+# LancerASTRA · La Fracture 0.6.0-alpha.1
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
-Jeu solo en 3D pour navigateur sur ordinateur. Pilote le chasseur Vanguard, l’intercepteur Sillage, le cargo Cormoran, le bombardier Orage, la frégate Rempart ou le porte-drones Alcyon. Explore quatre systèmes reliés et la liaison Khepri–Nacre, finance tes équipements par le commerce ou pars en expédition dans la Fracture. Le premier vol et la défense de Khepri restent accessibles pour t’entraîner.
+Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue une flotte de huit coques par les achats, les missions et les découvertes. Explore six systèmes reliés et la liaison Khepri–Nacre, finance tes équipements par le commerce ou pars en expédition dans la Fracture. Le premier vol et la défense de Khepri restent accessibles pour t’entraîner.
 
-![Le porte-drones Alcyon au chantier de Khepri](docs/alcyon.jpg)
+![Le Vanguard entre les glaces de Lyr, en route pour Solis](docs/lyr.jpg)
 
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Horizons · 0.6.0-alpha.1
+
+Dans **Secteur libre**, appuie sur **J** à la station Khepri. Accepte **La marée silencieuse**, sélectionne **Suivre et tracer le cap** et maintiens **Espace** pour approcher. Analyse la fréquence avec **F**. Rouvre **J** pour tracer le retour, puis réclame les 80 CR au quai. Avec les 60 CR du relevé, tu peux acheter le Sillage dans **J → Hangar**.
+
+![Panneau des missions au départ de Khepri](docs/panneau.jpg)
+
+Pour partir sans contrat, ouvre **N** et prends le portail de **Lyr**. Traverse les glaces, cherche une fréquence et poursuis vers **Solis**. Les contrats restent actifs pendant tes détours. Le [guide d’exploration](docs/MONDE_OUVERT.md) détaille les hangars, la migration et les secrets.
 
 ## Constellations · 0.5.0-alpha.1
 
@@ -60,6 +68,8 @@ Ouvre **Expédition → Changer de vaisseau** pour essayer les six familles. Les
 
 - **Rempart** — Présente le nez de la frégate aux tirs ennemis. Dans un cône de 60° autour de l’axe avant, les tirs coûtent 40 % de bouclier en moins. L’arc bleu signale une interception. Une fois le bouclier épuisé, la coque reste vulnérable.
 - **Alcyon** — Sélectionne une cible avec **Tab** et maintiens le **clic gauche** à moins de 420 m. Deux drones alternent leurs tirs, même lorsque tes armes surchauffent. Le cockpit indique « En appui » ou la raison qui les empêche de tirer.
+
+![Le porte-drones Alcyon au chantier de Khepri](docs/alcyon.jpg)
 
 ![La frégate Rempart au chantier de Khepri](docs/rempart.jpg)
 

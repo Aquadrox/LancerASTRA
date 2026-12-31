@@ -1,10 +1,10 @@
 # LancerASTRA · Carnet de revue du pilote
 
-**En développement · 0.5.0-alpha.1**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
+**En développement · 0.6.0-alpha.1**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
 
 Les cases suivent tes essais. Elles restent ouvertes tant que tu n’as pas donné ton avis. Lors d’une demande de test, la fiche et le HTML seront fournis ensemble pour la même révision.
 
-**Pour revoir les nouveautés**, commence par la boucle des quatre systèmes. Le colis de Pax reste à vérifier. Les missions de Lio, Sol, Yuna et Noor et la comparaison des coques restent à vérifier. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
+**Pour revoir les nouveautés**, commence par la première mission de Khepri et le trajet vers Lyr. Les essais de la boucle initiale restent ouverts. Le colis de Pax reste à vérifier. Les missions de Lio, Sol, Yuna et Noor et la comparaison des coques restent à vérifier. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
 
 ## Avant de décoller
 
@@ -12,7 +12,27 @@ Extrais le ZIP portable et ouvre son fichier HTML dans Brave sur ordinateur. Le 
 
 Les touches ci-dessous correspondent au clavier AZERTY par défaut. Si tu as modifié les commandes, les indications du cockpit font foi. Si une expédition est déjà en cours, termine-la à ta convenance pour accéder au hangar. La suspension conserve le vol. L’abandon fait perdre du butin.
 
-## Priorité · Constellations · 0.5 alpha 1
+## Priorité · Horizons · 0.6 alpha 1
+
+**Prérequis** — Ouvre **Secteur libre**. Pour voir le départ en Vanguard, utilise un autre profil de navigateur et conserve ton profil habituel pour la reprise. Dans les anciens parcours ci-dessous, débloque d’abord les coques demandées. Le [guide des six systèmes](MONDE_OUVERT.md) donne les solutions des secrets.
+
+### P1 · Première mission et liberté de vol
+
+- [ ] **6A · Du Vanguard au Sillage** — Au départ de Khepri, ouvre **J**, accepte **La marée silencieuse** et choisis **Suivre et tracer le cap**. Maintiens **Espace**, laisse le vaisseau freiner puis analyse avec **F**. Tu reçois 60 CR. Suspends et reprends le vol. Via **J**, trace le retour, puis au quai ouvre **En cours** et réclame 80 CR. La mission doit passer dans **Terminées**. Dans **Hangar**, dépense tes 140 CR et embarque sur le Sillage. Vérifie que le solde reste à zéro et que la coque reste acquise après reprise.
+- [ ] **6B · Un détour sans contrat** — Après le relevé de Khepri, utilise **N** pour rejoindre Lyr. Coupe le guidage et cherche la fréquence dans les glaces. Compare la visibilité des roches et des anneaux en Éco et en qualité supérieure. Analyse avec **F** à moins de 35 m/s. Regarde **J → Découvertes** et enquête sur le nouveau repère de la carte. Vérifie au hangar que ta trouvaille est disponible. Continue vers les soleils de Solis et reviens par le trou de ver du Voile.
+- [ ] **6C · Reprise de la 0.5** — Sur le même profil et à la même adresse, reprends un secteur ou une expédition suspendue. Compare crédits, fret, vaisseau, montages et Spectre si déjà reconstruit. En secteur, consulte **J → En cours** puis termine ta livraison. La 0.5 ne conservait pas l’historique des essais. Un modèle de série sans sélection, montage ni vol enregistré peut donc être verrouillé.
+
+**Ressenti** — Le premier achat arrive-t-il assez tôt ? Arrives-tu à reconnaître chaque système en vol et à distinguer un signal d’un portail sans la carte ? Note les baisses de fluidité au saut et près des effets lumineux, en précisant le préréglage graphique.
+
+### P2 · Journal, hangars et chasse
+
+- [ ] **6D · Plusieurs missions** — Accepte les deux offres d’un quai puis change de suivi dans **J → En cours**. Fais un détour, recalcule le cap et vérifie les sauts indiqués. Abandonne une mission puis reprends-la au quai. Les relevés précédents doivent compter, même obtenus avant le contrat. Un second passage ne doit jamais doubler la paie.
+- [ ] **6E · Récompense et embarquement** — À Umbra, prends **L’escadrille fantôme**. Relève les fréquences d’Umbra et du Voile puis reviens au refuge. Vérifie le gain de 75 CR et du porte-drones Alcyon. Compare les modèles en vente entre deux quais. Avec du fret, le changement de coque doit rester impossible. Livre puis essaie à vide.
+- [ ] **6F · La Couronne** — Soute vide et sans expédition suspendue, accepte **Éclipse totale** à Hélios, analyse Solis et rejoins **La Couronne** avec **N** puis **F**. Maintiens **Espace**, tire au clic gauche et lance les missiles au clic droit. Après les deux chasseurs, observe la double spirale du Zénith à mi-vie. Récupère le noyau, choisis **Retour au secteur** puis réclame la mission à Hélios. Attends 240 CR pour la chasse et 200 CR pour le contrat.
+
+**À juger** — Le journal donne-t-il une prochaine étape évidente ? Les gains justifient-ils le détour et les esquives restent-elles lisibles ? Les douze offres sont fixes et surtout axées sur les relevés. Le journal regroupe aussi le fret et les convois. Certains récits d’équipage restent à part. La chasse se déroule en arène séparée.
+
+## Constellations · 0.5 alpha 1
 
 **Prérequis** — Ouvre **Secteur libre** ou reprends ton secteur. Aucun achat ni extraction préalable. Termine l’escorte de Mira si elle est en cours. Les sauts sont gratuits. Tu peux conserver le fret local pendant la boucle. Pour les contrats interstellaires et la faille, pars à vide.
 
@@ -162,7 +182,8 @@ Dans **Expédition → Changer de vaisseau**, prends les coques à tour de rôle
 | [Alpha 11 · e685468](https://github.com/Aquadrox/LancerASTRA/commit/e685468) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52924199219). 147 tests, dont 18 pour le secours. Six coques dans les deux sens, rappel, expiration, perte, paiement unique et reprise. Dans Chromium à 800 × 500, appel au clavier et à la souris, suspension, retour au hangar et reçu de 235 CR depuis Nacre. | Fenêtre de réponse, intérêt du rappel et lisibilité des alliés au combat. Fluidité dans Brave sur ton PC. |
 | [Alpha 12 · 26a4142](https://github.com/Aquadrox/LancerASTRA/commit/26a4142) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52931462499). 171 tests, dont 24 sur la recherche de Lio. Six coques, deux sens, deux ordres de relevé, passage en vitesse, fret et récompense unique. Sous Chromium à 800 × 500, suspension puis reprise, carte et Rubis en stock avec montage bloqué. Dans les HTML hors ligne sur la même origine, reprise d’une sauvegarde de l’alpha 11 puis vente et livraison pour 160 CR au total. | Maniabilité du détour, lisibilité de la carte, intérêt du choix et fluidité sous Brave. Le partage du stockage entre fichiers locaux dépend du navigateur et de leur emplacement. |
 | [Alpha 13 · cb36478](https://github.com/Aquadrox/LancerASTRA/commit/cb36478) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52936034801). 191 tests, dont 20 pour Pax. Deux passages à gauche et à droite avec les six coques en guidage, saisie, assurance, reprise et versement unique. Dans Chromium à 800 × 500, suspension en plein contrôle et extraction de 190 CR. Avec les HTML autonomes sur la même origine, reprise d’une carte de l’alpha 12, deux esquives et extraction de 430 CR. | Lisibilité du balayage en combat, équilibre de la prime et maniabilité sans guidage. Fluidité sur carte graphique réelle dans Brave. |
-| [0.5 α1 · 74cc9c5](https://github.com/Aquadrox/LancerASTRA/commit/74cc9c5) | 215 tests unitaires. Comparaison de 360 sorties simulées pour la 0.4. Boucle sur les sept coques, passages manuels, protection de Tessa, escouade mixte et amarrage. Dans Chromium, contrat vers Oris, suspension, reprise, synchronisation à 94 m/s et protection du cargo de Tessa. Dans le HTML autonome sur une même origine, reprise de l’alpha 13 avec huit cellules puis retour à Khepri. Autre essai hors ligne depuis Umbra avec extraction de 100 CR et retour au secteur. | L’ouverture directe depuis le disque reste à vérifier dans Brave. Le navigateur de contrôle bloque les adresses `file://`. Vérifier aussi la fluidité sur GPU réel, les contrastes et le confort du vol en groupe. |
+| [0.5 α1 · 74cc9c5](https://github.com/Aquadrox/LancerASTRA/commit/74cc9c5) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52942960269). 215 tests unitaires. Comparaison de 360 sorties simulées pour la 0.4. Boucle sur les sept coques, passages manuels, protection de Tessa, escouade mixte et amarrage. Dans Chromium, contrat vers Oris, suspension, reprise, synchronisation à 94 m/s et protection du cargo de Tessa. Dans le HTML autonome sur une même origine, reprise de l’alpha 13 avec huit cellules puis retour à Khepri. Autre essai hors ligne depuis Umbra avec extraction de 100 CR et retour au secteur. | L’ouverture directe depuis le disque reste à vérifier dans Brave. Le navigateur de contrôle bloque les adresses `file://`. Vérifier aussi la fluidité sur GPU réel, les contrastes et le confort du vol en groupe. |
+| [0.6 α1 · cb8b079](https://github.com/Aquadrox/LancerASTRA/commit/cb8b079) | 226 tests unitaires. Compilation et HTML autonome. Dans Chromium, reprise du journal, achat du Sillage au chantier et embarquement à quai. HTML hors ligne sur une même origine simulée, reprise du Cormoran 0.5 avec huit cellules, récupération de l’Astre et retour de la chasse à Solis sur un second profil. | Ouverture directe depuis le disque dans Brave, performances sur GPU réel, lecture des six ambiances, prix et difficulté à apprécier par le pilote. |
 
 Les essais hors ligne automatisés utilisent le HTML autonome servi en mémoire dans Chromium. Sur la défense de Khepri à 960 × 540 en Standard, le relevé logiciel indicatif passe d’environ 135 000 triangles par image en alpha 5 à 70 000 en alpha 7. Le temps par image varie fortement sur ce banc. Aucun gain de FPS sur ton PC n’est établi.
 
