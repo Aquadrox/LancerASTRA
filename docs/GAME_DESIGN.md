@@ -59,22 +59,29 @@ L’extraction ou la victoire débloque définitivement les compétences rapport
 
 ## Chantier de Khepri · v0.4.0-alpha.2
 
-Le pilote peut inspecter deux coques en 3D et les comparer avec ses talents actuels. Changer de vaisseau est gratuit. Le choix reste fixe entre le départ et le bilan de l’expédition. Les vols sauvegardés avant ce changement restent à bord du Vanguard. Les deux coques disposent de 100 points de structure et du même armement.
+Le pilote peut inspecter trois coques en 3D et les comparer avec ses talents actuels. Changer de vaisseau est gratuit. Le choix reste fixe entre le départ et le bilan de l’expédition. Les vols sauvegardés avant ce changement restent à bord du Vanguard. Les trois coques disposent de 100 points de structure et du même armement de série.
 
-| Valeur de base | AX-01 Vanguard | VX-02 Sillage |
-| --- | ---: | ---: |
-| Vitesse normale | 110 m/s | 145 m/s |
-| Accélération de la manette | 78 m/s² | 109 m/s² |
-| Virage maximal | 104 °/s | 136 °/s |
-| Translation | 56 m/s | 74 m/s |
-| Bouclier | 100 pts | 70 pts |
-| Vitesse en postcombustion | 205 m/s | 260 m/s |
-| Réserve | 100 | 78 |
-| Consommation par seconde | 31 | 36 |
-| Recharge par seconde | 13 | 17 |
-| Refroidissement après épuisement | 3 s | 2,2 s |
+| Valeur de base | AX-01 Vanguard | VX-02 Sillage | CT-03 Cormoran |
+| --- | ---: | ---: | ---: |
+| Vitesse normale | 110 m/s | 145 m/s | 94 m/s |
+| Accélération de la manette | 78 m/s² | 109 m/s² | 64 m/s² |
+| Virage maximal | 104 °/s | 136 °/s | 81 °/s |
+| Translation | 56 m/s | 74 m/s | 40 m/s |
+| Bouclier | 100 pts | 70 pts | 145 pts |
+| Vitesse en postcombustion | 205 m/s | 260 m/s | 180 m/s |
+| Réserve | 100 | 78 | 152 |
+| Consommation par seconde | 31 | 36 | 34 |
+| Recharge par seconde | 13 | 17 | 12 |
+| Refroidissement après épuisement | 3 s | 2,2 s | 3,6 s |
+| Soute | 12 | 8 | 24 |
 
-Les deux réacteurs exigent 25 % de réserve et un nouvel appui après épuisement. Les soins, la régénération et les compétences respectent le plafond de bouclier de chaque coque. Le HUD exprime la charge en pourcentage de ce plafond.
+Les réacteurs exigent 25 % de réserve et un nouvel appui après épuisement. Les soins, la régénération et les compétences respectent le plafond de bouclier de chaque coque. Le HUD exprime la charge en pourcentage de ce plafond.
+
+## Marché et élite · v0.4.0-alpha.5
+
+Le [marché de la liaison](MONDE_OUVERT.md#liaison-jouable-en-alpha-5) offre trois moyens de financer le hangar. La livraison personnelle ouvre la délégation à Mira. Le pilote reste libre de prendre des contrats et de chercher l’épave avec les trois vaisseaux.
+
+Sur une route dangereuse de la Fracture, le Lynx fige le point visé 1,35 s avant un tir continu de 0,68 s. Un déplacement latéral évite la zone. Le brouillage ou la destruction du Lynx coupe le faisceau. L’état de charge et le point visé survivent à la reprise. Au tirage suivant, une des trois cartes au moins atteint la rareté Rare. Le choix de route reste facultatif.
 
 ## Secteur libre · v0.4.0-alpha.3
 
@@ -91,7 +98,7 @@ Le secteur et la Fracture possèdent chacun leur propre reprise sur le même pro
 
 ## Atelier de Khepri · v0.4.0-alpha.4
 
-Le [catalogue](ESCADRE_ET_EQUIPEMENT.md#atelier-de-khepri) est commun aux deux coques. Le pilote dispose d’un Prisme offert et de l’équipement de série des deux vaisseaux. Une pièce achetée est permanente. Les crédits gagnés dans la Fracture et les primes de fret alimentent le même compte. Le montage est indépendant de la sélection du vaisseau de départ.
+Le [catalogue](ESCADRE_ET_EQUIPEMENT.md#atelier-de-khepri) est commun aux trois coques. Le pilote dispose d’un Prisme offert et de l’équipement de série des trois vaisseaux. Une pièce achetée est permanente. Les crédits gagnés dans la Fracture et les primes de fret alimentent le même compte. Le montage est indépendant de la sélection du vaisseau de départ.
 
 L’expédition enregistre les trois références au départ. Le réacteur modifie les performances de base avant les talents et les modules tirés en route. La prédiction du viseur et le tir utilisent la vitesse de la même arme. Un obus vit au maximum 1,75 s. Les dégâts par salve comptent les deux impulsions du laser ou un obus du canon. La chauffe en combat peut varier avec les anomalies et les modules.
 

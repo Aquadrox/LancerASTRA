@@ -1,6 +1,26 @@
 # L’orbite de Khepri · Projet de monde ouvert
 
-Document de conception pour les prochaines étapes. Depuis l’alpha 3, la liaison Khepri–Nacre propose un trajet à vide et deux contrats à tarif fixe. Depuis l’alpha 4, leurs primes permettent de financer les pièces de l’atelier. Les convois autonomes, les marchés dynamiques et les factions restent à construire. Le [premier essai d’escorte](ESCADRE_ET_EQUIPEMENT.md) reprendra cette liaison. Les noms et les chiffres servent au prototype.
+## Liaison jouable en alpha 5
+
+Khepri vend des cellules. Nacre vend des alliages. Les premières primes financent l’atelier et les achats au marché. Le secteur et l’expédition partagent le même portefeuille.
+
+| Choix | Dépense au départ | Paiement à l’arrivée | Réputation au quai d’arrivée |
+| --- | --- | --- | --- |
+| Contrat en personne | Aucune | 70 CR vers Nacre, 85 CR vers Khepri | +2 |
+| Lot personnel | Un lot limité par la soute, le stock et le solde | Prix convenu × quantité | +1 |
+| Mira | Aucune | 7 CR par cellule ou 8 CR par alliage, 5 unités maximum | Aucune |
+
+Le marché **B** suspend la simulation. À quai, le choix de coque et la quantité mettent à jour le devis. La revente est garantie dès l’achat. Quitter la voie pour explorer ne change pas le montant reçu. L’abandon du secteur ou la destruction fait perdre le fret et annule l’ordre en cours. Les achats et les prélèvements de stock restent acquis. Suspendre le secteur conserve les deux trajets.
+
+Chaque quai démarre avec 24 unités. À stock plein et sans remise, une cellule s’achète 30 CR et se revend 47 CR, un alliage 42 et 64 CR. Chaque tranche de trois unités manquantes renchérit l’achat de 1 CR. Chaque tranche de trois importations encore en réserve baisse la prochaine offre de revente de 1 CR. Le rang Partenaire à 2 points accorde une remise locale de 2 CR par unité, le rang Allié à 5 points la porte à 4 CR. La réputation plafonne à 10.
+
+Chaque livraison terminée produit quatre unités locales et consomme jusqu’à cinq importations à chaque quai. Le quai d’arrivée reçoit le fret et produit en plus la moitié du lot, arrondie au supérieur. Les réserves plafonnent à 24 unités locales et 30 importées. Seuls les lots personnels et ceux de Mira prélèvent du stock au départ. Les contrats fournis restent disponibles.
+
+L’épave de l’Aurore émet à 675 m. Une fouille à moins de 95 m et sous 35 m/s donne une fois par profil un canon ionique en stock, ou 90 CR si le pilote en possède déjà trois. Le signal est facultatif.
+
+## Évolutions envisagées
+
+Les sections suivantes décrivent les essais à venir. Le [premier essai d’escorte](ESCADRE_ET_EQUIPEMENT.md) reprendra cette liaison.
 
 ## Une sortie ordinaire qui peut tourner à l’aventure
 

@@ -22,8 +22,11 @@ Les cases cochées correspondent aux jalons réalisés. Chaque version doit rest
 - [x] **0.4.0-alpha.2 · Chantier de Khepri** — Comparer le Vanguard et le Sillage en 3D. Choisir la coque avant le premier saut et la conserver à la reprise. Appliquer les talents à chaque réacteur.
 - [x] **0.4.0-alpha.3 · Secteur libre** — Accepter une livraison depuis le cockpit entre Khepri et Nacre, quitter la route ou voyager à vide. Verser la prime à l’arrivée et sauvegarder le secteur indépendamment de la Fracture.
 - [x] **0.4.0-alpha.4 · Atelier de Khepri** — Personnaliser le réacteur, le laser et le canon des deux coques. Comparer les effets avec les talents. Vérifier la fixation, le connecteur, la puissance, la masse et la dissipation du montage. Enregistrer les achats et le stock commun. [Catalogue et exemples](ESCADRE_ET_EQUIPEMENT.md#atelier-de-khepri).
-- [ ] **Prochaine étape · Commerce et réputation** — Afficher les stocks des deux quais et la place en soute. Acheter et revendre une première cargaison. Montrer les effets des contrats sur les relations avec deux groupes.
-- [ ] **Hangar et équipage** — Compléter les six familles avec le bombardier, la frégate, le porte-drones et le cargo. Affecter des membres d’équipage et sauvegarder plusieurs configurations par coque.
+- [x] **0.4.0-alpha.5 · Marché orbital** — Changer de coque à quai, piloter le Cormoran et comparer un contrat à un lot personnel. Faire évoluer les stocks et les remises de la Ligue et des Forges. [Parcours de revue](REVUE_ALPHA_5.md).
+- [x] **Première délégation** — Voir le trajet de Mira dans le secteur, déléguer, suspendre et reprendre sa livraison sur la carte du marché. Garder la première prime accessible depuis le cockpit.
+- [x] **Premier secret** — Repérer l’Aurore, dévier du contrat et récupérer un canon ionique permanent.
+- [ ] **Prochaine étape · Escorte de Mira** — Tester un ailier et un seul ordre de protection depuis la ligne du cargo. Proposer le combat sur demande. Garder le trajet de commerce paisible accessible.
+- [ ] **Hangar et équipage** — Compléter les six familles avec le bombardier, la frégate et le porte-drones. Affecter des membres d’équipage et sauvegarder plusieurs configurations par coque.
 
 ## Vers la 0.5 · Monde ouvert
 
@@ -35,7 +38,7 @@ Le [plan de l’orbite de Khepri](MONDE_OUVERT.md) détaille les interactions, l
 - [ ] **Factions et dissidences** — Donner à chaque groupe des technologies, des intérêts et des alliés propres. Rendre visibles les effets de la réputation sur les prix, les autorisations, les patrouilles et les contrats. Permettre de regagner la confiance perdue.
 - [ ] **Vol en escouade** — Commencer par un ailier IA autour d’un cargo entre Khepri et Nacre, puis tester trois ailiers. Proposer les ordres Regrouper, Protéger et Attaquer sur un seul menu. Laisser le pilote choisir entre formation automatique, file, V et escorte. [Scénario et critères de vol](ESCADRE_ET_EQUIPEMENT.md#premier-essai-en-escouade).
 - [ ] **Sécurité des alliés** — Anticiper les collisions entre coques, éviter les astéroïdes et les stations, dégager la ligne de tir et échelonner les amarrages. Donner priorité à l’évitement puis reformer automatiquement le groupe. Vérifier les freinages d’urgence, les écarts de vitesse et la reprise.
-- [ ] **Gestion accessible** — Proposer une seule carte pour naviguer, commercer et déléguer une route déjà parcourue. Valider une première livraison sans gestion de flotte. Simuler à moindre coût les événements distants.
+- [ ] **Gestion accessible** — Étendre la carte aux liaisons multiples en conservant une ligne par équipage et les ordres courants accessibles directement. Simuler à moindre coût les événements distants.
 
 ## Validation de la 0.3
 
@@ -69,7 +72,8 @@ La 0.4 reste centrée sur la progression RPG. Les pistes suivantes gardent une d
 
 ### Apparitions d’élites et de boss
 
-- [ ] **Élites** — Faire varier les chances de rencontre selon la profondeur et le danger de la route. Utiliser la graine pour fixer l’apparition et le comportement spécial. Signaler le contact sur le radar et différencier sa silhouette.
+- [x] **Lynx élite · alpha 5** — Sur les routes dangereuses, annoncer la visée du laser continu, laisser une fenêtre d’esquive et garantir un choix rare ou mieux en cas de victoire.
+- [ ] **Autres élites** — Faire varier les chances de rencontre selon la profondeur et le danger de la route. Utiliser la graine pour fixer l’apparition et le comportement spécial. Signaler le contact sur le radar et différencier sa silhouette.
 - [ ] **Boss de secteur** — Prévoir des déclencheurs liés aux objectifs, des renforts annoncés et des phases lisibles. Conserver les rencontres actuelles avec le Briseur, le Ravageur et le Gardien pendant les essais.
 - [ ] **Équité et sauvegarde** — Réserver une distance de sécurité autour du pilote, éviter les obstacles et laisser le temps d’esquiver avant le premier tir. Sauvegarder la vague, les ennemis vaincus et le butin attribué. Tester la reprise avant et après l’arrivée des renforts pour éviter tout doublon.
 

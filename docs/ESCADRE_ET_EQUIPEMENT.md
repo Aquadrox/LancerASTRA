@@ -1,6 +1,12 @@
 # Vol en escouade et pièces de vaisseau
 
-L’[atelier de Khepri](#atelier-de-khepri) est jouable depuis la version 0.4.0-alpha.4. Le vol en escouade reste à développer.
+L’[atelier de Khepri](#atelier-de-khepri) est jouable depuis la version 0.4.0-alpha.4. Le vol en formation reste à développer.
+
+## Mira et le Cormoran · alpha 5
+
+Après une première livraison personnelle, la ligne de Mira apparaît dans le marché **B**. Le même bouton donne l’ordre, suspend le trajet ou le relance. La carte et le radar indiquent la position du cargo. Mira emprunte une voie latérale réservée et s’écarte à l’approche du pilote. Elle parcourt cette liaison en 28 secondes de simulation du secteur, puis attend un nouvel ordre à destination. Les menus, la Fracture et la fermeture du navigateur interrompent sa progression.
+
+Changer de coque à quai depuis cette carte garde la position, les dégâts, les proportions de bouclier et de charge, le refroidissement, le signal et l’ordre en cours. La nouvelle coque reprend son équipement de l’atelier. L’expédition garde son propre choix de coque.
 
 ## Premier essai en escouade
 
@@ -31,7 +37,7 @@ Le joueur peut imposer une formation. La sécurité reste prioritaire. L’inter
 
 ## Atelier de Khepri
 
-Au hangar d’expédition, ouvre **Atelier** ou passe par **Changer de vaisseau → Atelier**. Chaque coque conserve un réacteur, un laser et un canon. Le catalogue permet 18 montages sur le Vanguard et 11 sur le Sillage. La coche désigne la coque qui partira en expédition. Modifier le Sillage pendant que le Vanguard est sélectionné prépare le Sillage pour plus tard.
+Au hangar d’expédition, ouvre **Atelier** ou passe par **Changer de vaisseau → Atelier**. Chaque coque conserve un réacteur, un laser et un canon. Le catalogue permet 18 montages sur le Vanguard, 11 sur le Sillage et 15 sur le Cormoran. La coche désigne la coque qui partira en expédition. Modifier le Sillage pendant que le Vanguard est sélectionné prépare le Sillage pour plus tard.
 
 ### Réacteurs
 
@@ -40,8 +46,9 @@ Les écarts s’appliquent au réacteur de série avant les talents du pilote. L
 | Modèle | Coque | Prix | Masse | Puissance | Réserve | Recharge par seconde | Vitesse de poussée | Refroidissement |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Atlas M | Vanguard | Série | 22 t | 90 MW | 100 | 13 | 205 m/s | 3 s |
-| Horizon M | Vanguard | 120 CR | 25 t | 110 MW | +38 | +2 | −10 m/s | +0,3 s |
-| Forge M | Vanguard | 180 CR | 28 t | 138 MW | −15 | +4 | +20 m/s | +0,2 s |
+| Atlas M | Cormoran | Série | 22 t | 90 MW | 152 | 12 | 180 m/s | 3,6 s |
+| Horizon M | Vanguard et Cormoran | 120 CR | 25 t | 110 MW | +38 | +2 | −10 m/s | +0,3 s |
+| Forge M | Vanguard et Cormoran | 180 CR | 28 t | 138 MW | −15 | +4 | +20 m/s | +0,2 s |
 | Pulse S | Sillage | Série | 14 t | 82 MW | 78 | 17 | 260 m/s | 2,2 s |
 | Éclair S | Sillage | 105 CR | 16 t | 92 MW | −10 | +5 | +36 m/s | −0,2 s |
 | Relais S | Sillage | 145 CR | 19 t | 112 MW | +16 | −2 | −15 m/s | +0,1 s |
@@ -61,7 +68,7 @@ Le support moyen du Vanguard accepte également les armes légères. Le canon de
 
 ### Compatibilité et stock
 
-- Le Vanguard accepte 66 t de pièces et dissipe 84 kW. Le Sillage accepte 44 t et dissipe 70 kW. L’atelier additionne les besoins des deux armes même si le pilote alterne les tirs. Un changement de réacteur doit aussi alimenter les armes déjà montées.
+- Le Vanguard accepte 66 t de pièces et dissipe 84 kW. Le Sillage accepte 44 t et dissipe 70 kW. Le Cormoran accepte 76 t et dissipe 80 kW. Malgré son connecteur M, le cargo possède des supports d’armes légers qui excluent le canon de siège. L’atelier additionne les besoins des deux armes même si le pilote alterne les tirs. Un changement de réacteur doit aussi alimenter les armes déjà montées.
 - **Vanguard de siège** — Monte le Prisme offert, puis l’Horizon M et le canon de siège. Le montage coûte 275 CR et utilise 106 MW sur 110, 58 t sur 66 et 66 kW sur 84. Remonter le laser double exigerait 116 MW. Le Forge M le permet.
 - **Sillage d’interception** — Le Prisme et le canon ionique consomment 80 MW. Le Pulse S suffit. L’Éclair S porte la poussée à 296 m/s et réduit l’autonomie à 1,89 s.
 - Un Prisme est offert par profil. Les pièces démontées reviennent au stock commun. Un second vaisseau peut recevoir un autre exemplaire après achat. Comparer ou tenter un montage refusé ne coûte rien. Les crédits, les quantités et les configurations sont enregistrés ensemble.
