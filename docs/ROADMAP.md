@@ -33,8 +33,10 @@ Le [carnet de revue du pilote](REVUE.md) regroupe les parcours de test et les re
 - [x] **Rendu adaptatif** — Éclairer les quais, simplifier les anneaux, charger les coques à la demande et adapter la résolution 3D au temps par image.
 - [x] **0.4.0-alpha.7 · Équipage** — Choisir un spécialiste parmi cinq contacts dans le hangar. Montrer comment les rencontrer, conserver le choix en vol et rappeler le bonus en pause.
 - [x] **Tir en escorte** — Afficher le relèvement du pirate à courte distance, distinguer la portée, l’orientation et une obstruction par un allié.
-- [ ] **Équilibrage de l’équipage** — Comparer les bénéfices de chaque contact sur les quatre coques. Relier les prochaines rencontres à des missions personnelles.
-- [ ] **Hangar** — Compléter les six familles avec la frégate et le porte-drones.
+- [x] **0.4.0-alpha.8 · Hangar** — Six familles jouables avec le Rempart et son bouclier frontal, l’Alcyon et ses deux drones de tir. Adapter les ateliers existants.
+- [x] **Mesures d’équipage** — [Comparer les cinq spécialistes et le vol solo](EQUILIBRAGE.md) sur six coques et deux itinéraires.
+- [ ] **Équilibrage de l’équipage** — Varier les graines et le pilotage. Vérifier la puissance des drones, l’intérêt des réparations de Noor et les relances de Yuna.
+- [ ] **Missions personnelles** — Relier les rencontres et les décisions du pilote aux histoires des spécialistes.
 
 ## Vers la 0.5 · Monde ouvert
 

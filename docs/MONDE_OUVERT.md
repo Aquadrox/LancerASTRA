@@ -17,7 +17,7 @@ Chaque quai démarre avec 24 unités. À stock plein et sans remise, une cellule
 
 Chaque livraison terminée produit quatre unités locales et consomme jusqu’à cinq importations à chaque quai. Le quai d’arrivée reçoit le fret et produit en plus la moitié du lot, arrondie au supérieur. Les réserves plafonnent à 24 unités locales et 30 importées. Seuls les lots personnels et ceux de Mira prélèvent du stock au départ. Les contrats fournis restent disponibles.
 
-L’épave de l’Aurore émet à 675 m. Une fouille à moins de 95 m et sous 35 m/s donne une fois par profil un canon ionique en stock, ou 90 CR si le pilote en possède déjà quatre. Le signal est facultatif.
+L’épave de l’Aurore émet à 675 m. Une fouille à moins de 95 m et sous 35 m/s donne une fois par profil un canon ionique en stock, ou 90 CR si le pilote en possède déjà six. Le signal est facultatif.
 
 ## Évolutions envisagées
 

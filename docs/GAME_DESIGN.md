@@ -59,30 +59,34 @@ L’extraction ou la victoire débloque définitivement les compétences rapport
 
 ## Chantier de Khepri · v0.4.0-alpha.2
 
-Le pilote peut inspecter quatre coques en 3D et les comparer avec ses talents actuels. Changer de vaisseau est gratuit. Le choix reste fixe entre le départ et le bilan de l’expédition. Les vols sauvegardés avant ce changement restent à bord du Vanguard. Les quatre coques disposent de 100 points de structure et des mêmes armes principales de série.
+Le pilote peut inspecter six coques en 3D et les comparer avec ses talents actuels. Changer de vaisseau est gratuit. Le choix reste fixe entre le départ et le bilan de l’expédition. Les vols sauvegardés avant ce changement restent à bord du Vanguard. Les six coques disposent de 100 points de structure et des mêmes armes principales de série.
 
-| Valeur de base | AX-01 Vanguard | VX-02 Sillage | CT-03 Cormoran | BM-04 Orage |
-| --- | ---: | ---: | ---: | ---: |
-| Vitesse normale | 110 m/s | 145 m/s | 94 m/s | 102 m/s |
-| Accélération de la manette | 78 m/s² | 109 m/s² | 64 m/s² | 69 m/s² |
-| Virage maximal | 104 °/s | 136 °/s | 81 °/s | 89 °/s |
-| Translation | 56 m/s | 74 m/s | 40 m/s | 46 m/s |
-| Bouclier | 100 pts | 70 pts | 145 pts | 115 pts |
-| Vitesse en postcombustion | 205 m/s | 260 m/s | 180 m/s | 196 m/s |
-| Réserve | 100 | 78 | 152 | 112 |
-| Consommation par seconde | 31 | 36 | 34 | 36 |
-| Recharge par seconde | 13 | 17 | 12 | 14 |
-| Refroidissement après épuisement | 3 s | 2,2 s | 3,6 s | 3,1 s |
-| Soute | 12 | 8 | 24 | 10 |
-| Missiles au départ | 6 | 6 | 6 | 12 |
+| Valeur de base | AX-01 Vanguard | VX-02 Sillage | CT-03 Cormoran | BM-04 Orage | FR-05 Rempart | PD-06 Alcyon |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vitesse normale | 110 m/s | 145 m/s | 94 m/s | 102 m/s | 88 m/s | 106 m/s |
+| Accélération de la manette | 78 m/s² | 109 m/s² | 64 m/s² | 69 m/s² | 58 m/s² | 72 m/s² |
+| Virage maximal | 104 °/s | 136 °/s | 81 °/s | 89 °/s | 72 °/s | 94 °/s |
+| Translation | 56 m/s | 74 m/s | 40 m/s | 46 m/s | 34 m/s | 51 m/s |
+| Bouclier | 100 pts | 70 pts | 145 pts | 115 pts | 170 pts | 85 pts |
+| Vitesse en postcombustion | 205 m/s | 260 m/s | 180 m/s | 196 m/s | 163 m/s | 202 m/s |
+| Réserve | 100 | 78 | 152 | 112 | 138 | 94 |
+| Consommation par seconde | 31 | 36 | 34 | 36 | 38 | 32 |
+| Recharge par seconde | 13 | 17 | 12 | 14 | 12 | 15 |
+| Refroidissement après épuisement | 3 s | 2,2 s | 3,6 s | 3,1 s | 3,8 s | 2,8 s |
+| Soute | 12 | 8 | 24 | 10 | 16 | 14 |
+| Missiles au départ | 6 | 6 | 6 | 12 | 6 | 6 |
 
 En expédition, le clic droit lance jusqu’à trois missiles guidés avec l’Orage. Le tir consomme uniquement les missiles restants et impose 2,45 secondes avant la salve suivante. Les autres coques lancent un missile à la fois.
+
+Dans la Fracture, le Rempart réduit de 40 % les dégâts des projectiles et rayons reçus à 60° ou moins de son axe avant. Le bonus protège uniquement la part encaissée par le bouclier. Il ne couvre ni les collisions ni les dégâts transmis à la structure.
+
+Les deux drones de l’Alcyon tirent en alternance dès que le pilote tire sur une cible sélectionnée à moins de 420 m. Ils vérifient la ligne de tir et anticipent la trajectoire de la cible, même hors de l’axe du vaisseau. Ils infligent 9 points par tir avec un délai commun de 0,36 s. La surchauffe du laser ne coupe pas leur soutien. Les drones restent solidaires du vaisseau et ne reçoivent pas d’ordres individuels.
 
 Les réacteurs exigent 25 % de réserve et un nouvel appui après épuisement. Les soins, la régénération et les compétences respectent le plafond de bouclier de chaque coque. Le HUD exprime la charge en pourcentage de ce plafond.
 
 ## Marché et élite · v0.4.0-alpha.5
 
-Le [marché de la liaison](MONDE_OUVERT.md#liaison-jouable-en-alpha-5) offre quatre moyens de financer le hangar. La livraison personnelle ouvre la délégation à Mira. Le pilote reste libre de prendre des contrats et de chercher l’épave avec les quatre vaisseaux.
+Le [marché de la liaison](MONDE_OUVERT.md#liaison-jouable-en-alpha-5) offre quatre moyens de financer le hangar. La livraison personnelle ouvre la délégation à Mira. Le pilote reste libre de prendre des contrats et de chercher l’épave avec les six vaisseaux.
 
 Sur une route dangereuse de la Fracture, le Lynx fige le point visé 1,35 s avant un tir continu de 0,68 s. Un déplacement latéral évite la zone. Le brouillage ou la destruction du Lynx coupe le faisceau. L’état de charge et le point visé survivent à la reprise. Au tirage suivant, une des trois cartes au moins atteint la rareté Rare. Le choix de route reste facultatif.
 
@@ -101,7 +105,7 @@ Le secteur et la Fracture possèdent chacun leur propre reprise sur le même pro
 
 ## Atelier de Khepri · v0.4.0-alpha.4
 
-Le [catalogue](ESCADRE_ET_EQUIPEMENT.md#atelier-de-khepri) est commun aux quatre coques. Le pilote dispose d’un Prisme offert et de l’équipement de série des quatre vaisseaux. Une pièce achetée est permanente. Les crédits gagnés dans la Fracture et les primes de fret alimentent le même compte. Le montage est indépendant de la sélection du vaisseau de départ.
+Le [catalogue](ESCADRE_ET_EQUIPEMENT.md#atelier-de-khepri) est commun aux six coques. Le pilote dispose d’un Prisme offert et de l’équipement de série des six vaisseaux. Une pièce achetée est permanente. Les crédits gagnés dans la Fracture et les primes de fret alimentent le même compte. Le montage est indépendant de la sélection du vaisseau de départ.
 
 L’expédition enregistre les trois références au départ. Le réacteur modifie les performances de base avant les talents et les modules tirés en route. La prédiction du viseur et le tir utilisent la vitesse de la même arme. Un obus vit au maximum 1,75 s. Les dégâts par salve comptent les deux impulsions du laser ou un obus du canon. La chauffe en combat peut varier avec les anomalies et les modules.
 

@@ -62,15 +62,17 @@ Les écarts s’appliquent au réacteur de série avant les talents du pilote. L
 | Atlas M | Vanguard | Série | 22 t | 90 MW | 100 | 13 | 205 m/s | 3 s |
 | Atlas M | Cormoran | Série | 22 t | 90 MW | 152 | 12 | 180 m/s | 3,6 s |
 | Atlas M | Orage | Série | 22 t | 90 MW | 112 | 14 | 196 m/s | 3,1 s |
-| Horizon M | Vanguard, Cormoran et Orage | 120 CR | 25 t | 110 MW | +38 | +2 | −10 m/s | +0,3 s |
-| Forge M | Vanguard, Cormoran et Orage | 180 CR | 28 t | 138 MW | −15 | +4 | +20 m/s | +0,2 s |
+| Atlas M | Rempart | Série | 22 t | 90 MW | 138 | 12 | 163 m/s | 3,8 s |
+| Atlas M | Alcyon | Série | 22 t | 90 MW | 94 | 15 | 202 m/s | 2,8 s |
+| Horizon M | Toutes sauf Sillage | 120 CR | 25 t | 110 MW | +38 | +2 | −10 m/s | +0,3 s |
+| Forge M | Toutes sauf Sillage | 180 CR | 28 t | 138 MW | −15 | +4 | +20 m/s | +0,2 s |
 | Pulse S | Sillage | Série | 14 t | 82 MW | 78 | 17 | 260 m/s | 2,2 s |
 | Éclair S | Sillage | 105 CR | 16 t | 92 MW | −10 | +5 | +36 m/s | −0,2 s |
 | Relais S | Sillage | 145 CR | 19 t | 112 MW | +16 | −2 | −15 m/s | +0,1 s |
 
 ### Armes
 
-Le support moyen du Vanguard accepte également les armes légères. Le canon de siège est la seule arme de cette version qui exige un support moyen. Les dégâts et la chauffe correspondent à une salve complète avant bonus. Les kW représentent le besoin de refroidissement du montage.
+Les supports moyens du Vanguard, de l’Orage et du Rempart acceptent également les armes légères. Le canon de siège est la seule arme de cette version qui exige un support moyen. Les dégâts et la chauffe correspondent à une salve complète avant bonus. Les kW représentent le besoin de refroidissement du montage.
 
 | Modèle | Prix | Masse | Puissance | Dissipation | Dégâts | Vitesse du tir | Chauffe |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -83,6 +85,7 @@ Le support moyen du Vanguard accepte également les armes légères. Le canon de
 
 ### Compatibilité et stock
 
+- Le Rempart accepte 85 t et dissipe 106 kW. L’Alcyon accepte 58 t et dissipe 78 kW. Les deux utilisent un réacteur M. Les supports légers de l’Alcyon interdisent le canon de siège.
 - L’Orage accepte 72 t, dissipe 94 kW et dispose de supports moyens. Avec le laser double et le canon de siège, il faut 116 MW. Le Forge M suffit.
 - Le Vanguard accepte 66 t de pièces et dissipe 84 kW. Le Sillage accepte 44 t et dissipe 70 kW. Le Cormoran accepte 76 t et dissipe 80 kW. Malgré son connecteur M, le cargo possède des supports d’armes légers qui excluent le canon de siège. L’atelier additionne les besoins des deux armes même si le pilote alterne les tirs. Un changement de réacteur doit aussi alimenter les armes déjà montées.
 - **Vanguard de siège** — Monte le Prisme offert, puis l’Horizon M et le canon de siège. Le montage coûte 275 CR et utilise 106 MW sur 110, 58 t sur 66 et 66 kW sur 84. Remonter le laser double exigerait 116 MW. Le Forge M le permet.

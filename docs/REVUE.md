@@ -1,10 +1,10 @@
 # LancerASTRA · Carnet de revue du pilote
 
-**En développement · 0.4.0-alpha.7**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
+**En développement · 0.4.0-alpha.8**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
 
 Les cases suivent tes essais. Elles restent ouvertes tant que tu n’as pas donné ton avis. Lors d’une demande de test, la fiche et le HTML seront fournis ensemble pour la même révision.
 
-**Si tu as dix minutes**, fais le parcours prioritaire dans l’ordre. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
+**Pour revoir les nouveautés**, commence par les deux sorties de l’alpha 8. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
 
 ## Avant de décoller
 
@@ -12,7 +12,16 @@ Extrais le ZIP portable et ouvre son fichier HTML dans Brave sur ordinateur. Le 
 
 Les touches ci-dessous correspondent au clavier AZERTY par défaut. Si tu as modifié les commandes, les indications du cockpit font foi. Si une expédition est déjà en cours, termine-la à ta convenance pour accéder au hangar. La suspension conserve le vol. L’abandon fait perdre du butin.
 
-## Parcours prioritaire · Environ 10 minutes
+## Deux sorties à comparer · Alpha 8
+
+Dans **Expédition → Changer de vaisseau**, prends les coques à tour de rôle. Pour comparer le même combat, saisis **36721** à chaque départ, garde le même spécialiste, sélectionne le premier module et la première route. Termine le secteur puis choisis **Extraire 100 CR** pour rentrer au hangar.
+
+- [ ] **8A · Rempart** — Garde l’ennemi devant toi avec **Espace**. Laisse venir un tir avant de riposter. L’arc bleu et « −40 % » doivent apparaître brièvement. Relâche le guidage et montre ton flanc. Est-ce que tu comprends quand tu es protégé ?
+- [ ] **8B · Alcyon** — Change de cible avec **Tab**. À moins de 420 m, maintiens le **clic gauche**. Regarde si les deux drones suivent la cible choisie. S’ils ont encore une cible quand ton arme surchauffe, ils doivent continuer à tirer. Leurs tirs t’aident-ils à suivre l’ennemi ou encombrent-ils la vue ?
+- [ ] **8C · Atelier** — Compare le canon de siège sur les deux coques sans acheter. L’Alcyon doit signaler un support incompatible. Le Rempart accepte le support, mais son réacteur de série est insuffisant. Avec un ancien profil, vérifie aussi ton solde et tes montages A et B.
+- [ ] **8D · Lisibilité** — Réduis la fenêtre. Les six coques restent-elles faciles à choisir au chantier et au marché ? En vol, repères-tu le statut des drones sans quitter la cible des yeux ?
+
+## Parcours général · Environ 10 minutes
 
 ### 1 · De Khepri à Nacre · 2 min
 
@@ -61,10 +70,11 @@ Les touches ci-dessous correspondent au clavier AZERTY par défaut. Si tu as mod
 | --- | --- | --- |
 | Alpha 6 | Escorte avec les quatre coques dans les deux sens en simulation. Paiement, reprise, blocage des tirs alliés. Salve de l’Orage et rappel d’un montage dans Chromium hors ligne. | Difficulté, sensation de poids, équilibre des récompenses et lisibilité des ordres en mouvement. |
 | [Alpha 7 · 02d6225](https://github.com/Aquadrox/LancerASTRA/commit/02d6225) | 91 tests unitaires. Sous Chromium, embarquement et reprise avec Noor, sélection du Sillage sur écran étroit et rechargement immédiat de l’atelier. [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52903562987). | Brave sur ta machine, WebGPU sur une version servie en ligne et performances avec une carte graphique réelle. |
+| [Alpha 8 · 21f8484](https://github.com/Aquadrox/LancerASTRA/commit/21f8484) | 107 tests, [72 expéditions simulées](EQUILIBRAGE.md), six coques en livraison et en escorte. Sous Chromium hors ligne, interception frontale, reprise avec l’Alcyon et premier secteur terminé avec chaque nouvelle coque. Hangar, atelier et marché vérifiés à 800 × 500. | Sensation de poids du Rempart, visibilité des drones et difficulté sans guidage. Rendu et fluidité dans Brave sur ton PC. |
 
 Les essais hors ligne automatisés utilisent le HTML autonome servi en mémoire dans Chromium. Sur la défense de Khepri à 960 × 540 en Standard, le relevé logiciel indicatif passe d’environ 135 000 triangles par image en alpha 5 à 70 000 en alpha 7. Le temps par image varie fortement sur ce banc. Aucun gain de FPS sur ton PC n’est établi.
 
-L’escorte se limite à un ailier et à une liaison. Les salves de l’Orage et les spécialistes concernent les expéditions. Les batailles de flotte et la gestion de plusieurs escadrons figurent encore dans la feuille de route.
+L’escorte se limite à un ailier et à une liaison. Les salves de l’Orage, le bouclier frontal du Rempart, les drones de l’Alcyon et les spécialistes concernent les expéditions. Les deux drones sont liés au porte-drones, sans ordre individuel ni collision propre. Les batailles de flotte et la gestion de plusieurs escadrons figurent encore dans la feuille de route.
 
 ## Retours du pilote
 
