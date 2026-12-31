@@ -1,3 +1,4 @@
+import { finished } from "./echo";
 import { magazine, type Craft } from "./fleet";
 import { equipment, workshopOf, standard } from "./equipment";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
@@ -50,8 +51,11 @@ export function enterSector(bank: Legacy, saved?: SectorSave) {
     ? { ...saved.freight }
     : { from: "khepri", phase: "offer" };
   if (saved) restoreFlight(ship, saved);
-  if (bank.aurore)
-    ship.freight = { ...ship.freight, detour: false, salvaged: true };
+  if (bank.aurore) {
+    const f = ship.freight;
+    const echo = f.detour && !finished(bank) ? f.echo : undefined;
+    ship.freight = { ...f, detour: !!echo, echo, salvaged: true };
+  }
   return ship;
 }
 // A sector swap leaves the expedition and its preferred hull alone.

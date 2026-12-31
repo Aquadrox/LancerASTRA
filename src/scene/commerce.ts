@@ -1,3 +1,4 @@
+import { surveySite } from "./echo";
 import { trafficLights } from "./lane";
 import { dockLights } from "./docks";
 import { squadron } from "./escort";
@@ -229,6 +230,8 @@ export function commerce(scene: Scene) {
   }
   salvage.finish();
   const pulse = flare(scene, "#b155ff", 82, salvage.root);
+  let beacon: ReturnType<typeof surveySite> | undefined;
+  let archive: ReturnType<typeof surveySite> | undefined;
   let squad: ReturnType<typeof squadron> | undefined;
   let ally: ReturnType<typeof cormoran> | undefined;
   return {
@@ -238,6 +241,17 @@ export function commerce(scene: Scene) {
       const time = ship.time,
         done = ship.freight?.salvaged,
         job = ship.courier;
+      const echo = ship.freight?.echo;
+      if (echo) {
+        const site =
+          echo === "cache"
+            ? (archive ??= surveySite(scene, true))
+            : (beacon ??= surveySite(scene, false));
+        site.root.parent = network;
+        site.update(echo, time);
+      }
+      beacon?.root.setEnabled(!!echo && echo !== "cache");
+      archive?.root.setEnabled(echo === "cache");
       if (job?.escort) {
         if (!squad) {
           squad = squadron(scene);

@@ -8,6 +8,15 @@ import {
   remaining,
   laneSpeed,
 } from "../flight/lane";
+import {
+  archivePay,
+  archiveReward,
+  canRead,
+  echoes,
+  nextEcho,
+  otherEcho,
+  scanRange,
+} from "../flight/echo";
 import { eta } from "../flight/convoy";
 import {
   Package,
@@ -41,6 +50,8 @@ export function FreightHUD({
   signal,
   open,
   divert,
+  nextBeacon,
+  sellArchive,
   act,
 }: {
   ship: ShipState;
@@ -60,6 +71,8 @@ export function FreightHUD({
   signal: string;
   open: () => void;
   divert: () => void;
+  nextBeacon: () => void;
+  sellArchive: () => void;
   act: () => void;
 }) {
   const f = ship.freight!,
@@ -70,6 +83,9 @@ export function FreightHUD({
   const count = units(f),
     cash = payment(f),
     trust = market(bank, origin.to).trust;
+  const beacon = f.echo && f.echo !== "cache" ? f.echo : undefined;
+  const survey = nextEcho(ship, bank);
+  const reading = canRead(ship);
   const onRoute = !f.detour && !offer;
   const mission = canCalibrate(ship, bank),
     scans = f.scans ?? 0;
@@ -84,14 +100,18 @@ export function FreightHUD({
         <small>Secteur libre　/　{ship.specs.name}</small>
         <strong>{ship.target.name}</strong>
         <span>
-          {ready
-            ? (f.detour ? "Signal à portée" : "À portée du quai") +
-              " · " +
-              Math.round(ship.distance) +
-              " m"
-            : ship.distance <= ship.target.radius
-              ? "Freine sous 35 m/s"
-              : "Approche à " + ship.target.radius + " m · Vitesse < 35 m/s"}
+          {beacon
+            ? reading
+              ? "Lecture possible en vol"
+              : "Passe à moins de " + scanRange + " m"
+            : ready
+              ? (f.detour ? "Signal à portée" : "À portée du quai") +
+                " · " +
+                Math.round(ship.distance) +
+                " m"
+              : ship.distance <= ship.target.radius
+                ? "Freine sous 35 m/s"
+                : "Approche à " + ship.target.radius + " m · Vitesse < 35 m/s"}
         </span>
         {onRoute && (f.lane || canJoin(ship)) && (
           <button
@@ -118,6 +138,43 @@ export function FreightHUD({
                     ? "Prime à l’arrivée · +" + reward(f) + " CR"
                     : "Calibre la voie rapide · +" + reward(f) + " CR"}
             </span>
+          </div>
+        )}
+        {survey && (
+          <div className="echo-task">
+            <b>
+              Lio · Archives ·{" "}
+              {survey === "cache"
+                ? "Cache localisée"
+                : (bank.survey ? 1 : 0) + "/2 relevés"}
+            </b>
+            <button className="distress" onClick={divert}>
+              <Radio size={16} />
+              <kbd>{signal}</kbd>
+              {f.echo
+                ? "Reprendre la route"
+                : survey === "cache"
+                  ? "Rejoindre la cache"
+                  : "Suivre les balises"}
+            </button>
+            {beacon && !bank.survey && (
+              <button onClick={nextBeacon}>
+                <kbd>{cycle}</kbd>Viser{" "}
+                {echoes[otherEcho(beacon)].name.replace("Balise ", "")}
+              </button>
+            )}
+          </div>
+        )}
+        {ready && f.echo === "cache" && (
+          <div className="archive-choice">
+            <b>Archives de l’Aurore · Choix définitif</b>
+            <button onClick={act}>
+              <kbd>{dock}</kbd>Confier à Lio{" "}
+              <strong>{archiveReward(bank)}</strong>
+            </button>
+            <button onClick={sellArchive}>
+              <kbd>{pulseKey}</kbd>Vendre <strong>+{archivePay} CR</strong>
+            </button>
           </div>
         )}
         {f.discovered && !f.salvaged && (
@@ -210,18 +267,20 @@ export function FreightHUD({
           {ship.courier.fee} CR
         </button>
       )}
-      {ready ? (
+      {ready && f.echo === "cache" ? null : ready || reading ? (
         <button className="freight-prompt ready" onClick={act}>
           <kbd>{dock}</kbd>
-          {f.detour
-            ? "Fouiller l’épave"
-            : offer
-              ? "Accepter et charger"
-              : f.phase === "trade"
-                ? "Vendre le lot"
-                : count
-                  ? "Livrer la cargaison"
-                  : "S’amarrer"}
+          {beacon
+            ? "Relever le signal"
+            : f.detour
+              ? "Fouiller l’épave"
+              : offer
+                ? "Accepter et charger"
+                : f.phase === "trade"
+                  ? "Vendre le lot"
+                  : count
+                    ? "Livrer la cargaison"
+                    : "S’amarrer"}
         </button>
       ) : f.lane ? (
         <div

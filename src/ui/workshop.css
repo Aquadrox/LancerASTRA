@@ -436,3 +436,10 @@
     gap: 0.3em;
   }
 }
+.catalog .blocked-stock {
+  display: block;
+  color: #8ef4ce;
+  font: 500 0.8em var(--mono);
+  margin-top: 0.35em;
+  white-space: nowrap;
+}

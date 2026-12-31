@@ -1,4 +1,5 @@
 import { aboard, type Specialist } from "./crew";
+import type { Survey } from "./echo";
 import type { Economy, Port } from "./freight";
 import {
   trees,
@@ -145,6 +146,7 @@ export type Legacy = {
   workshop?: Workshop;
   presets?: Partial<Record<Craft, Partial<Record<"A" | "B", Kit>>>>;
   aurore?: boolean;
+  survey?: Survey;
   economy?: Economy;
   mira?: Port;
   escorts?: number;

@@ -356,7 +356,12 @@ export function Workshop({ bank, initial, invest, close }: Props) {
                     onClick={() => pick(key)}
                     className={check.problems.length ? "blocked" : ""}
                   >
-                    <span>{p.name}</span>
+                    <span>
+                      {p.name}
+                      {check.problems.length > 0 && stock > 0 && (
+                        <small className="blocked-stock">Stock × {stock}</small>
+                      )}
+                    </span>
                     <span>
                       {check.problems.length ? (
                         <>

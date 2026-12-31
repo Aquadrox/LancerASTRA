@@ -1,3 +1,4 @@
+import { canRead } from "./flight/echo";
 import { toggleLane, pulse, leaveLane } from "./flight/lane";
 import { busy, dispatch, capsule, rescuePay } from "./flight/rescue";
 import { roster } from "./flight/crew";
@@ -327,8 +328,18 @@ function orderCourier() {
   checkpoint();
   refresh();
 }
+function cycleBeacon() {
+  if (!ship.freight || mode !== "flight") return;
+  const target = switchPort(ship.freight, bank());
+  if (target === ship.freight) return;
+  leaveLane(ship);
+  ship.freight = target;
+  audio.play("select");
+  checkpoint();
+  refresh();
+}
 function followSignal() {
-  if (!divert(ship)) return;
+  if (!divert(ship, bank())) return;
   audio.play("select");
   checkpoint();
   if (mode === "market") change("flight");
@@ -337,12 +348,12 @@ function followSignal() {
     refresh();
   }
 }
-function dockAction(count?: number) {
+function dockAction(count?: number, sellArchive = false) {
   const f = ship.freight;
   if (!f || !(mode === "flight" || mode === "market")) return;
   const result =
     count === undefined
-      ? interact(ship, bank())
+      ? interact(ship, bank(), sellArchive)
       : purchase(ship, bank(), count);
   if (!result) return;
   const to = ports[f.from].to;
@@ -415,6 +426,10 @@ window.addEventListener("keydown", (e) => {
       }
       return;
     }
+    if (ship.freight?.echo === "cache" && match === "weapon") {
+      if (!e.repeat) dockAction(undefined, true);
+      return;
+    }
     if (ship.freight?.lane && match === "weapon") {
       if (!e.repeat) triggerPulse();
       return;
@@ -425,17 +440,8 @@ window.addEventListener("keydown", (e) => {
     }
     if (ship.freight && (match === "dock" || match === "cycle")) {
       if (e.repeat) return;
-      if (match === "cycle") {
-        const target = switchPort(ship.freight);
-        if (target === ship.freight) return;
-        leaveLane(ship);
-        ship.freight = target;
-        audio.play("select");
-      } else {
-        dockAction();
-        return;
-      }
-      checkpoint();
+      if (match === "cycle") cycleBeacon();
+      else dockAction();
       return;
     }
     if (ship.freight && match === "ability") {
@@ -680,7 +686,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.4.0-alpha.11</span>
+        <span>V 0.4.0-alpha.12</span>
       </footer>
     </div>
   );
@@ -1090,6 +1096,8 @@ function HUD() {
           signal={key("ability")}
           open={toggleMarket}
           divert={followSignal}
+          nextBeacon={cycleBeacon}
+          sellArchive={() => dockAction(undefined, true)}
           act={() => dockAction()}
         />
       ) : ship.fight ? (
@@ -1120,33 +1128,35 @@ function HUD() {
       <button className="pause" aria-label="Pause" onClick={back}>
         Pause · Échap
       </button>
-      {!ship.fight && !raid && !(ship.freight && ship.dockable) && (
-        <div
-          className="target"
-          style={
-            ship.freight && off
-              ? {
-                  ...style,
-                  top: Math.min(64, Math.max(edgeY, 50 + 50 * targetY)) + "%",
-                }
-              : style
-          }
-        >
-          {off ? (
-            <Navigation
-              fill="currentColor"
-              style={{
-                transform: "rotate(" + angle + "rad)",
-              }}
-            />
-          ) : ship.dockable ? (
-            <Check />
-          ) : (
-            <b />
-          )}
-          <span>{Math.round(ship.distance)} m</span>
-        </div>
-      )}
+      {!ship.fight &&
+        !raid &&
+        !(ship.freight && (ship.dockable || canRead(ship))) && (
+          <div
+            className="target"
+            style={
+              ship.freight && off
+                ? {
+                    ...style,
+                    top: Math.min(64, Math.max(edgeY, 50 + 50 * targetY)) + "%",
+                  }
+                : style
+            }
+          >
+            {off ? (
+              <Navigation
+                fill="currentColor"
+                style={{
+                  transform: "rotate(" + angle + "rad)",
+                }}
+              />
+            ) : ship.dockable ? (
+              <Check />
+            ) : (
+              <b />
+            )}
+            <span>{Math.round(ship.distance)} m</span>
+          </div>
+        )}
       <Reticle pose={pose} ship={ship} input={input} boost={key("boost")} />
       {!ship.fight && !ship.freight && (
         <div className="assist">

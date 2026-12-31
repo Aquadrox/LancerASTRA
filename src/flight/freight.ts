@@ -2,6 +2,14 @@ import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import type { ShipState } from "./model";
 import type { Legacy } from "./expedition";
 import { gates, reward, leaveLane } from "./lane";
+import {
+  canRead,
+  echoes,
+  nextEcho,
+  otherEcho,
+  readEcho,
+  type Echo,
+} from "./echo";
 import { craftIds } from "./fleet";
 import { workshopOf } from "./equipment";
 export const ports = {
@@ -48,6 +56,7 @@ export type Freight = {
   armed?: boolean;
   synced?: number;
   detour?: boolean;
+  echo?: Echo;
   discovered?: boolean;
   salvaged?: boolean;
 } & (
@@ -79,11 +88,13 @@ export function quote(ship: ShipState, bank: Legacy) {
   return { max, buy, sell, margin, stock };
 }
 export function destination(f: Freight) {
-  if (f.detour) return wreck;
+  if (f.detour) return f.echo ? echoes[f.echo] : wreck;
   return ports[f.phase === "offer" ? f.from : ports[f.from].to];
 }
-export function switchPort(f: Freight): Freight {
-  if (f.detour) return { ...f, detour: false };
+export function switchPort(f: Freight, bank?: Legacy): Freight {
+  if (f.detour && f.echo && f.echo !== "cache" && bank?.aurore && !bank.survey)
+    return { ...f, echo: otherEcho(f.echo) };
+  if (f.detour) return { ...f, detour: false, echo: undefined };
   if (f.phase === "loaded" || f.phase === "trade") return f;
   const { lane, scans, armed, synced, ...rest } = f;
   return { ...rest, phase: f.phase === "free" ? "offer" : "free" };
@@ -187,12 +198,14 @@ function settleFreight(bank: Legacy, f: Freight): Legacy {
     deliveries: (bank.deliveries ?? 0) + 1,
   };
 }
-export function divert(ship: ShipState) {
+export function divert(ship: ShipState, bank?: Legacy) {
   const f = ship.freight;
-  if (ship.courier?.escort || !f?.discovered || f.salvaged || ship.hull <= 0)
-    return false;
+  if (ship.courier?.escort || !f || ship.hull <= 0) return false;
+  const echo =
+    f.salvaged && bank && !f.detour ? nextEcho(ship, bank) : undefined;
+  if (!f.detour && !echo && (!f.discovered || f.salvaged)) return false;
   leaveLane(ship);
-  ship.freight = { ...ship.freight!, detour: !f.detour };
+  ship.freight = { ...ship.freight!, detour: !f.detour, echo };
   return true;
 }
 export type Result = {
@@ -201,9 +214,21 @@ export type Result = {
   calibrated?: number;
   found?: string;
 };
-export function interact(ship: ShipState, bank: Legacy): Result | undefined {
+export function interact(
+  ship: ShipState,
+  bank: Legacy,
+  sellArchive = false,
+): Result | undefined {
   const f = ship.freight;
-  if (!f || !ship.dockable || ship.hull <= 0) return;
+  if (!f || (!ship.dockable && !canRead(ship)) || ship.hull <= 0) return;
+  if (f.detour && f.echo) {
+    const change = readEcho(f, bank, sellArchive);
+    if (!change) return;
+    if (ship.dockable) stop(ship);
+    ship.freight = change.flight;
+    return change.result;
+  }
+  if (sellArchive) return;
   if (f.detour) {
     if (!f.discovered || f.salvaged || bank.aurore) return;
     stop(ship);

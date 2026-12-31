@@ -9,6 +9,7 @@ import {
   Orbit,
   Dice5,
 } from "lucide-react";
+import { archiveReward } from "../flight/echo";
 import { rescuePay } from "../flight/rescue";
 import { calibrationPay } from "../flight/lane";
 import { aboard, assign, contacts, roster } from "../flight/crew";
@@ -92,6 +93,20 @@ export function Crew({ bank, invest, close }: Props) {
             );
           })}
         </div>
+        {seat === "lio" && (
+          <div className="relay-brief" aria-live="polite">
+            <strong>Lio · Échos de l’Aurore</strong>
+            {bank.survey === "rubis"
+              ? "Les archives sont intactes. J’ai retrouvé les relevés de mon ancien labo. Merci !"
+              : bank.survey === "crédits"
+                ? "Les archives sont déjà sur le marché. Au moins, on sait que la sonde a survécu."
+                : bank.survey === "localisée"
+                  ? "La cache est localisée. Rapporte-moi les archives depuis le secteur libre. Récompense · " +
+                    archiveReward(bank)
+                  : "Mes données ont disparu avec l’Aurore. En secteur libre, suis les deux balises et confie-moi les archives. Récompense · " +
+                    archiveReward(bank)}
+          </div>
+        )}
         {seat === "sol" && (
           <div className="relay-brief" aria-live="polite">
             <strong>Sol · Une place à bord</strong>

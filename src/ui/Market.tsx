@@ -1,4 +1,11 @@
 import { busy, rescuePay } from "../flight/rescue";
+import {
+  echoes,
+  nextEcho,
+  finished,
+  archivePay,
+  archiveReward,
+} from "../flight/echo";
 import { bonus } from "../flight/escort";
 import { fleet, craftIds, type Craft } from "../flight/fleet";
 import {
@@ -40,14 +47,64 @@ import type { ShipState } from "../flight/model";
 import type { Legacy } from "../flight/expedition";
 import "./market.css";
 
-function Course({ ship }: { ship: ShipState }) {
+function radioMessage(ship: ShipState, bank: Legacy) {
+  const f = ship.freight!,
+    survey = nextEcho(ship, bank);
+  if (survey) {
+    const located = survey === "cache";
+    return {
+      title: "Lio · Échos de l’Aurore",
+      message: located
+        ? `Cache localisée. Confie les archives à Lio (${archiveReward(bank)}) ou vends-les pour ${archivePay} CR.`
+        : "Relève les signaux d’Ambre et d’Azur pour retrouver les archives de Lio. " +
+          (bank.survey
+            ? "Un relevé obtenu."
+            : "Commence par la balise de ton choix."),
+      action: f.echo
+        ? "Quitter le détour"
+        : located
+          ? "Rejoindre la cache"
+          : "Suivre les balises",
+    };
+  }
+  if (finished(bank))
+    return {
+      title: "Archives récupérées",
+      message:
+        bank.survey === "rubis"
+          ? "Lio a reçu les archives."
+          : "Les archives ont été vendues.",
+    };
+  if (f.salvaged)
+    return {
+      title: "Aurore · Signal résolu",
+      message: "Le transpondeur de l’épave s’est éteint.",
+    };
+  if (f.discovered)
+    return {
+      title: "Signal de détresse",
+      message:
+        "Un signal provient du champ d’astéroïdes. Le fret reste à bord pendant le détour.",
+      action: f.detour ? "Reprendre la route" : "Suivre le signal",
+    };
+  return {
+    title: "Veille radio",
+    message:
+      "Les capteurs écoutent les fréquences de secours. Tu peux quitter le couloir à tout moment.",
+  };
+}
+function Course({ ship, bank }: { ship: ShipState; bank: Legacy }) {
   const f = ship.freight!,
     reverse = f.from === "nacre";
   const progress = Math.max(
     0,
     Math.min(1, (ship.pos.z - ports.khepri.pos.z) / 1964),
   );
-  const x = 88 + (reverse ? 1 - progress : progress) * 624;
+  const plot = (z: number) => 88 + (reverse ? 1 - z : z) * 624;
+  const x = plot(progress);
+  const marker = (z: number) => plot((z - ports.khepri.pos.z) / 1964);
+  const cacheX = marker(echoes.cache.pos.z);
+  const survey = nextEcho(ship, bank);
   const y = 104 + Math.max(-30, Math.min(24, ship.pos.x * 0.06));
   const other = ship.courier
     ? (routePosition(ship.courier).z - ports.khepri.pos.z) / 1964
@@ -124,6 +181,41 @@ function Course({ ship }: { ship: ShipState }) {
           </g>
         );
       })}
+      {survey && f.echo && (
+        <g>
+          {(["ambre", "azur"] as const).map((id) => {
+            const site = echoes[id],
+              cx = marker(site.pos.z);
+            const read = bank.survey === id || survey === "cache";
+            return (
+              <g key={id} stroke={site.color}>
+                {read && (
+                  <path
+                    d={`M${cx} 85L${cacheX} 59`}
+                    strokeDasharray="4 3"
+                    fill="none"
+                  />
+                )}
+                <circle
+                  cx={cx}
+                  cy={85}
+                  r="6"
+                  fill={read ? site.color : "#071023"}
+                  strokeWidth="2"
+                />
+                {f.echo === id && <circle cx={cx} cy={85} r="11" fill="none" />}
+              </g>
+            );
+          })}
+          {survey === "cache" && (
+            <path
+              transform={`translate(${cacheX} 59)`}
+              d="M0 -8L8 0 0 8 -8 0Z"
+              fill="#e1aeff"
+            />
+          )}
+        </g>
+      )}
       {ship.courier && (
         <g
           transform={
@@ -178,6 +270,7 @@ export function Market({
   const count = units(f),
     ready = ship.dockable && !f.detour;
   const cash = payment(f);
+  const radio = radioMessage(ship, bank);
   const trade = f.phase === "trade";
   return (
     <div className="expedition board">
@@ -232,17 +325,27 @@ export function Market({
           </small>
         </div>
         <div className="route-map">
-          <Course ship={ship} />
-          <div className="route-label">
-            <small>
-              {origin.short} <ArrowRight size={17} /> {dest.short}
-            </small>
-            <strong>{origin.cargo}</strong>
-            <span>
-              1 964 m　/　{Math.round(1964 / ship.specs.speed)} s à vitesse de
-              croisière
-            </span>
-          </div>
+          <Course ship={ship} bank={bank} />
+          {f.echo ? (
+            <div className="route-label survey-map">
+              <small>
+                Triangulation ·{" "}
+                {bank.survey === "localisée" ? 2 : bank.survey ? 1 : 0}/2
+              </small>
+              <strong>{ship.target.name}</strong>
+            </div>
+          ) : (
+            <div className="route-label">
+              <small>
+                {origin.short} <ArrowRight size={17} /> {dest.short}
+              </small>
+              <strong>{origin.cargo}</strong>
+              <span>
+                1 964 m　/　{Math.round(1964 / ship.specs.speed)} s à vitesse de
+                croisière
+              </span>
+            </div>
+          )}
         </div>
         <div className="deals">
           {job?.escort ? (
@@ -292,7 +395,7 @@ export function Market({
                 </button>
               </div>
             </>
-          ) : f.phase === "offer" ? (
+          ) : f.phase === "offer" && !f.echo ? (
             <>
               <div className="deal contract">
                 <small>
@@ -440,23 +543,11 @@ export function Market({
                   <Radio size={18} />
                   Capteurs
                 </small>
-                <h2>
-                  {f.salvaged
-                    ? "Aurore · Signal résolu"
-                    : f.discovered
-                      ? "Signal de détresse"
-                      : "Veille radio"}
-                </h2>
-                <p>
-                  {f.salvaged
-                    ? "Le transpondeur de l’épave s’est éteint."
-                    : f.discovered
-                      ? "Un signal provient du champ d’astéroïdes. Le fret reste à bord pendant le détour."
-                      : "Les capteurs écoutent les fréquences de secours. Tu peux quitter le couloir à tout moment."}
-                </p>
-                {f.discovered && !f.salvaged && (
+                <h2>{radio.title}</h2>
+                <p>{radio.message}</p>
+                {radio.action && (
                   <button className="engage" onClick={signal}>
-                    {f.detour ? "Reprendre la route" : "Suivre le signal"}
+                    {radio.action}
                   </button>
                 )}
               </div>
