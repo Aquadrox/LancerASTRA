@@ -2,6 +2,19 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+## Janus · Finale de la campagne
+
+`npm run balance:janus` rejoue [128 interceptions](../tools/janus.ts). Pour chaque ligne, les huit coques de série affrontent quatre variantes de l’anomalie (graines 1 à 4) en poursuite assistée, tir principal continu, sans talent, équipier, missile ni compétence. La limite est de 100 s par combat. Les moyennes portent sur les victoires.
+
+| Préparation | Pilotage | Victoires | Coque restante | Durée |
+| --- | --- | ---: | ---: | ---: |
+| Brouillage | Dans l’axe | 25/32 | 72,1 % | 18,5 s |
+| Blindage décodé | Dans l’axe | 30/32 | 76,3 % | 15,8 s |
+| Brouillage | Décalage à droite | 32/32 | 91,3 % | 19,6 s |
+| Blindage décodé | Décalage à droite | 32/32 | 92,6 % | 16,4 s |
+
+Le pilote simulé se décale dès l’alerte et pendant le faisceau, sans délai humain. Décoder le blindage raccourcit le combat. Le brouillage rapporte 40 CR de plus et laisse davantage de temps entre les attaques. À vérifier en vol, surtout avec une coque légère, si l’alerte laisse assez de temps pour comprendre la direction du tir et réagir.
+
 ## Impulsion · Défi du jour
 
 Avec `npm run balance:daily`, le [simulateur du défi](../tools/daily.ts) rejoue les 30 dates UTC du 1er au 30 juin 2026 avec neuf stratégies. Le Vanguard prend le premier module proposé à chaque choix, maintient la poursuite et le laser et tire les missiles dès le verrouillage. La technologie choisie reste active pendant les deux sauts. La variante avec esquive commence une translation à gauche une seconde après chaque saut et la relâche à la fin de l’onde.

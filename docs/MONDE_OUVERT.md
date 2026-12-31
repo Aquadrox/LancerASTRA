@@ -20,7 +20,7 @@ En **Secteur libre**, approche le quai ciblé, ralentis et ouvre **J → Station
 
 **Contrebande** — Six caisses occupent la soute. À moins de 465 m d’un passage, en approche à plus de 72 m/s, la douane accumule ta signature, même si tu changes de cible. La postcombustion double le rythme. Active **Mode furtif** avant la zone pour limiter la poussée à 62 m/s et couper la postcombustion. Surveille ta vitesse réelle, surtout en translation. Le relevé se cumule entre les sauts. À 100 %, la prime est divisée par deux, arrondie vers le bas. La Ligue retire aussi un point au règlement.
 
-**Prime** — Rejoins l’anomalie du système cible, même si tu l’as déjà analysée. Ouvre **J → Intercepter**. L’arène conserve l’ambiance du système. Poursuis avec **Espace**, tire au clic gauche et décale-toi pendant la visée du laser. Détruis l’escorte et la cible, récupère le noyau puis choisis **Retour au secteur**. Dans **J**, trace le cap vers le commanditaire. La prime se règle au quai. Pendant un combat suspendu, utilise **Reprendre l’interception**.
+**Prime** — Rejoins l’anomalie du système cible, même si tu l’as déjà analysée. Ouvre **J → Intercepter**. L’arène conserve l’ambiance du système. Poursuis avec **Espace**, tire au clic gauche et décale-toi pendant la visée du laser. Détruis l’escorte et la cible, récupère le noyau puis choisis **Retour au secteur**. Le cap du commanditaire se trace automatiquement. Après un détour, utilise **J → En cours → Tracer le cap**. La prime se règle au quai. Pendant un combat suspendu, utilise **Reprendre l’interception**.
 
 ### Réputation et campagne
 
@@ -36,11 +36,22 @@ Le journal présente les gains et pertes avant la confirmation. Le paiement et l
 Sous zéro, la faction refuse ses contrats renouvelables. La Ligue et les Forges majorent aussi leur tarif d’achat local de 3 CR par unité. À +2 puis +5, elles accordent des remises de 2 puis 4 CR. Un employeur à +5 ajoute 35 CR aux nouveaux contrats. La campagne reste accessible même si la faction te refuse ses autres missions.
 
 <details>
-<summary>Les trois actes et leurs conséquences</summary>
+<summary>Les cinq actes et leurs conséquences</summary>
 
 1. **Les noms effacés** à Khepri. Escorter Mira vers Nacre. Cacher les rescapés favorise les Forges. Transmettre le registre favorise la Ligue.
 2. **Le prix du silence** à Nacre. Passer les doses jusqu’à Umbra. Les distribuer mène à Vesper dans le Voile. Livrer les codes aux Veilleurs révèle le Notaire à Oris.
 3. **La porte des disparus** au refuge d’Umbra. Revenir au refuge avec le noyau et décider du sort du passage. L’ouvrir ajoute 40 CR aux contrats de contrebande suivants. Le sceller ajoute 40 CR aux prochaines chasses. Ce bonus se cumule avec la fidélité avant une éventuelle retenue douanière.
+4. **Les voix jumelles** au Refuge des Déliés. Passage ouvert, suis les appels dans le Voile. Passage scellé, rejoins Lyr via Khepri. Même une anomalie déjà analysée peut émettre ces appels. Sous 35 m/s et à moins de 95 m du signal (180 m avec le scanner), synchronise les trois capsules avec **F** ou la souris. Tu peux partir et reprendre après chaque capsule. Reviens à Umbra pour préparer l’interception.
+5. **La dernière mémoire** au même refuge. Libère la soute et termine toute expédition suspendue. Au Mirage gravitationnel, intercepte Janus. Élimine les deux gardes, esquive la double salve puis, sous la moitié de sa coque, écarte-toi du faisceau dès que Janus fixe sa cible. Récupère le noyau. Le retour au secteur trace le cap du refuge. Tu gardes la main sur le départ et les détours. En cas de défaite, reprends uniquement la prime au refuge.
+
+| Décision au refuge | CR de base | Réputation | Effet |
+| --- | ---: | --- | --- |
+| IV · Brouiller la balise | 285 | Veilleurs +2, Forges −2 | Janus met 35 % de temps en plus à se réarmer |
+| IV · Décoder le blindage | 245 | Forges +2, Veilleurs −2 | Janus démarre à 675 points de coque au lieu de 900 |
+| V · Rendre les noms aux familles | 420 | Déliés +2, Ligue −2 | En navigation, réparation de la coque après 2,5 s sans impact, cumulable avec Oris |
+| V · Fonder une escorte civile | 475 | Ligue +2, Déliés −2 | +60 CR sur les escortes renouvelables de faction |
+
+Les décisions confirmées sont définitives. Les deux fins conservent le bonus de l’acte III. Retrouve tes cinq choix et l’épilogue dans **J → Factions**.
 
 </details>
 

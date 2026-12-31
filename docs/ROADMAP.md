@@ -87,7 +87,7 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Contrats renouvelables** — Deux escortes, quatre primes et trois transports clandestins sur six quais. Conserver les missions d’exploration et la progression des profils 0.6.
 - [x] **Vol** — Protéger Mira contre trois vagues, éviter la détection dans les zones douanières, affronter une cible d’élite et rapporter son noyau. Maintenir le guidage des étapes au fil des sauts.
 - [x] **Factions** — Annoncer les effets avant confirmation, les appliquer aux tarifs, aux technologies et aux mandats accessibles. Montrer les moyens de regagner la confiance, mémoriser les choix et les huit derniers rapports.
-- [ ] **Suite** — Varier les embuscades et les itinéraires d’escorte. Ajouter des patrouilles capables d’intercepter les contrebandiers en vol. Prolonger la campagne après les deux fins et vérifier l’équilibre des primes avec le pilote.
+- [ ] **Suite** — Varier les embuscades et les itinéraires d’escorte. Ajouter des patrouilles capables d’intercepter les contrebandiers en vol. Vérifier l’équilibre des primes avec le pilote.
 
 ## 0.8 · Rémanence
 
@@ -102,7 +102,16 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Lisibilité** — Expliquer les modes dès l’accueil, regrouper les réglages, afficher les touches personnalisées et distinguer les élites au radar. Proposer un cockpit plus contrasté.
 - [x] **Rendu** — Ajouter les anneaux inclinés de Khepri et un sillage de postcombustion qui suit les tuyères. Réutiliser les tampons des astéroïdes, alléger les objets éloignés et charger les modèles de combat à la demande. Adapter plus vite la résolution sous 25 images/s.
 - [x] **Défi quotidien** — Récompenser le déplacement latéral sur les routes dangereuses. Conserver une patrouille accessible et les règles des défis suspendus. Comparer les résultats sur [270 sorties simulées](EQUILIBRAGE.md#impulsion--défi-du-jour).
-- [ ] **Avant la 1.0** — Recueillir le ressenti sur les virages et les temps de réaction. Comparer Auto et Éco sur GPU dans Brave. Revoir la domination de Braise selon les essais de tir manuel. Poursuivre la campagne, les sons et la localisation.
+- [ ] **Avant la 1.0** — Recueillir le ressenti sur les virages et les temps de réaction. Comparer Auto et Éco sur GPU dans Brave. Revoir la domination de Braise selon les essais de tir manuel. Poursuivre la finition sonore et la localisation.
+
+## Vers la 1.0 · Les voix jumelles · 0.9 bêta 2
+
+- [x] **Campagne en cinq actes** — Reprendre les choix de la 0.7, chercher trois capsules dans le Voile ou à Lyr et préparer la bataille au refuge. La synchronisation accepte la souris et la touche d’interaction personnalisée. Sa fenêtre s’élargit après un échec.
+- [x] **Janus à Umbra** — Deux phases, plaques mobiles, double salve et laser annoncé. Préparation selon la décision précédente, suspension en combat et reprise de la prime après une défaite. Le cap du retour se trace au sortir d’une interception réussie.
+- [x] **Épilogue** — Conserver les cinq décisions et débloquer la réparation en navigation ou une prime d’escorte durable. Voir les [conséquences](MONDE_OUVERT.md#réputation-et-campagne) et les [128 combats simulés](EQUILIBRAGE.md#janus--finale-de-la-campagne).
+- [ ] **Essais pilote** — Comparer les deux préparations, la synchronisation et les alertes sur GPU dans Brave. [Parcours du carnet](REVUE.md).
+- [ ] **Finition sonore** — Harmoniser le niveau des moteurs, des armes et des signaux d’alerte dans les différents modes.
+- [ ] **Localisation** — Finaliser les textes français et couvrir l’interface et les dialogues en anglais.
 
 ## Validation de la 0.3
 
