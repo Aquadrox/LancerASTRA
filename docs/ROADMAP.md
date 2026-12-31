@@ -25,8 +25,12 @@ Les cases cochées correspondent aux jalons réalisés. Chaque version doit rest
 - [x] **0.4.0-alpha.5 · Marché orbital** — Changer de coque à quai, piloter le Cormoran et comparer un contrat à un lot personnel. Faire évoluer les stocks et les remises de la Ligue et des Forges. [Parcours de revue](REVUE_ALPHA_5.md).
 - [x] **Première délégation** — Voir le trajet de Mira dans le secteur, déléguer, suspendre et reprendre sa livraison sur la carte du marché. Garder la première prime accessible depuis le cockpit.
 - [x] **Premier secret** — Repérer l’Aurore, dévier du contrat et récupérer un canon ionique permanent.
-- [ ] **Prochaine étape · Escorte de Mira** — Tester un ailier et un seul ordre de protection depuis la ligne du cargo. Proposer le combat sur demande. Garder le trajet de commerce paisible accessible.
-- [ ] **Hangar et équipage** — Compléter les six familles avec le bombardier, la frégate et le porte-drones. Affecter des membres d’équipage et sauvegarder plusieurs configurations par coque.
+- [x] **0.4.0-alpha.6 · Escorte de Mira** — Protéger le cargo dans les deux sens de la liaison. Commander Iris depuis le cockpit. Garder la délégation paisible accessible.
+- [x] **BM-04 Orage** — Piloter une quatrième coque et lancer jusqu’à trois missiles par salve en expédition.
+- [x] **Montages rapides** — Enregistrer deux configurations par coque et revenir à la série. Préserver le stock, le solde et les vols suspendus.
+- [x] **Rendu adaptatif** — Éclairer les quais, simplifier les anneaux, charger les coques à la demande et adapter la résolution 3D au temps par image.
+- [ ] **Équipage** — Recruter et affecter un spécialiste au hangar, visualiser l’effet avant le départ et conserver l’affectation en vol.
+- [ ] **Hangar** — Compléter les six familles avec la frégate et le porte-drones.
 
 ## Vers la 0.5 · Monde ouvert
 
@@ -36,7 +40,7 @@ Le [plan de l’orbite de Khepri](MONDE_OUVERT.md) détaille les interactions, l
 - [ ] **Routes commerciales et économie** — Relier extraction, production et consommation. Faire transporter le fret par des convois. Montrer les effets des livraisons, pénuries, interceptions et blocus sur les prix et les contrats.
 - [ ] **Secrets** — Sortir des voies balisées, trianguler un signal, explorer une épave et ramener une coque cachée au hangar. Conserver indices, découvertes et plans dans la sauvegarde.
 - [ ] **Factions et dissidences** — Donner à chaque groupe des technologies, des intérêts et des alliés propres. Rendre visibles les effets de la réputation sur les prix, les autorisations, les patrouilles et les contrats. Permettre de regagner la confiance perdue.
-- [ ] **Vol en escouade** — Commencer par un ailier IA autour d’un cargo entre Khepri et Nacre, puis tester trois ailiers. Proposer les ordres Regrouper, Protéger et Attaquer sur un seul menu. Laisser le pilote choisir entre formation automatique, file, V et escorte. [Scénario et critères de vol](ESCADRE_ET_EQUIPEMENT.md#premier-essai-en-escouade).
+- [ ] **Vol en escouade** — Étendre les trois ordres d’Iris à trois ailiers. Laisser le pilote choisir entre formation automatique, file, V et escorte. [Scénario et critères de vol](ESCADRE_ET_EQUIPEMENT.md#premier-essai-en-escouade).
 - [ ] **Sécurité des alliés** — Anticiper les collisions entre coques, éviter les astéroïdes et les stations, dégager la ligne de tir et échelonner les amarrages. Donner priorité à l’évitement puis reformer automatiquement le groupe. Vérifier les freinages d’urgence, les écarts de vitesse et la reprise.
 - [ ] **Gestion accessible** — Étendre la carte aux liaisons multiples en conservant une ligne par équipage et les ordres courants accessibles directement. Simuler à moindre coût les événements distants.
 

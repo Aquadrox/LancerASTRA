@@ -1,6 +1,18 @@
 # Vol en escouade et pièces de vaisseau
 
-L’[atelier de Khepri](#atelier-de-khepri) est jouable depuis la version 0.4.0-alpha.4. Le vol en formation reste à développer.
+L’[atelier de Khepri](#atelier-de-khepri) est jouable depuis la version 0.4.0-alpha.4. La première formation jouable réunit le pilote, Iris et le cargo de Mira.
+
+## Escorte jouable · alpha 6
+
+À quai et soute vide, **B → Escorter** lance une mission de 28 secondes si Mira est disponible au même endroit et si du fret reste en stock. Le guidage suit le cargo. Les pirates arrivent après 4, 11 et 18 secondes et visent Mira. Le pilote alterne au clavier avec **V** ou choisit directement un ordre à l’écran.
+
+| Ordre | Action d’Iris |
+| --- | --- |
+| Protéger | Reste près du cargo et réduit les dégâts des tirs de 24 à 10 dans un rayon de 135 m. |
+| Attaquer | Intercepte le pirate, double les dégâts de son arme et s’écarte de Mira. |
+| Regrouper | Cesse le feu et rejoint le pilote dans la limite du couloir sécurisé. |
+
+Le pilote et Iris coupent leur tir si un allié passe dans l’axe. L’objectif est de maintenir le cargo en vie jusqu’à l’arrivée. La suspension conserve l’ordre et la progression. Le premier essai se limite à un ailier et à un trajet balisé. Les formations libres et l’amarrage en groupe restent à développer.
 
 ## Mira et le Cormoran · alpha 5
 
@@ -9,6 +21,8 @@ Après une première livraison personnelle, la ligne de Mira apparaît dans le m
 Changer de coque à quai depuis cette carte garde la position, les dégâts, les proportions de bouclier et de charge, le refroidissement, le signal et l’ordre en cours. La nouvelle coque reprend son équipement de l’atelier. L’expédition garde son propre choix de coque.
 
 ## Premier essai en escouade
+
+Les paragraphes suivants décrivent la cible des prochains essais.
 
 Le pilote quitte Khepri avec un ailier et escorte un cargo jusqu’à Nacre. Il peut piloter librement et confier la tenue de la formation à l’IA. L’ailier annonce un obstacle, rompt sa position pour l’éviter et rejoint automatiquement sa place. L’escorte est réussie quand le cargo arrive, même si les ailiers ont dû s’écarter.
 
@@ -37,7 +51,7 @@ Le joueur peut imposer une formation. La sécurité reste prioritaire. L’inter
 
 ## Atelier de Khepri
 
-Au hangar d’expédition, ouvre **Atelier** ou passe par **Changer de vaisseau → Atelier**. Chaque coque conserve un réacteur, un laser et un canon. Le catalogue permet 18 montages sur le Vanguard, 11 sur le Sillage et 15 sur le Cormoran. La coche désigne la coque qui partira en expédition. Modifier le Sillage pendant que le Vanguard est sélectionné prépare le Sillage pour plus tard.
+Au hangar d’expédition, ouvre **Atelier** ou passe par **Changer de vaisseau → Atelier**. Chaque coque conserve un réacteur, un laser et un canon. Dans **Mes montages**, A et B mémorisent les pièces installées pour chaque coque. Le rappel contrôle les trois pièces ensemble et ne touche ni aux crédits ni aux autres coques. Le remplacement d’un montage enregistré demande confirmation. La coche désigne la coque qui partira en expédition. Modifier le Sillage pendant que le Vanguard est sélectionné prépare le Sillage pour plus tard.
 
 ### Réacteurs
 
@@ -47,8 +61,9 @@ Les écarts s’appliquent au réacteur de série avant les talents du pilote. L
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Atlas M | Vanguard | Série | 22 t | 90 MW | 100 | 13 | 205 m/s | 3 s |
 | Atlas M | Cormoran | Série | 22 t | 90 MW | 152 | 12 | 180 m/s | 3,6 s |
-| Horizon M | Vanguard et Cormoran | 120 CR | 25 t | 110 MW | +38 | +2 | −10 m/s | +0,3 s |
-| Forge M | Vanguard et Cormoran | 180 CR | 28 t | 138 MW | −15 | +4 | +20 m/s | +0,2 s |
+| Atlas M | Orage | Série | 22 t | 90 MW | 112 | 14 | 196 m/s | 3,1 s |
+| Horizon M | Vanguard, Cormoran et Orage | 120 CR | 25 t | 110 MW | +38 | +2 | −10 m/s | +0,3 s |
+| Forge M | Vanguard, Cormoran et Orage | 180 CR | 28 t | 138 MW | −15 | +4 | +20 m/s | +0,2 s |
 | Pulse S | Sillage | Série | 14 t | 82 MW | 78 | 17 | 260 m/s | 2,2 s |
 | Éclair S | Sillage | 105 CR | 16 t | 92 MW | −10 | +5 | +36 m/s | −0,2 s |
 | Relais S | Sillage | 145 CR | 19 t | 112 MW | +16 | −2 | −15 m/s | +0,1 s |
@@ -68,6 +83,7 @@ Le support moyen du Vanguard accepte également les armes légères. Le canon de
 
 ### Compatibilité et stock
 
+- L’Orage accepte 72 t, dissipe 94 kW et dispose de supports moyens. Avec le laser double et le canon de siège, il faut 116 MW. Le Forge M suffit.
 - Le Vanguard accepte 66 t de pièces et dissipe 84 kW. Le Sillage accepte 44 t et dissipe 70 kW. Le Cormoran accepte 76 t et dissipe 80 kW. Malgré son connecteur M, le cargo possède des supports d’armes légers qui excluent le canon de siège. L’atelier additionne les besoins des deux armes même si le pilote alterne les tirs. Un changement de réacteur doit aussi alimenter les armes déjà montées.
 - **Vanguard de siège** — Monte le Prisme offert, puis l’Horizon M et le canon de siège. Le montage coûte 275 CR et utilise 106 MW sur 110, 58 t sur 66 et 66 kW sur 84. Remonter le laser double exigerait 116 MW. Le Forge M le permet.
 - **Sillage d’interception** — Le Prisme et le canon ionique consomment 80 MW. Le Pulse S suffit. L’Éclair S porte la poussée à 296 m/s et réduit l’autonomie à 1,89 s.

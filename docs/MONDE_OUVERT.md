@@ -9,6 +9,7 @@ Khepri vend des cellules. Nacre vend des alliages. Les premières primes finance
 | Contrat en personne | Aucune | 70 CR vers Nacre, 85 CR vers Khepri | +2 |
 | Lot personnel | Un lot limité par la soute, le stock et le solde | Prix convenu × quantité | +1 |
 | Mira | Aucune | 7 CR par cellule ou 8 CR par alliage, 5 unités maximum | Aucune |
+| Escorte de Mira · alpha 6 | Aucune | Tarif de Mira + 95 CR si elle arrive, zéro en cas de perte | +1 en cas de succès |
 
 Le marché **B** suspend la simulation. À quai, le choix de coque et la quantité mettent à jour le devis. La revente est garantie dès l’achat. Quitter la voie pour explorer ne change pas le montant reçu. L’abandon du secteur ou la destruction fait perdre le fret et annule l’ordre en cours. Les achats et les prélèvements de stock restent acquis. Suspendre le secteur conserve les deux trajets.
 
@@ -16,11 +17,11 @@ Chaque quai démarre avec 24 unités. À stock plein et sans remise, une cellule
 
 Chaque livraison terminée produit quatre unités locales et consomme jusqu’à cinq importations à chaque quai. Le quai d’arrivée reçoit le fret et produit en plus la moitié du lot, arrondie au supérieur. Les réserves plafonnent à 24 unités locales et 30 importées. Seuls les lots personnels et ceux de Mira prélèvent du stock au départ. Les contrats fournis restent disponibles.
 
-L’épave de l’Aurore émet à 675 m. Une fouille à moins de 95 m et sous 35 m/s donne une fois par profil un canon ionique en stock, ou 90 CR si le pilote en possède déjà trois. Le signal est facultatif.
+L’épave de l’Aurore émet à 675 m. Une fouille à moins de 95 m et sous 35 m/s donne une fois par profil un canon ionique en stock, ou 90 CR si le pilote en possède déjà quatre. Le signal est facultatif.
 
 ## Évolutions envisagées
 
-Les sections suivantes décrivent les essais à venir. Le [premier essai d’escorte](ESCADRE_ET_EQUIPEMENT.md) reprendra cette liaison.
+Les sections suivantes décrivent les essais à venir. La [première escorte](ESCADRE_ET_EQUIPEMENT.md) emprunte déjà cette liaison.
 
 ## Une sortie ordinaire qui peut tourner à l’aventure
 
