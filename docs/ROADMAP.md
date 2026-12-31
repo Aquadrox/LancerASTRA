@@ -122,8 +122,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 
 - [x] **Choix de langue** — Proposer le français et l’anglais depuis le menu et les paramètres en pause. Garder le français pour les anciennes parties et mémoriser le choix indépendamment du clavier et des touches.
 - [x] **Entraînements et Fracture** — Traduire l’aide, les réglages, le mixage, le premier vol, la défense de Khepri et les expéditions, du hangar au bilan. Inclure la comparaison des coques, l’atelier, les talents, l’équipage et le défi quotidien. Conserver les noms propres et les données de jeu.
-- [ ] **Secteur libre** — Traduire les indications de voyage, la carte, les ordres d’escouade, les marchés et les stations. Poursuivre avec le journal, les contrats, les factions et les dialogues de campagne. Garder les conséquences des décisions déjà enregistrées.
 - [ ] **Relecture et confort** — Vérifier les deux langues en vol et sur petit écran, notamment les accords, les alertes simultanées, les commandes personnalisées et les noms longs. Voir [β4A à β4D](REVUE.md).
+
+## Vers la 1.0 · Cap sur Solis · 0.9 bêta 5
+
+- [x] **Carte et itinéraires** — Afficher les étapes au survol ou au clavier. Relier les six systèmes par le moins de sauts possible, distinguer portails et trous de ver, mémoriser la destination et cibler le prochain passage après chaque saut. Autoriser les détours sans perdre le fret ni abandonner une mission.
+- [x] **Guidage au départ** — Contourner les installations proches hors de Khepri avant de reprendre le cap. Conserver le pilotage manuel et les commandes d’escouade.
+- [x] **Secteur libre en anglais** — Traduire la carte, les formations, le guidage, les anomalies, les ordres d’escorte, les échanges interstellaires et le marché Khepri–Nacre. Conserver les données de vol et de réputation.
+- [ ] **Stations et journal** — Traduire le journal, les panneaux de station, les achats au quai, le suivi des missions et les découvertes. Poursuivre avec les contrats de faction, les conséquences et les dialogues des cinq actes. Reprendre les décisions déjà enregistrées.
+- [ ] **Essais pilote** — Juger la lecture des sauts, les sorties de quai et les messages bilingues en formation. Voir [β5A à β5E](REVUE.md).
 
 ## Validation de la 0.3
 

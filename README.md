@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.4
+# LancerASTRA · La Fracture 0.9.0-beta.5
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -10,9 +10,19 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
 
+## Cap sur Solis · 0.9.0-beta.5
+
+En **Secteur libre**, ouvre **N** et survole **Solis** depuis Khepri. La carte affiche les deux sauts via Lyr. Clique sur Solis pour tracer le cap. Pilote ou active le guidage pour rejoindre le premier portail. Traverse son centre à plus de 36 m/s ou utilise **F** à 90 m ou moins. Le prochain passage est ciblé à la sortie. À Solis, tu vises la station Hélios.
+
+Pour un détour, sélectionne un repère local ou appuie sur **Tab**. Tes contrats restent actifs. À Khepri, choisis **Liaison Khepri – Nacre** pour retrouver le marché **B**.
+
+![Aperçu de deux sauts par les trous de ver depuis Umbra](docs/cap-solis.jpg)
+
+**Free flight** now includes the star map (**N**), squadron orders, the orbital market (**B** on the Khepri–Nacre lane), escort controls and exploration in English. Hover over a system to preview a route, then click to plot it. You fly each leg yourself or engage guidance. The logbook, station boards and campaign remain in French.
+
 ## Deux langues à bord · 0.9.0-beta.4
 
-**English** is available from the main menu and from **Esc → Paramètres** during a flight. Try **First flight**, **Defend Khepri** or **Expedition**. To switch back, choose **Français**. The open world, station missions and campaign are still in French.
+**English** is available from the main menu and from **Esc → Paramètres** during a flight. Try **First flight**, **Defend Khepri** or **Expedition**. To switch back, choose **Français**.
 
 Les anciens profils s’ouvrent en français. Tu peux changer de langue en pause et reprendre le même combat. La disposition AZERTY ou QWERTY et tes raccourcis restent les mêmes. La traduction est intégrée au HTML et fonctionne hors connexion.
 
