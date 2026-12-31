@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.5
+# LancerASTRA · La Fracture 0.9.0-beta.6
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -10,6 +10,16 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
 
+## Les six voix · 0.9.0-beta.6
+
+En **Secteur libre** à Khepri, ouvre **J → Station → Les six voix**. Accepte la mission, puis choisis **Suivre et tracer le cap**. Après chaque analyse avec **F**, le journal coche le système et prépare le cap suivant. Tu peux piloter à la main ou relancer le guidage. Le dernier relevé te ramène à la station de départ pour réclamer les 420 CR.
+
+Pour choisir ton propre ordre, utilise **J → Découvertes**. Chaque carte montre les sauts jusqu’à l’anomalie. Les relevés comptent même en dehors du parcours prévu. **J → En cours** permet de reprendre une mission ou une livraison. Dans **Terminées**, sélectionne un rapport pour relire ta décision, sa prime et les variations de réputation.
+
+**English** — In **Free flight**, press **J** to open the station board or logbook. Try **Six Voices → Accept mission → Track and plot course** at Khepri. Use **Discoveries** to set your own route and **Active** to resume a mission. The logbook, hangar, contracts and all five campaign acts use the selected language, including decisions from earlier saves.
+
+![Le panneau du refuge d’Umbra en anglais, en 800 × 500](docs/voix-jumelles.jpg)
+
 ## Cap sur Solis · 0.9.0-beta.5
 
 En **Secteur libre**, ouvre **N** et survole **Solis** depuis Khepri. La carte affiche les deux sauts via Lyr. Clique sur Solis pour tracer le cap. Pilote ou active le guidage pour rejoindre le premier portail. Traverse son centre à plus de 36 m/s ou utilise **F** à 90 m ou moins. Le prochain passage est ciblé à la sortie. À Solis, tu vises la station Hélios.
@@ -18,7 +28,7 @@ Pour un détour, sélectionne un repère local ou appuie sur **Tab**. Tes contra
 
 ![Aperçu de deux sauts par les trous de ver depuis Umbra](docs/cap-solis.jpg)
 
-**Free flight** now includes the star map (**N**), squadron orders, the orbital market (**B** on the Khepri–Nacre lane), escort controls and exploration in English. Hover over a system to preview a route, then click to plot it. You fly each leg yourself or engage guidance. The logbook, station boards and campaign remain in French.
+**Free flight** now includes the star map (**N**), squadron orders, the orbital market (**B** on the Khepri–Nacre lane), escort controls and exploration in English. Hover over a system to preview a route, then click to plot it. You fly each leg yourself or engage guidance.
 
 ## Deux langues à bord · 0.9.0-beta.4
 

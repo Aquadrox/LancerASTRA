@@ -129,8 +129,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Carte et itinéraires** — Afficher les étapes au survol ou au clavier. Relier les six systèmes par le moins de sauts possible, distinguer portails et trous de ver, mémoriser la destination et cibler le prochain passage après chaque saut. Autoriser les détours sans perdre le fret ni abandonner une mission.
 - [x] **Guidage au départ** — Contourner les installations proches hors de Khepri avant de reprendre le cap. Conserver le pilotage manuel et les commandes d’escouade.
 - [x] **Secteur libre en anglais** — Traduire la carte, les formations, le guidage, les anomalies, les ordres d’escorte, les échanges interstellaires et le marché Khepri–Nacre. Conserver les données de vol et de réputation.
-- [ ] **Stations et journal** — Traduire le journal, les panneaux de station, les achats au quai, le suivi des missions et les découvertes. Poursuivre avec les contrats de faction, les conséquences et les dialogues des cinq actes. Reprendre les décisions déjà enregistrées.
 - [ ] **Essais pilote** — Juger la lecture des sauts, les sorties de quai et les messages bilingues en formation. Voir [β5A à β5E](REVUE.md).
+
+## Vers la 1.0 · Les six voix · 0.9 bêta 6
+
+- [x] **Stations et journal** — Traduire les six panneaux de station, le hangar au quai, le suivi des douze missions, les découvertes, les neuf contrats renouvelables, leurs conditions de réputation et les cinq actes de la Fracture. Afficher dans la langue choisie les décisions déjà enregistrées.
+- [x] **Suivi d’exploration** — Montrer les relevés acquis et le prochain système. Tracer depuis le journal jusqu’au signal, au quai ou à la crypte. Après une analyse suivie, cibler l’étape suivante. Garder la possibilité de choisir un détour et de reprendre après suspension.
+- [x] **Fret et rapports** — Reprendre la livraison depuis un autre système, payer au quai de destination et consulter séparément les huit derniers rapports de contrat, avec prime et réputation.
+- [ ] **Essais pilote** — Vérifier la lecture des étapes, la reprise des contrats dans les deux langues et la livraison après détour. Voir [β6A à β6E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Vérifier les enchaînements d’objectifs entre campagne, missions et fret sur un même profil. Faciliter la reprise quand plusieurs tâches sont actives et contrôler la lisibilité des alertes et des commandes sur petit écran. Conserver les essais de son, de pilotage et d’équilibrage en attente.
 
 ## Validation de la 0.3
 
