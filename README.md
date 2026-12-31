@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.3
+# LancerASTRA · La Fracture 0.9.0-beta.4
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,14 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Deux langues à bord · 0.9.0-beta.4
+
+**English** is available from the main menu and from **Esc → Paramètres** during a flight. Try **First flight**, **Defend Khepri** or **Expedition**. To switch back, choose **Français**. The open world, station missions and campaign are still in French.
+
+Les anciens profils s’ouvrent en français. Tu peux changer de langue en pause et reprendre le même combat. La disposition AZERTY ou QWERTY et tes raccourcis restent les mêmes. La traduction est intégrée au HTML et fonctionne hors connexion.
+
+![Les deux itinéraires de la graine 36721 en anglais](docs/routes-en.jpg)
 
 ## À l’écoute · 0.9.0-beta.3
 

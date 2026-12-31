@@ -117,7 +117,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Vol et combat** — Adapter le timbre aux huit coques, aux gaz et à la poussée. Atténuer moteurs et tirs pendant les alertes. Différencier les impacts, le cargo en difficulté, la chauffe en escorte et le laser des élites. Synchroniser la charge avec la pause et la reprise.
 - [x] **Vol sans son** — Indiquer la direction du tir reçu et la perte de coque à l’intérieur du viseur en arène sans déplacer le repère de cible.
 - [ ] **Écoute pilote** — Comparer au casque et sur haut-parleurs. Juger la fatigue, les écarts de volume et la lisibilité des impacts au contact. Voir [β3A à β3E](REVUE.md).
-- [ ] **Localisation** — Finaliser les textes français et couvrir l’interface et les dialogues en anglais.
+
+## Vers la 1.0 · Deux langues à bord · 0.9 bêta 4
+
+- [x] **Choix de langue** — Proposer le français et l’anglais depuis le menu et les paramètres en pause. Garder le français pour les anciennes parties et mémoriser le choix indépendamment du clavier et des touches.
+- [x] **Entraînements et Fracture** — Traduire l’aide, les réglages, le mixage, le premier vol, la défense de Khepri et les expéditions, du hangar au bilan. Inclure la comparaison des coques, l’atelier, les talents, l’équipage et le défi quotidien. Conserver les noms propres et les données de jeu.
+- [ ] **Secteur libre** — Traduire les indications de voyage, la carte, les ordres d’escouade, les marchés et les stations. Poursuivre avec le journal, les contrats, les factions et les dialogues de campagne. Garder les conséquences des décisions déjà enregistrées.
+- [ ] **Relecture et confort** — Vérifier les deux langues en vol et sur petit écran, notamment les accords, les alertes simultanées, les commandes personnalisées et les noms longs. Voir [β4A à β4D](REVUE.md).
 
 ## Validation de la 0.3
 
