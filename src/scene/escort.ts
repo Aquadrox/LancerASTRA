@@ -1,0 +1,90 @@
+import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
+import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
+import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder";
+import type { Scene } from "@babylonjs/core/scene";
+import { heading } from "./heading";
+import { sillage } from "./sillage";
+import { interceptor } from "./combat";
+import { flare, paint } from "./parts";
+import { pirate, sign } from "../flight/escort";
+import { routePosition, type Courier } from "../flight/convoy";
+import type { ShipState } from "../flight/model";
+
+export function squadron(scene: Scene) {
+  const root = new TransformNode("Escorte", scene);
+  const wing = sillage(scene),
+    enemy = interceptor(scene, false);
+  wing.root.parent = enemy.root.parent = root;
+  wing.root.scaling.setAll(1.38);
+  const glow = flare(scene, "#63feee", 11, wing.root);
+  glow.position.z = -5;
+  function beam(color: string, width: number) {
+    const line = CreateBox("Tir de convoi", {}, scene);
+    line.parent = root;
+    line.material = paint(scene, color, 2.4);
+    return (enabled: boolean, a: V, b: V) => {
+      line.setEnabled(enabled);
+      if (!enabled) return;
+      const delta = b.subtract(a);
+      line.position.copyFrom(V.Center(a, b));
+      line.rotationQuaternion = heading(delta);
+      line.scaling.set(width, width, delta.length());
+    };
+  }
+  const cover = beam("#5dfcd7", 0.38),
+    shot = beam("#ffb646", 0.44),
+    hostile = beam("#ff3720", 0.7);
+  const explosion = new TransformNode("Impact pirate", scene);
+  explosion.parent = root;
+  const ring = CreateTorus(
+    "Onde de choc",
+    { diameter: 2, thickness: 0.072, tessellation: 30 },
+    scene,
+  );
+  ring.parent = explosion;
+  ring.rotation.x = Math.PI / 2;
+  const fire = paint(scene, "#ff8818", 2);
+  ring.material = fire;
+  const hot = flare(scene, "#ffb35a", 5, explosion);
+  flare(scene, "#ff8632", 9, explosion, 21);
+  return {
+    root,
+    update(s: ShipState, job: Courier) {
+      const raid = job.escort!,
+        cargo = routePosition(job);
+      const p = V.FromArray(raid.wing),
+        v = V.FromArray(raid.velocity);
+      const target =
+        raid.hp > 0 ? pirate(job, cargo) : V.FromArray(raid.impact);
+      wing.root.position.copyFrom(p);
+      wing.root.rotationQuaternion = heading(
+        raid.hp > 0 && raid.order !== "Regrouper"
+          ? target.subtract(p)
+          : v.lengthSquared() > 1
+            ? v
+            : new V(0, 0, sign(job)),
+        -v.x * 0.005,
+      );
+      wing.jets.scaling.z = 3 + Math.min(5, v.length() * 0.034);
+      enemy.root.setEnabled(raid.hp > 0);
+      enemy.root.position.copyFrom(target);
+      enemy.root.rotationQuaternion = heading(
+        cargo.subtract(target),
+        Math.sin(job.elapsed * 2) * 0.65,
+      );
+      enemy.shield.setEnabled(raid.flash > 0 || raid.allyFlash > 0);
+      enemy.flash.scaling.setAll(raid.salvo < 0.5 ? 1 : 0.25);
+      cover(raid.allyFlash > 0, p, target);
+      shot(raid.flash > 0, s.pos.add(s.forward.scale(5)), target);
+      hostile(raid.hit > 0, target, cargo);
+      explosion.setEnabled(raid.blast > 0);
+      if (raid.blast > 0) {
+        explosion.position.copyFromFloats(...raid.impact);
+        explosion.scaling.setAll(4 + 60 * (0.72 - raid.blast));
+        hot.scaling.setAll(raid.blast * 2);
+        fire.alpha = raid.blast;
+      }
+    },
+  };
+}

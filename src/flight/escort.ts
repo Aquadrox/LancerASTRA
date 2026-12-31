@@ -1,0 +1,229 @@
+import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
+import { catalogue } from "./equipment";
+import type { FlightInput, ShipState } from "./model";
+import type { Courier } from "./convoy";
+import { ports } from "./freight";
+
+export const orders = ["Protéger", "Attaquer", "Regrouper"] as const;
+export type Order = (typeof orders)[number];
+type Point = [number, number, number];
+export type Raid = {
+  order: Order;
+  wing: Point;
+  velocity: Point;
+  avoiding: boolean;
+  integrity: number;
+  wave: number;
+  hp: number;
+  kills: number;
+  cooldown: number;
+  heat: number;
+  hot: boolean;
+  pulse: number;
+  salvo: number;
+  flash: number;
+  allyFlash: number;
+  hit: number;
+  blast: number;
+  impact: Point;
+  gun: "laser" | "cannon";
+};
+export const bonus = 95;
+export const waves = [4, 11, 18];
+export const xyz = (v: V): Point => [v.x, v.y, v.z];
+export const sign = (job: Courier) => (job.from === "khepri" ? 1 : -1);
+export function formation(job: Courier) {
+  const pos = ports[job.from].pos;
+  return new V(-Math.sign(job.offset) * 42, 18, pos.z + sign(job) * 114);
+}
+export function launchWing(job: Courier, ship: ShipState): Raid {
+  const wing = formation(job);
+  if (V.DistanceSquared(wing, ship.pos) < 35 ** 2) wing.y += 40;
+  return {
+    order: "Protéger",
+    wing: xyz(wing),
+    velocity: [0, 0, 0],
+    avoiding: false,
+    integrity: 100,
+    wave: 0,
+    hp: 0,
+    kills: 0,
+    cooldown: 0,
+    heat: 0,
+    hot: false,
+    pulse: 0,
+    salvo: 0,
+    flash: 0,
+    allyFlash: 0,
+    hit: 0,
+    blast: 0,
+    impact: [0, 0, 0],
+    gun: "laser",
+  };
+}
+export function pirate(job: Courier, cargo: V) {
+  const r = job.escort!;
+  const t = job.elapsed - waves[r.wave - 1];
+  const side = r.wave === 2 ? -1 : 1;
+  return new V(
+    side * (112 * Math.cos(t * 0.68)),
+    44 + 32 * Math.sin(t * 1.6),
+    cargo.z + sign(job) * (140 + 155 * Math.exp(-t * 0.6)),
+  );
+}
+export function equipped(ship: ShipState, raid: Raid) {
+  const part =
+    catalogue[
+      ship.kit?.[raid.gun] ?? (raid.gun === "laser" ? "twin" : "heavy")
+    ];
+  return part.slot === "reactor" ? catalogue.twin : part;
+}
+function nearLine(a: V, b: V, p: V, radius: number) {
+  const d = b.subtract(a),
+    t = V.Dot(p.subtract(a), d) / Math.max(1, d.lengthSquared());
+  return (
+    t > 0 && t < 1 && V.DistanceSquared(a.add(d.scale(t)), p) < radius ** 2
+  );
+}
+export function canShoot(s: ShipState, cargo: V, target: V) {
+  const delta = target.subtract(s.pos);
+  return (
+    delta.lengthSquared() < 640 ** 2 &&
+    V.Dot(s.forward, delta.normalize()) > 0.57 &&
+    !nearLine(s.pos, target, cargo, 8) &&
+    !nearLine(s.pos, target, V.FromArray(s.courier!.escort!.wing), 6)
+  );
+}
+// Stay in the swept lane, even when the pilot breaks away into the belt.
+function flyWing(
+  s: ShipState,
+  job: Courier,
+  r: Raid,
+  cargo: V,
+  target: V,
+  dt: number,
+) {
+  const dir = sign(job),
+    side = -Math.sign(job.offset);
+  const p = V.FromArray(r.wing),
+    v = V.FromArray(r.velocity);
+  const goal =
+    r.order === "Regrouper"
+      ? s.pos.add(new V(side * 38, 22, -dir * 32))
+      : r.hp > 0 && r.order === "Attaquer"
+        ? target.add(new V(-side * 24, -16, -dir * 52))
+        : cargo.add(new V(side * 98, 16, dir * 44));
+  goal.z = Math.min(1850, Math.max(-62, goal.z));
+  const span = Math.hypot(goal.x, goal.y);
+  r.avoiding = span > 150;
+  if (r.avoiding) {
+    goal.x *= 150 / span;
+    goal.y *= 150 / span;
+  }
+  const desired = goal.subtract(p).scale(3);
+  if (desired.lengthSquared() > 175 ** 2) desired.normalize().scaleInPlace(175);
+  const neighbors = [cargo, s.pos];
+  for (const [i, body] of neighbors.entries()) {
+    const rel = p.subtract(body);
+    const relative = desired.subtract(i === 1 ? s.vel : new V(0, 0, dir * 75));
+    const t = Math.max(
+      0,
+      Math.min(
+        0.5,
+        -V.Dot(rel, relative) / Math.max(1, relative.lengthSquared()),
+      ),
+    );
+    const ahead = rel.add(relative.scale(t));
+    if (ahead.lengthSquared() < 30 ** 2) {
+      r.avoiding = true;
+      if (ahead.lengthSquared() < 1) ahead.y = 1;
+      desired.addInPlace(ahead.normalize().scale(98));
+    }
+  }
+  V.LerpToRef(v, desired, 1 - Math.exp(-dt * 7), v);
+  p.addInPlace(v.scale(dt));
+  for (const body of neighbors) {
+    const delta = p.subtract(body);
+    if (delta.lengthSquared() < 18 ** 2) {
+      if (delta.lengthSquared() < 0.001) delta.y = 1;
+      delta.normalize();
+      p.copyFrom(body.add(delta.scale(18)));
+      v.subtractInPlace(delta.scale(Math.min(0, V.Dot(delta, v))));
+    }
+  }
+  r.wing = xyz(p);
+  r.velocity = xyz(v);
+}
+export function defend(
+  s: ShipState,
+  job: Courier,
+  cargo: V,
+  dt: number,
+  input?: FlightInput,
+) {
+  const r = job.escort!;
+  if (job.paused || r.integrity <= 0) return;
+  for (const key of [
+    "cooldown",
+    "pulse",
+    "salvo",
+    "flash",
+    "allyFlash",
+    "hit",
+    "blast",
+  ] as const)
+    r[key] = Math.max(0, r[key] - dt);
+  r.heat = Math.max(0, r.heat - dt * (r.hot ? 32 : 17));
+  if (r.heat <= 25) r.hot = false;
+  if (r.wave < waves.length && job.elapsed >= waves[r.wave]) {
+    if (r.hp > 0) r.integrity = Math.max(0, r.integrity - 15);
+    r.wave++;
+    r.hp = 90 + r.wave * 25;
+    r.salvo = 1.65;
+  }
+  const target = r.hp > 0 ? pirate(job, cargo) : cargo;
+  flyWing(s, job, r, cargo, target, dt);
+  if (r.hp <= 0) return;
+  const wing = V.FromArray(r.wing);
+  if (
+    r.pulse === 0 &&
+    r.order !== "Regrouper" &&
+    V.DistanceSquared(wing, target) < 355 ** 2 &&
+    !nearLine(wing, target, s.pos, 7) &&
+    !nearLine(wing, target, cargo, 9)
+  ) {
+    r.hp -= r.order === "Attaquer" ? 14 : 7;
+    r.pulse = 0.56;
+    r.allyFlash = 0.14;
+  }
+  if (
+    input &&
+    (input.fire || input.tap) &&
+    !r.hot &&
+    r.cooldown === 0 &&
+    canShoot(s, cargo, target)
+  ) {
+    const weapon = equipped(s, r);
+    r.hp -= weapon.damage * (r.gun === "laser" ? 2 : 1);
+    r.cooldown = weapon.interval;
+    r.flash = 0.095;
+    r.heat = Math.min(100, r.heat + weapon.heat);
+    if (r.heat >= 100) r.hot = true;
+  }
+  if (r.hp <= 0) {
+    r.hp = 0;
+    r.kills++;
+    r.blast = 0.72;
+    r.impact = xyz(target);
+  } else if (r.salvo === 0) {
+    r.integrity = Math.max(
+      0,
+      r.integrity -
+        (r.order === "Protéger" && V.DistanceSquared(wing, cargo) < 135 ** 2
+          ? 10
+          : 24),
+    );
+    r.salvo = 1.55;
+    r.hit = 0.26;
+  }
+}

@@ -1,5 +1,12 @@
+import { bonus } from "../flight/escort";
 import { fleet, craftIds, type Craft } from "../flight/fleet";
-import { contract, eta, routePosition, duration } from "../flight/convoy";
+import {
+  canEscort,
+  contract,
+  eta,
+  routePosition,
+  duration,
+} from "../flight/convoy";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -141,6 +148,8 @@ type Props = {
   buy: (n: number) => void;
   signal: () => void;
   order: () => void;
+  escort: () => void;
+  cancel: () => void;
   board: (craft: Craft) => void;
 };
 export function Market({
@@ -151,6 +160,8 @@ export function Market({
   buy,
   signal,
   order,
+  escort,
+  cancel,
   board,
 }: Props) {
   const f = ship.freight!,
@@ -233,7 +244,38 @@ export function Market({
           </div>
         </div>
         <div className="deals">
-          {f.phase === "offer" ? (
+          {job?.escort ? (
+            <>
+              <div className="deal contract">
+                <small>
+                  <ShieldCheck size={18} /> Mission · Escorte
+                </small>
+                <h2>Mira · {job.escort.integrity} % de coque</h2>
+                <p>
+                  Protège le cargo jusqu’à destination. Les pirates visent Mira.
+                  L’ailier couvre le convoi.
+                </p>
+                <div className="amount">
+                  <span>Prime totale</span>
+                  <strong>+{job.fee + bonus} CR</strong>
+                </div>
+                <button className="engage" onClick={close}>
+                  Reprendre l’escorte
+                </button>
+              </div>
+              <div className="deal spot">
+                <small>Retour au commerce</small>
+                <h2>Laisser Mira finir seule</h2>
+                <p>
+                  Le cargo poursuit sa livraison en voie sûre. Tu renonces au
+                  bonus de {bonus} CR et à la réputation.
+                </p>
+                <button className="engage" onClick={cancel}>
+                  Quitter l’escorte · Garder {job.fee} CR à l’arrivée
+                </button>
+              </div>
+            </>
+          ) : f.phase === "offer" ? (
             <>
               <div className="deal contract">
                 <small>
@@ -428,15 +470,28 @@ export function Market({
                 <span>Sans avance · +{assignment.fee} CR</span>
               )}
             </div>
-            <button onClick={order} disabled={!assignment.units}>
-              {job
-                ? job.paused
-                  ? "Relancer le cargo"
-                  : "Mettre en attente"
-                : assignment.units
-                  ? "Déléguer la livraison"
-                  : "Stock épuisé"}
-            </button>
+            {canEscort(ship, bank) && (
+              <button
+                className="escort-start"
+                onClick={escort}
+                title="Mission de combat avec un ailier · Risque de perdre la prime de Mira"
+              >
+                Escorter · +{bonus} CR
+              </button>
+            )}
+            {job?.escort ? (
+              <strong>Ailier · {job.escort.order}</strong>
+            ) : (
+              <button onClick={order} disabled={!assignment.units}>
+                {job
+                  ? job.paused
+                    ? "Relancer le cargo"
+                    : "Mettre en attente"
+                  : assignment.units
+                    ? "Déléguer la livraison"
+                    : "Stock épuisé"}
+              </button>
+            )}
           </div>
         )}
         <div className="factions">

@@ -3,7 +3,7 @@ test.use({ viewport: { width: 960, height: 540 } });
 test("découvrir le signal, commercer, déléguer et retrouver Mira après reprise", async ({
   page,
 }) => {
-  test.setTimeout(300000);
+  test.setTimeout(410000);
   page.setDefaultTimeout(45000);
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
@@ -74,5 +74,21 @@ test("découvrir le signal, commercer, déléguer et retrouver Mira après repri
     timeout: 55000,
   });
   await expect(page.locator(".courier-hud")).toHaveCount(0);
+  await press("KeyB");
+  await button("Escorter · +95 CR").click();
+  await expect(button("Protéger")).toHaveAttribute("aria-pressed", "true");
+  await press("KeyV");
+  await expect(button("Attaquer")).toHaveAttribute("aria-pressed", "true");
+  await button("Protéger").click();
+  await press("KeyR");
+  await expect(page.locator(".escort-stats")).toContainText("Canon lourd");
+  await press("KeyR");
+  await page.mouse.move(480, 270);
+  await page.mouse.down();
+  await expect(page.locator(".paid")).toContainText("Escorte réussie", {
+    timeout: 95000,
+  });
+  await page.mouse.up();
+  await expect(page.locator(".account")).toContainText("264 CR");
   expect(errors).toEqual([]);
 });

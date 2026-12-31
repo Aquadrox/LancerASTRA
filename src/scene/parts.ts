@@ -24,13 +24,11 @@ export function paint(s: Scene, hex: string, emit = 0, spec = 0.28) {
   m.emissiveColor = m.diffuseColor.scale(emit);
   return m;
 }
-export function flare(
-  s: Scene,
-  color: string,
-  size: number,
-  parent: TransformNode,
-  aspect = 1,
-) {
+// One radial alpha texture per scene, shared by beacons, jets and impacts.
+const halos = new WeakMap<Scene, DynamicTexture>();
+function halo(s: Scene) {
+  const cached = halos.get(s);
+  if (cached) return cached;
   const tex = new DynamicTexture("halo", 128, s, false);
   const ctx = tex.getContext(),
     grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -45,6 +43,17 @@ export function flare(
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);
   tex.update();
+  halos.set(s, tex);
+  return tex;
+}
+export function flare(
+  s: Scene,
+  color: string,
+  size: number,
+  parent: TransformNode,
+  aspect = 1,
+) {
+  const tex = halo(s);
   const m = paint(s, color, 1, 0);
   m.disableLighting = true;
   m.opacityTexture = tex;

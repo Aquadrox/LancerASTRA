@@ -1,4 +1,6 @@
-import { collect, command, routePosition } from "./flight/convoy";
+import { orders, pirate, type Order } from "./flight/escort";
+import { EscortHUD } from "./ui/Escort";
+import { collect, command, routePosition, escort } from "./flight/convoy";
 import { Market } from "./ui/Market";
 import {
   interact,
@@ -75,7 +77,7 @@ import {
   bindings,
   route,
   isDock,
-  onLane,
+  sectorRocks,
   rocks,
   type GameSettings,
   type Action,
@@ -97,6 +99,7 @@ function sector() {
   orientation = ship.q.clone();
   receipt = { text: "", until: 0 };
   change("flight");
+  if (ship.courier?.escort) input.cruise = true;
   checkpoint();
 }
 function checkpoint() {
@@ -171,7 +174,13 @@ function clear() {
 }
 function change(next: GameState) {
   if (next === "pause" || next === "market") checkpoint();
+  const keepFormation = !!ship.courier?.escort && input.cruise;
   clear();
+  if (
+    keepFormation &&
+    (next === "pause" || next === "market" || next === "flight")
+  )
+    input.cruise = true;
   mode = next;
   if (next === "flight") pose = { pos: ship.pos, q: ship.q };
   if (next === "lost" && ship.freight) {
@@ -262,6 +271,32 @@ function boardCraft(craft: Craft) {
   checkpoint();
   refresh();
 }
+function beginEscort() {
+  if (mode !== "market") return;
+  const next = escort(ship, bank());
+  if (!ship.courier?.escort) return;
+  pilot = { ...pilot, legacy: next };
+  orientation.copyFrom(ship.q);
+  sound();
+  checkpoint();
+  change("flight");
+  input.cruise = true;
+}
+function directWing(order: Order) {
+  const raid = ship.courier?.escort;
+  if (!raid || mode !== "flight") return;
+  raid.order = order;
+  audio.play("select");
+  checkpoint();
+  refresh();
+}
+function cancelEscort() {
+  if (mode !== "market" || !ship.courier?.escort) return;
+  ship.courier.escort = undefined;
+  sound();
+  checkpoint();
+  refresh();
+}
 function orderCourier() {
   if (mode !== "market") return;
   pilot = { ...pilot, legacy: command(ship, bank()) };
@@ -339,6 +374,19 @@ window.addEventListener("keydown", (e) => {
     if (!e.repeat) toggleMarket();
   } else if (mode === "flight" && match) {
     e.preventDefault();
+    const raid = ship.courier?.escort;
+    if (
+      raid &&
+      ["wing", "cycle", "weapon", "ability", "dock"].includes(match)
+    ) {
+      if (!e.repeat && match === "wing")
+        directWing(orders[(orders.indexOf(raid.order) + 1) % orders.length]);
+      if (!e.repeat && match === "weapon") {
+        raid.gun = raid.gun === "laser" ? "cannon" : "laser";
+        audio.play("select");
+      }
+      return;
+    }
     if (ship.freight && (match === "dock" || match === "cycle")) {
       if (e.repeat) return;
       if (match === "cycle") {
@@ -381,6 +429,10 @@ window.addEventListener("keyup", (e) => {
 });
 window.addEventListener("pointermove", (e) => {
   if (mode !== "flight") return;
+  if (ship.courier?.escort && (e.target as Element).closest("button")) {
+    input.x = input.y = 0;
+    return;
+  }
   const x = (2 * e.clientX) / innerWidth - 1,
     y = (2 * e.clientY) / innerHeight - 1;
   input.pointerX = x;
@@ -392,6 +444,7 @@ window.addEventListener("pointermove", (e) => {
 window.addEventListener("pointerdown", (e) => {
   if (
     input.cruise &&
+    !ship.courier?.escort &&
     e.button === 0 &&
     !(e.target as Element).closest("button")
   ) {
@@ -400,7 +453,7 @@ window.addEventListener("pointerdown", (e) => {
   }
   if (
     mode !== "flight" ||
-    !ship.fight ||
+    (!ship.fight && !ship.courier?.escort) ||
     (e.target as Element).closest("button")
   )
     return;
@@ -589,7 +642,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.4.0-alpha.5</span>
+        <span>V 0.4.0-alpha.6</span>
       </footer>
     </div>
   );
@@ -600,7 +653,7 @@ function Settings() {
     <div className="settings">
       <label>Qualité graphique</label>
       <div className="switch">
-        {(["Éco", "Standard", "Ultra"] as const).map((v) => (
+        {(["Auto", "Éco", "Standard", "Ultra"] as const).map((v) => (
           <button
             key={v}
             aria-pressed={s.quality === v}
@@ -930,6 +983,12 @@ function HUD() {
     p.subtract(ship.pos).applyRotationQuaternion(ship.q.conjugate());
   const r = rel(ship.target.pos);
   const ally = ship.courier && rel(routePosition(ship.courier));
+  const raid = ship.courier?.escort;
+  const wing = raid && rel(V.FromArray(raid.wing));
+  const enemy =
+    raid &&
+    raid.hp > 0 &&
+    rel(pirate(ship.courier!, routePosition(ship.courier!)));
   const {
     style,
     angle,
@@ -946,7 +1005,19 @@ function HUD() {
         (ship.hit > 2.2 ? "hit" : "")
       }
     >
-      {ship.freight ? (
+      {raid ? (
+        <EscortHUD
+          ship={ship}
+          pose={pose}
+          order={directWing}
+          wingKey={key("wing")}
+          weaponKey={key("weapon")}
+          boardKey={key("market")}
+          open={toggleMarket}
+          guide={guide}
+          toggle={toggleCruise}
+        />
+      ) : ship.freight ? (
         <FreightHUD
           ship={ship}
           bank={bank()}
@@ -991,7 +1062,7 @@ function HUD() {
       <button className="pause" aria-label="Pause" onClick={back}>
         Pause · Échap
       </button>
-      {!ship.fight && !(ship.freight && ship.dockable) && (
+      {!ship.fight && !raid && !(ship.freight && ship.dockable) && (
         <div
           className="target"
           style={
@@ -1072,8 +1143,7 @@ function HUD() {
         <circle r="102" />
         <circle r="55" />
         <path d="M-102 0H102M0 -102V102M-55 -85L0 0 55 -85" />
-        {rocks.map(({ pos, radius }, idx) => {
-          if (ship.freight && onLane(pos, radius)) return null;
+        {(ship.freight ? sectorRocks : rocks).map(({ pos }, idx) => {
           if (V.DistanceSquared(pos, ship.pos) > 250000) return null;
           const p = rel(pos);
           return (
@@ -1099,6 +1169,22 @@ function HUD() {
             />
           );
         })}
+        {wing && (
+          <circle
+            cx={(wing.x * 95) / Math.max(500, Math.hypot(wing.x, wing.z))}
+            cy={(-wing.z * 95) / Math.max(500, Math.hypot(wing.x, wing.z))}
+            r={5}
+            fill="#65eaff"
+          />
+        )}
+        {enemy && (
+          <circle
+            cx={(enemy.x * 95) / Math.max(500, Math.hypot(enemy.x, enemy.z))}
+            cy={(-enemy.z * 95) / Math.max(500, Math.hypot(enemy.x, enemy.z))}
+            r={6}
+            fill="#ff655a"
+          />
+        )}
         {ally && (
           <rect
             width={10}
@@ -1167,6 +1253,8 @@ function App() {
           buy={dockAction}
           board={boardCraft}
           order={orderCourier}
+          escort={beginEscort}
+          cancel={cancelEscort}
           signal={followSignal}
         />
       )}
@@ -1177,7 +1265,10 @@ function App() {
       )}
       {pilot.settings.fps && ready && (
         <div className="fps">
-          {world.eng.isWebGPU ? "WebGPU" : "WebGL 2"} · {fps} FPS
+          {world.eng.isWebGPU ? "WebGPU" : "WebGL 2"} · {fps} FPS{" "}
+          {pilot.settings.quality === "Auto"
+            ? " · " + Math.round(world.scale * 100) + " %"
+            : ""}
         </div>
       )}
     </>
@@ -1229,6 +1320,11 @@ async function init() {
         prev.copyFrom(ship.pos);
         orientation.copyFrom(ship.q);
         const heard = ship.freight?.discovered;
+        const raid = ship.courier?.escort,
+          lastShot = raid?.flash,
+          lastHit = raid?.hit,
+          kills = raid?.kills,
+          wave = raid?.wave;
         const stage = ship.stage,
           hit = ship.hit,
           wasHot = ship.fight?.hot,
@@ -1249,15 +1345,27 @@ async function init() {
         if (ship.drive.cooling === ship.drive.spec.cooldownSeconds)
           audio.play("empty");
         if (ship.courier && ship.freight) {
+          if (raid) {
+            if (raid.flash > (lastShot ?? 0))
+              audio.play(raid.gun === "laser" ? "shoot" : "cannon");
+            if (raid.hit > (lastHit ?? 0)) audio.play("damage");
+            if (raid.kills !== kills) audio.play("explosion");
+            if (raid.wave !== wave) audio.play("warning");
+          }
           const settled = collect(ship, bank());
           if (settled) {
             const fee = settled.credits - bank().credits;
             pilot = { ...pilot, legacy: settled };
             receipt = {
-              text: "Mira · Livraison +" + fee + " CR",
+              text: raid
+                ? fee
+                  ? "Escorte réussie · +" + fee + " CR"
+                  : "Escorte perdue · Mira a évacué"
+                : "Mira · Livraison +" + fee + " CR",
               until: ship.time + 5,
             };
-            audio.play("success");
+            audio.play(fee ? "success" : "lost");
+            input.fire = input.tap = false;
             checkpoint();
           }
         }

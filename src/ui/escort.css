@@ -1,0 +1,149 @@
+.convoy-goal progress,
+.raid-lock progress {
+  display: block;
+  width: 100%;
+  height: 0.65em;
+  accent-color: #69fbcd;
+  margin: 0.4em 0;
+}
+.escort-stats {
+  display: grid;
+  gap: 0.68em;
+  text-align: right;
+  top: calc(5% + 50px);
+  right: 3.3%;
+}
+.escort-stats button,
+.wing-orders button,
+.courier-row .escort-start {
+  border: var(--line);
+  background: #071627e8;
+  color: #d5ecff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  padding: 0.65em 1em;
+}
+.escort-stats button {
+  justify-self: end;
+}
+.escort-stats b {
+  color: #ffd39e;
+}
+.wing-orders {
+  left: 50%;
+  transform: translateX(-50%);
+  top: 4%;
+  text-align: center;
+}
+.wing-orders > span {
+  color: #8ceaff;
+}
+.wing-orders > div {
+  display: flex;
+  margin-top: 0.65em;
+}
+.wing-orders button[aria-pressed="true"],
+.wing-orders button:hover,
+.escort-stats button:hover,
+.squad-guide:hover {
+  background: #113a4af0;
+  color: var(--ice);
+  border-color: currentColor;
+}
+.escort-tag,
+.raid-lock {
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  color: var(--ice);
+  white-space: nowrap;
+}
+.escort-tag {
+  margin-top: -24px;
+  padding: 0.12em 0.4em;
+  background: #031321bc;
+}
+.escort-tag.mira {
+  color: #80ffd3;
+}
+.raid-lock {
+  color: #ff715c;
+}
+.raid-lock.clear-shot {
+  color: #a0ffdd;
+}
+.raid-lock i {
+  display: block;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(currentColor, currentColor);
+  mask:
+    conic-gradient(black 0 0) content-box exclude,
+    conic-gradient(black 0 0);
+  padding: 2px;
+  clip-path: polygon(
+    0 0,
+    28% 0,
+    28% 28%,
+    72% 28%,
+    72% 0,
+    100% 0,
+    100% 28%,
+    72% 28%,
+    72% 72%,
+    100% 72%,
+    100% 100%,
+    72% 100%,
+    72% 72%,
+    28% 72%,
+    28% 100%,
+    0 100%,
+    0 72%,
+    28% 72%,
+    28% 28%,
+    0 28%
+  );
+}
+.raid-lock span {
+  position: absolute;
+  bottom: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #030e1bd9;
+  padding: 0.25em 0.6em;
+}
+.raid-lock progress {
+  accent-color: #ff745c;
+}
+.courier-row .escort-start {
+  color: #ffc18e;
+  border-color: #ff9944;
+  background: #321f18;
+}
+.courier-row .escort-start:hover {
+  color: #311302;
+  background: #ffc18e;
+}
+.courier-row .escort-start + button {
+  margin-left: 0;
+}
+@media (max-width: 980px) {
+  .wing-orders button,
+  .courier-row button {
+    padding: 0.6em;
+  }
+  .wing-orders {
+    top: 2%;
+  }
+  .wing-orders button svg,
+  .board .courier-row > svg {
+    display: none;
+  }
+  .courier-row {
+    gap: 0.65em;
+  }
+  .escort-stats {
+    font-size: 11px;
+  }
+}

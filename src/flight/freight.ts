@@ -183,7 +183,8 @@ function settleFreight(bank: Legacy, f: Freight): Legacy {
 }
 export function divert(ship: ShipState) {
   const f = ship.freight;
-  if (!f?.discovered || f.salvaged || ship.hull <= 0) return false;
+  if (ship.courier?.escort || !f?.discovered || f.salvaged || ship.hull <= 0)
+    return false;
   ship.freight = { ...f, detour: !f.detour };
   return true;
 }

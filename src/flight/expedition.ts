@@ -134,6 +134,7 @@ export type Legacy = {
   aurore?: boolean;
   economy?: Economy;
   mira?: Port;
+  escorts?: number;
   delegated?: number;
   deliveries?: number;
   craft?: Craft;

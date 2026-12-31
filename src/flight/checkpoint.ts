@@ -12,7 +12,7 @@ function flightData(ship: ShipState) {
   return {
     flight: {
       ...flight,
-      courier: flight.courier ? { ...flight.courier } : undefined,
+      courier: flight.courier ? structuredClone(flight.courier) : undefined,
     },
     spin: vector(spin),
     pos: vector(pos),
@@ -23,7 +23,7 @@ function flightData(ship: ShipState) {
 }
 function restoreFlight(ship: ShipState, saved: ReturnType<typeof flightData>) {
   Object.assign(ship, saved.flight);
-  if (ship.courier) ship.courier = { ...ship.courier };
+  if (ship.courier) ship.courier = structuredClone(ship.courier);
   ship.pos.copyFrom(V.FromArray(saved.pos));
   ship.spin.copyFrom(V.FromArray(saved.spin));
   ship.vel.copyFrom(V.FromArray(saved.vel));

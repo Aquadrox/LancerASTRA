@@ -1,4 +1,5 @@
-import { advance, type Courier } from "./convoy";
+import { sign } from "./escort";
+import { advance, routePosition, type Courier } from "./convoy";
 import type { Kit } from "./equipment";
 import { destination, refinery, wreck, ports, type Freight } from "./freight";
 import type { Legacy, Run } from "./expedition";
@@ -28,6 +29,7 @@ export const bindings = {
   weapon: "KeyR",
   ability: "KeyC",
   market: "KeyB",
+  wing: "KeyV",
 };
 export type Action = keyof typeof bindings;
 export const labels: Record<Action, string> = {
@@ -45,9 +47,10 @@ export const labels: Record<Action, string> = {
   weapon: "Changer d’arme",
   ability: "Compétence / Signal",
   market: "Marché et contrats",
+  wing: "Ordre à l’ailier",
 };
 export type GameSettings = {
-  quality: "Éco" | "Standard" | "Ultra";
+  quality: "Auto" | "Éco" | "Standard" | "Ultra";
   volume: number;
   muted: boolean;
   layout: "AZERTY" | "QWERTY";
@@ -174,18 +177,19 @@ export function onLane(p: V, r: number) {
     Math.hypot(p.x - t * wreck.pos.x, p.y - t * wreck.pos.y, gap) < r + 150
   );
 }
+export const sectorRocks = rocks.filter((o) => !onLane(o.pos, o.radius));
 const sectorObstacles = [
   { pos: station, radius: 105 },
   refinery,
   { pos: wreck.pos, radius: 34 },
-  ...rocks.filter((o) => !onLane(o.pos, o.radius)),
+  ...sectorRocks,
 ];
 export const obstacles = [{ pos: station, radius: 105 }, ...rocks];
 export function blocked(a: V, b: V) {
   const length = V.Distance(a, b);
   return obstacles.some(
     (o) =>
-      V.Distance(a, o.pos) < o.radius + length &&
+      V.DistanceSquared(a, o.pos) < (o.radius + length) ** 2 &&
       segmentGap(o.pos, a, b) <= o.radius,
   );
 }
@@ -264,6 +268,7 @@ export class ShipState {
   }
   get dockable() {
     return (
+      !this.courier?.escort &&
       (this.freight || isDock(this.stage)) &&
       this.distance <= this.target.radius &&
       this.vel.length() < 35
@@ -282,9 +287,17 @@ export class ShipState {
     const pressed = (k: Action) => Number(keys.has(k));
     if (input.cruise && (!this.freight || keys.size > 0)) input.cruise = false;
     const assist = keys.has("assist") || input.cruise;
+    const convoy = this.courier?.escort && assist ? this.courier : undefined;
+    const slot =
+      convoy &&
+      routePosition(convoy).add(new V(-convoy.offset, -10, -sign(convoy) * 86));
     const dock = !!this.freight || isDock(this.stage);
     if (assist) {
-      const relative = this.target.pos
+      const relative = (
+        slot && convoy
+          ? slot.add(new V(0, 0, sign(convoy) * 165))
+          : this.target.pos
+      )
         .subtract(this.pos)
         .normalize()
         .applyRotationQuaternion(this.q.conjugate());
@@ -357,6 +370,17 @@ export class ShipState {
               step,
         ),
       );
+    if (slot && convoy) {
+      const offset = sign(convoy) * (slot.z - this.pos.z);
+      this.throttle = Math.max(
+        0,
+        Math.min(
+          this.specs.speed,
+          (convoy.paused ? 0 : 76) + offset * 1.25,
+          (this.distance - 40) * 0.84,
+        ),
+      );
+    }
     this.drive.tick(keys.has("boost"), !assist && !keys.has("drift"), step);
     if (assist || !keys.has("drift")) {
       const strafe =
@@ -379,11 +403,16 @@ export class ShipState {
       );
     }
     this.pos.addInPlace(this.vel.scale(step));
-    if (this.freight && this.courier) advance(this, step);
+    if (this.freight && this.courier) {
+      advance(this, step, input);
+      input.tap = false;
+    }
     this.nearest = Infinity;
     for (const body of this.freight ? sectorObstacles : obstacles) {
-      const gap =
-        V.Distance(this.pos, body.pos) - body.radius - collisionRadius;
+      const distance2 = V.DistanceSquared(this.pos, body.pos);
+      if (distance2 >= (this.nearest + body.radius + collisionRadius) ** 2)
+        continue;
+      const gap = Math.sqrt(distance2) - body.radius - collisionRadius;
       this.nearest = Math.min(gap, this.nearest);
       if (gap >= 0) continue;
       const normal = this.pos.subtract(body.pos).normalize();

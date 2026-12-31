@@ -8,7 +8,7 @@ import type { Scene } from "@babylonjs/core/scene";
 import type { ShipState } from "../flight/model";
 import { workshop, paint, flare, vec } from "./parts";
 
-function interceptor(s: Scene, boss: boolean) {
+export function interceptor(s: Scene, boss: boolean) {
   const { root, finish, box, tube, hull } = workshop(s, "Corsaire");
   const steel = paint(s, "#48516b"),
     black = paint(s, "#131929"),

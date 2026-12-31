@@ -1,3 +1,5 @@
+import { AdaptiveResolution } from "./quality";
+import { dockLights } from "./docks";
 import { cormoran } from "./cormoran";
 import { commerce } from "./commerce";
 import { sillage } from "./sillage";
@@ -24,7 +26,7 @@ import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
 import { CreateIcoSphere } from "@babylonjs/core/Meshes/Builders/icoSphereBuilder";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
-import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder";
+import { ringMesh } from "./ring";
 import "@babylonjs/core/Meshes/thinInstanceMesh";
 import { Texture } from "@babylonjs/core/Materials/Textures/texture";
 import { FresnelParameters } from "@babylonjs/core/Materials/fresnelParameters";
@@ -87,7 +89,7 @@ function space(scene: Scene, rock: Texture) {
   const sky = new TransformNode("Orbite", scene);
   const stars = CreateSphere(
     "Voie lactée",
-    { diameter: 72000, segments: 48, sideOrientation: Mesh.BACKSIDE },
+    { diameter: 72000, segments: 28, sideOrientation: Mesh.BACKSIDE },
     scene,
   );
   stars.parent = sky;
@@ -97,7 +99,11 @@ function space(scene: Scene, rock: Texture) {
   outer.emissiveTexture = new Texture("./stars.webp", scene);
   stars.material = outer;
   function planet(name: string, p: V, r: number, earth = false) {
-    const sphere = CreateSphere(name, { diameter: 2 * r, segments: 72 }, scene);
+    const sphere = CreateSphere(
+      name,
+      { diameter: 2 * r, segments: earth ? 54 : 20 },
+      scene,
+    );
     sphere.parent = sky;
     sphere.position = p;
     const m = paint(scene, earth ? "#daeaff" : "#b8bfca", 0, 0.015);
@@ -147,6 +153,7 @@ function belt(scene: Scene, rock: Texture) {
   const bodies = rocks.map(({ pos, radius }) => ({
     pos,
     radius,
+    hiddenInSector: onLane(pos, radius),
     matrix: Matrix.Compose(
       vec(radius, radius, radius),
       Q.RotationYawPitchRoll(rand() * 6, rand() * 6, rand() * 6),
@@ -164,23 +171,42 @@ function belt(scene: Scene, rock: Texture) {
     terrain(mesh, k % 2);
     batches.push(mesh);
   }
+  let look = V.Zero(),
+    lastCone = 0;
   let previous = vec(1e6),
     lastQuality = "";
   let sector = false;
-  function update(pos: V, quality: string, commercial: boolean) {
+  function update(
+    pos: V,
+    quality: string,
+    commercial: boolean,
+    forward: V,
+    cone: number,
+  ) {
     if (
-      V.DistanceSquared(previous, pos) < 75 ** 2 &&
+      V.DistanceSquared(previous, pos) < 60 ** 2 &&
+      V.Dot(look, forward) > 0.985 &&
+      Math.abs(lastCone - cone) < 0.06 &&
       lastQuality === quality &&
       sector === commercial
     )
       return;
     sector = commercial;
     previous = pos.clone();
+    look.copyFrom(forward);
+    lastCone = cone;
     lastQuality = quality;
     const buffers = batches.map(() => [] as number[]);
-    bodies.forEach(({ pos: center, radius, matrix }, i) => {
-      if (commercial && onLane(center, radius)) return;
+    bodies.forEach(({ pos: center, radius, hiddenInSector, matrix }, i) => {
+      if (commercial && hiddenInSector) return;
       const distance = V.Distance(pos, center);
+      // Include a guard band around the camera cone for translation, rotation and the chase camera.
+      if (
+        distance > 240 + radius * 2 &&
+        V.Dot(center.subtract(pos), forward) <
+          distance * Math.cos(cone + 0.27) - radius * 1.5 - 105
+      )
+        return;
       const size =
         (radius / Math.max(1, distance)) *
         (quality === "Éco" ? 0.55 : quality === "Ultra" ? 1.5 : 1);
@@ -210,7 +236,7 @@ function base(scene: Scene) {
     [31, 2, light],
   ] as const) {
     part(
-      CreateTorus(
+      ringMesh(
         "Anneau",
         { diameter: radius * 2, thickness, tessellation: 80 },
         scene,
@@ -240,6 +266,7 @@ function base(scene: Scene) {
     panel(light, 86, 2, 8, 1, 13);
     panel(i % 2 ? steel : white, 32, 8, 4, 36, 32);
   }
+  dockLights(root, box, false);
   root.position.copyFrom(station);
   return finish();
 }
@@ -280,7 +307,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   const gateSteel = paint(s, "#536479", 0, 0.42),
     gateLight = paint(s, "#ff9944", 1.8);
   const gates = route.slice(0, -1).map(({ pos, radius }, i) => {
-    const mesh = CreateTorus(
+    const mesh = ringMesh(
       "Balise",
       { diameter: radius * 2, thickness: 2.6, tessellation: 72 },
       s,
@@ -328,13 +355,20 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     rim.parent = beacons.parent = mesh;
     return mesh;
   });
+  let adaptive = new AdaptiveResolution();
   let quality = "",
     timer = 0;
   function resize() {
     eng.setHardwareScalingLevel(
       1 /
         Math.min(
-          quality === "Éco" ? 0.6 : quality === "Ultra" ? 2 : 1,
+          quality === "Auto"
+            ? adaptive.scale
+            : quality === "Éco"
+              ? 0.6
+              : quality === "Ultra"
+                ? 2
+                : 1,
           devicePixelRatio,
         ),
     );
@@ -382,13 +416,18 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         f.root.setEnabled(f === fighter);
     if (quality !== settings.quality) {
       quality = settings.quality;
+      adaptive = new AdaptiveResolution();
       s.shadowsEnabled = quality !== "Éco";
+      resize();
+    }
+    if (!menu && quality === "Auto" && adaptive.sample(dt)) {
+      s.shadowsEnabled = adaptive.scale > 0.7;
       resize();
     }
     timer += dt;
     combat(ship, menu);
     active.setEnabled(!menu);
-    stationMesh.rotation.z = timer * 0.052;
+    stationMesh.rotation.z = 0.19 * Math.sin(timer * 0.13);
     world.rotation.y = timer * 0.004;
     moon.rotation.y = -timer * 0.01;
     const aspect = eng.getAspectRatio(camera);
@@ -433,9 +472,16 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         trade.root.parent = active;
       }
       trade?.root.setEnabled(!!ship.freight);
-      if (ship.freight)
-        trade?.update(ship.time, !!ship.freight.salvaged, ship.courier);
-      update(pos, quality, !!ship.freight);
+      if (ship.freight) trade?.update(ship);
+      const view = ship.view(q);
+      const cone = Math.atan(Math.tan(ship.fov / 2) * Math.hypot(aspect, 1));
+      update(
+        pos,
+        quality,
+        !!ship.freight,
+        V.Forward().applyRotationQuaternion(view),
+        cone,
+      );
       gates.forEach((g, i) =>
         g.setEnabled(!ship.freight && !ship.fight && i >= ship.stage),
       );
@@ -443,7 +489,6 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       craft.rotationQuaternion = q.multiply(
         Q.RotationAxis(V.Forward(), ship.bank),
       );
-      const view = ship.view(q);
       camera.fov = ship.fov;
       camera.rotationQuaternion!.copyFrom(view);
       camera.position.copyFrom(
@@ -472,6 +517,9 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     s.render();
   }
   return {
+    get scale() {
+      return adaptive.scale;
+    },
     eng,
     render,
     inspect(id?: Craft, dx = 0, dy = 0) {

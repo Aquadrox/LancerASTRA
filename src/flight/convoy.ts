@@ -1,10 +1,12 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import type { Legacy } from "./expedition";
-import type { ShipState } from "./model";
+import { defend, launchWing, bonus, type Raid } from "./escort";
+import type { ShipState, FlightInput } from "./model";
 import { market, ports, type Port, deliver } from "./freight";
 
 // Mira operates her own Cormoran. Only simulated sector time advances a trip.
 export type Courier = {
+  escort?: Raid;
   from: Port;
   elapsed: number;
   paused: boolean;
@@ -42,6 +44,7 @@ export function contract(s: ShipState, b: Legacy) {
 }
 export function command(s: ShipState, b: Legacy): Legacy {
   if (!s.freight || s.hull <= 0 || !b.deliveries) return b;
+  if (s.courier?.escort) return b;
   if (s.courier) {
     s.courier = { ...s.courier, paused: !s.courier.paused };
     return b;
@@ -56,11 +59,43 @@ export function command(s: ShipState, b: Legacy): Legacy {
   economy[trip.from] = { ...local, stock: local.stock - trip.units };
   return { ...b, economy, mira: trip.from };
 }
-export function advance(s: ShipState, dt: number) {
+export function canEscort(s: ShipState, b: Legacy) {
+  const f = s.freight;
+  return !!(
+    f &&
+    f.phase === "offer" &&
+    !f.detour &&
+    s.dockable &&
+    s.hull > 0 &&
+    b.deliveries &&
+    !s.courier &&
+    (!b.mira || b.mira === f.from) &&
+    market(b, f.from).stock
+  );
+}
+export function escort(s: ShipState, b: Legacy): Legacy {
+  if (!canEscort(s, b) || s.freight?.phase !== "offer") return b;
+  const next = command(s, b);
+  const job = s.courier!;
+  job.escort = launchWing(job, s);
+  s.freight = { ...s.freight!, phase: "free" };
+  s.q.copyFromFloats(
+    0,
+    job.from === "nacre" ? 1 : 0,
+    0,
+    job.from === "khepri" ? 1 : 0,
+  );
+  s.throttle = s.bank = 0;
+  s.spin.setAll(0);
+  s.vel.setAll(0);
+  return next;
+}
+export function advance(s: ShipState, dt: number, input?: FlightInput) {
   const job = s.courier;
   if (!job) return;
   if (!job.paused) job.elapsed = Math.min(duration, job.elapsed + dt);
   const cargo = routePosition(job);
+  if (job.escort) defend(s, job, cargo, dt, input);
   const relative = s.pos.subtract(cargo);
 
   // Yield sideways to the pilot. Stay on a separate approach to the docking gates.
@@ -85,13 +120,19 @@ export function advance(s: ShipState, dt: number) {
 }
 export function collect(s: ShipState, b: Legacy) {
   const job = s.courier;
-  if (!job || job.elapsed < duration || s.hull <= 0 || !s.freight) return;
+  if (!job || s.hull <= 0 || !s.freight) return;
+  if (job.escort?.integrity === 0) {
+    s.courier = undefined;
+    return b;
+  }
+  if (job.elapsed < duration) return;
   s.courier = undefined;
-  const next = deliver(b, job.from, job.units, 0);
+  const next = deliver(b, job.from, job.units, job.escort ? 1 : 0);
   return {
     ...next,
     mira: ports[job.from].to,
-    credits: b.credits + job.fee,
+    credits: b.credits + job.fee + (job.escort ? bonus : 0),
+    ...(job.escort ? { escorts: (b.escorts ?? 0) + 1 } : {}),
     delegated: (b.delegated ?? 0) + 1,
   };
 }

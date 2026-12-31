@@ -1,6 +1,9 @@
-import { routePosition, type Courier } from "../flight/convoy";
+import { dockLights } from "./docks";
+import { squadron } from "./escort";
+import type { ShipState } from "../flight/model";
+import { routePosition } from "../flight/convoy";
 import { cormoran } from "./cormoran";
-import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder";
+import { ringMesh } from "./ring";
 import type { Scene } from "@babylonjs/core/scene";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { paint, flare, workshop } from "./parts";
@@ -22,7 +25,7 @@ export function commerce(scene: Scene) {
     mat: typeof cyan,
   ) => {
     part(
-      CreateTorus(
+      ringMesh(
         "Couronne",
         { diameter: 2 * radius, thickness, tessellation: 96 },
         scene,
@@ -158,6 +161,7 @@ export function commerce(scene: Scene) {
     );
     l.rotation.z = a;
   }
+  dockLights(root, box, true);
   finish();
   // Optical guides leave the centre of the route open for manual flight.
   const lane = workshop(scene, "Feux d'alignement");
@@ -165,9 +169,17 @@ export function commerce(scene: Scene) {
   for (let z = 150; z < 1870; z += 230)
     for (const k of [-1, 1]) {
       const x = k * 84;
-      lane.box(steel, x, -32, z, 6, 8, 17);
-      lane.box(cyan, x, -27, z, 6, 2, 19);
-      lane.box(amber, x, -32, z, 7, 2, 19);
+      lane.box(steel, x, -32, z, 4, 6, 17);
+      lane.box(basalt, x, -30, z, 7, 3, 14);
+      lane.box(basalt, x, -33, z, 2, 10, 8);
+      for (const k of [-1, 1]) {
+        lane.box(pearl, x, -33, z + 7 * k, 6, 5, 1.2);
+        lane.box(cyan, x, -32, z + 8 * k, 3, 0.8, 0.6);
+        lane.box(steel, x, -23, z + k * 5, 1, 6, 1);
+        lane.box(cyan, x, -20, z + k * 5, 1.1, 1, 1.1);
+      }
+      lane.box(cyan, x, -27, z, 3, 1, 13);
+      lane.box(amber, x, -32, z, 7, 0.8, 14);
       const beacon = flare(scene, "#49daff", 30, network);
       beacon.position.set(x, -26, z);
     }
@@ -215,10 +227,22 @@ export function commerce(scene: Scene) {
   }
   salvage.finish();
   const pulse = flare(scene, "#b155ff", 82, salvage.root);
+  let squad: ReturnType<typeof squadron> | undefined;
   let ally: ReturnType<typeof cormoran> | undefined;
   return {
     root: network,
-    update(time: number, done: boolean, job?: Courier) {
+    update(ship: ShipState) {
+      const time = ship.time,
+        done = ship.freight?.salvaged,
+        job = ship.courier;
+      if (job?.escort) {
+        if (!squad) {
+          squad = squadron(scene);
+          squad.root.parent = network;
+        }
+        squad.update(ship, job);
+      }
+      squad?.root.setEnabled(!!job?.escort);
       if (job) {
         if (!ally) {
           ally = cormoran(scene);

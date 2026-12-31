@@ -93,8 +93,9 @@ export function Reticle({
   const inRange =
     aligned && aim.muzzle.subtract(aim.lead).length() <= gun.speed * shotLife;
   const ready = aligned && inRange && !obstructed && !f?.hot;
-  const heat = f?.heat ?? 0;
-  const hot = f?.hot;
+  const raid = s.courier?.escort;
+  const heat = f?.heat ?? raid?.heat ?? 0;
+  const hot = f?.hot ?? raid?.hot;
   const ice = d.cooling
     ? "#ff8760"
     : d.exhausted && !d.ready
@@ -138,7 +139,9 @@ export function Reticle({
     >
       <svg className="ring" viewBox="0 0 106 106" fill="none">
         <Arc name="Réserve de postcombustion" value={d.percent} color={ice} />
-        {f && <Arc right name="Chauffe des armes" value={heat} color={fire} />}
+        {(f || raid) && (
+          <Arc right name="Chauffe des armes" value={heat} color={fire} />
+        )}
         <path
           d="M 53 41v7 M 53 58v7 M41 53h7 M58 53h7"
           stroke="currentColor"
@@ -177,7 +180,7 @@ export function Reticle({
         <ChevronsUp />
         {boostText}
       </span>
-      {f && (
+      {(f || raid) && (
         <span className="arc-stat heat-stat" style={{ color: fire }}>
           <Flame />
           {Math.round(heat)}%
