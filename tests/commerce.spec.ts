@@ -52,7 +52,7 @@ test("découvrir le signal, commercer, déléguer et retrouver Mira après repri
   await expect(page.locator(".paid")).toContainText("Canon ionique");
   await fly(/Livrer la cargaison/);
   await press("KeyF");
-  await page.locator(".board-link").click();
+  await page.getByRole("button", { name: /Marché et contrats/ }).click();
   await expect(page.locator(".factions")).toContainText("Partenaire");
   await button("Acheter 1 et partir · 40 CR").click();
   await press("KeyB");
