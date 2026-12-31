@@ -165,7 +165,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Portails et stations** — Afficher les ailiers prêts au saut, resserrer le groupe à la sortie et adapter les places à l’angle d’arrivée aux six quais. Conserver la file après suspension. Laisser le pilote repartir immédiatement.
 - [x] **Fluidité** — Lisser l’orientation des ailiers, réduire les jets à l’amarrage et partager la recherche des obstacles proches dans les ceintures. [Fonctionnement](MONDE_OUVERT.md#vol-en-groupe).
 - [ ] **Essais pilote** — Comparer la lecture du radar, le rappel après poussée, le retour à la vitesse de croisière et les amarrages dans Brave. Voir [R1 à R5](REVUE.md).
-- [ ] **Suite vers la 1.0** — Faciliter l’arrivée au quai en indiquant le service utile à la mission suivie et permettre d’y accéder depuis le cockpit. Vérifier les priorités entre livraison, prime et départ, en français et en anglais. Garder ouverts les essais de pilotage, de mixage et d’équilibrage.
+
+## Vers la 1.0 · Services du quai · 0.9 bêta 11
+
+- [x] **Cockpit** — Donner la priorité à l’objectif suivi sur les six quais. Afficher les autres actions, les missions disponibles et le hangar sans imposer un passage par la carte. [Commandes](MONDE_OUVERT.md#services-du-quai).
+- [x] **Remises** — Livrer directement, ouvrir le bon rapport ou la bonne décision de faction et conserver la confirmation. Garder le cap suivi après un déchargement secondaire. Vérifier la reprise et le départ en français et en anglais.
+- [ ] **Essais pilote** — Vérifier la lisibilité avec trois ailiers, le risque de chargement involontaire et la compréhension du paiement. Voir [Q1 à Q5](REVUE.md).
+- [ ] **Suite vers la 1.0** — Faciliter le départ après une remise. Montrer le prochain objectif disponible, le trajet et les éventuels obstacles au départ. Permettre de reprendre le cap ou de repartir librement sans lancer le guidage à l’insu du pilote. Garder ouverts les essais dans Brave, le mixage et l’équilibrage.
 
 ## Validation de la 0.3
 

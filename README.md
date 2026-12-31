@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.10
+# LancerASTRA · La Fracture 0.9.0-beta.11
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,14 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Services du quai · 0.9.0-beta.11
+
+En **Secteur libre**, rejoins la station ciblée et ralentis sous 35 m/s. Le bouton orange et **F** donnent la priorité à l’objectif suivi avec **T**. Pour un relevé, vérifie la mission puis clique sur **Réclamer**. Pour une prime, compare les conséquences avant de choisir le destinataire. Pour une livraison ordinaire, une seule pression suffit.
+
+Tu peux aussi cliquer sur un autre service sous le nom de la station. Par exemple, décharge les alliages à Khepri avant de rendre ton rapport. Le rapport reste sélectionné. **Hangar** ouvre directement la flotte du quai. [Ordre des actions et commandes](docs/MONDE_OUVERT.md#services-du-quai).
+
+![Retour à Khepri avec du fret, un rapport et une prime. Sur ce profil, H remplace F](docs/quai.jpg)
 
 ## Ralliement · 0.9.0-beta.10
 

@@ -61,6 +61,18 @@ Les décisions confirmées sont définitives. Les deux fins conservent le bonus 
 
 Depuis Khepri, deux boucles permettent de voyager dans les deux sens. La première passe par Oris, Le Voile et Umbra. La nouvelle relie Khepri, Lyr et Solis avant de rejoindre Le Voile par un trou de ver. Les liaisons bleues de **N** sont des portails, les pointillés violets des trous de ver. Un saut reste gratuit et conserve tes missions.
 
+### Services du quai
+
+Sur les six quais, sous 35 m/s et à portée du repère ciblé, lis le bouton orange avant d’appuyer sur **F**. La touche affichée suit le réglage **Amarrage**. Le bouton et la touche ont le même effet.
+
+1. Si l’objectif choisi avec **T** se termine ici, il passe en tête. Sinon, le quai propose dans l’ordre le fret livrable, la décision de faction puis les rapports de station prêts à remettre.
+2. **Livrer** ou **Vendre le lot** règle le fret immédiatement. La somme affichée pour un lot est le prix de vente avant déduction du coût d’achat. La prime de calibrage éventuelle s’ajoute à part. Les caisses scellées restent liées au contrat.
+3. **Remettre le rapport** ouvre la bonne mission. Clique sur **Réclamer** pour toucher le paiement. **Choisir le destinataire** ou **Choisir une issue** ouvre le contrat de faction. Compare les gains et pertes de réputation, puis confirme. **Échap** ramène au vol sans valider le choix.
+4. Les autres services restent cliquables sous le nom du quai. Une livraison secondaire conserve le rapport ou le contrat suivi. **J → En cours** permet aussi de sélectionner le fret et de le livrer à destination. **Missions** ouvre les offres de la station et **Hangar** ses vaisseaux. À Lyr et Hélios, le panneau peut être l’action principale.
+5. Sans remise en attente, le départ ou le panneau reprend sa place. À Khepri, la carte interstellaire propose les cellules pour Oris. **Ouvrir le quai** retrouve la liaison locale, où **B** donne accès au marché et **Tab** permet de voyager à vide. La trêve, l’extracteur et l’affrètement de Tessa demandent un choix explicite.
+
+Le pilote peut repartir à tout moment. Les commandes d’une escorte, les balises, les épaves et les passages entre systèmes conservent leurs interactions habituelles.
+
 ### Panneaux et journal
 
 **J** suspend le vol. À quai, la station propose deux missions uniques, ses services et son hangar. Approche le repère ciblé à 95 m ou moins, sous 35 m/s. La liaison locale conserve sa tolérance de 102 m. À distance, **En cours** liste les missions, le fret et les convois. **Découvertes** conserve les indices. **Terminées** garde les rapports des missions de station.
