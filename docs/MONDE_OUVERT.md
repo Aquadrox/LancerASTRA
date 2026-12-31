@@ -1,4 +1,40 @@
-# L’orbite de Khepri · Projet de monde ouvert
+# Constellations · Monde ouvert
+
+## Réseau jouable en 0.5.0-alpha.1
+
+La carte **N** met le vol en pause. Clique sur un système voisin ou sur un objectif local. Les traits bleus indiquent les portails, les pointillés violets les trous de ver. Un saut n’a aucun coût. Traverse le disque ciblé à 36 m/s ou plus, ou appuie sur **F** à moins de 90 m. Le guidage freine avant le seuil. À la sortie, le prochain passage de la boucle est déjà ciblé. **Tab** change d’objectif local. Un second clic sur le guidage rend les commandes.
+
+| Système | Voisins | À explorer |
+| --- | --- | --- |
+| Khepri | Oris, Umbra | Deux quais, voie rapide, épave de l’Aurore. Choisis **Liaison Khepri – Nacre** pour retrouver la livraison locale. |
+| Oris | Khepri, Le Voile | Champ de roches solides, lune de fer et station minière. Des trouées relient les étapes connues. |
+| Le Voile | Oris, Umbra | La densité de la nébuleuse varie avec ta position. Au centre, la régénération du bouclier tombe à 20 % de sa valeur normale. |
+| Umbra | Le Voile, Khepri | Trou noir lointain, refuge des Déliés et faille rouge. Le trou noir sert de repère visuel et n’attire pas le vaisseau. |
+
+Près d’une station ou d’une balise, ralentis sous 35 m/s à 95 m ou moins. **F** effectue l’action indiquée en bas de l’écran. Les autres choix apparaissent sous l’objectif et se sélectionnent à la souris. Les offres de fret interstellaire prennent six places. Impossible de cumuler deux cargaisons. Une livraison locale en cours conserve sa valeur pendant un détour interstellaire. Termine ou quitte une escorte de Mira avant de changer de système.
+
+À la balise des brumes, enregistre l’indice puis retourne à Oris. Le site du Spectre varie selon le profil. Sauve les plans et demande la reconstruction à la station Khepri. Cette variante du Sillage reçoit un réacteur S, une translation de 83 m/s et 65 points de bouclier. Elle rejoint le hangar, le marché et l’atelier sans consommer les pièces des autres coques.
+
+À Umbra, rejoins la **Faille de la Fracture** à vide. Une nouvelle expédition emporte la coque et les pièces de ton vol libre. Une expédition déjà suspendue reprend avec son équipement et ses choix. Le bilan permet de revenir au secteur après une extraction ou une perte. Le secteur et l’expédition restent enregistrés séparément. Si tu reprends le secteur entre-temps, le retour utilise sa dernière position sauvegardée.
+
+### Stocks, blocus et réputation
+
+- Depuis **Station Khepri**, livre six cellules aux mines pour 100 CR, ou 145 en pénurie. Oris reçoit six minerais et une réserve de production. Les Veilleurs accordent deux points de confiance.
+- À Oris, livre six minerais à Nacre pour 105 CR, ou 140 si le stock disponible est de six. Ajoute 45 en période de blocus et 15 avec la licence des Veilleurs. Le tarif est verrouillé au départ. La livraison augmente de six les imports et le stock d’alliages dans la limite de leurs plafonds. Elle donne un point chez les Veilleurs et un aux Forges.
+- Dès deux points chez les Veilleurs, équipe la station d’un extracteur pour 160 CR ou confie six minerais à Tessa. Sa livraison dure 48 secondes de vol et rapporte 60 CR. En cas de saisie, aucun minerai ne parvient à Nacre. **N** permet de suspendre et reprendre chaque transport à distance.
+- Dans les 22 premières secondes de sa traversée, approche Tessa à moins de 240 m et réponds avec **C**. Le guidage suit le cargo vers Khepri. Reste dans un rayon de 155 m pendant huit secondes cumulées avant sa sortie d’Oris. Le brouillage protège ce transport de la saisie et la prime passe à 90 CR, versés à l’arrivée. Un carré vert suit le cargo au radar, un point rouge indique la patrouille.
+- À la balise du Voile, accepte les secours pour Umbra. La livraison rapporte 115 CR, deux points chez les Déliés et retire un point chez les Veilleurs. Sous zéro, la mine refuse le chargement de minerai. Les livraisons de cellules rétablissent la confiance.
+- À partir du premier choix sur la carte, le temps stratégique avance uniquement en vol libre. Toutes les 45 secondes, Khepri produit deux cellules et Nacre consomme deux alliages et jusqu’à trois importations. Si la mine dispose de réserves et de place, une réserve produit six minerais, douze avec l’extracteur.
+- Chaque cycle dure 270 secondes de vol. Après 90 secondes de circulation, les Déliés tentent un blocus de 90 secondes. Une livraison de cellules ou de minerai réussie, y compris par Tessa, renforce la défense d’un point. Une interception en retire un et les secours en retirent deux. Trois points empêchent le blocus. Après la phase de repli ou de contre-offensive, la défense est divisée par deux, arrondie vers zéro.
+- Pendant le blocus, une patrouille apparaît à Oris. Le risque de saisie est annoncé à l’affrètement. Avant l’arrivée de Tessa, livre les secours ou négocie au refuge une trêve de 90 secondes contre un point de confiance chez les Déliés. Les affrontements de cette guerre sont simulés à l’échelle des routes. La patrouille reste hors combat.
+
+Au rang 2, la Ligue apporte un point de recharge de bouclier par seconde, les Forges accélèrent de 20 % le décompte après épuisement, les Veilleurs portent le repérage de la balise et de l’épave à 180 m et les Déliés protègent Tessa des saisies. Les trois premiers bonus concernent la navigation sur la carte stellaire. Le marché local conserve ses règles de remise.
+
+### Vol en groupe
+
+Dans **N**, choisis de zéro à trois ailiers, puis **Auto**, **File**, **V** ou **Escorte**. Les trois ordres de combat s’appliquent en escorte de Mira, où Iris occupe une place et deux renforts au maximum peuvent tirer avec elle. En dehors de cette escorte, les ailiers arrivent dans l’ordre Sillage, Vanguard, Cormoran. **Lier** plafonne ta vitesse de croisière à celle de la coque la plus lente du groupe, 94 m/s pour trois ailiers. La poussée et la voie rapide restent libres. Le groupe évite les obstacles, la patrouille et les cargos, puis laisse passer un seul ailier à la fois vers les points d’amarrage extérieurs. Le compteur « À quai » indique les arrivées. Le pilote reste libre de repartir à tout moment. La sauvegarde conserve les positions et les vitesses. Un saut reforme le groupe à la sortie.
+
+## Historique de la liaison locale
 
 ## Liaison jouable en alpha 5
 
@@ -43,9 +79,9 @@ Après la fouille de l’épave, Lio demande de retrouver les archives de son la
 
 Les emplacements sont fixes. La localisation se fait automatiquement au second relevé. Le guidage vise directement l’objectif et ne contourne pas les obstacles en vol libre.
 
-## Évolutions envisagées
+## Conception initiale et évolutions envisagées
 
-Les sections suivantes décrivent les essais à venir. La [première escorte](ESCADRE_ET_EQUIPEMENT.md) emprunte déjà cette liaison.
+Les sections suivantes conservent les intentions de départ. Le guide de la 0.5 ci-dessus décrit les règles jouables. La [première escorte](ESCADRE_ET_EQUIPEMENT.md) emprunte déjà cette liaison.
 
 ## Une sortie ordinaire qui peut tourner à l’aventure
 

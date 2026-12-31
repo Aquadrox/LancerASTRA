@@ -1,10 +1,10 @@
 # LancerASTRA · Carnet de revue du pilote
 
-**En développement · 0.4.0-alpha.13**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
+**En développement · 0.5.0-alpha.1**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
 
 Les cases suivent tes essais. Elles restent ouvertes tant que tu n’as pas donné ton avis. Lors d’une demande de test, la fiche et le HTML seront fournis ensemble pour la même révision.
 
-**Pour revoir les nouveautés**, commence par le colis de Pax. Les missions de Lio, Sol, Yuna et Noor et la comparaison des coques restent à vérifier. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
+**Pour revoir les nouveautés**, commence par la boucle des quatre systèmes. Le colis de Pax reste à vérifier. Les missions de Lio, Sol, Yuna et Noor et la comparaison des coques restent à vérifier. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
 
 ## Avant de décoller
 
@@ -12,7 +12,34 @@ Extrais le ZIP portable et ouvre son fichier HTML dans Brave sur ordinateur. Le 
 
 Les touches ci-dessous correspondent au clavier AZERTY par défaut. Si tu as modifié les commandes, les indications du cockpit font foi. Si une expédition est déjà en cours, termine-la à ta convenance pour accéder au hangar. La suspension conserve le vol. L’abandon fait perdre du butin.
 
-## Priorité · Sous le radar · Alpha 13
+## Priorité · Constellations · 0.5 alpha 1
+
+**Prérequis** — Ouvre **Secteur libre** ou reprends ton secteur. Aucun achat ni extraction préalable. Termine l’escorte de Mira si elle est en cours. Les sauts sont gratuits. Tu peux conserver le fret local pendant la boucle. Pour les contrats interstellaires et la faille, pars à vide.
+
+### P1 · Explorer librement
+
+- [ ] **5A · Premier saut** — À Khepri, ouvre **N**, choisis **Oris** puis maintiens **Espace** ou clique sur **Activer le guidage**. Le vaisseau freine devant le portail. À 90 m ou moins, **F** effectue le saut. Pour un passage manuel, vise le centre de l’anneau sélectionné et traverse à 36 m/s ou plus. Tu dois voir une seule arrivée et le cap vers Le Voile.
+- [ ] **5B · Quatre ambiances** — Quitte le guidage et slalome prudemment à Oris. Les roches sont solides. **Tab** change de cible locale. Poursuis vers **Le Voile**, traverse les nappes ionisées puis prends le trou de ver violet vers **Umbra**. La brume réduit la recharge du bouclier. À Umbra, cherche le disque lumineux du trou noir puis rejoins Khepri. Essaie aussi le raccourci direct Khepri–Umbra.
+- [ ] **5C · Reprise** — Avec le contrat local de huit cellules, suspends en plein détour par **Échap → Suspendre le secteur**. Rouvre le même fichier et reprends le vol. Vérifie le système, le cap et la cargaison. De retour à Khepri, choisis **N → Liaison Khepri – Nacre**, puis livre à Nacre. Le détour ne doit ni payer ni annuler le contrat.
+
+### P1 · Équipiers et trafic
+
+- [ ] **5D · Escouade** — Dans **N**, choisis **3** puis **Auto**, **File**, **V** ou **Escorte**. Essaie **Lier · 94 m/s** avec le Vanguard puis coupe la liaison. Teste le demi-tour en poussée, le freinage et un saut. À la mine, attends le compteur **À quai · 3/3**. Les trois coques doivent se présenter l’une après l’autre. Tu dois pouvoir repartir avant la dernière.
+- [ ] **5E · Commerce** — Soute vide et six cellules disponibles, cible **N → Station Khepri**, approche sous 35 m/s à moins de 95 m et prends le contrat avec **F**. Passe le portail d’Oris, choisis **Mines d’Oris** puis livre avec **F**. Tu reçois 100 CR, ou 145 en pénurie, et deux points chez les Veilleurs. Avec six minerais, effectue le retour vers la **Raffinerie de Nacre** au tarif annoncé.
+- [ ] **5F · Appel de Tessa** — Aux mines, avec deux points chez les Veilleurs et six minerais disponibles, clique sur **Affréter Tessa** ou **Forcer le blocus**. Réponds avec **C** dès l’appel. Reste à 155 m ou moins pendant huit secondes cumulées. Le guidage doit suivre le cargo. Vérifie les 90 CR à l’arrivée au bout de 48 secondes de vol, même sous blocus. Refais le trajet sans couvrir Tessa et compare le risque et le gain. **N** permet de suspendre son trajet.
+
+### P2 · Détours et conséquences
+
+- [ ] **5G · Station et factions** — À partir de 160 CR et deux points chez les Veilleurs, construis l’extracteur à la mine. Vérifie son aspect après un saut et une reprise. Au Voile, embarque les secours et livre-les au refuge d’Umbra. Tu reçois 115 CR, deux points chez les Déliés et un de moins à Oris. Pendant un blocus, teste la trêve au refuge avec un point de confiance et sans fret interstellaire. Consulte les [règles du conflit](MONDE_OUVERT.md#stocks-blocus-et-réputation).
+- [ ] **5H · Secret** — Scanne la **Balise des brumes** au Voile avec **F**. Reviens à Oris, suis l’indice vers l’épave et sauve les plans. À la station Khepri, clique sur **Reconstruire le Spectre**, puis **Ouvrir le quai**. Vérifie sa présence au marché avec **B**, au hangar et à l’atelier. Les autres équipements doivent rester en place.
+- [ ] **5I · La Fracture** — À Umbra, soute vide, sélectionne **Faille de la Fracture** puis **F** à portée. Vérifie que le jeu annonce une éventuelle reprise. Pour une nouvelle expédition, prends un module, la première route, puis **Extraire → Retour au secteur** après le combat. Tu dois retrouver Umbra avec un seul versement de butin.
+- [ ] **5J · Fin de la 0.4** — Sur plusieurs sorties, compare les archives et les achats, les relances avec Yuna et le second contrôle de Pax en Sillage puis en Rempart. Dis si la fenêtre paraît équitable sans guidage. Les [mesures de référence](EQUILIBRAGE.md) ont été réalisées en simulation.
+
+**Ressenti** — Peux-tu reconnaître chaque système sans lire son nom, distinguer la sortie d’un trou de ver du trou noir et estimer l’écart aux astéroïdes ? Note les à-coups au premier passage, la visibilité dans la brume, la lisibilité des appels et les moments où le guidage ou un ailier gêne ta trajectoire.
+
+**Limites** — Le trou noir est un repère visuel sans gravité. Les blocus touchent les convois et les stocks. La patrouille d’Oris ne livre pas de combat direct. Les ailiers utilisent des places extérieures et le guidage peut rencontrer des roches après une déviation manuelle. Les ambiances musicales Suno restent au backlog.
+
+## Sous le radar · Alpha 13
 
 **Prérequis** — Termine au moins une extraction dans la Fracture. Sur un profil neuf, lance une expédition, choisis un module puis la patrouille à gauche. Maintiens **Espace** et le **clic gauche** au centre. Après les pirates, suis le guidage jusqu’au noyau puis choisis **Extraire**. Reviens au hangar.
 
@@ -134,11 +161,12 @@ Dans **Expédition → Changer de vaisseau**, prends les coques à tour de rôle
 | [Alpha 10 · e40ca65](https://github.com/Aquadrox/LancerASTRA/commit/e40ca65) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52915443752). 129 tests. Freinage lors de 60 sorties, six coques, deux directions, prime unique, reprise et mesures facultatives. Dans Chromium, aller-retour, détour, paiement et rechargement. | Tester le confort des impulsions, la fluidité et les contrastes dans Brave. La voie relie uniquement Khepri à Nacre et reste indisponible en escorte. |
 | [Alpha 11 · e685468](https://github.com/Aquadrox/LancerASTRA/commit/e685468) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52924199219). 147 tests, dont 18 pour le secours. Six coques dans les deux sens, rappel, expiration, perte, paiement unique et reprise. Dans Chromium à 800 × 500, appel au clavier et à la souris, suspension, retour au hangar et reçu de 235 CR depuis Nacre. | Fenêtre de réponse, intérêt du rappel et lisibilité des alliés au combat. Fluidité dans Brave sur ton PC. |
 | [Alpha 12 · 26a4142](https://github.com/Aquadrox/LancerASTRA/commit/26a4142) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52931462499). 171 tests, dont 24 sur la recherche de Lio. Six coques, deux sens, deux ordres de relevé, passage en vitesse, fret et récompense unique. Sous Chromium à 800 × 500, suspension puis reprise, carte et Rubis en stock avec montage bloqué. Dans les HTML hors ligne sur la même origine, reprise d’une sauvegarde de l’alpha 11 puis vente et livraison pour 160 CR au total. | Maniabilité du détour, lisibilité de la carte, intérêt du choix et fluidité sous Brave. Le partage du stockage entre fichiers locaux dépend du navigateur et de leur emplacement. |
-| [Alpha 13 · cb36478](https://github.com/Aquadrox/LancerASTRA/commit/cb36478) | 191 tests, dont 20 pour Pax. Deux passages à gauche et à droite avec les six coques en guidage, saisie, assurance, reprise et versement unique. Dans Chromium à 800 × 500, suspension en plein contrôle et extraction de 190 CR. Avec les HTML autonomes sur la même origine, reprise d’une carte de l’alpha 12, deux esquives et extraction de 430 CR. | Lisibilité du balayage en combat, équilibre de la prime et maniabilité sans guidage. Fluidité sur carte graphique réelle dans Brave. |
+| [Alpha 13 · cb36478](https://github.com/Aquadrox/LancerASTRA/commit/cb36478) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52936034801). 191 tests, dont 20 pour Pax. Deux passages à gauche et à droite avec les six coques en guidage, saisie, assurance, reprise et versement unique. Dans Chromium à 800 × 500, suspension en plein contrôle et extraction de 190 CR. Avec les HTML autonomes sur la même origine, reprise d’une carte de l’alpha 12, deux esquives et extraction de 430 CR. | Lisibilité du balayage en combat, équilibre de la prime et maniabilité sans guidage. Fluidité sur carte graphique réelle dans Brave. |
+| [0.5 α1 · 74cc9c5](https://github.com/Aquadrox/LancerASTRA/commit/74cc9c5) | 215 tests unitaires. Comparaison de 360 sorties simulées pour la 0.4. Boucle sur les sept coques, passages manuels, protection de Tessa, escouade mixte et amarrage. Dans Chromium, contrat vers Oris, suspension, reprise, synchronisation à 94 m/s et protection du cargo de Tessa. Dans le HTML autonome sur une même origine, reprise de l’alpha 13 avec huit cellules puis retour à Khepri. Autre essai hors ligne depuis Umbra avec extraction de 100 CR et retour au secteur. | Contraste, fluidité des sauts et du Voile sur GPU réel dans Brave, confort de la carte et du vol en groupe. |
 
 Les essais hors ligne automatisés utilisent le HTML autonome servi en mémoire dans Chromium. Sur la défense de Khepri à 960 × 540 en Standard, le relevé logiciel indicatif passe d’environ 135 000 triangles par image en alpha 5 à 70 000 en alpha 7. Le temps par image varie fortement sur ce banc. Aucun gain de FPS sur ton PC n’est établi.
 
-L’escorte se limite à un ailier et à une liaison. Les salves de l’Orage, le bouclier frontal du Rempart, les drones de l’Alcyon et les bonus des spécialistes concernent les expéditions. Les deux drones sont liés au porte-drones, sans ordre individuel ni collision propre. Les batailles de flotte et la gestion de plusieurs escadrons figurent encore dans la feuille de route.
+L’escorte de Mira reste sur la liaison Khepri–Nacre. Iris peut être accompagnée de deux renforts. Les salves de l’Orage, le bouclier frontal du Rempart, les drones de l’Alcyon et les bonus des spécialistes concernent les expéditions. Les deux drones sont liés au porte-drones, sans ordre individuel ni collision propre. Les batailles de flotte et la gestion de plusieurs escadrons figurent encore dans la feuille de route.
 
 ## Retours du pilote
 

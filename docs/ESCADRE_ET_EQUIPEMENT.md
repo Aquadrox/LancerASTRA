@@ -12,7 +12,7 @@ L’[atelier de Khepri](#atelier-de-khepri) est jouable depuis la version 0.4.0-
 | Attaquer | Intercepte le pirate, double les dégâts de son arme et s’écarte de Mira. |
 | Regrouper | Cesse le feu et rejoint le pilote dans la limite du couloir sécurisé. |
 
-Le pilote et Iris coupent leur tir si un allié passe dans l’axe. L’objectif est de maintenir le cargo en vie jusqu’à l’arrivée. La suspension conserve l’ordre et la progression. Le premier essai se limite à un ailier et à un trajet balisé. Les formations libres et l’amarrage en groupe restent à développer.
+Le pilote et Iris coupent leur tir si un allié passe dans l’axe. L’objectif est de maintenir le cargo en vie jusqu’à l’arrivée. La suspension conserve l’ordre et la progression. En 0.5, Iris peut être accompagnée de deux renforts sur ce trajet. Hors escorte, la [carte stellaire](MONDE_OUVERT.md#vol-en-groupe) commande trois ailiers, quatre formations, la synchronisation de la vitesse et les arrivées successives à quai.
 
 ## Une place à bord · alpha 11
 

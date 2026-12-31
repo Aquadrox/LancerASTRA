@@ -1,14 +1,22 @@
-# LancerASTRA · La Fracture 0.4.0-alpha.13
+# LancerASTRA · La Fracture 0.5.0-alpha.1
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
-Jeu solo en 3D pour navigateur sur ordinateur. Pilote le chasseur Vanguard, l’intercepteur Sillage, le cargo Cormoran, le bombardier Orage, la frégate Rempart ou le porte-drones Alcyon. Explore la liaison Khepri–Nacre, finance tes équipements par le commerce ou pars en expédition dans la Fracture. Le premier vol et la défense de Khepri restent accessibles pour t’entraîner.
+Jeu solo en 3D pour navigateur sur ordinateur. Pilote le chasseur Vanguard, l’intercepteur Sillage, le cargo Cormoran, le bombardier Orage, la frégate Rempart ou le porte-drones Alcyon. Explore quatre systèmes reliés et la liaison Khepri–Nacre, finance tes équipements par le commerce ou pars en expédition dans la Fracture. Le premier vol et la défense de Khepri restent accessibles pour t’entraîner.
 
 ![Le porte-drones Alcyon au chantier de Khepri](docs/alcyon.jpg)
 
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Constellations · 0.5.0-alpha.1
+
+Dans **Secteur libre**, ouvre la carte avec **N**. Sélectionne **Oris** pour traverser la ceinture minière, poursuis vers **Le Voile** pour plonger dans la nébuleuse puis vise le trou de ver d’**Umbra**. Tu peux aussi rejoindre Umbra directement depuis Khepri. Le trou noir est un repère céleste. Les anneaux violets sont les passages.
+
+**Tab** change de point local en navigation. Traverse le centre du passage ciblé à partir de 36 m/s ou utilise **F** à 90 m ou moins. Le bouton de guidage ou **Espace** permettent de prendre le temps d’observer. Les actions secondaires sont cliquables dans le cockpit. À Khepri, choisis **Liaison Khepri – Nacre** sur la carte pour retrouver ton contrat local et le marché **B**.
+
+La carte commande jusqu’à trois ailiers. **Lier** synchronise la vitesse de croisière. À Oris, **C** répond à l’appel de Tessa. Reste à moins de 155 m de son cargo pendant huit secondes pour éviter une saisie. Livre des cellules aux Veilleurs, négocie avec les Déliés ou suis le signal de la balise des brumes. À Umbra, la faille rouge ouvre la Fracture avec la soute vide. [Guide des systèmes et du commerce](docs/MONDE_OUVERT.md) · [Mesures de fin de 0.4](docs/EQUILIBRAGE.md).
 
 ## Sous le radar · 0.4.0-alpha.13
 

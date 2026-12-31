@@ -7,20 +7,22 @@ Le [carnet de revue du pilote](REVUE.md) regroupe les parcours de test et les re
 - [x] **0.1 — Premier vol** · Khepri, Vanguard, caméra, vol libre, balises, collisions, observation et amarrage. Menu animé, pause, réglages, audio, HUD et tests.
 - [x] **0.2 — Combat** · IA hostile, canons, lasers, missiles, verrouillage, boucliers, dégâts, explosions, premier boss et récupération.
 - [x] **0.3 — Roguelite** · Génération par graine, trois choix par niveau, synergies, six raretés, extraction, mort, héritage, suspension et reprise.
-- [ ] **0.4 — RPG** · Cinq arbres, six familles de vaisseaux, équipage, hangar, pièces compatibles, contrats, factions, commerce et réputation.
-- [ ] **0.5 — Monde ouvert et univers vivant** · Systèmes reliés, vol en escouade, économie simulée, factions dissidentes, guerres, événements différés et station extensible.
+- [x] **0.4 — RPG** · Cinq arbres, six familles de vaisseaux, équipage, hangar, pièces compatibles, contrats, factions, commerce et réputation.
+- [x] **0.5 — Monde ouvert et univers vivant** · Systèmes reliés, vol en escouade, économie simulée, factions dissidentes, guerre commerciale, événements différés et station extensible.
 - [ ] **0.6 — Contenu** · Systèmes, coques, anomalies et boss supplémentaires.
 - [ ] **0.7 — Narration** · Campagne de la Fracture et conséquences des choix.
 - [ ] **0.8 — Rejouabilité** · Défis quotidiens, épaves persistantes, technologies interdites.
 - [ ] **0.9 — Bêta** · Équilibrage, accessibilité et optimisation.
 - [ ] **1.0 — Livraison** · Campagne complète, finition sonore, français et anglais.
 
-## 0.4 en cours · Progression RPG
+## 0.4 · Progression RPG
+
+Les [mesures de fin de 0.4](EQUILIBRAGE.md) comparent 360 expéditions simulées et les voies de progression. L’avis du pilote sur les commandes et les primes reste ouvert dans le carnet.
 
 - [x] **0.4.0-alpha.1 · Talents du pilote** — Répartir les trois améliorations existantes dans cinq arbres permanents. Conserver les anciens rangs et proposer deux spécialisations par arbre.
 - [x] **Compétences actives** — Débloquer une compétence par spécialité, en équiper une au hangar et l’utiliser une fois par secteur.
 - [x] **Découverte en expédition** — Repérer une archive sur la carte, la rejoindre en vol ou l’ignorer. Extraire pour conserver la compétence. Éviter les doublons en soute et à quai.
-- [ ] **Équilibrage** — Comparer la progression par les crédits à celle par les archives. Mesurer le nombre de sorties pour obtenir les cinq compétences et l’intérêt des spécialisations après une découverte.
+- [x] **Équilibrage** — Comparer la progression par les crédits à celle par les archives. Mesurer le nombre de sorties pour obtenir les cinq compétences et l’intérêt des spécialisations après une découverte.
 - [x] **0.4.0-alpha.2 · Chantier de Khepri** — Comparer le Vanguard et le Sillage en 3D. Choisir la coque avant le premier saut et la conserver à la reprise. Appliquer les talents à chaque réacteur.
 - [x] **0.4.0-alpha.3 · Secteur libre** — Accepter une livraison depuis le cockpit entre Khepri et Nacre, quitter la route ou voyager à vide. Verser la prime à l’arrivée et sauvegarder le secteur indépendamment de la Fracture.
 - [x] **0.4.0-alpha.4 · Atelier de Khepri** — Personnaliser le réacteur, le laser et le canon des deux coques. Comparer les effets avec les talents. Vérifier la fixation, le connecteur, la puissance, la masse et la dissipation du montage. Enregistrer les achats et le stock commun. [Catalogue et exemples](ESCADRE_ET_EQUIPEMENT.md#atelier-de-khepri).
@@ -36,28 +38,38 @@ Le [carnet de revue du pilote](REVUE.md) regroupe les parcours de test et les re
 - [x] **0.4.0-alpha.8 · Hangar** — Six familles jouables avec le Rempart et son bouclier frontal, l’Alcyon et ses deux drones de tir. Adapter les ateliers existants.
 - [x] **Mesures d’équipage** — [Comparer les cinq spécialistes et le vol solo](EQUILIBRAGE.md) sur six coques et deux itinéraires.
 - [x] **Équilibrage en solo** — Comparer 240 vols sur 20 graines. Le guidage et le tir continu suffisent à gagner chaque essai.
-- [ ] **Équilibrage de l’équipage** — Comparer avec le pilotage manuel. Vérifier la puissance des drones, l’intérêt des réparations de Noor et les relances de Yuna.
+- [x] **Équilibrage de l’équipage** — Comparer avec le pilotage manuel. Vérifier la puissance des drones, l’intérêt des réparations de Noor et les relances de Yuna.
 - [x] **0.4.0-alpha.9 · Dernier relais** — Récupérer le journal de l’équipe de Noor sur la première route dangereuse. Permettre le détour, le report et la perte. Attribuer une récompense unique à l’extraction.
 - [x] **0.4.0-alpha.10 · Ligne de lumière** — Yuna demande trois mesures dans les deux sens possibles de la liaison. Proposer des impulsions facultatives et régler la prime à quai, même lors d’un trajet à vide.
 - [x] **0.4.0-alpha.11 · Une place à bord** — Répondre à Sol pendant l’escorte, détacher ou rappeler Iris et défendre Mira pour toucher la prime de sauvetage.
 - [x] **0.4.0-alpha.12 · Échos de l’Aurore** — Relever deux signaux en vol dans l’ordre choisi, retrouver la cache et décider du sort des archives de Lio.
 - [x] **0.4.0-alpha.13 · Sous le radar** — Transporter un colis pour Pax sur l’une ou l’autre route de la Fracture. Éviter un contrôle en combat puis choisir entre extraire, poursuivre ou risquer la prime sur un deuxième passage.
-- [ ] **Équilibrage des missions personnelles** — Comparer la difficulté des contrôles sur chaque coque en pilotage manuel et l’intérêt des récompenses après plusieurs expéditions.
+- [x] **Équilibrage des missions personnelles** — Comparer la difficulté des contrôles sur chaque coque en pilotage manuel et l’intérêt des récompenses après plusieurs expéditions.
 
-## Vers la 0.5 · Monde ouvert
+## 0.5 · Constellations · Monde ouvert
 
-Le [plan de l’orbite de Khepri](MONDE_OUVERT.md) détaille les interactions, les factions proposées et les critères de validation. Les cases ci-dessous correspondent au travail à venir.
+Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les factions proposées et les critères de validation. La première alpha relie Khepri, Oris, Le Voile et Umbra. Chaque système est une zone de vol libre. La carte et les essais de reprise sont décrits dans [le carnet](REVUE.md).
 
 - [x] **Première voie rapide** — Relier Khepri et Nacre. Autoriser les sorties volontaires, le détour vers l’Aurore et la reprise du trajet après suspension.
 - [x] **Premier appel de détresse** — Accepter une mission en vol sur la liaison Khepri–Nacre sans ouvrir de menu.
-- [ ] **Navigation libre** — Étendre le réseau à d’autres stations et les missions en vol aux cargos et aux balises. Rejoindre la Fracture par une faille et retrouver le monde habité après la sortie.
-- [ ] **Routes commerciales et économie** — Relier extraction, production et consommation. Faire transporter le fret par des convois. Montrer les effets des livraisons, pénuries, interceptions et blocus sur les prix et les contrats.
+- [x] **Navigation libre** — Quatre systèmes reliés dans les deux sens, deux liaisons par portail et deux par trou de ver. Contrats aux stations, mission à la balise, retour de la Fracture à Umbra.
+- [x] **Paysages** — Lune de fer et champ d’astéroïdes à Oris, brume ionisée traversable au Voile et trou noir avec disque d’accrétion à Umbra.
+- [x] **Station extensible et conflit commercial** — Ajouter un extracteur visible à Oris. Simuler les blocus, les saisies de Tessa, la protection de la route et les trêves. Stocker les délais en secondes de vol.
+- [x] **Routes commerciales et économie** — Relier extraction, production et consommation. Faire transporter le fret par des convois. Montrer les effets des livraisons, pénuries, interceptions et blocus sur les prix et les contrats.
 - [x] **Première triangulation** — Quitter la liaison, fouiller l’épave de l’Aurore et retrouver les archives à partir de deux relevés persistants.
-- [ ] **Secrets** — Étendre la recherche à des sites variables et ramener une coque cachée au hangar. Conserver les indices et les plans dans la sauvegarde.
-- [ ] **Factions et dissidences** — Donner à chaque groupe des technologies, des intérêts et des alliés propres. Rendre visibles les effets de la réputation sur les prix, les autorisations, les patrouilles et les contrats. Permettre de regagner la confiance perdue.
-- [ ] **Vol en escouade** — Étendre les trois ordres d’Iris à trois ailiers. Laisser le pilote choisir entre formation automatique, file, V et escorte. [Scénario et critères de vol](ESCADRE_ET_EQUIPEMENT.md#premier-essai-en-escouade).
-- [ ] **Sécurité des alliés** — Anticiper les collisions entre coques, éviter les astéroïdes et les stations, dégager la ligne de tir et échelonner les amarrages. Donner priorité à l’évitement puis reformer automatiquement le groupe. Vérifier les freinages d’urgence, les écarts de vitesse et la reprise.
-- [ ] **Gestion accessible** — Étendre la carte aux liaisons multiples en conservant une ligne par équipage et les ordres courants accessibles directement. Simuler à moindre coût les événements distants.
+- [x] **Secrets** — Étendre la recherche à des sites variables et ramener une coque cachée au hangar. Conserver les indices et les plans dans la sauvegarde.
+- [x] **Factions et dissidences** — Lier la Ligue, les Forges, les Veilleurs et les Déliés aux routes commerciales et aux technologies de navigation. Rendre visibles les effets de la réputation sur les prix, les autorisations, les patrouilles et les contrats. Permettre de regagner la confiance perdue.
+- [x] **Vol en escouade** — Étendre les trois ordres d’Iris à trois ailiers. Laisser le pilote choisir entre formation automatique, file, V et escorte. [Scénario et critères de vol](ESCADRE_ET_EQUIPEMENT.md#premier-essai-en-escouade).
+- [x] **Sécurité des alliés** — Anticiper les collisions entre coques, éviter les astéroïdes et les stations, dégager la ligne de tir et échelonner les amarrages. Donner priorité à l’évitement puis reformer automatiquement le groupe. Vérifier les freinages d’urgence, les écarts de vitesse et la reprise.
+- [x] **Gestion accessible** — Étendre la carte aux liaisons multiples en conservant une ligne par équipage et les ordres courants accessibles directement. Simuler à moindre coût les événements distants.
+- [x] **Rencontre en vol** — Répondre à Tessa en passant près de son cargo, le couvrir jusqu’à la fin du brouillage et éviter une saisie. La position du cargo et la patrouille apparaissent sur le radar.
+- [x] **Escouade mixte** — Faire voler le Sillage, le Vanguard et le Cormoran ensemble. Lier la vitesse de croisière à la demande, éviter le trafic d’Oris et attribuer les places à quai à tour de rôle. Tester le demi-tour en poussée, le freinage et la reprise de la file.
+
+### Après la première alpha de la 0.5
+
+- [ ] **Conflit armé** — Ajouter des combats contre les patrouilles du blocus et approfondir les alliances. La première guerre commerciale agit sur les routes et les stocks. Tessa peut déjà être protégée par brouillage.
+- [ ] **Essais en escouade** — Vérifier en vol libre la stabilité en slalom et le croisement de plusieurs convois. Les places sont extérieures. Étudier l’entrée dans un hangar animé.
+- [ ] **Fluidité des transitions** — Mesurer le premier saut et la nébuleuse sur carte graphique. Tester le guidage après une déviation importante et l’approche d’un site depuis un cap libre.
 
 ## Validation de la 0.3
 
@@ -82,7 +94,11 @@ La compilation représente environ 5,8 Mio sur disque. Le compteur a affiché de
 
 ## Backlog
 
-La 0.4 reste centrée sur la progression RPG. Les pistes suivantes gardent une date ouverte.
+Les pistes suivantes gardent une date ouverte.
+
+### Ambiances et musique
+
+- [ ] **Suno · Une identité musicale par système** — Préparer des morceaux originaux pour les orbites de Khepri, les mines d’Oris, les brumes du Voile et le trou noir d’Umbra. Prévoir des transitions souples aux sauts, une variation en combat, un volume indépendant et le silence à la demande. Étudier le poids du HTML autonome avant intégration.
 
 ### Talents et exploration
 
