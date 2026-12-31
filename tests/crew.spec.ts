@@ -15,6 +15,7 @@ test("embarquer Noor et retrouver son bonus en vol", async ({ page }) => {
   await expect(page.locator(".crew-goal")).toHaveCount(4);
   await click("Embarquer Noor");
   await expect(page.locator(".assigned")).toContainText("Noor");
+  await expect(page.locator(".relay-brief")).toContainText("Horizon M");
   await page.keyboard.press("Escape");
   await expect(page.locator(".bay-tools")).toContainText("Équipage · Noor");
   await page.reload();
@@ -24,6 +25,9 @@ test("embarquer Noor et retrouver son bonus en vol", async ({ page }) => {
   await click("Préparer le vol");
   await expect(page.locator(".cargo")).toContainText("Noor");
   await page.locator(".gear").first().click();
+  await expect(page.locator(".routecard").last()).toContainText(
+    "Journal du relais",
+  );
   await page.locator(".routecard").first().click();
   await expect(page.locator(".hud")).toBeVisible();
   await page.keyboard.press("Escape");

@@ -102,7 +102,9 @@ export function Battle({
         <strong>
           {!target
             ? f.searching
-              ? "Rejoins l’archive"
+              ? f.archive?.relay
+                ? "Rejoins le relais"
+                : "Rejoins l’archive"
               : "Récupère le noyau"
             : target.boss
               ? "Détruis " + f.bossName.replace(/^Le /, "le ")
@@ -113,7 +115,12 @@ export function Battle({
           {f.archive && (
             <>
               <br />
-              {cycle} · {f.searching ? "Passer au noyau" : "Viser l’archive"}
+              {cycle} ·{" "}
+              {f.searching
+                ? "Passer au noyau"
+                : f.archive.relay
+                  ? "Viser le relais"
+                  : "Viser l’archive"}
             </>
           )}
           {f.sector && (
@@ -254,12 +261,12 @@ export function Battle({
         return (
           <div
             key={id}
-            className={"drop " + (p.archive ? "archive-drop" : "")}
+            className={"drop " + (p.archive || p.relay ? "archive-drop" : "")}
             style={style}
           >
             {off ? (
               <Navigation style={{ transform: "rotate(" + angle + "rad)" }} />
-            ) : p.archive ? (
+            ) : p.archive || p.relay ? (
               "⬡"
             ) : p.core ? (
               "◇"
@@ -268,7 +275,8 @@ export function Battle({
             )}
             {selected && (
               <span>
-                {p.archive ? p.name : "Noyau"} · {Math.round(s.distance)} m
+                {p.archive || p.relay ? p.name : "Noyau"} ·{" "}
+                {Math.round(s.distance)} m
               </span>
             )}
           </div>

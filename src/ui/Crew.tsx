@@ -10,7 +10,7 @@ import {
   Dice5,
 } from "lucide-react";
 import { aboard, assign, contacts, roster } from "../flight/crew";
-import type { Legacy } from "../flight/expedition";
+import { relayReward, type Legacy } from "../flight/expedition";
 import "./crew.css";
 
 const insignia = {
@@ -90,6 +90,15 @@ export function Crew({ bank, invest, close }: Props) {
             );
           })}
         </div>
+        {seat === "noor" && (
+          <div className="relay-brief" aria-live="polite">
+            <strong>Noor · Dernier relais</strong>
+            {bank.relayDelivered
+              ? "Journal restauré. J’ai enfin retrouvé les voix de mon équipe."
+              : "Mon équipe a laissé un journal de bord. Au premier saut, prends la route à danger élevé. Récupère le journal après le combat et extrais-le. Récompense unique · " +
+                relayReward(bank)}
+          </div>
+        )}
       </div>
     </div>
   );

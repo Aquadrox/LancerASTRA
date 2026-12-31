@@ -21,6 +21,7 @@ function sortie(
   const bank = {
     ...freshLegacy(),
     deliveries: 1,
+    relayDelivered: true,
     escorts: 1,
     aurore: true,
     extracts: 1,
@@ -74,14 +75,43 @@ function sortie(
     crédits: settle(run, bank, cleared < 5).report.income,
   };
 }
-for (const [seed, risky] of [
-  [36721, false],
-  [36721, true],
-] as const) {
-  console.log("Graine", seed, risky ? "· danger élevé" : "· première route");
+const series = process.env.npm_lifecycle_event === "balance:solo";
+const seeds = series
+  ? [
+      36721, 1, 7, 33, 78, 246, 404, 720, 1023, 36722, 43, 91, 144, 256, 512,
+      999, 4, 123, 7341, 39120,
+    ]
+  : [36721];
+for (const risky of [false, true]) {
+  console.log(
+    risky ? "Danger élevé" : "Première route",
+    "·",
+    seeds.length,
+    "graine(s)",
+  );
+  if (!series) {
+    console.table(
+      craftIds.flatMap((craft) =>
+        [undefined, ...contacts].map((crew) =>
+          sortie(craft, crew, seeds[0], risky),
+        ),
+      ),
+    );
+    continue;
+  }
   console.table(
-    craftIds.flatMap((craft) =>
-      [undefined, ...contacts].map((crew) => sortie(craft, crew, seed, risky)),
-    ),
+    craftIds.map((craft) => {
+      const rows = seeds.map((seed) => sortie(craft, undefined, seed, risky));
+      return {
+        coque: fleet[craft].name,
+        victoires: rows.filter((r) => r.secteurs === 5).length,
+        secondes: +(
+          rows.reduce((t, r) => t + r.secondes, 0) / rows.length
+        ).toFixed(1),
+        endommagés: rows.filter((r) => r.secteurs === 5 && r.structure < 100)
+          .length,
+        échecs: seeds.filter((_, i) => rows[i].secteurs < 5).join(", "),
+      };
+    }),
   );
 }

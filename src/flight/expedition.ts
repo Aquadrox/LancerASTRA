@@ -12,7 +12,13 @@ import {
 } from "./talents";
 export { buy } from "./talents";
 import { magazine, type Craft } from "./fleet";
-import { equipment, workshopOf, type Kit, type Workshop } from "./equipment";
+import {
+  catalogue,
+  equipment,
+  workshopOf,
+  type Kit,
+  type Workshop,
+} from "./equipment";
 import { random } from "./random";
 
 export const zones = [
@@ -53,6 +59,7 @@ export const effects = [
   "Verrouillage des missiles deux fois plus rapide",
 ];
 export type Sector = {
+  relay?: boolean;
   elite?: boolean;
   name: string;
   level: number;
@@ -131,6 +138,7 @@ export const relic = (tier: number) =>
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
 export type Legacy = {
+  relayDelivered?: boolean;
   crew?: Specialist;
   workshop?: Workshop;
   presets?: Partial<Record<Craft, Partial<Record<"A" | "B", Kit>>>>;
@@ -160,6 +168,7 @@ export type Run = {
   kit?: Kit;
   craft?: Craft;
   seed: number;
+  relayLog?: boolean;
   recoveredSkills?: Skill[];
   path: Sector[];
   phase: "choice" | "map" | "combat";
@@ -222,6 +231,10 @@ export function destinations(run: Run, bank: Legacy = freshLegacy()): Sector[] {
     level,
     danger,
     elite: danger && !final,
+    // At level zero the skill archive is always on the patrol route.
+    ...(level === 0 && danger && run.crew === "noor" && !bank.relayDelivered
+      ? { relay: true }
+      : {}),
     archive: !final && i === wreck ? archive : undefined,
     anomaly: (anomaly + i * (1 + Math.floor(rng() * 3))) % anomalies.length,
     credits:
@@ -328,7 +341,13 @@ export function depart(
     ? { ...run, phase: "combat", path: [...run.path, sector] }
     : run;
 }
+export function relayReward(bank: Legacy) {
+  return workshopOf(bank).owned.cruise
+    ? catalogue.cruise.price + " CR"
+    : catalogue.cruise.name;
+}
 export type Report = {
+  reward?: string;
   outcome: "lost" | "extract" | "win";
   run: Run;
   income: number;
@@ -338,7 +357,13 @@ export function settle(run: Run, bank: Legacy, lost: boolean) {
   const income = lost
     ? Math.floor((run.cargo * insurance(bank)) / 100)
     : run.cargo;
+  const delivered =
+    !lost && run.crew === "noor" && run.relayLog && !bank.relayDelivered;
+  const reward = delivered ? relayReward(bank) : undefined;
+  const workshop = delivered ? workshopOf(bank) : undefined;
+  const bonus = workshop?.owned.cruise ? catalogue.cruise.price : 0;
   const report: Report = {
+    ...(reward ? { reward } : {}),
     outcome: lost ? "lost" : win ? "win" : "extract",
     run,
     income,
@@ -354,7 +379,11 @@ export function settle(run: Run, bank: Legacy, lost: boolean) {
             ],
           }
         : {}),
-      credits: bank.credits + income,
+      ...(delivered ? { relayDelivered: true } : {}),
+      ...(workshop && !bonus
+        ? { workshop: { ...workshop, owned: { ...workshop.owned, cruise: 1 } } }
+        : {}),
+      credits: bank.credits + income + bonus,
       extracts: bank.extracts + Number(!lost),
       wins: bank.wins + Number(win),
     },

@@ -497,3 +497,39 @@
     max-width: 73%;
   }
 }
+@media (min-width: 721px) and (max-height: 570px) {
+  .expedition .deck:has(.runline) {
+    padding: 1.6vh 0;
+    gap: 1.5vh;
+  }
+  .deck:has(.runline) .expbar {
+    padding-bottom: 0.6vh;
+  }
+  .deck:has(.runline) .starmap {
+    padding: 0.4em 0;
+  }
+  .starmap div {
+    gap: 9px;
+  }
+  .expedition .schematic {
+    height: 8vh;
+  }
+  .gear,
+  .routecard {
+    padding: 10px;
+    gap: 0.38em;
+  }
+  .routebody {
+    gap: 0.35em;
+  }
+  .gear b,
+  .routecard b {
+    padding-top: 0.65em;
+  }
+  .expfoot .engage {
+    min-height: 36px;
+  }
+  .expedition .result {
+    width: 100%;
+  }
+}

@@ -47,6 +47,7 @@ export type Burst = {
   color: "hit" | "blast" | "repair";
 };
 export type Pickup = {
+  relay?: boolean;
   archive?: Skill;
   pos: V;
   core: boolean;
@@ -188,10 +189,11 @@ export class Encounter {
   selected = 0;
   skillUsed = false;
   skillTime = 0;
+  relayLog?: boolean;
   archived?: Skill;
   skipArchive = false;
   get archive() {
-    return this.pickups.find((p) => p.archive);
+    return this.pickups.find((p) => p.archive || p.relay);
   }
   get searching() {
     return !this.skipArchive && !!this.archive;
@@ -322,7 +324,16 @@ export class Encounter {
     } else if (core) {
       this.shots = [];
       const archive = this.sector?.archive;
-      if (archive) {
+      if (this.sector?.relay) {
+        this.pickups.push({
+          pos: patrol.add(new V(-315, -96, 235)),
+          core: false,
+          name: "Journal du relais",
+          relay: true,
+          radius: 55,
+        });
+        this.note("Noor · Mon ancien relais ! Son journal est intact.", 3);
+      } else if (archive) {
         const side = this.sector!.formation % 2 === 0 ? 1 : -1;
         const pos = patrol.add(new V(side * 235, 85, 385));
         this.pickups.push({
@@ -584,12 +595,18 @@ export class Encounter {
         if (!this.searching) return "success";
         continue;
       }
-      if (drop.archive) {
+      if (drop.archive || drop.relay) {
         if (this.skipArchive) continue;
-        this.archived = drop.archive;
+        if (drop.relay) this.relayLog = true;
+        else this.archived = drop.archive;
         this.pickups.splice(this.pickups.indexOf(drop), 1);
         this.events.push("loot");
-        this.note("Archive en soute · Récupère le noyau", 3);
+        this.note(
+          drop.relay
+            ? "Journal en soute · Récupère le noyau"
+            : "Archive en soute · Récupère le noyau",
+          3,
+        );
         continue;
       }
       if (dist > 16) {

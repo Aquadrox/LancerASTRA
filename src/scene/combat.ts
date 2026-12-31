@@ -264,11 +264,12 @@ export function combatScene(s: Scene) {
       const { base, ring, halo } = (cells[i] ??= cell());
       base.setEnabled(true);
       base.position.copyFrom(v.pos);
-      ring.setEnabled(!!v.archive);
-      halo.setEnabled(!v.archive);
-      base.scaling.setAll(v.archive ? 2 : v.core ? 2.3 : 1);
+      const archive = v.archive || v.relay;
+      ring.setEnabled(!!archive);
+      halo.setEnabled(!archive);
+      base.scaling.setAll(archive ? 2 : v.core ? 2.3 : 1);
       base.rotation.set(f.time, 2 * f.time, 0.6);
-      base.material = v.archive
+      base.material = archive
         ? mats.archive
         : v.core
           ? mats.shell

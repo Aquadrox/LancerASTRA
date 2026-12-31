@@ -36,6 +36,7 @@ import {
   effects,
   modules,
   offers,
+  relayReward,
   relic,
   strength,
   tiers,
@@ -161,6 +162,7 @@ function Chart({
               boss,
               count,
               angle,
+              relay,
               archive,
               elite,
             },
@@ -191,6 +193,11 @@ function Chart({
                       : " + Ravageur"
                     : ""}
                 </div>
+                {relay && (
+                  <div className="found">
+                    Noor · Journal du relais · {relayReward(bank)}
+                  </div>
+                )}
                 {archive && (
                   <div className="found">
                     ⬡ Archive · {skills[archive].name}
@@ -426,6 +433,19 @@ export function Expedition({
                   .join(" · ")}
               </p>
             )}
+            {report.reward && (
+              <p className="found">
+                Noor · Journal restauré · {report.reward}
+                {report.reward === "Horizon M"
+                  ? " en stock"
+                  : " supplémentaires"}
+              </p>
+            )}
+            {report.outcome === "lost" && report.run.relayLog && (
+              <p className="found">
+                Journal perdu · Retourne au relais avec Noor.
+              </p>
+            )}
             <strong>+{report.income} CR à quai</strong>
             <p>
               {report.outcome === "lost"
@@ -464,6 +484,12 @@ export function Expedition({
                 </span>
               </div>
             </div>
+            {run.relayLog && (
+              <div className="found">
+                Noor · Journal en soute · Extrais-le pour recevoir{" "}
+                {relayReward(bank)}
+              </div>
+            )}
             {!!run.recoveredSkills?.length && (
               <div className="found">
                 ⬡ À extraire ·{" "}
@@ -524,7 +550,7 @@ export function Expedition({
                 <>
                   <span>
                     Abandonner ce vol et perdre {100 - insurance(bank)} % du
-                    butin et les archives ?
+                    butin, les archives et tout journal en soute ?
                   </span>
                   <button onClick={() => setConfirm(false)}>Annuler</button>
                   <button onClick={() => settle(true)}>Confirmer</button>

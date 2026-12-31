@@ -136,6 +136,7 @@ export function finishSector(run: Run, ship: ShipState, lost: boolean): Run {
   return {
     ...run,
     phase: "choice",
+    ...(!lost && fight.relayLog ? { relayLog: true } : {}),
     ...(!lost && fight.archived
       ? { recoveredSkills: [...(run.recoveredSkills ?? []), fight.archived] }
       : {}),
