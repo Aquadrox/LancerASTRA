@@ -240,6 +240,13 @@ function keyName(key: string) {
   );
 }
 const key = (a: Action) => keyName(pilot.settings.keys[a]);
+function toggleCruise() {
+  if (!ship.freight || mode !== "flight" || ship.dockable) return;
+  input.cruise = !input.cruise;
+  input.x = input.y = 0;
+  audio.play("select");
+  refresh();
+}
 function toggleMarket() {
   if (ship.freight && (mode === "flight" || mode === "market")) {
     sound();
@@ -266,7 +273,11 @@ function followSignal() {
   if (!divert(ship)) return;
   audio.play("select");
   checkpoint();
-  change("flight");
+  if (mode === "market") change("flight");
+  else {
+    input.x = input.y = 0;
+    refresh();
+  }
 }
 function dockAction(count?: number) {
   const f = ship.freight;
@@ -374,10 +385,19 @@ window.addEventListener("pointermove", (e) => {
     y = (2 * e.clientY) / innerHeight - 1;
   input.pointerX = x;
   input.pointerY = y;
+  if (input.cruise) return;
   input.x = curve(x, pilot.settings.sensitivity);
   input.y = curve(y, pilot.settings.sensitivity);
 });
 window.addEventListener("pointerdown", (e) => {
+  if (
+    input.cruise &&
+    e.button === 0 &&
+    !(e.target as Element).closest("button")
+  ) {
+    toggleCruise();
+    return;
+  }
   if (
     mode !== "flight" ||
     !ship.fight ||
@@ -917,7 +937,7 @@ function HUD() {
     y: targetY,
   } = project(ship, ship.target.pos, pose);
   const dock = isDock(ship.stage);
-  const guide = input.keys.has("assist");
+  const guide = input.keys.has("assist") || input.cruise;
   return (
     <div
       className={
@@ -934,6 +954,8 @@ function HUD() {
           dock={key("dock")}
           cycle={key("cycle")}
           guided={guide}
+          cruise={input.cruise}
+          toggleCruise={toggleCruise}
           receipt={receipt.until > ship.time ? receipt.text : ""}
           board={key("market")}
           signal={key("ability")}

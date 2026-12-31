@@ -81,6 +81,7 @@ export type SaveGame = {
 export type GameState =
   "menu" | "flight" | "pause" | "success" | "lost" | "market" | "expedition";
 export type FlightInput = {
+  cruise: boolean;
   keys: Set<Action>;
   x: number;
   y: number;
@@ -95,6 +96,7 @@ export type FlightInput = {
 };
 export const newInput = (): FlightInput => ({
   keys: new Set(),
+  cruise: false,
   x: 0,
   y: 0,
   pointerX: 0,
@@ -278,7 +280,8 @@ export class ShipState {
     this.time += step;
     this.hit = Math.max(0, this.hit - step);
     const pressed = (k: Action) => Number(keys.has(k));
-    const assist = keys.has("assist");
+    if (input.cruise && (!this.freight || keys.size > 0)) input.cruise = false;
+    const assist = keys.has("assist") || input.cruise;
     const dock = !!this.freight || isDock(this.stage);
     if (assist) {
       const relative = this.target.pos
@@ -404,6 +407,11 @@ export class ShipState {
     if (!this.hull) return "lost";
     if (this.fight) return this.fight.tick(this, input, blocked);
     if (this.freight) {
+      // Brake within reach. Leave the docking decision to the pilot.
+      if (input.cruise && (this.dockable || this.hit > 2.45)) {
+        input.cruise = false;
+        this.throttle = 0;
+      }
       if (
         !this.freight.discovered &&
         !this.freight.salvaged &&

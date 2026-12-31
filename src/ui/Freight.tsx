@@ -20,6 +20,8 @@ export function FreightHUD({
   dock,
   assist,
   guided,
+  cruise,
+  toggleCruise,
   receipt,
   board,
   signal,
@@ -33,6 +35,8 @@ export function FreightHUD({
   dock: string;
   assist: string;
   guided: boolean;
+  cruise: boolean;
+  toggleCruise: () => void;
   receipt: string;
   board: string;
   signal: string;
@@ -153,11 +157,23 @@ export function FreightHUD({
                   : "S’amarrer"}
         </button>
       ) : (
-        <div className="freight-prompt">
-          <kbd>{assist}</kbd>
-          {guided ? "Guidage actif" : "Maintenir pour le guidage"}
+        <button
+          className="freight-prompt cruise"
+          onClick={toggleCruise}
+          aria-pressed={cruise}
+          disabled={guided && !cruise}
+        >
+          {cruise ? (
+            "Reprendre les commandes"
+          ) : guided ? (
+            "Guidage actif"
+          ) : (
+            <>
+              Activer le guidage <span>ou maintenir</span> <kbd>{assist}</kbd>
+            </>
+          )}
           <ChevronsRight size={14} />
-        </div>
+        </button>
       )}
     </>
   );

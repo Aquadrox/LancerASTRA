@@ -156,3 +156,22 @@ it("change de coque au quai sans effacer les dégâts, la pénurie de poussée o
   purchase(resumed, pilot, 14);
   expect(switchAtPort(resumed, pilot, "sillage")).toBe(resumed);
 });
+
+it("le guidage d’un clic freine au quai sans livrer et cède à la première commande", () => {
+  const s = enterSector(rich),
+    input = newInput();
+  interact(s, rich);
+  input.cruise = true;
+  s.tick(input);
+  expect(input.cruise).toBe(true);
+  input.keys.add("left");
+  s.tick(input);
+  expect(input.cruise).toBe(false);
+  input.keys.clear();
+  input.cruise = true;
+  for (let i = 0; i < 2000; i++) s.tick(input);
+  expect(s.dockable).toBe(true);
+  expect(s.speed).toBeLessThan(0.1);
+  expect(s.freight!.phase).toBe("loaded");
+  expect(input.cruise).toBe(false);
+});

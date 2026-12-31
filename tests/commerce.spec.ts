@@ -40,9 +40,12 @@ test("découvrir le signal, commercer, déléguer et retrouver Mira après repri
   await expect(button("Achat indisponible")).toBeDisabled();
   await expect(page.locator(".courier-row")).toHaveCount(0);
   await button("Accepter et charger").click();
-  await fly(/Suivre le signal/);
+  await page.getByRole("button", { name: /Activer le guidage/ }).click();
+  await button("Reprendre les commandes").click();
+  await page.getByRole("button", { name: /Activer le guidage/ }).click();
+  await page.getByText("Suivre le signal").waitFor({ timeout: 80000 });
   await press("KeyC");
-  await fly(/Fouiller l’épave/);
+  await button("Fouiller l’épave").waitFor({ timeout: 80000 });
   await press("KeyF");
   await expect(page.locator(".paid")).toContainText("Canon ionique");
   await fly(/Livrer la cargaison/);

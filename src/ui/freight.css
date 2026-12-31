@@ -188,3 +188,13 @@
     padding: 0.4em;
   }
 }
+
+.freight-prompt.cruise span {
+  color: #b7c8db;
+}
+.freight-prompt.cruise:hover,
+.freight-prompt.cruise[aria-pressed="true"] {
+  border-color: var(--ice);
+  color: var(--ice);
+  background: #092238f0;
+}
