@@ -30,3 +30,18 @@ Les 72 expéditions des deux séries atteignent la victoire. Sur la route danger
 ## Prochaine passe
 
 Le guidage et le tir continu suffisent sur cette graine. Comparer plusieurs graines et une approche manuelle avant de modifier la difficulté. En priorité, regarder si la facilité d’emploi de l’Alcyon éclipse les autres coques et si les combats réduisent assez souvent la structure pour que le choix de Noor soit sensible. Tester les relances de Yuna en vol libre de toute assistance dans la Fracture.
+
+## Contrôle en solo sur 20 graines
+
+Lance `npm run balance:solo` pour reproduire cette série avec le même pilote, le même équipement et les mêmes priorités. Les 240 vols aboutissent à une victoire. Les deux itinéraires d’une même graine ne donnent pas les mêmes choix de rareté. Une route annoncée plus dangereuse peut ainsi aider à terminer avec davantage de structure.
+
+| Coque | Première route, moyenne en s | Danger élevé, moyenne en s | Retours avec structure entamée, sur 40 |
+| --- | ---: | ---: | ---: |
+| Vanguard | 53,2 | 72,3 | 17 |
+| Sillage | 49,5 | 68,9 | 32 |
+| Cormoran | 56,6 | 76,0 | 0 |
+| Orage | 57,1 | 76,4 | 4 |
+| Rempart | 58,6 | 78,9 | 0 |
+| Alcyon | 48,7 | 62,0 | 2 |
+
+Graines utilisées avec le protocole de l’alpha 8 — 36721, 1, 7, 33, 78, 246, 404, 720, 1023, 36722, 43, 91, 144, 256, 512, 999, 4, 123, 7341 et 39120. Le simulateur court garde la graine 36721 et considère le journal de Noor déjà livré pour éviter un détour propre à ce personnage.

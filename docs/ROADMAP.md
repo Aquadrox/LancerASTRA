@@ -35,8 +35,10 @@ Le [carnet de revue du pilote](REVUE.md) regroupe les parcours de test et les re
 - [x] **Tir en escorte** — Afficher le relèvement du pirate à courte distance, distinguer la portée, l’orientation et une obstruction par un allié.
 - [x] **0.4.0-alpha.8 · Hangar** — Six familles jouables avec le Rempart et son bouclier frontal, l’Alcyon et ses deux drones de tir. Adapter les ateliers existants.
 - [x] **Mesures d’équipage** — [Comparer les cinq spécialistes et le vol solo](EQUILIBRAGE.md) sur six coques et deux itinéraires.
-- [ ] **Équilibrage de l’équipage** — Varier les graines et le pilotage. Vérifier la puissance des drones, l’intérêt des réparations de Noor et les relances de Yuna.
-- [ ] **Missions personnelles** — Relier les rencontres et les décisions du pilote aux histoires des spécialistes.
+- [x] **Équilibrage en solo** — Comparer 240 vols sur 20 graines. Le guidage et le tir continu suffisent à gagner chaque essai.
+- [ ] **Équilibrage de l’équipage** — Comparer avec le pilotage manuel. Vérifier la puissance des drones, l’intérêt des réparations de Noor et les relances de Yuna.
+- [x] **0.4.0-alpha.9 · Dernier relais** — Récupérer le journal de l’équipe de Noor sur la première route dangereuse. Permettre le détour, le report et la perte. Attribuer une récompense unique à l’extraction.
+- [ ] **Missions personnelles** — Relier Yuna, Sol, Lio et Pax à des décisions différentes dans le secteur libre et dans la Fracture.
 
 ## Vers la 0.5 · Monde ouvert
 

@@ -1,16 +1,25 @@
 # LancerASTRA · Carnet de revue du pilote
 
-**En développement · 0.4.0-alpha.8**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
+**En développement · 0.4.0-alpha.9**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
 
 Les cases suivent tes essais. Elles restent ouvertes tant que tu n’as pas donné ton avis. Lors d’une demande de test, la fiche et le HTML seront fournis ensemble pour la même révision.
 
-**Pour revoir les nouveautés**, commence par les deux sorties de l’alpha 8. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
+**Pour revoir les nouveautés**, commence par le relais de Noor, puis compare les deux coques de l’alpha 8. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
 
 ## Avant de décoller
 
 Extrais le ZIP portable et ouvre son fichier HTML dans Brave sur ordinateur. Le ZIP « Code » de GitHub contient les sources. Garde ton ancien fichier et ta sauvegarde. Selon les réglages de Brave, deux HTML ouverts à des emplacements différents peuvent avoir des stockages distincts. Pour vérifier une reprise, rouvre le même fichier au même endroit.
 
 Les touches ci-dessous correspondent au clavier AZERTY par défaut. Si tu as modifié les commandes, les indications du cockpit font foi. Si une expédition est déjà en cours, termine-la à ta convenance pour accéder au hangar. La suspension conserve le vol. L’abandon fait perdre du butin.
+
+## Priorité · Dernier relais · Alpha 9
+
+Noor est disponible dès le premier départ. Sa mission est facultative. Pour vérifier le bonus en crédits, il faut déjà posséder un Horizon M avant de rendre le journal. Inutile d’en acheter un pour ce test.
+
+- [ ] **9A · Décision** — Ouvre **Expédition → Équipage**, embarque Noor et lis sa demande. Saisis la graine **36721**, choisis le premier module et compare les deux routes. Le choix entre la compétence de la patrouille et le journal sur la route dangereuse est-il clair ?
+- [ ] **9B · Récupération** — Prends **Éridan 94** à droite. Après les quatre ennemis, vérifie que **Tab** alterne entre noyau et relais. Vise le relais et maintiens **Espace** jusqu’au ramassage puis jusqu’au noyau. Le journal doit être en soute. Passer directement au noyau permet de reporter la mission.
+- [ ] **9C · Retour** — Extrais dès le premier secteur. Le bilan doit ajouter à la prime un **Horizon M** en stock ou **120 CR** si tu le possèdes. Vérifie ton montage puis rouvre le jeu et retrouve Noor. Elle doit se souvenir de son équipe. La récompense ne doit plus être proposée.
+- [ ] **9D · Ressenti** — Le détour et la récompense donnent-ils envie de prendre le risque ? Le journal, la compétence et les crédits sont-ils faciles à distinguer sur un petit écran ?
 
 ## Deux sorties à comparer · Alpha 8
 
@@ -70,7 +79,8 @@ Dans **Expédition → Changer de vaisseau**, prends les coques à tour de rôle
 | --- | --- | --- |
 | Alpha 6 | Escorte avec les quatre coques dans les deux sens en simulation. Paiement, reprise, blocage des tirs alliés. Salve de l’Orage et rappel d’un montage dans Chromium hors ligne. | Difficulté, sensation de poids, équilibre des récompenses et lisibilité des ordres en mouvement. |
 | [Alpha 7 · 02d6225](https://github.com/Aquadrox/LancerASTRA/commit/02d6225) | 91 tests unitaires. Sous Chromium, embarquement et reprise avec Noor, sélection du Sillage sur écran étroit et rechargement immédiat de l’atelier. [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52903562987). | Brave sur ta machine, WebGPU sur une version servie en ligne et performances avec une carte graphique réelle. |
-| [Alpha 8 · 21f8484](https://github.com/Aquadrox/LancerASTRA/commit/21f8484) | 107 tests, [72 expéditions simulées](EQUILIBRAGE.md), six coques en livraison et en escorte. Sous Chromium hors ligne, interception frontale, reprise avec l’Alcyon et premier secteur terminé avec chaque nouvelle coque. Hangar, atelier et marché vérifiés à 800 × 500. | Sensation de poids du Rempart, visibilité des drones et difficulté sans guidage. Rendu et fluidité dans Brave sur ton PC. |
+| [Alpha 8 · 21f8484](https://github.com/Aquadrox/LancerASTRA/commit/21f8484) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52906523636), 107 tests, [72 expéditions simulées](EQUILIBRAGE.md), six coques en livraison et en escorte. Sous Chromium hors ligne, interception frontale, reprise avec l’Alcyon et premier secteur terminé avec chaque nouvelle coque. Hangar, atelier et marché vérifiés à 800 × 500. | Sensation de poids du Rempart, visibilité des drones et difficulté sans guidage. Rendu et fluidité dans Brave sur ton PC. |
+| [Alpha 9 · ec5d09b](https://github.com/Aquadrox/LancerASTRA/commit/ec5d09b) | 110 tests. Dans Chromium hors connexion, récupération du journal, extraction avec 165 CR et un Horizon M, puis dialogue après rechargement. Reprise, détour ignoré, perte et compensation du doublon vérifiés en simulation. | Justesse du risque, lisibilité du choix et intérêt du dialogue. Noor est la première spécialiste avec une mission. |
 
 Les essais hors ligne automatisés utilisent le HTML autonome servi en mémoire dans Chromium. Sur la défense de Khepri à 960 × 540 en Standard, le relevé logiciel indicatif passe d’environ 135 000 triangles par image en alpha 5 à 70 000 en alpha 7. Le temps par image varie fortement sur ce banc. Aucun gain de FPS sur ton PC n’est établi.
 

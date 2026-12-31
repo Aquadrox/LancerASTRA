@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.4.0-alpha.8
+# LancerASTRA · La Fracture 0.4.0-alpha.9
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Pilote le chasseur Vanguard, l’
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Dernier relais · 0.4.0-alpha.9
+
+Dans **Expédition → Équipage**, embarque **Noor**. Au premier saut, la route à danger élevé mène à l’ancien relais de son équipe. Après le combat, le guidage vise son journal. **Tab** permet de passer directement au noyau ou de revenir au journal. La patrouille reste disponible avec son archive de compétence habituelle.
+
+Rentre avec le journal pour recevoir un **Horizon M** en stock, ou **120 CR** si tu possèdes déjà ce réacteur. Cette récompense est unique et laisse tes montages intacts. En cas de perte du journal, repars avec Noor pour retenter la mission.
 
 ## Deux nouvelles coques · 0.4.0-alpha.8
 
