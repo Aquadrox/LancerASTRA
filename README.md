@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.4.0-alpha.12
+# LancerASTRA · La Fracture 0.4.0-alpha.13
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,14 @@ Jeu solo en 3D pour navigateur sur ordinateur. Pilote le chasseur Vanguard, l’
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Sous le radar · 0.4.0-alpha.13
+
+Après une première extraction, embarque **Pax** dans **Expédition → Équipage**. Choisis ton module puis **Charger le colis** avant le premier saut. La clinique de Nacre attend ces médicaments. Les deux routes sont possibles.
+
+Dès le saut, maintiens **Q** ou **D** sur AZERTY (**A** ou **D** sur QWERTY). Avec **Espace**, le guidage garde la cible en vue et te laisse gérer le déplacement latéral. À la fin des **3,6 secondes**, le losange doit se trouver dans l’une des deux bandes vertes.
+
+Après le premier contrôle réussi, extrais le colis pour **90 CR** de plus ou poursuis l’expédition. Au deuxième saut, tu peux risquer cette prime sur un contrôle plus large pour la porter à **180 CR**. Une saisie laisse le reste du butin intact. La prime est versée une seule fois par profil et ne bénéficie pas de l’assurance.
 
 ## Échos de l’Aurore · 0.4.0-alpha.12
 

@@ -1,10 +1,10 @@
 # LancerASTRA · Carnet de revue du pilote
 
-**En développement · 0.4.0-alpha.12**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
+**En développement · 0.4.0-alpha.13**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
 
 Les cases suivent tes essais. Elles restent ouvertes tant que tu n’as pas donné ton avis. Lors d’une demande de test, la fiche et le HTML seront fournis ensemble pour la même révision.
 
-**Pour revoir les nouveautés**, commence par les archives de Lio. Les parcours de Sol, Yuna et Noor et la comparaison des coques restent ouverts. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
+**Pour revoir les nouveautés**, commence par le colis de Pax. Les missions de Lio, Sol, Yuna et Noor et la comparaison des coques restent à vérifier. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
 
 ## Avant de décoller
 
@@ -12,7 +12,22 @@ Extrais le ZIP portable et ouvre son fichier HTML dans Brave sur ordinateur. Le 
 
 Les touches ci-dessous correspondent au clavier AZERTY par défaut. Si tu as modifié les commandes, les indications du cockpit font foi. Si une expédition est déjà en cours, termine-la à ta convenance pour accéder au hangar. La suspension conserve le vol. L’abandon fait perdre du butin.
 
-## Priorité · Échos de l’Aurore · Alpha 12
+## Priorité · Sous le radar · Alpha 13
+
+**Prérequis** — Termine au moins une extraction dans la Fracture. Sur un profil neuf, lance une expédition, choisis un module puis la patrouille à gauche. Maintiens **Espace** et le **clic gauche** au centre. Après les pirates, suis le guidage jusqu’au noyau puis choisis **Extraire**. Reviens au hangar.
+
+La mission paie une fois par profil. Pour comparer une saisie et une réussite, essaie la saisie en premier. Les montants ci-dessous supposent les deux patrouilles sans bonus de prospection. Les touches de translation sont **Q ou D** en AZERTY et **A ou D** en QWERTY.
+
+- [ ] **13A · Préparer la mission** — Dans **Expédition → Équipage**, embarque Pax. Lis sa demande puis reviens au hangar. Saisis la graine **36721**, choisis le premier module puis **Charger le colis**. Essaie de retirer le colis et de le recharger. Les deux routes et leurs récompenses doivent rester identiques.
+- [ ] **13B · Saisie facultative** — Saute vers **Calypso 81** à gauche. Garde **Espace** et le **clic gauche** sans te décaler. À la fin des 3,6 secondes, vérifie « Colis saisi ». Récupère le noyau. Tu peux extraire les **100 CR** du secteur et refaire 13A. Le contrat doit revenir.
+- [ ] **13C · Évitement et reprise** — Avec le colis, saute vers la même patrouille. Maintiens **Espace**, le **clic gauche** et **D** dès le départ. Essaie **Échap → Suspendre le vol** pendant le décompte. Rouvre le même fichier puis **Reprendre l’expédition**. Reprends les commandes. Le temps restant doit être conservé. Garde le losange dans la bande verte jusqu’au verdict, puis relâche **D**.
+- [ ] **13D · Choix du risque** — Après le noyau, attends **Extraire 190 CR** dont **90 CR** de Pax. Tu peux extraire maintenant ou installer un deuxième module. Sans doubler, la prime de 90 CR reste à extraire. Essaie **Doubler la prime** puis la patrouille **Véga 92**. Décale-toi cette fois de **62 m** au lieu de **42 m**. En cas de succès, extrais **430 CR** dont **180 CR** de Pax. Une saisie au second passage laisse **250 CR** de butin.
+- [ ] **13E · Retour** — Le bilan doit distinguer la prime du total. Après une livraison réussie, rouvre le jeu. Vérifie le dialogue dans **Équipage · Pax** et l’absence du contrat au prochain saut. La prime habituelle de **25 CR** sur les routes dangereuses doit rester incluse.
+- [ ] **13F · Ressenti** — Le délai suffit-il pour esquiver tout en visant ? Les bandes et le losange sont-ils lisibles devant une planète ? As-tu compris ce que tu pouvais perdre en doublant ? La deuxième tentative vaut-elle le risque sur une coque lourde ?
+
+**Limites** — Les contrôles se limitent aux deux premiers sauts et à l’axe latéral du secteur. La saisie ne modifie pas la réputation. L’assurance couvre le butin ordinaire selon tes talents, jamais la prime de livraison.
+
+## Échos de l’Aurore · Alpha 12
 
 Prévois quelques minutes dans **Secteur libre**, hors escorte. Si tu as déjà fouillé l’Aurore, passe directement à 12B. Lio peut te contacter sans occuper le siège d’expédition. Le choix final est unique par profil. Un seul des deux résultats suffit pour la revue.
 
@@ -118,7 +133,8 @@ Dans **Expédition → Changer de vaisseau**, prends les coques à tour de rôle
 | [Alpha 9 · ec5d09b](https://github.com/Aquadrox/LancerASTRA/commit/ec5d09b) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52907200265). 110 tests. Dans Chromium hors connexion, récupération du journal, extraction avec 165 CR et un Horizon M, puis dialogue après rechargement. Reprise, détour ignoré, perte et compensation du doublon vérifiés en simulation. | Justesse du risque, lisibilité du choix et intérêt du dialogue. Noor est la première spécialiste avec une mission. |
 | [Alpha 10 · e40ca65](https://github.com/Aquadrox/LancerASTRA/commit/e40ca65) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52915443752). 129 tests. Freinage lors de 60 sorties, six coques, deux directions, prime unique, reprise et mesures facultatives. Dans Chromium, aller-retour, détour, paiement et rechargement. | Tester le confort des impulsions, la fluidité et les contrastes dans Brave. La voie relie uniquement Khepri à Nacre et reste indisponible en escorte. |
 | [Alpha 11 · e685468](https://github.com/Aquadrox/LancerASTRA/commit/e685468) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52924199219). 147 tests, dont 18 pour le secours. Six coques dans les deux sens, rappel, expiration, perte, paiement unique et reprise. Dans Chromium à 800 × 500, appel au clavier et à la souris, suspension, retour au hangar et reçu de 235 CR depuis Nacre. | Fenêtre de réponse, intérêt du rappel et lisibilité des alliés au combat. Fluidité dans Brave sur ton PC. |
-| [Alpha 12 · 26a4142](https://github.com/Aquadrox/LancerASTRA/commit/26a4142) | 171 tests, dont 24 sur la recherche de Lio. Six coques, deux sens, deux ordres de relevé, passage en vitesse, fret et récompense unique. Sous Chromium à 800 × 500, suspension puis reprise, carte et Rubis en stock avec montage bloqué. Dans les HTML hors ligne sur la même origine, reprise d’une sauvegarde de l’alpha 11 puis vente et livraison pour 160 CR au total. | Maniabilité du détour, lisibilité de la carte, intérêt du choix et fluidité sous Brave. Le partage du stockage entre fichiers locaux dépend du navigateur et de leur emplacement. |
+| [Alpha 12 · 26a4142](https://github.com/Aquadrox/LancerASTRA/commit/26a4142) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52931462499). 171 tests, dont 24 sur la recherche de Lio. Six coques, deux sens, deux ordres de relevé, passage en vitesse, fret et récompense unique. Sous Chromium à 800 × 500, suspension puis reprise, carte et Rubis en stock avec montage bloqué. Dans les HTML hors ligne sur la même origine, reprise d’une sauvegarde de l’alpha 11 puis vente et livraison pour 160 CR au total. | Maniabilité du détour, lisibilité de la carte, intérêt du choix et fluidité sous Brave. Le partage du stockage entre fichiers locaux dépend du navigateur et de leur emplacement. |
+| [Alpha 13 · cb36478](https://github.com/Aquadrox/LancerASTRA/commit/cb36478) | 191 tests, dont 20 pour Pax. Deux passages à gauche et à droite avec les six coques en guidage, saisie, assurance, reprise et versement unique. Dans Chromium à 800 × 500, suspension en plein contrôle et extraction de 190 CR. Avec les HTML autonomes sur la même origine, reprise d’une carte de l’alpha 12, deux esquives et extraction de 430 CR. | Lisibilité du balayage en combat, équilibre de la prime et maniabilité sans guidage. Fluidité sur carte graphique réelle dans Brave. |
 
 Les essais hors ligne automatisés utilisent le HTML autonome servi en mémoire dans Chromium. Sur la défense de Khepri à 960 × 540 en Standard, le relevé logiciel indicatif passe d’environ 135 000 triangles par image en alpha 5 à 70 000 en alpha 7. Le temps par image varie fortement sur ce banc. Aucun gain de FPS sur ton PC n’est établi.
 

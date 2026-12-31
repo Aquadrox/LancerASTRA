@@ -137,11 +137,19 @@ Une extraction sécurise le butin. Après destruction, perdre les bonus temporai
 
 Le [plan de l’atelier et du vol en escouade](ESCADRE_ET_EQUIPEMENT.md) détaille les contraintes de montage et le comportement des alliés. Le hangar permet de manipuler la coque en 3D, de comparer les statistiques et de sauvegarder les configurations. Les emplacements accueillent armes, réacteur, moteurs, bouclier et modules. L'intercepteur esquive, le chasseur reste polyvalent, le bombardier vise les cibles lourdes, la frégate encaisse, le porte-drones coordonne et le cargo transporte. Chaque modèle a son aptitude propre.
 
-L’alpha 7 ouvre un siège facultatif au départ de la Fracture. Les [cinq spécialistes](../README.md) se débloquent par les actions du pilote, sans nouvelle monnaie. Les rencontres sont permanentes. Le choix au départ est sauvegardé avec la coque et les pièces. Les anciens vols restent en solo. Noor recherche le journal de son équipe dans la Fracture. Yuna sollicite le pilote par radio pour [calibrer la voie rapide](MONDE_OUVERT.md#voie-rapide-et-mission-de-yuna--alpha-10) du secteur libre. Sol demande de secourir sa sœur pendant l’escorte de Mira. Lio cherche les archives de son laboratoire dans une cache près de l’Aurore. Le pilote peut les lui rendre ou les vendre. Ces missions facultatives ont chacune une récompense unique. Il reste à développer celle de Pax.
+L’alpha 7 ouvre un siège facultatif au départ de la Fracture. Les [cinq spécialistes](../README.md) se débloquent par les actions du pilote, sans nouvelle monnaie. Les rencontres sont permanentes. Le choix au départ est sauvegardé avec la coque et les pièces. Les anciens vols restent en solo. Noor recherche le journal de son équipe dans la Fracture. Yuna sollicite le pilote par radio pour [calibrer la voie rapide](MONDE_OUVERT.md#voie-rapide-et-mission-de-yuna--alpha-10) du secteur libre. Sol demande de secourir sa sœur pendant l’escorte de Mira. Lio cherche les archives de son laboratoire dans une cache près de l’Aurore. Le pilote peut les lui rendre ou les vendre. Pax propose de transporter des médicaments dans la Fracture. Chaque spécialiste a une mission facultative et une récompense unique.
 
 La réduction de Yuna intervient après les talents et la synergie de refroidissement. Elle ne descend pas sous 0,25 s et ne rallonge jamais un délai déjà plus court. Le seuil de 25 % de réserve et le nouvel appui restent obligatoires. Les bonus de Sol et de Lio multiplient la vitesse de verrouillage et la dissipation après les autres effets. Pax ajoute sa prime après les bonus de prospection. Noor intervient après la récupération du noyau et ne répare pas une coque détruite.
 
 La station évolue visuellement par l'ajout de laboratoires, chantiers, défenses, raffineries et centres de recrutement.
+
+## Sous le radar · Alpha 13
+
+Une première extraction débloque Pax. Si le pilote l’embarque, la carte du premier saut propose un colis pour la clinique de Nacre. Charger ou retirer le colis laisse la graine, les routes, les anomalies, les archives et les modules inchangés. Le saut confirme le choix.
+
+Le contrôle dure 3,6 secondes à partir du début du combat. La zone inspectée s’étend à 42 m de chaque côté de l’axe de départ. Le verdict dépend de la position latérale à la fin du balayage. En guidage, le pilote garde la maîtrise de cet axe avec les commandes de translation. En pilotage libre, toute trajectoire hors de la zone fonctionne. La pause et la suspension gardent le temps restant et le verdict.
+
+Un premier passage réussi ajoute 90 CR à l’extraction. Au deuxième saut, le pilote peut garder ce montant ou le risquer sur un contrôle de 62 m de chaque côté. Le second succès porte la prime totale à 180 CR. La saisie retire uniquement le colis et sa prime. La destruction ou l’abandon laissent l’assurance s’appliquer uniquement au butin ordinaire. Une extraction ou la victoire finale avec le colis clôt la mission. La prime habituelle de Pax de 25 CR par secteur dangereux reste disponible après cette livraison.
 
 ## Monde vivant
 

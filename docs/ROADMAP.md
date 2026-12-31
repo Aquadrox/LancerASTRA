@@ -41,7 +41,8 @@ Le [carnet de revue du pilote](REVUE.md) regroupe les parcours de test et les re
 - [x] **0.4.0-alpha.10 · Ligne de lumière** — Yuna demande trois mesures dans les deux sens possibles de la liaison. Proposer des impulsions facultatives et régler la prime à quai, même lors d’un trajet à vide.
 - [x] **0.4.0-alpha.11 · Une place à bord** — Répondre à Sol pendant l’escorte, détacher ou rappeler Iris et défendre Mira pour toucher la prime de sauvetage.
 - [x] **0.4.0-alpha.12 · Échos de l’Aurore** — Relever deux signaux en vol dans l’ordre choisi, retrouver la cache et décider du sort des archives de Lio.
-- [ ] **Mission personnelle de Pax** — Proposer au contrebandier une décision à prendre dans la Fracture.
+- [x] **0.4.0-alpha.13 · Sous le radar** — Transporter un colis pour Pax sur l’une ou l’autre route de la Fracture. Éviter un contrôle en combat puis choisir entre extraire, poursuivre ou risquer la prime sur un deuxième passage.
+- [ ] **Équilibrage des missions personnelles** — Comparer la difficulté des contrôles sur chaque coque en pilotage manuel et l’intérêt des récompenses après plusieurs expéditions.
 
 ## Vers la 0.5 · Monde ouvert
 
