@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.7.0-alpha.1
+# LancerASTRA · La Fracture 0.8.0-alpha.1
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,15 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Rémanence · 0.8.0-alpha.1
+
+Dans **Expédition → Défi du jour**, récupère deux noyaux avec un Vanguard de série. À choix identiques, tous les profils rencontrent les mêmes adversaires et modules. Le score additionne la valeur des routes, la coque restante et un point par seconde gagnée sur trois minutes. La première réussite du jour rapporte **180 CR**. Rejoue pour battre ton record local. Une reprise garde la date UTC du départ.
+
+![Choix de route et interception annoncée par le Spectre](docs/remanence.jpg)
+
+- **Braise** augmente les dégâts des armes principales de 50 % et ajoute deux points de corruption par saut. **Égide** réduit les dégâts reçus de 35 % et ajoute un point. Clique de nouveau pour couper la technologie et dissiper un point au saut. À trois, un **Spectre** remplace un intercepteur ou le Lynx. Décale-toi avec **Q / D** dès la visée du laser. Sa prime de 75 est incluse dans la route, en points pour le défi et en crédits pour le vol normal.
+- **Épave** — Après destruction en expédition ordinaire, cherche la balise du vaisseau perdu sur la carte suivante. Après le combat, maintiens **Espace** pour récupérer la moitié des crédits perdus après assurance, ou utilise **Tab** pour viser directement le noyau. Extrais le butin pour encaisser. Un signal reste disponible jusqu’à son extraction.
 
 ## Serments · 0.7.0-alpha.1
 

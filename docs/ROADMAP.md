@@ -11,7 +11,7 @@ Le [carnet de revue du pilote](REVUE.md) regroupe les parcours de test et les re
 - [x] **0.5 — Monde ouvert et univers vivant** · Systèmes reliés, vol en escouade, économie simulée, factions dissidentes, guerre commerciale, événements différés et station extensible.
 - [x] **0.6 — Contenu** · Six systèmes, huit coques à acquérir, anomalies, panneaux de station, suivi des missions et chasse au Zénith.
 - [x] **0.7 — Narration** · Premier arc de la Fracture en trois actes, neuf contrats renouvelables et conséquences persistantes auprès de quatre factions.
-- [ ] **0.8 — Rejouabilité** · Défis quotidiens, épaves persistantes, technologies interdites.
+- [x] **0.8 — Rejouabilité** · Défis quotidiens, épaves persistantes, technologies interdites.
 - [ ] **0.9 — Bêta** · Équilibrage, accessibilité et optimisation.
 - [ ] **1.0 — Livraison** · Campagne complète, finition sonore, français et anglais.
 
@@ -88,6 +88,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Vol** — Protéger Mira contre trois vagues, éviter la détection dans les zones douanières, affronter une cible d’élite et rapporter son noyau. Maintenir le guidage des étapes au fil des sauts.
 - [x] **Factions** — Annoncer les effets avant confirmation, les appliquer aux tarifs, aux technologies et aux mandats accessibles. Montrer les moyens de regagner la confiance, mémoriser les choix et les huit derniers rapports.
 - [ ] **Suite** — Varier les embuscades et les itinéraires d’escorte. Ajouter des patrouilles capables d’intercepter les contrebandiers en vol. Prolonger la campagne après les deux fins et vérifier l’équilibre des primes avec le pilote.
+
+## 0.8 · Rémanence
+
+- [x] **Défi du jour** — Deux noyaux, graine UTC, Vanguard de série, équipement indépendant de l’héritage. Mémoriser la date au départ, le meilleur score local et la première prime de chaque jour.
+- [x] **Épave persistante** — Garder un signal de détresse après destruction en expédition. Laisser les archives et le relais de Noor accessibles. Autoriser le détour après combat et payer uniquement au retour.
+- [x] **Technologies interdites** — Choisir Braise, Égide ou la dissipation avant chaque saut. Prévoir le seuil de corruption, l’arrivée du Spectre et sa prime. Sauvegarder la charge et le laser en cours.
+- [ ] **À mesurer en 0.9** — Comparer les scores et la survie sur différentes graines avec et sans technologie. Vérifier la lisibilité de l’avertissement et la visibilité de l’épave sur petit écran. Mesurer les temps d’image et le démarrage du HTML autonome.
 
 ## Validation de la 0.3
 
