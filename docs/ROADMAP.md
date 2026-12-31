@@ -12,7 +12,7 @@ Le [carnet de revue du pilote](REVUE.md) regroupe les parcours de test et les re
 - [x] **0.6 — Contenu** · Six systèmes, huit coques à acquérir, anomalies, panneaux de station, suivi des missions et chasse au Zénith.
 - [x] **0.7 — Narration** · Premier arc de la Fracture en trois actes, neuf contrats renouvelables et conséquences persistantes auprès de quatre factions.
 - [x] **0.8 — Rejouabilité** · Défis quotidiens, épaves persistantes, technologies interdites.
-- [ ] **0.9 — Bêta** · Équilibrage, accessibilité et optimisation.
+- [x] **0.9 — Bêta** · Impulsion, esquives du défi, confort de pilotage et rendu adaptatif.
 - [ ] **1.0 — Livraison** · Campagne complète, finition sonore, français et anglais.
 
 ## 0.4 · Progression RPG
@@ -94,7 +94,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Défi du jour** — Deux noyaux, graine UTC, Vanguard de série, équipement indépendant de l’héritage. Mémoriser la date au départ, le meilleur score local et la première prime de chaque jour.
 - [x] **Épave persistante** — Garder un signal de détresse après destruction en expédition. Laisser les archives et le relais de Noor accessibles. Autoriser le détour après combat et payer uniquement au retour.
 - [x] **Technologies interdites** — Choisir Braise, Égide ou la dissipation avant chaque saut. Prévoir le seuil de corruption, l’arrivée du Spectre et sa prime. Sauvegarder la charge et le laser en cours.
-- [ ] **À mesurer en 0.9** — Comparer les scores et la survie sur différentes graines avec et sans technologie. Vérifier la lisibilité de l’avertissement et la visibilité de l’épave sur petit écran. Mesurer les temps d’image et le démarrage du HTML autonome.
+- [x] **Mesures de la 0.9** — Comparaison sur 30 dates avec et sans technologie, contrôle de l’avertissement et de l’épave en 800 × 500, démarrage du HTML autonome et temps par image en rendu logiciel. Le ressenti du pilote et les mesures sur carte graphique restent ouverts.
+
+## 0.9 · Impulsion
+
+- [x] **Pilotage** — Conserver une zone neutre circulaire quel que soit le format de l’écran. Accélérer les inversions en mode Souple. Proposer le guidage par pression et une caméra stable.
+- [x] **Lisibilité** — Expliquer les modes dès l’accueil, regrouper les réglages, afficher les touches personnalisées et distinguer les élites au radar. Proposer un cockpit plus contrasté.
+- [x] **Rendu** — Ajouter les anneaux inclinés de Khepri et un sillage de postcombustion qui suit les tuyères. Réutiliser les tampons des astéroïdes, alléger les objets éloignés et charger les modèles de combat à la demande. Adapter plus vite la résolution sous 25 images/s.
+- [x] **Défi quotidien** — Récompenser le déplacement latéral sur les routes dangereuses. Conserver une patrouille accessible et les règles des défis suspendus. Comparer les résultats sur [270 sorties simulées](EQUILIBRAGE.md#impulsion--défi-du-jour).
+- [ ] **Avant la 1.0** — Recueillir le ressenti sur les virages et les temps de réaction. Comparer Auto et Éco sur GPU dans Brave. Revoir la domination de Braise selon les essais de tir manuel. Poursuivre la campagne, les sons et la localisation.
 
 ## Validation de la 0.3
 

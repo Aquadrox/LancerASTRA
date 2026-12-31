@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.8.0-alpha.1
+# LancerASTRA · La Fracture 0.9.0-beta.1
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,18 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Impulsion · 0.9.0-beta.1
+
+Dans **Premier vol**, pousse les gaz avec **Z**, déplace la souris en diagonale puis inverse le virage sous **Maj gauche**. Les traînées suivent les tuyères et dessinent ta trajectoire devant les anneaux de Khepri. Rapproche le pointeur du centre pour affiner ton approche.
+
+![Le Vanguard en postcombustion près de Khepri](docs/impulsion.jpg)
+
+- **Paramètres → Pilotage** — Essaie **Souple** pour des virages progressifs ou **Direct** pour une réponse immédiate. Avec **Une pression**, une frappe sur **Espace** engage le guidage, une seconde le coupe. Les parcours ci-dessous supposent **Maintenir**, le réglage initial.
+- **Paramètres → Confort** — Active **Caméra stable** pour garder une distance et un champ de vision fixes, sans traînées. **Contraste renforcé** détache les instruments du ciel. Les deux options sont indépendantes.
+- **Expédition → Défi du jour** — Choisis **Danger élevé** pour affronter une onde ionique. Dès le saut, maintiens **Q** ou **D** en gardant la cible en vue. Sors de la bande centrale avant la fin des **3,6 s** et reste dehors jusqu’à l’impulsion. Une esquive vaut **25 points** si tu termines le secteur. La route **Patrouille** reste sans onde. Un défi suspendu dans la 0.8 conserve ses règles.
+
+[Mesures et protocole de la bêta](docs/EQUILIBRAGE.md#impulsion--défi-du-jour)
 
 ## Rémanence · 0.8.0-alpha.1
 
@@ -115,7 +127,7 @@ En escorte, le viseur indique maintenant le côté et l’angle du pirate quand 
 
 Dans **Expédition → Changer de vaisseau**, le **BM-04 Orage** emporte douze missiles. Attends le verrouillage puis fais un clic droit pour lancer jusqu’à trois missiles. Dans **Atelier → Mes montages**, les emplacements A et B conservent tes combinaisons par coque. **Monter · Série** restaure les pièces d’origine. Un montage n’achète rien et indique où se trouve une pièce indisponible.
 
-Dans **Paramètres**, la qualité **Auto** ajuste la résolution 3D entre 60 et 100 % en vol et coupe les ombres à 70 % ou moins. Les menus et instruments gardent leur résolution. Le compteur d’images par seconde indique aussi l’échelle active.
+Dans **Paramètres**, la qualité **Auto**, activée sur les nouveaux profils, ajuste la résolution 3D entre 60 et 100 % en vol et coupe les ombres à 70 % ou moins. Les menus et instruments gardent leur résolution. Le compteur d’images par seconde indique aussi l’échelle active.
 
 ## Marché orbital · 0.4.0-alpha.5
 

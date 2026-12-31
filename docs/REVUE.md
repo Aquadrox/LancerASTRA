@@ -1,10 +1,10 @@
 # LancerASTRA · Carnet de revue du pilote
 
-**En développement · 0.8.0-alpha.1**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
+**En développement · 0.9.0-beta.1**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
 
 Les cases suivent tes essais. Elles restent ouvertes tant que tu n’as pas donné ton avis. Lors d’une demande de test, la fiche et le HTML seront fournis ensemble pour la même révision.
 
-**Pour revoir les nouveautés**, commence par **Expédition → Défi du jour**. La campagne **Les noms effacés** à Khepri se trouve juste après Rémanence. La première mission de relevé et le trajet vers Lyr restent dans la section Horizons. Les essais de la boucle initiale restent ouverts. Le colis de Pax reste à vérifier. Les missions de Lio, Sol, Yuna et Noor et la comparaison des coques restent à vérifier. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
+**Pour revoir les nouveautés**, commence par **Paramètres → Pilotage** et les parcours **β9A à β9C**. La campagne **Les noms effacés** à Khepri se trouve juste après Rémanence. La première mission de relevé et le trajet vers Lyr restent dans la section Horizons. Les essais de la boucle initiale restent ouverts. Le colis de Pax reste à vérifier. Les missions de Lio, Sol, Yuna et Noor et la comparaison des coques restent à vérifier. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
 
 ## Avant de décoller
 
@@ -12,7 +12,25 @@ Extrais le ZIP portable et ouvre son fichier HTML dans Brave sur ordinateur. Le 
 
 Les touches ci-dessous correspondent au clavier AZERTY par défaut. Si tu as modifié les commandes, les indications du cockpit font foi. Si une expédition est déjà en cours, termine-la à ta convenance pour accéder au hangar. La suspension conserve le vol. L’abandon fait perdre du butin.
 
-## Priorité · Rémanence · 0.8 alpha 1
+## Priorité · Impulsion · 0.9 bêta 1
+
+**Prérequis** — Un clavier et une souris suffisent. Pour β9A et β9B, lance **Premier vol** sans toucher à tes parties suspendues. Pour β9C, utilise un hangar libre. Une ancienne partie quotidienne conserve ses règles jusqu’au bilan. Aucun achat requis.
+
+### P1 · Prise en main et lisibilité
+
+- [ ] **β9A · Inverser le virage** — Dans **Paramètres**, choisis **Souple**, laisse **Caméra stable** désactivée. Accélère avec **Z**, maintiens **Maj gauche**, déplace la souris en diagonale puis traverse le centre en sens inverse. Les traînées doivent suivre les tuyères et la rotation ralentir au centre. Compare avec **Direct** à sensibilité égale. Lequel aide à rattraper une balise sans zigzaguer ?
+- [ ] **β9B · Vol confortable** — Active **Caméra stable**, **Contraste renforcé** et **Une pression**, puis recharge. Vérifie que le réglage tient. En vol, essaie **Maj** devant Khepri. La vue doit garder le même recul, sans longues traînées. Les instruments doivent rester lisibles sur le soleil. Presse **Espace**, relâche, puis presse à nouveau. Le guidage doit rester actif entre les deux frappes. Réactive-le puis freine avec **S** pour reprendre la main. Note tout mouvement gênant ou texte qui cache une cible.
+- [ ] **β9C · Risquer le bonus** — Dans **Expédition → Défi du jour**, choisis un module puis **Danger élevé**. Dès le saut, guide avec **Espace** et maintiens **Q** ou **D** jusqu’à « Onde évitée ». Le losange doit sortir du centre avant **3,6 s** et rester dehors. Tire au clic gauche puis rejoins le noyau. Au deuxième saut dangereux, la distance passe de **42 à 62 m**. Deux esquives doivent rapporter **50 points** au bilan. Rejoue sur **Patrouille** pour un départ sans onde. L’alerte laisse-t-elle le temps de choisir un côté et de viser ?
+- [ ] **β9D · Petits écrans** — Essaie une fenêtre de **800 × 500**. Dans **Commandes**, change **Translation gauche** pour une touche libre. Vérifie son rappel pendant l’onde. Dans les parcours **8B et 8C de Rémanence**, vérifie aussi la lecture de la corruption, du nom et de la valeur de l’épave, puis de sa distance en vol. Rétablis tes touches et le mode **Maintenir** si tu suis les anciennes fiches.
+
+### P2 · Fluidité et continuité
+
+- [ ] **β9E · Même trajet, deux réglages** — Active **Afficher les FPS**. Traverse les deux premières balises sous guidage en **Auto** puis en **Éco**, à taille de fenêtre égale. Note les FPS, l’échelle en Auto, le temps avant affichage du menu, les saccades éventuelles au premier boost et les changements visibles dans la ceinture. Indique ta résolution, ton navigateur et ta carte graphique.
+- [ ] **β9F · Sauvegarde** — Si une ancienne partie est disponible au même emplacement, vérifie tes touches, ta qualité et la reprise avant de relancer un défi neuf. Le défi 0.8 ne doit pas afficher d’onde. Dans un défi neuf, suspends après une esquive, recharge et reprends. L’onde doit rester résolue sans second bonus.
+
+**Limites** — La caméra stable garde le vaisseau incliné et la rotation du pilote. Le guidage laisse le tir et l’esquive au pilote. **Égide** peut absorber une erreur avec un bouclier plein. La simulation favorise le tir guidé et **Braise**. Les performances dans Brave sur carte graphique restent à confirmer.
+
+## Rémanence · 0.8 alpha 1
 
 **Prérequis** — Accès au hangar d’expédition, sans vol en cours. Aucune dépense. Pour le test de destruction, préfère un profil séparé si tu souhaites conserver ton butin. Les chiffres du parcours 8C supposent un pilote sans talent ni équipage et sans épave en attente.
 
@@ -223,7 +241,8 @@ Dans **Expédition → Changer de vaisseau**, prends les coques à tour de rôle
 | [0.5 α1 · 74cc9c5](https://github.com/Aquadrox/LancerASTRA/commit/74cc9c5) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52942960269). 215 tests unitaires. Comparaison de 360 sorties simulées pour la 0.4. Boucle sur les sept coques, passages manuels, protection de Tessa, escouade mixte et amarrage. Dans Chromium, contrat vers Oris, suspension, reprise, synchronisation à 94 m/s et protection du cargo de Tessa. Dans le HTML autonome sur une même origine, reprise de l’alpha 13 avec huit cellules puis retour à Khepri. Autre essai hors ligne depuis Umbra avec extraction de 100 CR et retour au secteur. | L’ouverture directe depuis le disque reste à vérifier dans Brave. Le navigateur de contrôle bloque les adresses `file://`. Vérifier aussi la fluidité sur GPU réel, les contrastes et le confort du vol en groupe. |
 | [0.6 α1 · cb8b079](https://github.com/Aquadrox/LancerASTRA/commit/cb8b079) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52947522902). 226 tests unitaires. Compilation et HTML autonome. Dans Chromium, reprise du journal, achat du Sillage au chantier et embarquement à quai. HTML hors ligne sur une même origine simulée, reprise du Cormoran 0.5 avec huit cellules, récupération de l’Astre et retour de la chasse à Solis sur un second profil. | Ouverture directe depuis le disque dans Brave, performances sur GPU réel, lecture des six ambiances, prix et difficulté à apprécier par le pilote. |
 | [0.7 α1 · 6eb597a](https://github.com/Aquadrox/LancerASTRA/commit/6eb597a) | [Vérification GitHub réussie](https://github.com/Aquadrox/LancerASTRA/actions/runs/52952605934). 237 tests unitaires. Compilation et HTML autonome. Simulations des deux fins, de la détection, des prix, des seuils de réputation et du règlement unique. Chromium en 960 × 540, escorte et choix, suspension de la contrebande, rupture, relevé et achat de coques. HTML hors ligne sur une même origine simulée, mission 0.6 conservée, deux fins de campagne, reprise d’une interception et Pavillons noirs livré avec F en mode furtif. | L’ouverture directe dans Brave, les performances sur carte graphique, la difficulté et la compréhension des deux fins restent à évaluer par le pilote. |
-| [0.8 α1 · 56c324e](https://github.com/Aquadrox/LancerASTRA/commit/56c324e) | 242 tests unitaires, compilation et HTML autonome. Simulations de l’assurance, de la reprise pendant le laser et sur l’épave, du contournement et du paiement unique. Chromium en 960 × 540, deux scénarios d’expédition et un défi repris après minuit UTC. HTML autonome hors ligne sur une même origine simulée, reprise de la carte 0.7, destruction face au Spectre, rechargement puis extraction de 205 CR dont 40 de l’épave. | Ouverture directe dans Brave, performances sur GPU, difficulté et intérêt du score à confirmer par le pilote. |
+| [0.8 α1 · 56c324e](https://github.com/Aquadrox/LancerASTRA/commit/56c324e) | [Vérification GitHub réussie](https://github.com/Aquadrox/LancerASTRA/actions/runs/52956028346). 242 tests unitaires, compilation et HTML autonome. Simulations de l’assurance, de la reprise pendant le laser et sur l’épave, du contournement et du paiement unique. Chromium en 960 × 540, deux scénarios d’expédition et un défi repris après minuit UTC. HTML autonome hors ligne sur une même origine simulée, reprise de la carte 0.7, destruction face au Spectre, rechargement puis extraction de 205 CR dont 40 de l’épave. | Ouverture directe dans Brave, performances sur GPU, difficulté et intérêt du score à confirmer par le pilote. |
+| [0.9 β1 · c293a08](https://github.com/Aquadrox/LancerASTRA/commit/c293a08) | 249 tests unitaires, compilation, HTML autonome et [270 simulations](EQUILIBRAGE.md#impulsion--défi-du-jour). Quatre scénarios Chromium ciblés pendant le développement. Sur le HTML final hors ligne, même origine simulée, reprise d’un défi et d’une carte 0.8, esquive sauvegardée, alerte du Spectre, épave et extraction de 205 CR en 800 × 500. Contrôle du sillage en Éco. | Mesures en rendu logiciel, médiane de 87 ms en Éco. Ouverture directe dans Brave, performances sur GPU et confort du pilotage à confirmer. |
 
 Les essais hors ligne automatisés utilisent le HTML autonome servi en mémoire dans Chromium. Sur la défense de Khepri à 960 × 540 en Standard, le relevé logiciel indicatif passe d’environ 135 000 triangles par image en alpha 5 à 70 000 en alpha 7. Le temps par image varie fortement sur ce banc. Aucun gain de FPS sur ton PC n’est établi.
 
@@ -235,7 +254,7 @@ Une phrase et le numéro de l’étape suffisent. Pour un blocage, indique si po
 
 | Sujet déjà signalé | Changement à revoir | Avis après essai |
 | --- | --- | --- |
-| Pilotage rigide et poussée infinie | Réglages Souple et Direct, coupure, réarmement et délai par réacteur | En attente |
+| Pilotage rigide et poussée infinie | Réglages Souple et Direct, inversion et zone neutre en 0.9, coupure, réarmement et délai par réacteur | En attente |
 | Position de l’ennemi et jauges | Angle relatif, obstacle allié, arcs de chauffe et de poussée | En attente |
 | Son et impression d’échelle | Signaux de combat, éclairage des quais et traînées de missiles | En attente |
 | Menus de flotte | Ordres en vol, montages A et B, affectation d’un spécialiste | En attente |

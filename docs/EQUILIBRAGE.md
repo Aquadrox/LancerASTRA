@@ -1,6 +1,33 @@
-# Comparer les coques et l’équipage
+# Équilibrage et performances
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
+
+## Impulsion · Défi du jour
+
+Avec `npm run balance:daily`, le [simulateur du défi](../tools/daily.ts) rejoue les 30 dates UTC du 1er au 30 juin 2026 avec neuf stratégies. Le Vanguard prend le premier module proposé à chaque choix, maintient la poursuite et le laser et tire les missiles dès le verrouillage. La technologie choisie reste active pendant les deux sauts. La variante avec esquive commence une translation à gauche une seconde après chaque saut et la relâche à la fin de l’onde.
+
+Les **270 sorties** ont toutes abouti à l’extraction. Chaque cellule donne le score moyen puis la coque moyenne à l’arrivée.
+
+| Trajet | Aucune technologie | Braise | Égide |
+| --- | ---: | ---: | ---: |
+| Deux patrouilles | 523,0 / 100 % | 597,7 / 100 % | 523,0 / 100 % |
+| Deux dangers, sans esquiver | 660,0 / 86,1 % | 737,6 / 86,7 % | 673,6 / 100 % |
+| Deux dangers, avec esquive | 723,1 / 100 % | 800,3 / 100 % | 723,1 / 100 % |
+
+Avant l’ajout de l’onde, même les deux dangers laissaient la coque intacte avec ces commandes. Désormais, **132 dégâts** passent d’abord par les boucliers. Égide en ramène le coût à 85,8. L’esquive évite le choc et rapporte 25 points par secteur terminé. Les écarts de score incluent aussi la coque, le temps et la prime du Spectre. L’onde reste facultative grâce à la patrouille. La première victoire du jour verse 180 CR quelle que soit la route.
+
+Braise reste le meilleur choix pour le score avec ce guidage et cette précision de tir. Avant de modifier son bonus ou le délai de 3,6 s, comparer des parties au tir manuel. Ce protocole ne mesure ni les erreurs de visée ni le temps de lecture réel.
+
+### Mesure du HTML autonome
+
+Chromium sans écran, WebGL 2 avec SwiftShader, même origine simulée hors ligne. Un démarrage à froid par version dans un navigateur neuf, de la navigation à la présence du bouton **Paramètres**. En **Premier vol**, fenêtre de 960 × 540, qualité **Éco**, accélération maintenue pendant 3,2 s puis 90 intervalles entre deux appels de `requestAnimationFrame` en maintenant encore les gaz.
+
+| Version | Menu disponible | Intervalle médian | 95e centile | Taille HTML en octets |
+| --- | ---: | ---: | ---: | ---: |
+| 0.8 alpha 1 | 5,19 s | 87,8 ms | 95,3 ms | 8 395 876 |
+| 0.9 bêta 1 | 5,57 s | 87,0 ms | 98,1 ms | 8 408 537 |
+
+La médiane est proche, les images lentes et le démarrage ont pris un peu plus de temps sur cette passe. Aucune accélération établie. Ces chiffres incluent le coût du rendu logiciel et varient avec la charge de la machine. À compléter dans Brave avec accélération matérielle, en Auto et en Éco, sur plusieurs passages au même endroit.
 
 ## Protocole de l’alpha 8
 
