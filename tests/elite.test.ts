@@ -1,3 +1,5 @@
+import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
+import { heading } from "../src/scene/heading";
 import { it, expect } from "vitest";
 import {
   freshLegacy,
@@ -65,5 +67,23 @@ it("réserve le Lynx aux détours dangereux et garantit une offre rare sans chan
         (c) => c.id,
       ),
     );
+  }
+});
+
+it("aligne le rayon visible sur la ligne de dégâts, même en plongée et en roulis", () => {
+  const s = charge();
+  const { start, end } = s.fight!.beamLine()!;
+  for (const delta of [
+    end.subtract(start),
+    new V(30, -100, 4),
+    V.Up(),
+    V.Down(),
+    new V(0.01, 0.01, -920),
+  ]) {
+    const axis = V.Forward().applyRotationQuaternion(heading(delta, 0.74));
+    const tip = V.Center(start, start.add(delta)).subtract(
+      axis.scale(delta.length() / 2),
+    );
+    expect(V.Distance(tip, start)).toBeLessThan(0.001);
   }
 });

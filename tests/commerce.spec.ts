@@ -45,7 +45,9 @@ test("découvrir le signal, commercer, déléguer et retrouver Mira après repri
   await page.getByRole("button", { name: /Activer le guidage/ }).click();
   await page.getByText("Suivre le signal").waitFor({ timeout: 80000 });
   await press("KeyC");
-  await button("Fouiller l’épave").waitFor({ timeout: 80000 });
+  await page
+    .getByRole("button", { name: /Fouiller l’épave/ })
+    .waitFor({ timeout: 80000 });
   await press("KeyF");
   await expect(page.locator(".paid")).toContainText("Canon ionique");
   await fly(/Livrer la cargaison/);

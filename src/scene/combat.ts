@@ -1,7 +1,5 @@
-import {
-  Vector3 as V,
-  Quaternion as Q,
-} from "@babylonjs/core/Maths/math.vector";
+import { heading } from "./heading";
+import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
@@ -135,7 +133,7 @@ export function combatScene(s: Scene) {
       ).normalize();
       p.parent = root;
       p.position = dir.scale(0.5 + i * 0.044);
-      p.rotationQuaternion = Q.FromLookDirectionLH(dir, V.Up());
+      p.rotationQuaternion = heading(dir);
       return p;
     });
     return { root, glow, shell, sparks };
@@ -162,9 +160,9 @@ export function combatScene(s: Scene) {
     beamGlow.setEnabled(!!beam);
     if (beam) {
       const delta = beam.end.subtract(beam.start);
-      const q = Q.FromLookDirectionLH(delta.normalizeToNew(), V.Up());
+      const q = heading(delta);
       beamCore.material = beam.charging ? energy : core;
-      const r = beam.charging ? 0.34 : 2.1;
+      const r = beam.charging ? 0.34 : 1.65;
       for (const mesh of [beamCore, beamGlow]) {
         mesh.position.copyFrom(V.Center(beam.start, beam.end));
         mesh.rotationQuaternion = q;
@@ -178,12 +176,12 @@ export function combatScene(s: Scene) {
       root.setEnabled(!!e);
       if (e) {
         root.position.copyFrom(e.pos);
-        root.rotationQuaternion = Q.FromLookDirectionLH(
+        root.rotationQuaternion = heading(
           e.elite && beam
-            ? beam.start.subtract(beam.end).normalize()
-            : e.pos.subtract(ship.pos).normalize(),
-          V.Up(),
-        ).multiply(Q.RotationAxis(V.Forward(), e.bank));
+            ? beam.end.subtract(beam.start)
+            : ship.pos.subtract(e.pos),
+          e.bank,
+        );
         shield.setEnabled(e.flash > 0);
         flash.scaling.setAll(
           (e.elite && beam ? 1.35 : 0.28) +
@@ -211,10 +209,7 @@ export function combatScene(s: Scene) {
         width,
         v.kind === "laser" ? 21 : v.kind === "missile" ? 12 : 7,
       );
-      p.rotationQuaternion = Q.FromLookDirectionLH(
-        v.vel.normalizeToNew(),
-        V.Up(),
-      );
+      p.rotationQuaternion = heading(v.vel);
     });
     bursts.forEach((b) => b.root.setEnabled(false));
     f?.bursts.forEach((v, i) => {
