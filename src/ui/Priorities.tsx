@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from "react";
+import { useState, useRef, type CSSProperties } from "react";
 import {
   ChevronRight,
   Navigation,
@@ -9,12 +9,19 @@ import {
   X,
 } from "lucide-react";
 import { stars, type System } from "../flight/atlas";
-import type { Focus, Priority } from "../flight/priorities";
+import type { Legacy, Run } from "../flight/expedition";
+import type { ShipState } from "../flight/model";
+import { dockServices } from "../flight/services";
+import { nextCourse } from "../flight/departure";
+import { RoutePreview } from "./Departure";
+import { priorities, type Focus, type Priority } from "../flight/priorities";
 import { sectorText, useText } from "./language";
 import "./priorities.css";
 
 export function Priorities({
-  rows,
+  ship,
+  bank,
+  run,
   selected,
   here,
   choose,
@@ -22,7 +29,9 @@ export function Priorities({
   logbook,
   journalKey,
 }: {
-  rows: Priority[];
+  ship: ShipState;
+  bank: Legacy;
+  run?: Run;
   selected?: Focus;
   here: System;
   choose: (item: Priority) => void;
@@ -32,10 +41,16 @@ export function Priorities({
 }) {
   const t = useText();
   const list = useRef<HTMLDivElement>(null);
+  const rows = priorities(ship, bank, run);
+  const dock = dockServices(ship, bank);
+  const suggested = dock && nextCourse(ship, bank, dock, run);
   const start = Math.max(
     0,
-    rows.findIndex((row) => row.id === selected),
+    rows.findIndex((row) => row.id === (selected ?? suggested?.id)),
   );
+  const [focused, setFocused] = useState(start);
+  const [hover, setHover] = useState<number>();
+  const active = rows[hover ?? focused];
   return (
     <div
       className="priority-overlay"
@@ -56,6 +71,7 @@ export function Priorities({
           if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
           e.preventDefault();
           e.stopPropagation();
+          setHover(undefined);
           const items = Array.from(list.current!.querySelectorAll("button"));
           const i = items.findIndex((x) => x === document.activeElement);
           const next =
@@ -94,6 +110,12 @@ export function Priorities({
                 key={row.id}
                 style={{ "--star": star.color } as CSSProperties}
                 autoFocus={i === start}
+                onFocus={() => {
+                  setHover(undefined);
+                  setFocused(i);
+                }}
+                onMouseMove={() => setHover(i)}
+                onMouseLeave={() => setHover(undefined)}
                 aria-current={row.id === selected ? "true" : undefined}
                 onClick={() => choose(row)}
               >
@@ -124,6 +146,9 @@ export function Priorities({
             );
           })}
         </div>
+        {dock && active && !active.ready && (
+          <RoutePreview ship={ship} bank={bank} course={active} />
+        )}
         <footer>
           <span>
             ↑ ↓　{t("Entrée")} · {t("Tracer le cap")}

@@ -23,10 +23,10 @@ import {
   journalLabel,
   focusOf,
   priorityCount,
-  priorities,
   type Focus,
-  type Priority,
 } from "./flight/priorities";
+import { nextCourse, type Departure } from "./flight/departure";
+import { DepartureLink } from "./ui/Departure";
 import { Priorities } from "./ui/Priorities";
 import { dockServices, type Service } from "./flight/services";
 import { Journal } from "./ui/Journal";
@@ -416,8 +416,21 @@ function togglePriorities() {
   resumeBypass = input.bypass;
   change("priorities");
 }
-function choosePriority(row: Priority) {
-  if (mode !== "priorities") return;
+function choosePriority(row: Departure) {
+  if (mode !== "priorities" && mode !== "journal" && mode !== "flight") return;
+  if (mode !== "priorities") {
+    const b = bank(),
+      dock = dockServices(ship, b);
+    const live = dock && nextCourse(ship, b, dock, pilot.run);
+    if (
+      !live ||
+      live.id !== row.id ||
+      live.target.star !== row.target.star ||
+      live.target.index !== row.target.index
+    )
+      return;
+    row = live;
+  }
   if (row.id === "pact") {
     managePact({ action: "guide" });
   } else navigate(row.target, typeof row.id === "number" ? row.id : undefined);
@@ -518,7 +531,10 @@ function interactPact() {
 function managePact(action: PactAction) {
   if (
     (mode !== "journal" &&
-      !(mode === "priorities" && action.action === "guide")) ||
+      !(
+        (mode === "priorities" || mode === "flight") &&
+        action.action === "guide"
+      )) ||
     !ship.freight
   )
     return;
@@ -1740,7 +1756,19 @@ function HUD() {
   const count = ship.freight && !raid ? priorityCount(ship, b) : 0;
   const decision = ship.freight ? flightDecision(ship, b) : undefined;
   const services = ship.freight && dockServices(ship, b);
-  const panel = services && { ...services, activateService };
+  const panel = services && {
+    ...services,
+    activateService,
+    departure: (
+      <DepartureLink
+        ship={ship}
+        bank={b}
+        dock={services}
+        run={pilot.run}
+        choose={choosePriority}
+      />
+    ),
+  };
   const main = services?.actions[0];
   const label =
     ship.freight &&
@@ -2151,7 +2179,9 @@ function App() {
       )}
       {mode === "priorities" && (
         <Priorities
-          rows={priorities(ship, bank(), pilot.run)}
+          ship={ship}
+          bank={bank()}
+          run={pilot.run}
           selected={focusOf(ship, bank())}
           here={ship.nav?.system ?? "khepri"}
           choose={choosePriority}
@@ -2162,6 +2192,7 @@ function App() {
       )}
       {mode === "journal" && (
         <Journal
+          depart={choosePriority}
           initialFocus={journalEntry}
           dockKey={key("dock")}
           suspended={pilot.run}

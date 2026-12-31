@@ -1,3 +1,5 @@
+import { DepartureLink } from "./Departure";
+import type { Departure } from "../flight/departure";
 import { dockServices } from "../flight/services";
 import { journalFocus, type Focus } from "../flight/priorities";
 import { useText, sectorText, reputationText } from "./language";
@@ -56,11 +58,13 @@ export function Journal({
   onPact,
   dockKey,
   initialFocus,
+  depart,
 }: ContractProps & {
   buy: (id: Craft) => void;
   board: (id: Craft) => void;
   act: (id: number, a: Parameters<typeof updateJob>[3]) => void;
   dockKey: string;
+  depart: (row: Departure) => void;
   initialFocus?: Focus | "board" | "hangar";
   fly: (i: Goal, track?: number) => void;
   close: () => void;
@@ -209,6 +213,15 @@ export function Journal({
             </button>
           ))}
         </nav>
+        {tab === 2 && services && (
+          <DepartureLink
+            ship={s}
+            bank={b}
+            dock={services}
+            run={suspended}
+            choose={depart}
+          />
+        )}
         {tab === 5 ? (
           <Diplomacy b={b} s={s} fly={fly} />
         ) : tab === 4 && port ? (

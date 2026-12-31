@@ -12,6 +12,7 @@ import "./services.css";
 
 export type DockPanel = DockServices & {
   activateService: (action: Service) => void;
+  departure: React.ReactNode;
 };
 
 function ServiceText({ action }: { action: Service }) {
@@ -82,6 +83,7 @@ export function DockLinks({ panel }: { panel: DockPanel }) {
           </button>
         );
       })}
+      {panel.departure}
     </div>
   );
 }

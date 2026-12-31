@@ -84,7 +84,18 @@ test("services de Khepri · rapport suivi, fret, prime et départ au clavier per
   await key("Escape");
   await expect(primary).toContainText("The Silent Tide");
   await key("KeyH");
+  await expect(page.locator(".departure-link")).toHaveCount(0);
   await button("Claim · 80 CR").click();
+  const course = page.locator(".departure-link");
+  await expect(course).toContainText("Six Voices");
+  await expect(course).toContainText("Gate · Lyr");
+  await expect(course).toBeInViewport({ ratio: 1 });
+  await key("Escape");
+  await expect(course).toBeInViewport({ ratio: 1 });
+  await key("KeyT");
+  await expect(page.locator(".priorities .departure-route")).toContainText(
+    "Gate · Lyr",
+  );
   await key("Escape");
   await expect(page.locator(".account")).toContainText("420 CR");
   await expect(primary).toContainText("Cells for Oris");

@@ -6,7 +6,7 @@ export type Bypass = { points: V[]; index: number };
 
 // Return the nearest obstruction along a finite leg. Allow a ship stopped
 // inside the safety margin to back out, but never fly deeper into it.
-function obstacle(from: V, to: V, bodies: Body[], destination: V) {
+export function obstacle(from: V, to: V, bodies: Body[], destination: V) {
   const axis = to.subtract(from);
   const length = axis.length();
   if (!length) return;
