@@ -556,7 +556,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     sky.rotation.y = sector?.angle ?? 0;
     sky.rotation.z = sector ? (sector.anomaly - 1.5) * 0.43 : 0;
     sky.position.copyFrom(camera.position);
-    wings(ship, !menu && !!ship.freight);
+    wings(ship, !menu && !!ship.freight, dt);
     universe(
       ship,
       camera.position,

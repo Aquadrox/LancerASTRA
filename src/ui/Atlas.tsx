@@ -40,7 +40,6 @@ import {
 } from "../flight/atlas";
 import {
   cruiseLimit,
-  wingStatus,
   wingTypes,
   layouts,
   type Layout,
@@ -462,6 +461,7 @@ export function Navigator({
   bank: b,
   select,
   close,
+  squad,
   receipt,
   decision,
   interactPact,
@@ -480,6 +480,7 @@ export function Navigator({
   tab,
   atlasKey,
 }: Props & {
+  squad: React.ReactNode;
   receipt: string;
   decision?: string;
   interactPact: () => void;
@@ -689,15 +690,7 @@ export function Navigator({
           {t("Changer de cap")}
           <ArrowRight size={16} />
         </button>
-        {s.group && (
-          <div className="skip">
-            {s.group.members.length}
-            {" " + t("en formation ·") + " "}
-            {waypoint && cruise && !s.group.members.some((w) => w.avoiding)
-              ? t("File")
-              : sectorText(wingStatus(s), t)}
-          </div>
-        )}
+        {squad}
       </div>
       {dial ? (
         <button

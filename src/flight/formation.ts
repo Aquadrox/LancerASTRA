@@ -14,7 +14,7 @@ import { routePosition } from "./convoy";
 
 export const layouts = ["Auto", "File", "V", "Escorte"] as const;
 export type Layout = (typeof layouts)[number];
-type Wing = { p: number[]; v: number[]; avoiding: boolean };
+type Wing = { p: number[]; v: number[]; avoiding: boolean; ready?: boolean };
 export const wingTypes = [
   fleet.sillage,
   fleet.vanguard,
@@ -25,22 +25,65 @@ export type Group = {
   order: Order;
   members: Wing[];
   sync?: boolean;
-  berth?: { site: string; count: number };
+  berth?: { site: string; count: number; places?: number[][] };
+  rallyUntil?: number;
 };
 export function cruiseLimit(g: Group) {
   return wingTypes[g.members.length - 1].speed;
 }
-export function wingStatus(s: ShipState) {
-  const g = s.group;
-  if (!g) return "";
-  if (g.berth) return "À quai · " + g.berth.count + "/" + g.members.length;
-  if (g.members.some((w) => w.avoiding)) return "Évitement";
-  if (
-    g.members.some((w) => V.DistanceSquared(s.pos, V.FromArray(w.p)) > 215 ** 2)
-  )
-    return "Retard · Vérifie la vitesse";
-  return g.sync ? "Vitesse liée · " + g.layout : g.layout;
+export const lateDistance = 215;
+export const rallyLimit = 58;
+export function wingDistance(s: ShipState, w: Wing) {
+  return Math.hypot(w.p[0] - s.pos.x, w.p[1] - s.pos.y, w.p[2] - s.pos.z);
 }
+export function canRally(s: ShipState) {
+  return !!(
+    s.group &&
+    s.freight &&
+    !s.freight.lane &&
+    !s.courier?.escort &&
+    s.hull > 0 &&
+    s.group.berth?.count !== s.group.members.length &&
+    (s.group.rallyUntil ||
+      !(gateApproach(s) || gateExit(s)) ||
+      s.group.members.some((w) => !w.ready))
+  );
+}
+export function toggleRally(s: ShipState) {
+  const group = s.group;
+  if (!group || !canRally(s)) return false;
+  group.rallyUntil = group.rallyUntil ? undefined : s.time + 12;
+  for (const w of group.members) w.ready = false;
+  return true;
+}
+export function gateApproach(s: ShipState) {
+  return !!(s.nav && sites[s.nav.system][s.nav.index]?.to && s.distance < 300);
+}
+export function gateExit(s: ShipState) {
+  return s.nav?.arrival !== undefined && s.time - s.nav.arrival < 3;
+}
+
+// Reserve the three external berths on the side the pilot approached.
+// Khepri and Nacre use offset dock markers with the hull behind them.
+function berthPlaces(s: ShipState) {
+  const center = s.target.pos;
+  const axis = s.abroad
+    ? s.pos.subtract(center).normalize()
+    : new V(0, 0, center.z < 0 ? 1 : -1);
+  const right = V.Cross(
+    Math.abs(axis.y) > 0.9 ? V.Forward() : V.Up(),
+    axis,
+  ).normalize();
+  // For an offset dock, rotate the row so the pilot never occupies a slot.
+  if (!s.abroad && Math.hypot(s.pos.x, s.pos.y) > 1)
+    right.copyFrom(V.Cross(axis, s.pos.subtract(center)).normalize());
+  const up = V.Cross(axis, right);
+  const base = center.add(axis.scale(s.abroad ? 68 : 12));
+  return [right.scale(-50), right.scale(50), up.scale(52)].map((d) =>
+    xyz(base.add(d)),
+  );
+}
+
 function dockingSite(s: ShipState) {
   if (!s.dockable) return;
   if (!s.nav) return s.freight?.detour ? undefined : s.target.name;
@@ -56,8 +99,7 @@ function slot(s: ShipState, i: number, layout: Layout, bypass = false) {
   const job = s.courier,
     raid = job?.escort;
   const berth = s.group?.berth;
-  if (berth && i <= berth.count)
-    return s.target.pos.add(new V(side * 42, 67, 0));
+  if (berth?.places && i <= berth.count) return V.FromArray(berth.places[i]);
   const narrow =
     bypass ||
     layout === "File" ||
@@ -74,6 +116,16 @@ function slot(s: ShipState, i: number, layout: Layout, bypass = false) {
         sign(job) * (narrow ? -46 * (i + 1) : layout === "Escorte" ? 75 : -50),
       ),
     );
+  }
+  // Leave the gate axis clear and keep all three ships behind the pilot.
+  if (
+    !raid &&
+    !bypass &&
+    !berth &&
+    (s.group?.rallyUntil || gateApproach(s) || gateExit(s))
+  ) {
+    const offset = side ? new V(side * 32, 6, -35) : new V(0, -32, -36);
+    return s.pos.add(offset.applyRotationQuaternion(s.q));
   }
   const offset =
     dock && !bypass
@@ -104,6 +156,7 @@ export function organize(s: ShipState, count: number, layout: Layout) {
     members,
     layout,
     sync: s.group?.sync,
+    rallyUntil: s.group?.rallyUntil,
     berth: s.group?.berth && {
       ...s.group.berth,
       count: Math.min(count, s.group.berth.count),
@@ -116,6 +169,7 @@ export function regroup(s: ShipState) {
   const { members, layout, order, sync } = s.group;
   s.group = undefined;
   organize(s, members.length, layout);
+  for (const w of s.group!.members) w.ready = true;
   s.group!.order = order;
   s.group!.sync = sync;
 }
@@ -131,9 +185,25 @@ export function wings(
     raid = job?.escort;
   const site = dockingSite(s);
   if (!site) group.berth = undefined;
-  else if (group.berth?.site !== site) group.berth = { site, count: 0 };
+  else if (group.berth?.site !== site)
+    group.berth = { site, count: 0, places: berthPlaces(s) };
+  else group.berth.places ??= berthPlaces(s);
+  if (group.rallyUntil && !canRally(s)) group.rallyUntil = undefined;
+  let ready = 0;
   const berth = group.berth,
     incoming = berth?.count;
+  // The same static field can contain over a thousand rocks. Cull it
+  // once around the pilot, keeping the full 245 m margin for the most
+  // distant wingman. Preserve body order for deterministic avoidance.
+  const field = s.bodies;
+  const reach = 245 + Math.max(...group.members.map((w) => wingDistance(s, w)));
+  const nearby =
+    field.length > 100 && group.members.length > 1
+      ? field.filter(
+          (b) => V.DistanceSquared(s.pos, b.pos) <= (reach + b.radius) ** 2,
+        )
+      : field;
+  const stationary = V.Zero();
   const neighbors = [{ pos: s.pos, vel: s.vel }];
   if (network && s.nav?.system === "oris") {
     if (network.convoy && network.convoy.remaining > 18)
@@ -177,13 +247,12 @@ export function wings(
     if (desired.lengthSquared() > limit ** 2)
       desired.normalize().scaleInPlace(limit);
     w.avoiding = false;
-    const nearby = s.bodies.filter(
-      (b) => V.DistanceSquared(p, b.pos) < (b.radius + 245) ** 2,
-    );
-    const bodies = [
-      ...nearby.map((b) => ({ ...b, vel: V.Zero() })),
-      ...neighbors.map((n) => ({ ...n, radius: 14 })),
-    ];
+    const bodies = [];
+    for (const b of nearby)
+      if (V.DistanceSquared(p, b.pos) < (b.radius + 245) ** 2)
+        bodies.push({ pos: b.pos, radius: b.radius, vel: stationary });
+    for (const n of neighbors)
+      bodies.push({ pos: n.pos, vel: n.vel, radius: 14 });
     if (raid && job && raid.hp > 0) {
       const axis = pirate(job, routePosition(job)).subtract(s.pos);
       const t =
@@ -231,8 +300,15 @@ export function wings(
       v.length() < 18
     )
       berth.count++;
+    w.ready = berth
+      ? i < berth.count
+      : V.DistanceSquared(p, goal) < 18 ** 2 &&
+        V.DistanceSquared(v, s.vel) < 32 ** 2;
+    if (w.ready) ready++;
     neighbors.push({ pos: p, vel: v });
     w.p = xyz(p);
     w.v = xyz(v);
   }
+  if (group.rallyUntil && !bypass && ready === group.members.length)
+    group.rallyUntil = undefined;
 }

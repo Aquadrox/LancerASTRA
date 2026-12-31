@@ -1,0 +1,69 @@
+.squad {
+  --tint: #a3d3ed;
+  color: var(--tint);
+  border-top: var(--line);
+  background: linear-gradient(108deg, #112841ed, #071528);
+  font-size: clamp(11px, 0.91vw, 16px);
+}
+.squad[data-state="ready"] {
+  --tint: #84ffcd;
+}
+.squad[data-state="rally"] {
+  --tint: #7fe9ff;
+}
+.squad[data-state="late"] {
+  --tint: #ffce83;
+  background: linear-gradient(102deg, #442c21ed, #0c1928);
+}
+.squad-state,
+.squad-call {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.56em 0.95em;
+  line-height: 1.25;
+}
+.squad-positions {
+  margin-left: auto;
+  display: flex;
+  gap: 3px;
+}
+.squad-positions i {
+  width: 0.64em;
+  height: 0.72em;
+  transform: skewX(-17deg);
+  border: 1px solid #95acc0;
+}
+.squad-positions [data-role="late"] {
+  background: #ffb352;
+  border-color: #ffb352;
+}
+.squad-positions [data-role="ready"] {
+  background: #69efd2;
+  border-color: #69efd2;
+}
+.squad-late {
+  padding: 0 0.95em 0.42em;
+}
+.squad-call {
+  width: 100%;
+  background: #113251b8;
+  color: #a6eaff;
+  padding-block: 0.35em;
+}
+.squad-call[aria-pressed="true"] {
+  color: #ffe3b1;
+}
+.squad-call:hover,
+.squad-call:focus-visible {
+  background: #215778;
+  color: #fff;
+}
+.squad-call kbd {
+  font-size: 1em;
+  padding: 0.24em 0.65em;
+}
+.squad-call span {
+  margin-left: auto;
+  font-size: 0.93em;
+}

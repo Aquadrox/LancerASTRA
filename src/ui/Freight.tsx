@@ -18,7 +18,6 @@ import {
   otherEcho,
   scanRange,
 } from "../flight/echo";
-import { wingStatus } from "../flight/formation";
 import { eta } from "../flight/convoy";
 import {
   Package,
@@ -48,6 +47,7 @@ export function FreightHUD({
   laneKey,
   pulseKey,
   pulse,
+  squad,
   receipt,
   board,
   atlas,
@@ -72,6 +72,7 @@ export function FreightHUD({
   laneKey: string;
   pulseKey: string;
   pulse: () => void;
+  squad: React.ReactNode;
   receipt: string;
   board: string;
   atlas: () => void;
@@ -229,9 +230,7 @@ export function FreightHUD({
             {count}/{ship.specs.hold}
           </span>
         </div>
-        {ship.group && (
-          <div className="skip">{sectorText(wingStatus(ship), t)}</div>
-        )}
+        {squad}
         {receipt && (
           <div className="paid">
             <CheckCircle2 size={16} />

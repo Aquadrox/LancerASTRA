@@ -41,7 +41,14 @@ import {
 } from "./flight/missions";
 import { buyHull } from "./flight/fleet";
 import { Atlas, Navigator } from "./ui/Atlas";
-import { organize, type Layout } from "./flight/formation";
+import { Squad } from "./ui/Squad";
+import {
+  organize,
+  toggleRally,
+  lateDistance,
+  wingDistance,
+  type Layout,
+} from "./flight/formation";
 import { createRun } from "./flight/expedition";
 import {
   discoveries,
@@ -631,6 +638,12 @@ function travel(job?: Job) {
   checkpoint();
   refresh();
 }
+function recallSquad() {
+  if (mode !== "flight" || !toggleRally(ship)) return;
+  audio.play("select");
+  checkpoint();
+  refresh();
+}
 function formation(count: number, layout: Layout) {
   organize(ship, count, layout);
   sound();
@@ -850,6 +863,10 @@ window.addEventListener("keydown", (e) => {
     if (!e.repeat) toggleMarket();
   } else if (mode === "flight" && match) {
     e.preventDefault();
+    if (match === "rally") {
+      if (!e.repeat) recallSquad();
+      return;
+    }
     if (match === "assist" && pilot.settings.toggleGuide) {
       if (e.repeat) return;
       if (ship.freight) {
@@ -948,7 +965,9 @@ window.addEventListener("keyup", (e) => {
 });
 window.addEventListener("pointermove", (e) => {
   if (mode !== "flight") return;
-  if (ship.courier?.escort && (e.target as Element).closest("button")) {
+  if (
+    (e.target as Element).closest(ship.courier?.escort ? "button" : ".squad")
+  ) {
     input.x = input.y = 0;
     return;
   }
@@ -1303,6 +1322,11 @@ function Controls() {
         <p>
           {t(
             "Sur la carte stellaire, survole un système pour voir les étapes, puis clique pour tracer le cap. Après chaque saut, le prochain passage est ciblé. Choisir un autre repère remplace le trajet.",
+          )}
+        </p>
+        <p>
+          {t(
+            "En secteur libre, choisis tes ailiers sur la carte. Rappeler l’escouade limite les gaz à 58 m/s pendant 12 s au maximum. Accélère ou freine pour annuler. Tu peux sauter sans attendre.",
           )}
         </p>
         <p>
@@ -1670,6 +1694,14 @@ function HUD() {
   const dock = isDock(ship.stage);
   const guide = input.keys.has("assist") || input.cruise;
   const b = bank();
+  const squad = ship.group && !raid && (
+    <Squad
+      ship={ship}
+      shortcut={key("rally")}
+      rally={recallSquad}
+      bypass={!!waypoint && input.cruise}
+    />
+  );
   const count = ship.freight && !raid ? priorityCount(ship, b) : 0;
   const decision = ship.freight ? flightDecision(ship, b) : undefined;
   const label = ship.freight && sectorText(journalLabel(ship, b, decision), t);
@@ -1698,6 +1730,7 @@ function HUD() {
         />
       ) : ship.nav ? (
         <Navigator
+          squad={squad}
           decision={decision}
           interactPact={interactPact}
           silence={() => {
@@ -1728,6 +1761,7 @@ function HUD() {
         />
       ) : ship.freight ? (
         <FreightHUD
+          squad={squad}
           atlas={atlas}
           atlasKey={key("atlas")}
           ship={ship}
@@ -1951,6 +1985,18 @@ function HUD() {
         {ship.group?.members.slice(0, raid ? 2 : 3).map((w, i) => {
           const p = rel(V.FromArray(w.p)),
             m = 98 / Math.max(500, Math.hypot(p.x, p.z));
+          if (!raid && Math.round(wingDistance(ship, w)) > lateDistance)
+            return (
+              <path
+                key={"ally" + i}
+                transform={`translate(${p.x * m} ${-p.z * m})`}
+                d="M0 -9L8 0L0 9L-8 0Z"
+                stroke="#ffe1ad"
+                strokeWidth="2"
+                fill="#ff983e"
+                data-ally="late"
+              />
+            );
           return (
             <circle
               key={"ally" + i}

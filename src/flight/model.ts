@@ -1,6 +1,6 @@
 import { planBypass, type Bypass } from "./bypass";
 import { contactTime, horizon, minApproachSpeed } from "./alerts";
-import { cruiseLimit, wings, type Group } from "./formation";
+import { rallyLimit, cruiseLimit, wings, type Group } from "./formation";
 import {
   objective,
   sites,
@@ -53,6 +53,7 @@ export const bindings = {
   atlas: "KeyN",
   journal: "KeyJ",
   priorities: "KeyT",
+  rally: "KeyY",
 };
 export type Action = keyof typeof bindings;
 export const labels: Record<Action, string> = {
@@ -74,6 +75,7 @@ export const labels: Record<Action, string> = {
   atlas: "Carte stellaire",
   journal: "Missions et journal",
   priorities: "Changer d’objectif",
+  rally: "Rappeler l’escouade",
 };
 export type GameSettings = {
   language?: "fr" | "en";
@@ -445,6 +447,22 @@ export class ShipState {
     )
       leaveLane(this);
     const lane = !!this.freight?.lane;
+    if (
+      this.group?.rallyUntil &&
+      (this.time >= this.group.rallyUntil ||
+        lane ||
+        this.courier?.escort ||
+        keys.has("boost") ||
+        keys.has("drift") ||
+        keys.has("forward") ||
+        keys.has("brake"))
+    ) {
+      // Manual braking must start at the actual speed, never at the higher
+      // cruise setting saved before the temporary rally limit.
+      if (keys.has("brake"))
+        this.throttle = Math.min(this.throttle, this.speed);
+      this.group.rallyUntil = undefined;
+    }
     if (!this.waitingForBypass) input.bypass = undefined;
     else if (keys.size || lane || this.courier?.escort || this.dockable) {
       this.guidanceStop = undefined;
@@ -632,8 +650,12 @@ export class ShipState {
           : (pressed("right") - pressed("left")) *
             this.specs.strafe *
             (this.fight?.mods?.strafe ?? 1);
+      // Slow down temporarily without overwriting the pilot's throttle.
+      const speed = this.group?.rallyUntil
+        ? Math.min(this.throttle, rallyLimit)
+        : this.throttle;
       const goal = forward
-        .scale(this.boosting ? this.drive.spec.boostSpeed : this.throttle)
+        .scale(this.boosting ? this.drive.spec.boostSpeed : speed)
         .add(V.Right().applyRotationQuaternion(this.q).scale(strafe));
       // During a customs pass, guidance keeps aiming at the enemy but leaves
       // the entire scan axis to the pilot, even when the target crosses it.
