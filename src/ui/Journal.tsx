@@ -126,6 +126,7 @@ export function Journal({
         : undefined;
   return (
     <div
+      lang="fr"
       className="expedition journal"
       style={{ "--accent": star.color } as CSSProperties}
     >

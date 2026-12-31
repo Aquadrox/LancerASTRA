@@ -1,3 +1,4 @@
+import { useText, translate } from "./language";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -52,9 +53,13 @@ const labels = [
   ["Refroidissement", "s"],
   ["Soute", "unités"],
 ];
-const number = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+const numbers = ["fr-FR", "en-US"].map(
+  (locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
+);
 
 export function Dock({ buy, edit, bank, inspect, close, select }: Props) {
+  const t = useText();
+  const number = numbers[Number(t === translate)];
   const current = bank.craft ?? "vanguard";
   const [id, choose] = useState<Craft>(current);
   const drag = useRef<{ x: number; y: number } | null>(null);
@@ -75,38 +80,44 @@ export function Dock({ buy, edit, bank, inspect, close, select }: Props) {
         <div className="expbar">
           <button onClick={close}>
             <ArrowLeft size={17} />
-            Retour au hangar
+            {t("Retour au hangar")}
           </button>
           <small>
             <Orbit size={18} />
-            Chantier de Khepri · {bank.credits} CR
+            {t("Chantier de Khepri ·") + " "}
+            {bank.credits} CR
           </small>
           <button
             disabled={!owned}
             className="dock-edit"
             onClick={() => edit(id)}
           >
-            <Wrench size={16} /> Atelier · {craftOf(id).name}
+            <Wrench size={16} />
+            {" " + t("Atelier ·") + " "}
+            {craftOf(id).name}
           </button>
         </div>
         <div className="dock-grid">
           <div className="specs">
             <small>
-              {spec.code}　 /　 {spec.role}
+              {spec.code}　 /　 {t(spec.role)}
             </small>
             <h1>{spec.name}</h1>
-            <p>{spec.detail}</p>
+            <p>{t(spec.detail)}</p>
             <div className="comparison">
-              Avec tes talents{" "}
-              <span>Écart avec {craftOf(comparison).name}</span>
+              {t("Avec tes talents")}{" "}
+              <span>
+                {t("Écart avec") + " "}
+                {craftOf(comparison).name}
+              </span>
             </div>
             {labels.map(([label, unit], i) => {
               const delta = values[i] - other[i];
               return (
                 <div key={label} className="measure">
-                  <span>{label}</span>
+                  <span>{t(label)}</span>
                   <strong>
-                    {number.format(values[i])} {unit}
+                    {number.format(values[i])} {t(unit)}
                   </strong>
                   <span
                     className={
@@ -127,7 +138,7 @@ export function Dock({ buy, edit, bank, inspect, close, select }: Props) {
           <div className="dock-view">
             <div
               role="img"
-              aria-label={"Vue 3D · " + spec.name}
+              aria-label={t("Vue 3D ·") + " " + spec.name}
               className="inspect"
               onPointerDown={(e) => {
                 e.currentTarget.setPointerCapture(e.pointerId);
@@ -146,9 +157,9 @@ export function Dock({ buy, edit, bank, inspect, close, select }: Props) {
             />
             <div className="drag-tip">
               <Rotate3D size={18} />
-              Glisse pour faire pivoter
+              {t("Glisse pour faire pivoter")}
               <button
-                aria-label="Recentrer la vue"
+                aria-label={t("Recentrer la vue")}
                 onClick={() => {
                   inspect();
                   inspect(id);
@@ -165,9 +176,11 @@ export function Dock({ buy, edit, bank, inspect, close, select }: Props) {
             return (
               <button
                 key={key}
-                aria-label={f.code + " · " + f.name + " · " + f.role}
+                aria-label={f.code + " · " + f.name + " · " + t(f.role)}
                 title={
-                  hangar(bank).includes(key) ? "En flotte" : unlockHint(key)
+                  hangar(bank).includes(key)
+                    ? t("En flotte")
+                    : t(unlockHint(key))
                 }
                 data-locked={!hangar(bank).includes(key)}
                 aria-pressed={id === key}
@@ -175,13 +188,13 @@ export function Dock({ buy, edit, bank, inspect, close, select }: Props) {
               >
                 <span>
                   <small>
-                    {f.code}　/　{f.role}
+                    {f.code}　/　{t(f.role)}
                   </small>
                   {f.name}
                   {!hangar(bank).includes(key) && " ⋄"}
                 </span>
                 {current === key && (
-                  <Check size={18} aria-label="Vaisseau sélectionné" />
+                  <Check size={18} aria-label={t("Vaisseau sélectionné")} />
                 )}
               </button>
             );
@@ -192,14 +205,16 @@ export function Dock({ buy, edit, bank, inspect, close, select }: Props) {
               disabled={!price || price > bank.credits}
               onClick={() => buy(id)}
             >
-              {price ? "Acheter · " + price + " CR" : unlockHint(id)}
+              {price ? t("Acheter ·") + " " + price + " CR" : t(unlockHint(id))}
             </button>
           ) : (
             <button className="engage" onClick={() => select(id)}>
-              {id === current ? "Conserver" : "Choisir"}{" "}
-              {id === "orage" || id === "alcyon" || id === "astre"
-                ? "l’" + spec.name
-                : "le " + spec.name}
+              {id === current ? t("Conserver") : t("Choisir")}{" "}
+              {t === translate
+                ? spec.name
+                : id === "orage" || id === "alcyon" || id === "astre"
+                  ? "l’" + spec.name
+                  : "le " + spec.name}
               <ArrowRight size={18} />
             </button>
           )}

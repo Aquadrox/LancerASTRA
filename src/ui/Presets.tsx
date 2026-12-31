@@ -1,3 +1,4 @@
+import { useText, workshopText } from "./language";
 import { useState } from "react";
 import { Check, Save, LockKeyhole } from "lucide-react";
 import {
@@ -20,25 +21,29 @@ export function Presets({
   craft: Craft;
   invest: (b: Legacy) => void;
 }) {
+  const t = useText();
   const [confirm, ask] = useState<"A" | "B">();
   return (
     <div className="plans">
       <p>
-        Enregistre les pièces actuellement montées. Rappeler un montage est
-        gratuit et laisse les autres vaisseaux intacts.
+        {t(
+          "Enregistre les pièces actuellement montées. Rappeler un montage est gratuit et laisse les autres vaisseaux intacts.",
+        )}
       </p>
       <div className="shop-grid">
         {(["A", "B", "Série"] as const).map((name) => {
           const plan = configuration(bank, craft, name);
           const active = plan?.changes.length === 0;
-          const title = name === "Série" ? "Série" : "Montage " + name;
+          const title =
+            name === "Série" ? t("Série") : t("Montage") + " " + name;
           return (
             <div key={name}>
               <h2>
                 {title}
                 {active && (
                   <small>
-                    <Check size={16} /> En place
+                    <Check size={16} />
+                    {" " + t("En place")}
                   </small>
                 )}
               </h2>
@@ -51,20 +56,20 @@ export function Presets({
                     }
                     key={slot}
                   >
-                    <span>{slots[slot]}</span>
-                    <strong>{part(plan.kit[slot]).name}</strong>
+                    <span>{t(slots[slot])}</span>
+                    <strong>{t(part(plan.kit[slot]).name)}</strong>
                   </div>
                 ))
               ) : (
                 <div className="plan-empty">
                   <Save size={24} />
-                  Emplacement libre
+                  {t("Emplacement libre")}
                 </div>
               )}
               <div className="plan-actions">
                 {plan?.reason && (
                   <div role="status" className="loss">
-                    <LockKeyhole size={14} /> {plan.reason}
+                    <LockKeyhole size={14} /> {workshopText(plan.reason, t)}
                   </div>
                 )}
                 {confirm === name ? (
@@ -76,9 +81,12 @@ export function Presets({
                         ask(undefined);
                       }}
                     >
-                      Remplacer {name}
+                      {t("Remplacer") + " "}
+                      {name}
                     </button>
-                    <button onClick={() => ask(undefined)}>Annuler</button>
+                    <button onClick={() => ask(undefined)}>
+                      {t("Annuler")}
+                    </button>
                   </>
                 ) : (
                   <>
@@ -91,7 +99,8 @@ export function Presets({
                           ask(undefined);
                         }}
                       >
-                        Monter · {name}
+                        {t("Monter ·") + " "}
+                        {t(name)}
                       </button>
                     )}
                     {name !== "Série" && !active && (
@@ -106,8 +115,8 @@ export function Presets({
                         }}
                       >
                         {plan
-                          ? "Écraser avec le montage actuel"
-                          : "Enregistrer en " + name}
+                          ? t("Écraser avec le montage actuel")
+                          : t("Enregistrer en") + " " + name}
                       </button>
                     )}
                   </>

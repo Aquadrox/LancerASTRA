@@ -343,3 +343,41 @@
     flex-wrap: wrap;
   }
 }
+
+.tools .language-switch,
+.preferences .language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: #c4efff;
+  font: 500 13px var(--mono);
+}
+.preferences .language-switch {
+  margin: 0 12px 0 auto;
+  border: var(--line);
+  padding: 5px 10px;
+}
+.preferences .language-switch:hover {
+  color: var(--orange);
+}
+@media (max-width: 460px) {
+  .system svg,
+  .tools .language-switch svg,
+  .preferences .language-switch svg {
+    display: none;
+  }
+  .tools,
+  .system {
+    gap: 4px;
+  }
+  .tools button,
+  .preferences .language-switch {
+    padding: 6px;
+  }
+  .tools .language-switch,
+  .preferences .language-switch {
+    font-size: 11px;
+  }
+}

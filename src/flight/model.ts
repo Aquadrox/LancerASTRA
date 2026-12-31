@@ -71,6 +71,7 @@ export const labels: Record<Action, string> = {
   journal: "Missions et journal",
 };
 export type GameSettings = {
+  language?: "fr" | "en";
   stable?: boolean;
   contrast?: boolean;
   toggleGuide?: boolean;

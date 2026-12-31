@@ -91,7 +91,7 @@ export function Atlas({
   const size = s.group?.members.length ?? 0,
     layout = s.group?.layout ?? "Auto";
   return (
-    <div className="expedition atlas">
+    <div lang="fr" className="expedition atlas">
       <div className="deck">
         <div className="expbar">
           <button onClick={close}>

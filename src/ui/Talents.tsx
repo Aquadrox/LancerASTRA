@@ -1,3 +1,4 @@
+import { useText } from "./language";
 import { useState, type CSSProperties } from "react";
 import {
   ChevronsUp,
@@ -59,7 +60,7 @@ const glyphs = [
 const colors = ["#ff9859", "#64ded5", "#73c5ff", "#c6a1ff", "#f6cb70"];
 const tone = (id: number) => ({ "--tree": colors[id] }) as CSSProperties;
 const indexOfEquipped = (bank: Legacy) =>
-  trees.findIndex((t) => t.skill === bank.equipped);
+  trees.findIndex((treeItem) => treeItem.skill === bank.equipped);
 type Props = { bank: Legacy; abilityKey: string; invest: (b: Legacy) => void };
 export function TalentStrip({
   bank,
@@ -68,23 +69,24 @@ export function TalentStrip({
   bank: Legacy;
   open: (id: number) => void;
 }) {
+  const t = useText();
   return (
     <div className="talent-strip">
-      {trees.map((t, i) => {
+      {trees.map((treeItem, i) => {
         const Icon = emblems[i];
         const equipped = indexOfEquipped(bank) === i;
         return (
-          <button key={t.name} style={tone(i)} onClick={() => open(i)}>
+          <button key={treeItem.name} style={tone(i)} onClick={() => open(i)}>
             <span>
               <Icon size={20} />
-              {t.name}
+              {t(treeItem.name)}
             </span>
             <div>
               {equipped
-                ? skills[t.skill].name + " · Équipée"
-                : learned(bank, t.skill)
-                  ? skills[t.skill].name + " · Prête"
-                  : t.root + " · " + rankOf(bank, i) + "/4"}
+                ? t(skills[treeItem.skill].name) + " " + t("· Équipée")
+                : learned(bank, treeItem.skill)
+                  ? t(skills[treeItem.skill].name) + " " + t("· Prête")
+                  : t(treeItem.root) + " · " + rankOf(bank, i) + "/4"}
               <ArrowRight size={15} />
             </div>
           </button>
@@ -101,6 +103,7 @@ export function Talents({
   initial,
   back,
 }: Props & { initial: number; back: () => void }) {
+  const t = useText();
   const [id, select] = useState(initial);
   const [node, inspect] = useState(learned(bank, trees[id].skill) ? 3 : 0);
   const tree = trees[id],
@@ -131,15 +134,15 @@ export function Talents({
   };
   const state = done
     ? node === 0
-      ? "Rang maximal"
+      ? t("Rang maximal")
       : node === 3
-        ? "Équipée"
-        : "Acquis"
+        ? t("Équipée")
+        : t("Acquis")
     : locked[node]
-      ? "Verrouillé"
+      ? t("Verrouillé")
       : node === 3
-        ? "Équiper"
-        : (node === 0 ? "Rang " + (rank + 1) : "Débloquer") +
+        ? t("Équiper")
+        : (node === 0 ? t("Rang") + " " + (rank + 1) : t("Débloquer")) +
           " · " +
           cost +
           " CR";
@@ -150,44 +153,46 @@ export function Talents({
         <div className="expbar">
           <button onClick={back}>
             <ArrowLeft size={17} />
-            Retour au hangar
+            {t("Retour au hangar")}
           </button>
           <small>
-            <Orbit size={18} /> Station Khepri
+            <Orbit size={18} />
+            {" " + t("Station Khepri")}
           </small>
           <small>
             <Coins size={18} />
-            {bank.credits} CR à quai
+            {bank.credits}
+            {" " + t("CR à quai")}
           </small>
         </div>
         <div className="tree-title">
           <div>
-            <small>Héritage permanent</small>
-            <h1>Talents du pilote</h1>
+            <small>{t("Héritage permanent")}</small>
+            <h1>{t("Talents du pilote")}</h1>
           </div>
           <div>
-            <small>Compétence active</small>
+            <small>{t("Compétence active")}</small>
             <span>
-              {bank.equipped ? skills[bank.equipped].name : "Aucune"}{" "}
+              {bank.equipped ? t(skills[bank.equipped].name) : t("Aucune")}{" "}
               <kbd>{abilityKey}</kbd>
             </span>
           </div>
         </div>
         <div className="disciplines">
-          {trees.map((t, i) => {
+          {trees.map((treeItem, i) => {
             const Icon = emblems[i];
             return (
               <button
-                key={t.name}
+                key={treeItem.name}
                 aria-pressed={i === id}
                 style={tone(i)}
                 onClick={() => {
                   select(i);
-                  inspect(learned(bank, t.skill) ? 3 : 0);
+                  inspect(learned(bank, treeItem.skill) ? 3 : 0);
                 }}
               >
                 <Icon size={19} />
-                {t.name}
+                {t(treeItem.name)}
               </button>
             );
           })}
@@ -233,7 +238,7 @@ export function Talents({
                     {owned[i] ? <Check /> : locked[i] ? <LockKeyhole /> : null}
                   </span>
                   <strong>
-                    {name}
+                    {t(name)}
                     {i === 0 ? " · " + rank + "/4" : ""}
                   </strong>
                 </button>
@@ -244,27 +249,37 @@ export function Talents({
             <small>
               <Detail size={24} />
               {node === 3
-                ? "Compétence active"
+                ? t("Compétence active")
                 : node === 0
-                  ? "Talent de base"
-                  : "Spécialisation"}
+                  ? t("Talent de base")
+                  : t("Spécialisation")}
             </small>
-            <h2>{nodes[node].name}</h2>
-            <p>{nodes[node].effect}</p>
+            <h2>{t(nodes[node].name)}</h2>
+            <p>{t(nodes[node].effect)}</p>
             <div className="condition">
               {node === 0
-                ? "Le premier rang ouvre les deux spécialisations. Elles peuvent se cumuler."
+                ? t(
+                    "Le premier rang ouvre les deux spécialisations. Elles peuvent se cumuler.",
+                  )
                 : node === 3
                   ? known
                     ? (bank.archives?.includes(tree.skill)
-                        ? "Archive extraite. "
-                        : "Talent maîtrisé. ") +
-                      "Une utilisation par secteur avec " +
+                        ? t("Archive extraite.") + " "
+                        : t("Talent maîtrisé.") + " ") +
+                      t("Une utilisation par secteur avec") +
+                      " " +
                       abilityKey +
                       "."
-                    : tree.root +
-                      " au rang 2 et une spécialisation, ou une archive à extraire en expédition."
-                  : "Prérequis · " + tree.root + " au rang 1."}
+                    : t(tree.root) +
+                      " " +
+                      t(
+                        "au rang 2 et une spécialisation, ou une archive à extraire en expédition.",
+                      )
+                  : t("Prérequis ·") +
+                    " " +
+                    t(tree.root) +
+                    " " +
+                    t("au rang 1.")}
             </div>
             <button className="engage" onClick={action} disabled={disabled}>
               {locked[node] ? (
@@ -278,15 +293,17 @@ export function Talents({
             </button>
             {!done && !locked[node] && node !== 3 && cost > bank.credits && (
               <div className="shortfall">
-                Il manque {cost - bank.credits} CR
+                {t("Il manque") + " "}
+                {cost - bank.credits} CR
               </div>
             )}
           </div>
         </div>
         <div className="archive-hint">
           <Hexagon size={17} />
-          Les archives violettes débloquent directement une compétence après
-          extraction.
+          {t(
+            "Les archives violettes débloquent directement une compétence après extraction.",
+          )}
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useText, combatText } from "./language";
 import { Customs } from "./Customs";
 import { fee } from "../flight/pax";
 import { skills } from "../flight/talents";
@@ -31,6 +32,7 @@ export function Reactor({
   ship: ShipState;
   boost: string;
 }) {
+  const t = useText();
   const d = s.drive;
   const ratio = d.cooling
     ? 1 - d.cooling / d.spec.cooldownSeconds
@@ -40,12 +42,12 @@ export function Reactor({
     <div className={"reactor " + (d.cooling ? "cooling" : "")}>
       <div>
         {d.active
-          ? "Postcombustion"
+          ? t("Postcombustion")
           : d.cooling
-            ? "Refroidissement"
+            ? t("Refroidissement")
             : d.ready
-              ? "Relancer · " + boost
-              : "Recharge minimale"}
+              ? t("Relancer ·") + " " + boost
+              : t("Recharge minimale")}
         <b>
           {d.cooling
             ? (Math.ceil(10 * d.cooling) / 10).toFixed(1) + " s"
@@ -83,6 +85,7 @@ export function Battle({
   weapon: string;
   assist: string;
 }) {
+  const t = useText();
   const f = s.fight!,
     target = f.focus;
   const scan = f.scan;
@@ -90,17 +93,18 @@ export function Battle({
   const active = f.mods?.ability;
   const warning = f.beam
     ? f.beam.charge > 0
-      ? "Laser dans " +
+      ? t("Laser dans") +
+        " " +
         f.beam.charge.toFixed(1) +
         " s · " +
         left +
         " / " +
         right
-      : "Laser actif · Écarte-toi"
+      : t("Laser actif · Écarte-toi")
     : f.warning
       ? f.sector?.janus
-        ? "Double salve · " + left + " / " + right
-        : "Salve imminente · Évite les tirs"
+        ? t("Double salve ·") + " " + left + " / " + right
+        : t("Salve imminente · Évite les tirs")
       : "";
   const tracking = input.keys.has("assist");
   const scale = Math.tan(s.fov / 2);
@@ -120,54 +124,61 @@ export function Battle({
         <small>
           {f.sector
             ? f.sector.ace
-              ? f.sector.name + " · Prime"
+              ? f.sector.name + " " + t("· Prime")
               : f.sector.sentinel
-                ? "Solis · La Couronne"
-                : (f.sector.daily ? "Défi · " : "") +
+                ? t("Solis · La Couronne")
+                : (f.sector.daily ? t("Défi ·") + " " : "") +
                   f.sector.name +
                   " · " +
                   (f.sector.level + 1) +
                   (f.sector.daily ? "/" + dailyLength : "/5")
-            : "Défense de Khepri"}
-          　/　{f.kills} sur {f.total}
+            : t("Défense de Khepri")}
+          {"　/　"}
+          {f.kills}
+          {" " + t("sur") + " "}
+          {f.total}
         </small>
         <strong>
           {!target
             ? f.searching
               ? f.archive?.salvage
-                ? "Rejoins ton épave"
+                ? t("Rejoins ton épave")
                 : f.archive?.relay
-                  ? "Rejoins le relais"
-                  : "Rejoins l’archive"
-              : "Récupère le noyau"
+                  ? t("Rejoins le relais")
+                  : t("Rejoins l’archive")
+              : t("Récupère le noyau")
             : target.boss
-              ? "Détruis " + f.bossName.replace(/^Le /, "le ")
+              ? t("Détruis") +
+                " " +
+                t(f.bossName).replace(/^Le /, "le ").replace(/^The /, "the ")
               : target.elite && f.sector?.shadow
-                ? "Détruis le Spectre"
+                ? t("Détruis le Spectre")
                 : target.elite && f.sector?.ace
-                  ? "Neutralise " + f.sector.ace
+                  ? t("Neutralise") + " " + f.sector.ace
                   : f.sector?.janus
-                    ? "Détruis la garde"
-                    : "Intercepte les pirates"}
+                    ? t("Détruis la garde")
+                    : t("Intercepte les pirates")}
         </strong>
         <span>
           {input.toggleGuide
             ? assist +
-              (tracking ? " · Couper la poursuite" : " · Suivre la cible")
+              (tracking
+                ? " " + t("· Couper la poursuite")
+                : " " + t("· Suivre la cible"))
             : tracking
-              ? "Poursuite active"
-              : assist + " · Maintenir pour suivre"}
+              ? t("Poursuite active")
+              : assist + " " + t("· Maintenir pour suivre")}
           {scan && !scanning && (
             <>
               <br />
               <span className="found">
                 {scan.storm
                   ? scan.cleared
-                    ? "Esquive · +" + dodgeBonus + " pts"
-                    : "Onde subie"
+                    ? t("Esquive · +") + dodgeBonus + " pts"
+                    : t("Onde subie")
                   : scan.cleared
-                    ? "Pax · +" + fee(scan.stage) + " CR à extraire"
-                    : "Pax · Colis saisi"}
+                    ? "Pax · +" + fee(scan.stage) + " " + t("CR à extraire")
+                    : t("Pax · Colis saisi")}
               </span>
             </>
           )}
@@ -176,12 +187,12 @@ export function Battle({
               <br />
               {cycle} ·{" "}
               {f.searching
-                ? "Passer au noyau"
+                ? t("Passer au noyau")
                 : f.archive.salvage
-                  ? "Viser l’épave"
+                  ? t("Viser l’épave")
                   : f.archive.relay
-                    ? "Viser le relais"
-                    : "Viser l’archive"}
+                    ? t("Viser le relais")
+                    : t("Viser l’archive")}
             </>
           )}
           {f.sector && (
@@ -189,16 +200,16 @@ export function Battle({
               <br />
               {f.sector.janus && target
                 ? f.janusBeam
-                  ? "Phase 2 · Laser"
+                  ? t("Phase 2 · Laser")
                   : f.focus?.boss
-                    ? "Phase 1 · Salves"
-                    : "Janus en approche"
-                : anomalies[f.sector.anomaly]}{" "}
+                    ? t("Phase 1 · Salves")
+                    : t("Janus en approche")
+                : t(anomalies[f.sector.anomaly])}{" "}
               ·{" "}
               {f.sector.janus && target
-                ? anomalies[f.sector.anomaly]
+                ? t(anomalies[f.sector.anomaly])
                 : f.sector.ace
-                  ? "Noyau requis"
+                  ? t("Noyau requis")
                   : "+" + f.sector.credits + (f.sector.daily ? " pts" : " CR")}
             </>
           )}
@@ -207,7 +218,7 @@ export function Battle({
       {target && (
         <div className="weapons">
           <div>
-            <b>{f.weapon.name}</b>
+            <b>{t(f.weapon.name)}</b>
             <kbd>{weapon}</kbd>
           </div>
           <div className="heat">
@@ -219,7 +230,7 @@ export function Battle({
             />
           </div>
           <div>
-            {f.hot ? "Surchauffe" : "Clic gauche · Tir"}{" "}
+            {f.hot ? t("Surchauffe") : t("Clic gauche · Tir")}{" "}
             <span>{Math.round(f.heat)} %</span>
           </div>
           <div className={f.lock === 1 ? "locked" : ""}>
@@ -229,24 +240,25 @@ export function Battle({
                 ? f.reload.toFixed(1) + " s"
                 : f.lock === 1
                   ? s.craft === "orage" && f.missiles
-                    ? "Clic droit ×" + Math.min(f.missiles, 3)
-                    : "Clic droit"
+                    ? t("Clic droit ×") + Math.min(f.missiles, 3)
+                    : t("Clic droit")
                   : Math.floor(f.lock * 100) + " %"}
             </span>
           </div>
           <div>
-            Cible suivante <kbd>{cycle}</kbd>
+            {t("Cible suivante") + " "}
+            <kbd>{cycle}</kbd>
           </div>
           {s.craft === "alcyon" && (
             <div className={f.droneState === "En appui" ? "locked" : ""}>
-              Drones ×2 <span>{f.droneState}</span>
+              Drones ×2 <span>{t(f.droneState)}</span>
             </div>
           )}
           {s.craft === "rempart" && (
             <div className={f.barrierFlash ? "locked" : ""}>
-              Arc frontal{" "}
+              {t("Arc frontal")}{" "}
               <span>
-                {!s.shield ? "Épuisé" : f.barrierFlash ? "−40 %" : "±60°"}
+                {!s.shield ? t("Épuisé") : f.barrierFlash ? "−40 %" : "±60°"}
               </span>
             </div>
           )}
@@ -257,11 +269,11 @@ export function Battle({
                 (f.skillTime > 0 ? "active" : f.skillUsed ? "used" : "")
               }
             >
-              <b>{skills[active].name}</b>
+              <b>{t(skills[active].name)}</b>
               {f.skillTime > 0 ? (
                 <span>{f.skillTime.toFixed(1)} s</span>
               ) : f.skillUsed ? (
-                <span>Utilisée</span>
+                <span>{t("Utilisée")}</span>
               ) : (
                 <kbd>{ability}</kbd>
               )}
@@ -317,11 +329,11 @@ export function Battle({
                     : "")
                 }
               >
-                <b>{e.name}</b>
+                <b>{combatText(e.name, t)}</b>
                 <div className="hp">
                   <i style={{ width: (e.hp / e.max) * 100 + "%" }} />
                 </div>
-                {f.lock === 1 && <small>Verrouillé</small>}
+                {f.lock === 1 && <small>{t("Verrouillé")}</small>}
               </div>
             )}
           </div>
@@ -351,8 +363,10 @@ export function Battle({
             )}
             {selected && (
               <span>
-                {p.archive || p.relay || p.salvage ? p.name : "Noyau"} ·{" "}
-                {Math.round(s.distance)} m
+                {p.archive || p.relay || p.salvage
+                  ? combatText(p.name, t)
+                  : t("Noyau")}{" "}
+                · {Math.round(s.distance)} m
               </span>
             )}
           </div>
@@ -360,7 +374,7 @@ export function Battle({
       })}
       {!scanning && (warning || f.duration > 0) && (
         <div className={"notice " + (warning ? "danger" : "")}>
-          {warning || f.message}
+          {warning || combatText(f.message, t)}
         </div>
       )}
     </>

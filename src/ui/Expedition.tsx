@@ -1,3 +1,4 @@
+import { useText } from "./language";
 import { Contract } from "./Customs";
 import { premium } from "../flight/pax";
 import { Crew } from "./Crew";
@@ -105,6 +106,7 @@ function Module({
   cards: Card[];
   equip: () => void;
 }) {
+  const t = useText();
   const { id, tier } = card;
   const item = modules[id],
     Icon = glyphs[id];
@@ -113,27 +115,28 @@ function Module({
   return (
     <button className="gear" style={tint(tints[tier])} onClick={equip}>
       <small>
-        {tiers[tier]} <span>{"◆".repeat(tier + 1)}</span>
+        {t(tiers[tier])} <span>{"◆".repeat(tier + 1)}</span>
       </small>
       <div className="schematic">
         <Icon size={42} />
       </div>
-      <strong>{item.name}</strong>
+      <strong>{t(item.name)}</strong>
       <div>
         +{strength(card)}
-        {item.effect}
+        {t(item.effect)}
       </div>
-      {relic(tier) && <div className="unique">{relic(tier)}</div>}
+      {relic(tier) && <div className="unique">{t(relic(tier))}</div>}
       <div className={linked ? "link paired" : "link"}>
         <Link2 size={16} />{" "}
         <span>
           {linked
-            ? "Active " + combo
-            : "Avec " + modules[item.link].name + " · " + combo}
+            ? t("Active") + " " + t(combo)
+            : t("Avec") + " " + t(modules[item.link].name) + " · " + t(combo)}
         </span>
       </div>
       <b>
-        Installer <ArrowRight size={17} />
+        {t("Installer") + " "}
+        <ArrowRight size={17} />
       </b>
     </button>
   );
@@ -147,12 +150,13 @@ function Chart({
   bank: Legacy;
   store: Props["store"];
 }) {
+  const t = useText();
   const routes = destinations(run, bank);
   const charge = exposure(run);
   const hunted = charge >= threshold;
   return (
     <>
-      <div className="starmap" aria-label="Progression dans la Fracture">
+      <div className="starmap" aria-label={t("Progression dans la Fracture")}>
         {zones.slice(0, flightLength(run)).map((name, i) => {
           const cleared = i < run.path.length;
           return (
@@ -163,7 +167,7 @@ function Chart({
               }
             >
               <i />
-              <small>{cleared ? run.path[i].name : name}</small>
+              <small>{cleared ? run.path[i].name : t(name)}</small>
             </div>
           );
         })}
@@ -171,12 +175,12 @@ function Chart({
       <div className={"blackbox" + (hunted ? " hunted" : "")}>
         <div>
           <small>
-            Tech interdite · Corruption {run.corruption ?? 0} →{" "}
-            {Math.min(charge, threshold)}/{threshold}
+            {t("Tech interdite · Corruption") + " "}
+            {run.corruption ?? 0} → {Math.min(charge, threshold)}/{threshold}
           </small>
           {hunted
-            ? "Spectre au saut · +75 inclus · Retour à 0"
-            : "À 3, le Spectre attaque · Sans tech −1"}
+            ? t("Spectre au saut · +75 inclus · Retour à 0")
+            : t("À 3, le Spectre attaque · Sans tech −1")}
         </div>
         {(Object.keys(forbidden) as (keyof typeof forbidden)[]).map((key) => {
           const tech = forbidden[key];
@@ -187,10 +191,10 @@ function Chart({
               onClick={() => store(switchTech(run, key))}
             >
               <strong>
-                {run.tech === key ? "Couper " : ""}
-                {tech.name} · +{tech.cost}
+                {run.tech === key ? t("Couper") + " " : ""}
+                {t(tech.name)} · +{tech.cost}
               </strong>
-              <span>{tech.effect}</span>
+              <span>{t(tech.effect)}</span>
             </button>
           );
         })}
@@ -227,57 +231,62 @@ function Chart({
               />
               <div className="routebody">
                 <small>
-                  {danger ? "Danger élevé" : "Patrouille"}　/　+{credits}{" "}
+                  {danger ? t("Danger élevé") : t("Patrouille")}　/　+{credits}{" "}
                   {run.day ? "pts" : "CR"}
                 </small>
                 <strong>{name}</strong>
                 <div>
                   {elite
                     ? (count === 2
-                        ? "1 intercepteur"
-                        : count - 1 + " intercepteurs") +
-                      (shadow ? " + Spectre" : " + Lynx élite")
-                    : count + " intercepteurs"}
+                        ? t("1 intercepteur")
+                        : count - 1 + " " + t("intercepteurs")) +
+                      (shadow ? " " + t("+ Spectre") : " " + t("+ Lynx élite"))
+                    : count + " " + t("intercepteurs")}
                   {boss
                     ? run.path.length === 4
-                      ? " + Gardien"
-                      : " + Ravageur"
+                      ? " " + t("+ Gardien")
+                      : " " + t("+ Ravageur")
                     : ""}
                 </div>
                 {wreck && (
                   <div className="found">
-                    Épave · {craftOf(wreck.craft).name} de {wreck.name} ·{" "}
-                    {wreck.credits} CR
+                    {t("Épave ·") + " "}
+                    {craftOf(wreck.craft).name}
+                    {" " + t("de") + " "}
+                    {wreck.name} · {wreck.credits} CR
                   </div>
                 )}
                 {relay && (
                   <div className="found">
-                    Noor · Journal du relais · {relayReward(bank)}
+                    {t("Noor · Journal du relais ·") + " "}
+                    {relayReward(bank)}
                   </div>
                 )}
                 {archive && (
                   <div className="found">
-                    ⬡ Archive · {skills[archive].name}
+                    ⬡ Archive · {t(skills[archive].name)}
                   </div>
                 )}
                 {storm && (
                   <div className="found">
-                    Onde ionique · Esquive +{dodgeBonus} pts
+                    {t("Onde ionique · Esquive +")}
+                    {dodgeBonus} pts
                   </div>
                 )}
                 {elite && (
                   <div className="unique">
-                    {shadow ? "Laser accéléré" : "Laser continu"}
+                    {shadow ? t("Laser accéléré") : t("Laser continu")}
                     {run.path.length + 1 < flightLength(run)
-                      ? " · 1 choix rare ou mieux"
+                      ? " " + t("· 1 choix rare ou mieux")
                       : ""}
                   </div>
                 )}
                 <div className="link">
-                  {anomalies[anomaly]} · {effects[anomaly]}
+                  {t(anomalies[anomaly])} · {t(effects[anomaly])}
                 </div>
                 <b>
-                  Engager le saut <ArrowUpRight size={18} />
+                  {t("Engager le saut") + " "}
+                  <ArrowUpRight size={18} />
                 </b>
               </div>
             </button>
@@ -306,6 +315,7 @@ function Hangar({
   setSeed: (v: string) => void;
   store: Props["store"];
 }) {
+  const t = useText();
   const seat = aboard(bank);
   const [today, setToday] = useState(utcDay());
   useEffect(() => {
@@ -317,18 +327,20 @@ function Hangar({
     <>
       <div className="bay">
         <div className="brief">
-          <small>Expédition　 /　 05 secteurs</small>
-          <h1>La Fracture</h1>
+          <small>{t("Expédition　 /　 05 secteurs")}</small>
+          <h1>{t("La Fracture")}</h1>
           <p>
-            Choisis ta route, élimine les pirates et récupère leur noyau. Après
-            chaque saut, rentre avec le butin ou pousse jusqu’au Gardien. En cas
-            de destruction, tu gardes {insurance(bank)} % des crédits en soute.
+            {t(
+              "Choisis ta route, élimine les pirates et récupère leur noyau. Après chaque saut, rentre avec le butin ou pousse jusqu’au Gardien. En cas de destruction, tu gardes",
+            ) + " "}
+            {insurance(bank)}
+            {" " + t("% des crédits en soute.")}
           </p>
           <div className="seedline">
             <label>
-              Graine{" "}
+              {t("Graine")}{" "}
               <input
-                aria-label="Graine"
+                aria-label={t("Graine")}
                 inputMode="numeric"
                 value={seed}
                 onChange={(e) =>
@@ -337,7 +349,7 @@ function Hangar({
               />
             </label>
             <button
-              aria-label="Nouvelle graine"
+              aria-label={t("Nouvelle graine")}
               onClick={() => setSeed(roll())}
             >
               <Shuffle size={17} />
@@ -347,7 +359,8 @@ function Hangar({
               className="engage"
               onClick={() => store(createRun(Number(seed), bank.craft, bank))}
             >
-              Préparer le vol <ArrowRight size={18} />
+              {t("Préparer le vol") + " "}
+              <ArrowRight size={18} />
             </button>
           </div>
         </div>
@@ -358,17 +371,19 @@ function Hangar({
               <small>
                 {craftOf(bank.craft).code} · {craftOf(bank.craft).name}
               </small>
-              Changer de vaisseau
+              {t("Changer de vaisseau")}
             </span>
             <ArrowRight size={19} />
           </button>
           <button className="open-workshop" onClick={atelier}>
             <Wrench size={17} />
-            Atelier
+            {t("Atelier")}
             <ArrowRight size={17} />
           </button>
           <button className="open-workshop" onClick={team}>
-            <Users size={17} /> Équipage{seat && " · " + roster[seat].name}
+            <Users size={17} />
+            {" " + t("Équipage")}
+            {seat && " · " + roster[seat].name}
             <ArrowRight size={17} />
           </button>
         </div>
@@ -376,27 +391,33 @@ function Hangar({
       <button className="daily" onClick={() => store(dailyRun())}>
         <CalendarDays size={24} />
         <span>
-          <strong>Défi du jour</strong>
+          <strong>{t("Défi du jour")}</strong>
           <small>{today} UTC</small>
         </span>
         <span>
-          Vanguard de série · {dailyLength} noyaux{" "}
-          <small>Routes + coque + vitesse + esquives</small>
+          {t("Vanguard de série ·") + " "}
+          {dailyLength}
+          {" " + t("noyaux")}{" "}
+          <small>{t("Routes + coque + vitesse + esquives")}</small>
         </span>
         <strong>
           {best
-            ? "Record · " + best + " pts"
-            : "Prime unique · " + dailyPrize + " CR"}
+            ? t("Record ·") + " " + best + " pts"
+            : t("Prime unique ·") + " " + dailyPrize + " CR"}
         </strong>
         <ArrowRight size={19} />
       </button>
       <div className="legacy">
         <small>
-          <Warehouse size={18} /> Talents du pilote　/　Héritage
+          <Warehouse size={18} />
+          {" " + t("Talents du pilote　/　Héritage")}
         </small>
         <span>
-          {bank.extracts} extraction{bank.extracts === 1 ? "" : "s"}　·　
-          {bank.wins} victoire{bank.wins === 1 ? "" : "s"}
+          {bank.extracts} extraction{bank.extracts === 1 ? "" : "s"}
+          {"　·　"}
+          {bank.wins}
+          {" " + t("victoire")}
+          {bank.wins === 1 ? "" : "s"}
         </span>
       </div>
       <TalentStrip bank={bank} open={open} />
@@ -417,6 +438,7 @@ export function Expedition({
   invest,
   again,
 }: Props) {
+  const t = useText();
   const [confirm, setConfirm] = useState(false);
   const [seed, setSeed] = useState(roll);
   const [editing, edit] = useState<Craft>();
@@ -487,150 +509,179 @@ export function Expedition({
       <div className="deck">
         <div className="expbar">
           <button onClick={exit}>
-            <ArrowLeft size={17} /> {run ? "Suspendre" : "Menu principal"}
+            <ArrowLeft size={17} /> {run ? t("Suspendre") : t("Menu principal")}
           </button>
           <small>
             <Orbit size={19} />{" "}
             {run || report
               ? (run ?? report!.run).day
-                ? "Défi · " + (run ?? report!.run).day
-                : "Graine " + (run ?? report!.run).seed
-              : "Station Khepri"}
+                ? t("Défi ·") + " " + (run ?? report!.run).day
+                : t("Graine") + " " + (run ?? report!.run).seed
+              : t("Station Khepri")}
           </small>
           <small>
             <Coins size={18} />
-            {bank.credits} CR à quai
+            {bank.credits}
+            {" " + t("CR à quai")}
           </small>
         </div>
         {report ? (
           <div className="brief result">
             <small>
-              Bilan de vol　/　
+              {t("Bilan de vol　/")}{" "}
               {report.run.day
-                ? "Défi du jour"
+                ? t("Défi du jour")
                 : (report.run.path.at(-1)?.ace ??
                   (report.run.path.at(-1)?.sentinel
                     ? "Solis"
-                    : report.run.path.length + " sur 5"))}
+                    : report.run.path.length + " " + t("sur 5")))}
             </small>
             <h1>
               {report.run.day
                 ? report.outcome === "lost"
-                  ? "Défi manqué"
-                  : "Défi réussi"
+                  ? t("Défi manqué")
+                  : t("Défi réussi")
                 : report.run.path.at(-1)?.mandate
                   ? report.outcome === "lost"
-                    ? "Interception manquée"
-                    : "Noyau récupéré"
+                    ? t("Interception manquée")
+                    : t("Noyau récupéré")
                   : report.outcome === "lost"
-                    ? "Expédition perdue"
+                    ? t("Expédition perdue")
                     : report.run.path.at(-1)?.sentinel
-                      ? "Zénith vaincu"
+                      ? t("Zénith vaincu")
                       : report.outcome === "win"
-                        ? "Gardien vaincu"
-                        : "Extraction réussie"}
+                        ? t("Gardien vaincu")
+                        : t("Extraction réussie")}
             </h1>
             <p>
-              {report.run.kills} cibles détruites　·　
+              {report.run.kills}
+              {" " + t("cibles détruites　·") + "　"}
               {Math.floor(report.run.time / 60)} min{" "}
-              {Math.floor(report.run.time % 60)} s de vol
+              {Math.floor(report.run.time % 60)}
+              {" " + t("s de vol")}
             </p>
             {!!report.run.recoveredSkills?.length && (
               <p className="found">
                 {report.outcome === "lost"
-                  ? "Archives perdues"
-                  : "Compétences débloquées"}{" "}
+                  ? t("Archives perdues")
+                  : t("Compétences débloquées")}{" "}
                 ·{" "}
                 {report.run.recoveredSkills
-                  .map((id) => skills[id].name)
+                  .map((id) => t(skills[id].name))
                   .join(" · ")}
               </p>
             )}
             {report.paxBonus && (
               <p className="found">
-                Pax · Colis livré · {report.paxBonus} CR inclus dans le total
+                {t("Pax · Colis livré ·") + " "}
+                {report.paxBonus}
+                {" " + t("CR inclus dans le total")}
               </p>
             )}
             {report.run.parcel === "saisi" && (
-              <p className="found">Pax · Colis saisi · Aucune prime</p>
+              <p className="found">{t("Pax · Colis saisi · Aucune prime")}</p>
             )}
             {report.outcome === "lost" &&
               report.run.parcel &&
               report.run.parcel !== "saisi" && (
-                <p className="found">Pax · Colis perdu · Prime non assurée</p>
+                <p className="found">
+                  {t("Pax · Colis perdu · Prime non assurée")}
+                </p>
               )}
             {report.reward && (
               <p className="found">
-                Noor · Journal restauré · {report.reward}
+                {t("Noor · Journal restauré ·") + " "}
+                {report.reward}
                 {report.reward === "Horizon M"
-                  ? " en stock"
-                  : " supplémentaires"}
+                  ? " " + t("en stock")
+                  : " " + t("supplémentaires")}
               </p>
             )}
             {report.outcome === "lost" && report.run.relayLog && (
               <p className="found">
-                Journal perdu · Retourne au relais avec Noor.
+                {t("Journal perdu · Retourne au relais avec Noor.")}
               </p>
             )}
             {report.wreck && (
               <p className="found">
-                Épave de {report.wreck.name} · {report.wreck.credits} CR à
-                retrouver en expédition
+                {t("Épave de") + " "}
+                {report.wreck.name} · {report.wreck.credits}
+                {" " + t("CR à retrouver en expédition")}
               </p>
             )}
             {report.run.salvage && (
               <p className="found">
                 {report.outcome === "lost"
-                  ? "Épave toujours en dérive"
-                  : "Épave extraite · " + report.run.salvage + " CR inclus"}
+                  ? t("Épave toujours en dérive")
+                  : t("Épave extraite ·") +
+                    " " +
+                    report.run.salvage +
+                    " " +
+                    t("CR inclus")}
               </p>
             )}
             {report.run.day ? (
               <>
                 <strong>
-                  {report.score} pts · +{report.income} CR à quai
+                  {report.score} pts · +{report.income}
+                  {" " + t("CR à quai")}
                 </strong>
                 <p>
                   {score && (
                     <>
-                      Routes {report.run.cargo} · Coque +{score.hull} · Vitesse
-                      +{score.speed}
-                      {score.dodge > 0 && " · Esquive +" + score.dodge}
+                      Routes {report.run.cargo}
+                      {" " + t("· Coque +")}
+                      {score.hull}
+                      {" " + t("· Vitesse +")}
+                      {score.speed}
+                      {score.dodge > 0 && " " + t("· Esquive +") + score.dodge}
                       <br />
                     </>
                   )}
-                  Record local · {bank.records?.[report.run.day] ?? 0} pts　/　
+                  {t("Record local ·") + " "}
+                  {bank.records?.[report.run.day] ?? 0} pts　/　
                   {report.income
-                    ? "Prime du jour versée"
+                    ? t("Prime du jour versée")
                     : bank.records?.[report.run.day]
-                      ? "Prime déjà versée"
-                      : "Prime disponible à la première réussite"}
+                      ? t("Prime déjà versée")
+                      : t("Prime disponible à la première réussite")}
                 </p>
               </>
             ) : report.run.path.at(-1)?.mandate ? (
               <p>
                 {report.outcome === "lost"
-                  ? "Mandat annulé · " + bank.pacts?.history[0]?.delta
-                  : "Cap tracé vers le quai de départ. Rejoins-le puis choisis le destinataire du noyau dans le journal pour toucher ta prime."}
+                  ? t("Mandat annulé ·") + " " + bank.pacts?.history[0]?.delta
+                  : t(
+                      "Cap tracé vers le quai de départ. Rejoins-le puis choisis le destinataire du noyau dans le journal pour toucher ta prime.",
+                    )}
               </p>
             ) : (
               <>
-                <strong>+{report.income} CR à quai</strong>
+                <strong>
+                  +{report.income}
+                  {" " + t("CR à quai")}
+                </strong>
                 <p>
                   {report.outcome === "lost"
-                    ? "L’assurance couvre " +
+                    ? t("L’assurance couvre") +
+                      " " +
                       insurance(bank) +
-                      " % de ta cargaison. Perte de " +
+                      " " +
+                      t("% de ta cargaison. Perte de") +
+                      " " +
                       (report.run.cargo - report.income) +
                       " CR."
-                    : "Toute ta cargaison a été mise à l’abri."}{" "}
-                  Les modules temporaires ont été démontés. Ton héritage reste
-                  acquis.
+                    : t("Toute ta cargaison a été mise à l’abri.")}{" "}
+                  {t(
+                    "Les modules temporaires ont été démontés. Ton héritage reste acquis.",
+                  )}
                 </p>
               </>
             )}
             <button className="engage" onClick={again}>
-              {report.run.fromRift ? "Retour au secteur" : "Retour au hangar"}{" "}
+              {report.run.fromRift
+                ? t("Retour au secteur")
+                : t("Retour au hangar")}{" "}
               <ArrowRight size={18} />
             </button>
           </div>
@@ -640,58 +691,74 @@ export function Expedition({
               <div>
                 <small>
                   {run.day
-                    ? "Noyau " +
+                    ? t("Noyau") +
+                      " " +
                       (level + 1) +
                       " / " +
                       dailyLength +
-                      " · Extraction automatique"
+                      " " +
+                      t("· Extraction automatique")
                     : chooseCard
-                      ? "Niveau 0" + (level + 1) + "　/　Module temporaire"
-                      : "Secteur 0" + (level + 1) + "　/　" + zones[level]}
+                      ? t("Niveau 0") +
+                        (level + 1) +
+                        "　" +
+                        t("/　Module temporaire")
+                      : t("Secteur 0") +
+                        (level + 1) +
+                        "　/　" +
+                        t(zones[level])}
                 </small>
-                <h1>{chooseCard ? "Choisis un module" : "Choisis ta route"}</h1>
+                <h1>
+                  {chooseCard ? t("Choisis un module") : t("Choisis ta route")}
+                </h1>
               </div>
               <div className="cargo">
                 <small>
                   {craftOf(run.craft).name}
                   {run.crew && " · " + roster[run.crew].name} ·{" "}
-                  {run.day ? "Routes" : "En soute"}
+                  {run.day ? "Routes" : t("En soute")}
                 </small>
                 <strong>
                   {run.cargo} {run.day ? "pts" : "CR"}
                 </strong>
                 <span>
-                  Coque {Math.ceil(run.hull)} %　·　Missiles × {run.missiles}
+                  {t("Coque") + " "}
+                  {Math.ceil(run.hull)} %　·　Missiles × {run.missiles}
                 </span>
               </div>
             </div>
             <Contract run={run} bank={bank} store={store} strafe={strafe} />
             {run.parcel === "saisi" && level <= 2 && (
               <div className="found">
-                Pax · Colis saisi · Ton butin reste en soute.
+                {t("Pax · Colis saisi · Ton butin reste en soute.")}
               </div>
             )}
             {extra > 0 && !(level === 1 && !chooseCard) && (
               <div className="found">
-                Pax · Colis à bord · +{extra} CR à l’extraction · Prime non
-                assurée
+                {t("Pax · Colis à bord · +")}
+                {extra}
+                {" " + t("CR à l’extraction · Prime non assurée")}
               </div>
             )}
             {run.salvage && (
               <div className="found">
-                Épave en soute · +{run.salvage} CR à l’extraction
+                {t("Épave en soute · +")}
+                {run.salvage}
+                {" " + t("CR à l’extraction")}
               </div>
             )}
             {run.relayLog && (
               <div className="found">
-                Noor · Journal en soute · Extrais-le pour recevoir{" "}
+                {t("Noor · Journal en soute · Extrais-le pour recevoir")}{" "}
                 {relayReward(bank)}
               </div>
             )}
             {!!run.recoveredSkills?.length && (
               <div className="found">
-                ⬡ À extraire ·{" "}
-                {run.recoveredSkills.map((id) => skills[id].name).join(" · ")}
+                {t("⬡ À extraire ·")}{" "}
+                {run.recoveredSkills
+                  .map((id) => t(skills[id].name))
+                  .join(" · ")}
               </div>
             )}
             {chooseCard ? (
@@ -717,39 +784,48 @@ export function Expedition({
                         style={tint(tints[c.tier])}
                         key={c.id}
                         title={
-                          tiers[c.tier] +
+                          t(tiers[c.tier]) +
                           " · +" +
                           strength(c) +
-                          modules[c.id].effect
+                          t(modules[c.id].effect)
                         }
                       >
                         <Diamond size={12} />
-                        {modules[c.id].name}
+                        {t(modules[c.id].name)}
                       </span>
                     ))}
                   </div>
                 ) : (
                   <span>
-                    Un seul module par niveau. Les synergies s’activent par
-                    paire.
+                    {t(
+                      "Un seul module par niveau. Les synergies s’activent par paire.",
+                    )}
                   </span>
                 )}
               </div>
               {run.day ? (
                 <span>
                   {run.storms && !chooseCard
-                    ? "Onde · Décale-toi avec " +
+                    ? t("Onde · Décale-toi avec") +
+                      " " +
                       strafe +
-                      " pour éviter l’impact"
-                    : "Bonus final · Coque restante + 1 pt par seconde sous 3 min"}
+                      " " +
+                      t("pour éviter l’impact")
+                    : t(
+                        "Bonus final · Coque restante + 1 pt par seconde sous 3 min",
+                      )}
                 </span>
               ) : level > 0 ? (
                 <button className="engage" onClick={() => settle(false)}>
-                  Extraire {run.cargo + extra + (run.salvage ?? 0)} CR{" "}
+                  {t("Extraire") + " "}
+                  {run.cargo + extra + (run.salvage ?? 0)} CR{" "}
                   <ArrowRight size={18} />
                 </button>
               ) : (
-                <span>{assist} · Guidage　/　Clic gauche · Tir</span>
+                <span>
+                  {assist}
+                  {" " + t("· Guidage　/　Clic gauche · Tir")}
+                </span>
               )}
             </div>
             <div className="abort">
@@ -757,24 +833,27 @@ export function Expedition({
                 <>
                   <span>
                     {run.day ? (
-                      "Abandonner cette tentative sans marquer de points ?"
+                      t("Abandonner cette tentative sans marquer de points ?")
                     ) : (
                       <>
-                        Abandonner ce vol et perdre {100 - insurance(bank)} % du
-                        butin, les archives
+                        {t("Abandonner ce vol et perdre") + " "}
+                        {100 - insurance(bank)}
+                        {" " + t("% du butin, les archives")}
                         {extra
-                          ? " et la prime de Pax"
-                          : " et tout journal en soute"}{" "}
+                          ? " " + t("et la prime de Pax")
+                          : " " + t("et tout journal en soute")}{" "}
                         ?
                       </>
                     )}
                   </span>
-                  <button onClick={() => setConfirm(false)}>Annuler</button>
-                  <button onClick={() => settle(true)}>Confirmer</button>
+                  <button onClick={() => setConfirm(false)}>
+                    {t("Annuler")}
+                  </button>
+                  <button onClick={() => settle(true)}>{t("Confirmer")}</button>
                 </>
               ) : (
                 <button onClick={() => setConfirm(true)}>
-                  Abandonner le vol
+                  {t("Abandonner le vol")}
                 </button>
               )}
             </div>

@@ -1,3 +1,4 @@
+import { useText, translate, workshopText } from "./language";
 import { Presets } from "./Presets";
 import { useState, type CSSProperties } from "react";
 import {
@@ -179,7 +180,9 @@ function Blueprint({ id }: { id: PartId }) {
   );
 }
 
-const fmt = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
+const formats = ["fr-FR", "en-US"].map(
+  (locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
+);
 function metrics(
   bank: Legacy,
   checked: NonNullable<ReturnType<typeof inspectKit>>,
@@ -221,6 +224,8 @@ type Props = {
   close: () => void;
 };
 export function Workshop({ bank, initial, invest, close }: Props) {
+  const t = useText();
+  const fmt = formats[Number(t === translate)];
   const [plans, toggle] = useState(false);
   const [craft, choose] = useState(initial);
   const [id, select] = useState<PartId>("prism");
@@ -258,9 +263,9 @@ export function Workshop({ bank, initial, invest, close }: Props) {
         )
       : undefined;
   const gauges: [string, number, number, string][] = [
-    ["Puissance", check.power, check.reactor.output, "MW"],
-    ["Masse", check.mass, cap.mass, "t"],
-    ["Chaleur", check.thermal, cap.thermal, "kW"],
+    [t("Puissance"), check.power, check.reactor.output, "MW"],
+    [t("Masse"), check.mass, cap.mass, "t"],
+    [t("Chaleur"), check.thermal, cap.thermal, "kW"],
   ];
   function pick(key: PartId) {
     select(key);
@@ -270,7 +275,15 @@ export function Workshop({ bank, initial, invest, close }: Props) {
     const result = install(bank, craft, id);
     if (result === bank) return;
     invest(result);
-    tell(item.name + " installé. " + part(old).name + " remis en stock.");
+    tell(
+      t(item.name) +
+        " " +
+        t("installé.") +
+        " " +
+        t(part(old).name) +
+        " " +
+        t("remis en stock."),
+    );
   }
   return (
     <div className="expedition fitting" style={tone(id)}>
@@ -278,19 +291,20 @@ export function Workshop({ bank, initial, invest, close }: Props) {
         <div className="expbar">
           <button onClick={close}>
             <ArrowLeft size={17} />
-            Retour au hangar
+            {t("Retour au hangar")}
           </button>
           <small>
             <Wrench size={17} />
-            Chantier de Khepri
+            {t("Chantier de Khepri")}
           </small>
           <small>
             <Coins size={18} />
-            {bank.credits} CR à quai
+            {bank.credits}
+            {" " + t("CR à quai")}
           </small>
         </div>
         <div className="shop-title">
-          <h1>Atelier</h1>
+          <h1>{t("Atelier")}</h1>
           <button
             className="plan-toggle"
             aria-pressed={plans}
@@ -299,7 +313,7 @@ export function Workshop({ bank, initial, invest, close }: Props) {
               tell("");
             }}
           >
-            {plans ? "Catalogue" : "Mes montages"}
+            {plans ? t("Catalogue") : t("Mes montages")}
           </button>
           <div className="hulls">
             {hangar(bank).map((c) => (
@@ -313,7 +327,7 @@ export function Workshop({ bank, initial, invest, close }: Props) {
               >
                 {craftOf(c).name}
                 {(bank.craft ?? "vanguard") === c && (
-                  <Check size={15} aria-label="Coque de départ" />
+                  <Check size={15} aria-label={t("Coque de départ")} />
                 )}
               </button>
             ))}
@@ -333,8 +347,8 @@ export function Workshop({ bank, initial, invest, close }: Props) {
               >
                 <Icon size={24} />
                 <span>
-                  <small>{slots[s]}</small>
-                  {part(kit[s]).name}
+                  <small>{t(slots[s])}</small>
+                  {t(part(kit[s]).name)}
                 </span>
               </button>
             );
@@ -345,7 +359,10 @@ export function Workshop({ bank, initial, invest, close }: Props) {
         ) : (
           <div className="shop-grid">
             <div className="catalog">
-              <small>Catalogue　 /　 {slots[slot]}</small>
+              <small>
+                {t("Catalogue　 /") + "　 "}
+                {t(slots[slot])}
+              </small>
               {picks.map(({ key, check, stock, mounted, cost }) => {
                 const p = part(key);
                 return (
@@ -357,31 +374,35 @@ export function Workshop({ bank, initial, invest, close }: Props) {
                     className={check.problems.length ? "blocked" : ""}
                   >
                     <span>
-                      {p.name}
+                      {t(p.name)}
                       {check.problems.length > 0 && stock > 0 && (
-                        <small className="blocked-stock">Stock × {stock}</small>
+                        <small className="blocked-stock">
+                          {t("Stock ×") + " "}
+                          {stock}
+                        </small>
                       )}
                     </span>
                     <span>
                       {check.problems.length ? (
                         <>
                           <LockKeyhole size={13} />
-                          Incompatible
+                          {t("Incompatible")}
                         </>
                       ) : mounted ? (
                         <>
                           <Check size={14} />
-                          Installé
+                          {t("Installé")}
                         </>
                       ) : stock ? (
                         <>
                           <Package size={13} />
-                          Stock × {stock}
+                          {t("Stock ×") + " "}
+                          {stock}
                         </>
                       ) : cost ? (
                         cost + " CR"
                       ) : (
-                        "Indisponible"
+                        t("Indisponible")
                       )}
                     </span>
                   </button>
@@ -392,21 +413,21 @@ export function Workshop({ bank, initial, invest, close }: Props) {
               <div className="plate">
                 <small>
                   {item.slot === "reactor"
-                    ? "Connecteur " + item.connector
-                    : "Support " + item.mount.toLowerCase()}
+                    ? t("Connecteur") + " " + item.connector
+                    : t("Support") + " " + t(item.mount).toLowerCase()}
                 </small>
                 <span>{item.mass} t</span>
               </div>
               <Blueprint id={id} />
-              <h2>{item.name}</h2>
-              <p>{item.description}</p>
-              <small>Avec talents　 /　 Écart</small>
+              <h2>{t(item.name)}</h2>
+              <p>{t(item.description)}</p>
+              <small>{t("Avec talents　 /　 Écart")}</small>
               {(slot === "reactor" ? reactorRows : weaponRows).map(
                 ([label, unit], i) => {
                   const delta = after[i] - before[i];
                   return (
                     <div key={label} className="reading">
-                      <span>{label}</span>
+                      <span>{t(label)}</span>
                       <strong>
                         {fmt.format(after[i])} {unit}
                       </strong>
@@ -429,14 +450,17 @@ export function Workshop({ bank, initial, invest, close }: Props) {
               )}
             </div>
             <div className="fit-review">
-              <small>Montage　 /　 {craftOf(craft).name}</small>
+              <small>
+                {t("Montage　 /") + "　 "}
+                {craftOf(craft).name}
+              </small>
               {gauges.map(([label, load, max, unit]) => (
                 <div
                   key={label}
                   className={"fit-meter" + (load > max ? " loss" : "")}
                 >
                   <div>
-                    {label}
+                    {t(label)}
                     <span>
                       {load} / {max} {unit}
                     </span>
@@ -452,18 +476,23 @@ export function Workshop({ bank, initial, invest, close }: Props) {
                 {check.problems.length ? (
                   <>
                     <strong className="loss">
-                      <TriangleAlert size={16} /> Incompatible
+                      <TriangleAlert size={16} />
+                      {" " + t("Incompatible")}
                     </strong>
-                    {check.problems.join(" ")}
+                    {check.problems
+                      .map((problem) => workshopText(problem, t))
+                      .join(" ")}
                     {upgrade ? (
                       <button onClick={() => pick(upgrade)}>
-                        Réacteur compatible · {part(upgrade).name}
+                        {t("Réacteur compatible ·") + " "}
+                        {t(part(upgrade).name)}
                         <ArrowRight size={14} />
                       </button>
                     ) : (
                       alternative && (
                         <button onClick={() => pick(alternative.key)}>
-                          En stock · {part(alternative.key).name}
+                          {t("En stock ·") + " "}
+                          {t(part(alternative.key).name)}
                           <ArrowRight size={14} />
                         </button>
                       )
@@ -473,30 +502,34 @@ export function Workshop({ bank, initial, invest, close }: Props) {
                   <>
                     <strong className="gain">
                       <Check size={16} />
-                      Installé
+                      {t("Installé")}
                     </strong>
-                    {message || "Sélectionne une autre pièce pour comparer."}
+                    {message || t("Sélectionne une autre pièce pour comparer.")}
                   </>
                 ) : (
                   <>
                     <strong>
-                      {part(old).name} <ArrowRight size={14} /> {item.name}
+                      {t(part(old).name)} <ArrowRight size={14} />{" "}
+                      {t(item.name)}
                     </strong>
-                    {reason ||
+                    {workshopText(reason, t) ||
                       (cost
-                        ? "Solde après achat · " + (bank.credits - cost) + " CR"
-                        : "Pièce en stock · Montage gratuit")}
+                        ? t("Solde après achat ·") +
+                          " " +
+                          (bank.credits - cost) +
+                          " CR"
+                        : t("Pièce en stock · Montage gratuit"))}
                   </>
                 )}
               </div>
               <button className="engage" onClick={confirm} disabled={!!reason}>
                 {mounted
-                  ? "Installé"
+                  ? t("Installé")
                   : check.problems.length
-                    ? "Montage impossible"
+                    ? t("Montage impossible")
                     : cost
-                      ? "Acheter et monter · " + cost + " CR"
-                      : "Installer"}
+                      ? t("Acheter et monter ·") + " " + cost + " CR"
+                      : t("Installer")}
                 {!reason && <ArrowRight size={16} />}
               </button>
             </div>

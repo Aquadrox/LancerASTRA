@@ -1,3 +1,4 @@
+import { useText, translator, LanguageContext } from "./ui/language";
 import {
   abandon,
   accept,
@@ -95,6 +96,7 @@ import { version } from "../package.json";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  Languages,
   Waypoints,
   Crosshair,
   Volume2,
@@ -328,8 +330,10 @@ function keyName(key: string) {
     Semicolon: "M",
     M: ",",
   };
+  if (pilot.settings.language === "en" && key === "Backspace")
+    return "Backspace";
   return (
-    special[key] ??
+    (special[key] && translator(pilot.settings.language)(special[key])) ??
     (pilot.settings.layout === "AZERTY" ? fr[letter] : undefined) ??
     letter
   );
@@ -935,6 +939,7 @@ function Row({
 }) {
   return (
     <button
+      aria-description={hint}
       className={"row " + (primary ? "primary" : "")}
       onClick={() => {
         sound();
@@ -950,7 +955,8 @@ function Row({
     </button>
   );
 }
-function options() {
+function Options() {
+  const t = useText();
   return (
     <>
       <Row
@@ -960,7 +966,7 @@ function options() {
           refresh();
         }}
       >
-        Commandes
+        {t("Commandes")}
       </Row>
       <Row
         icon={<Settings2 />}
@@ -969,12 +975,30 @@ function options() {
           refresh();
         }}
       >
-        Paramètres
+        {t("Paramètres")}
       </Row>
     </>
   );
 }
+function LanguageSwitch() {
+  const en = pilot.settings.language === "en";
+  return (
+    <button
+      type="button"
+      className="language-switch"
+      disabled={!ready && !error}
+      aria-label={en ? "Langue · Français" : "Language · English"}
+      lang={en ? "fr" : "en"}
+      title={en ? "Passer au français" : "Switch to English"}
+      onClick={() => update({ language: en ? "fr" : "en" })}
+    >
+      <Languages size={18} />
+      {en ? "Français" : "English"}
+    </button>
+  );
+}
 function Menu() {
+  const t = useText();
   const selected = craftOf(bank().craft);
   const [fullError, setFullError] = useState(false);
   const full = !!document.fullscreenElement;
@@ -983,14 +1007,15 @@ function Menu() {
       <header>
         <div className="system">
           <Orbit size={23} />
-          <b>Système Khepri</b>
+          <b>{t("Système Khepri")}</b>
           <i />
-          Orbite haute
+          {t("Orbite haute")}
         </div>
         <div className="tools">
+          <LanguageSwitch />
           <button
             aria-label={
-              pilot.settings.muted ? "Activer le son" : "Couper le son"
+              pilot.settings.muted ? t("Activer le son") : t("Couper le son")
             }
             onClick={() => {
               update({ muted: !pilot.settings.muted });
@@ -1001,7 +1026,7 @@ function Menu() {
           </button>
           {document.fullscreenEnabled && !fullError && (
             <button
-              aria-label={full ? "Quitter le plein écran" : "Plein écran"}
+              aria-label={full ? t("Quitter le plein écran") : t("Plein écran")}
               onClick={() => {
                 (full
                   ? document.exitFullscreen()
@@ -1016,75 +1041,85 @@ function Menu() {
       </header>
       <main>
         <Logo />
-        <nav aria-label="Sélection du vol">
+        <nav aria-label={t("Sélection du vol")}>
           {ready ? (
             <>
               <Row
                 hint={
                   pilot.run
                     ? pilot.run.day
-                      ? "Défi · " + pilot.run.day
+                      ? t("Défi ·") + " " + pilot.run.day
                       : craftOf(pilot.run.craft).name +
                         " · " +
                         pilot.run.cargo +
-                        " CR en soute"
-                    : "Fracture · Défi du jour · Hangar"
+                        " " +
+                        t("CR en soute")
+                    : t("Fracture · Défi du jour · Hangar")
                 }
                 icon={<Orbit />}
                 primary
                 go={() => expedition(pilot.run)}
               >
                 {pilot.run?.path.at(-1)?.mandate
-                  ? "Reprendre l’interception"
+                  ? t("Reprendre l’interception")
                   : pilot.run
-                    ? "Reprendre l’expédition"
-                    : "Expédition"}
+                    ? t("Reprendre l’expédition")
+                    : t("Expédition")}
               </Row>
               {!pilot.run?.path.at(-1)?.mandate && (
                 <Row
                   hint={
                     pilot.sector
                       ? craftOf(pilot.sector.craft).name +
-                        " · Carte et missions"
-                      : "Exploration · Missions · Commerce"
+                        " " +
+                        t("· Carte et missions")
+                      : t("Exploration · Missions · Commerce")
                   }
                   icon={<Waypoints />}
                   go={sector}
                 >
-                  {pilot.sector ? "Reprendre le secteur" : "Secteur libre"}
+                  {pilot.sector
+                    ? t("Reprendre le secteur")
+                    : t("Secteur libre")}
                 </Row>
               )}
               <Row
                 hint={
                   pilot.combatBest
-                    ? "Record · " + clock(pilot.combatBest)
-                    : "Entraînement au combat"
+                    ? t("Record ·") + " " + clock(pilot.combatBest)
+                    : t("Entraînement au combat")
                 }
                 icon={<Crosshair />}
                 go={() => launch(true)}
               >
-                Défense de Khepri
+                {t("Défense de Khepri")}
               </Row>
               <Row
                 hint={
                   pilot.best
-                    ? "Record · " + clock(pilot.best)
-                    : "Apprendre à piloter"
+                    ? t("Record ·") + " " + clock(pilot.best)
+                    : t("Apprendre à piloter")
                 }
                 icon={<Play size={19} />}
                 go={() => launch()}
               >
-                Premier vol
+                {t("Premier vol")}
               </Row>
-              <div className="shortcuts">{options()}</div>
+              <div className="shortcuts">
+                <Options />
+              </div>
             </>
           ) : error ? (
             <div className="failure">
-              Rendu 3D indisponible. Active l’accélération graphique et WebGL 2.
-              <button onClick={() => location.reload()}>Réessayer</button>
+              {t(
+                "Rendu 3D indisponible. Active l’accélération graphique et WebGL 2.",
+              )}
+              <button onClick={() => location.reload()}>
+                {t("Réessayer")}
+              </button>
             </div>
           ) : (
-            <div className="waiting">Initialisation du vol…</div>
+            <div className="waiting">{t("Initialisation du vol…")}</div>
           )}
         </nav>
       </main>
@@ -1094,13 +1129,17 @@ function Menu() {
           <b>
             {selected.code} <em>/</em> {selected.name}
           </b>
-          <span>{selected.role}</span>
+          <span>{t(selected.role)}</span>
         </div>
       )}
       <footer>
         <span>
           <i className="online" />
-          {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
+          {ready
+            ? t("Systèmes en ligne")
+            : error
+              ? t("Hors ligne")
+              : t("Connexion")}
         </span>
         <div className="rule" />
         <span>V {version}</span>
@@ -1109,6 +1148,7 @@ function Menu() {
   );
 }
 function Controls() {
+  const t = useText();
   return (
     <>
       <div className="switch">
@@ -1126,34 +1166,35 @@ function Controls() {
         ))}
       </div>
       <details>
-        <summary>Aide au vol · souris, combat et navigation</summary>
+        <summary>{t("Aide au vol · souris, combat et navigation")}</summary>
         <p>
-          Éloigne le curseur du centre pour virer.{" "}
+          {t("Éloigne le curseur du centre pour virer.")}{" "}
           {pilot.settings.toggleGuide
-            ? "Appuie une fois pour suivre la cible, puis une seconde pour reprendre la main."
-            : "Maintiens le guidage pour rejoindre l’objectif."}
+            ? t(
+                "Appuie une fois pour suivre la cible, puis une seconde pour reprendre la main.",
+              )
+            : t("Maintiens le guidage pour rejoindre l’objectif.")}
         </p>
         <p>
-          En combat, maintiens le clic gauche pour tirer. Le clic droit lance un
-          missile après verrouillage. Le guidage poursuit la cible sans tirer.
-          Après épuisement, attends la fin du refroidissement puis réactive la
-          poussée à partir de 25 %.
+          {t(
+            "En combat, maintiens le clic gauche pour tirer. Le clic droit lance un missile après verrouillage. Le guidage poursuit la cible sans tirer. Après épuisement, attends la fin du refroidissement puis réactive la poussée à partir de 25 %.",
+          )}
         </p>
         <p>
-          En secteur libre, la touche d’amarrage accepte le contrat ou livre la
-          cargaison. La touche de changement de cible permet de voyager à vide.
+          {t(
+            "En secteur libre, la touche d’amarrage accepte le contrat ou livre la cargaison. La touche de changement de cible permet de voyager à vide.",
+          )}
         </p>
         <p>
-          À gauche du viseur, l’arc bleu indique la poussée disponible. À
-          droite, l’arc orange suit la chauffe. Suis la flèche vers la cible. Le
-          centre devient vert quand les canons sont alignés. L’angle se mesure
-          depuis le nez du vaisseau.
+          {t(
+            "À gauche du viseur, l’arc bleu indique la poussée disponible. À droite, l’arc orange suit la chauffe. Suis la flèche vers la cible. Le centre devient vert quand les canons sont alignés. L’angle se mesure depuis le nez du vaisseau.",
+          )}
         </p>
       </details>
       <div className="keylist">
         {actions.map((a) => (
           <label key={a}>
-            {labels[a]}
+            {t(labels[a])}
             <button
               className={capture === a ? "listening" : ""}
               onClick={() => {
@@ -1161,7 +1202,7 @@ function Controls() {
                 refresh();
               }}
             >
-              {capture === a ? "Appuyer…" : key(a)}
+              {capture === a ? t("Appuyer…") : key(a)}
             </button>
           </label>
         ))}
@@ -1173,7 +1214,8 @@ function Controls() {
           update({ keys: bindings });
         }}
       >
-        <RotateCcw size={14} /> Réinitialiser les touches
+        <RotateCcw size={14} />
+        {" " + t("Réinitialiser les touches")}
       </button>
     </>
   );
@@ -1181,6 +1223,7 @@ function Controls() {
 const clock = (time: number) =>
   Math.floor(time / 60) + ":" + String(Math.floor(time % 60)).padStart(2, "0");
 function Overlay() {
+  const t = useText();
   const [abandon, setAbandon] = useState(false);
   const mission = ship.fight?.sector && pilot.run;
   return (
@@ -1190,16 +1233,17 @@ function Overlay() {
         className={panel ? "preferences" : undefined}
         aria-modal="true"
         role="dialog"
-        aria-label={panel || "Mission"}
+        aria-label={t(panel || "Mission")}
       >
         <h2>
-          {panel ||
+          {t(panel) ||
             (mode === "pause"
-              ? "Pause"
+              ? t("Pause")
               : mode === "success"
-                ? "Mission accomplie"
-                : "Vaisseau détruit")}
-          <button aria-label="Fermer" onClick={back}>
+                ? t("Mission accomplie")
+                : t("Vaisseau détruit"))}
+          {panel === "Paramètres" && <LanguageSwitch />}
+          <button aria-label={t("Fermer")} onClick={back}>
             <X />
           </button>
         </h2>
@@ -1232,7 +1276,7 @@ function Overlay() {
                 back();
               }}
             >
-              Retour
+              {t("Retour")}
             </Row>
           </>
         ) : (
@@ -1240,82 +1284,95 @@ function Overlay() {
             {mode === "pause" ? (
               <>
                 <Row primary icon={<Play />} go={back}>
-                  Reprendre
+                  {t("Reprendre")}
                 </Row>
                 {ship.freight && (
                   <p>
-                    {ship.specs.name} · {ship.target.name}
+                    {ship.specs.name} · {t(ship.target.name)}
                     <br />
                     {ship.haul
                       ? destinationText(ship)
                       : units(ship.freight) > 0
-                        ? ports[ship.freight.from].cargo + " en soute"
-                        : "Soute vide"}{" "}
-                    · {bank().credits} CR à quai
+                        ? ports[ship.freight.from].cargo + " " + t("en soute")
+                        : t("Soute vide")}{" "}
+                    · {bank().credits}
+                    {" " + t("CR à quai")}
                   </p>
                 )}
                 {mission && (
                   <p>
                     {ship.fight!.sector!.name} · {mission.cargo}{" "}
-                    {mission.day ? "pts de route" : "CR en soute"}
-                    {mission.tech && " · " + forbidden[mission.tech].name}
-                    {mission.salvage && " · Épave +" + mission.salvage + " CR"}
+                    {mission.day ? t("pts de route") : t("CR en soute")}
+                    {mission.tech && " · " + t(forbidden[mission.tech].name)}
+                    {mission.salvage &&
+                      " " + t("· Épave +") + mission.salvage + " CR"}
                     <br />
-                    {mission.cards.map((c) => modules[c.id].name).join(" · ")}
+                    {mission.cards
+                      .map((c) => t(modules[c.id].name))
+                      .join(" · ")}
                     {mission.crew && (
                       <>
                         <br />
                         {roster[mission.crew].name} ·{" "}
-                        {roster[mission.crew].effect}
+                        {t(roster[mission.crew].effect)}
                       </>
                     )}
                     {!mission?.day && pilot.legacy?.equipped && (
                       <>
                         <br />
-                        {key("ability")} · {skills[pilot.legacy.equipped].name}{" "}
-                        · {skills[pilot.legacy.equipped].effect}
+                        {key("ability")} ·{" "}
+                        {t(skills[pilot.legacy.equipped].name)} ·{" "}
+                        {t(skills[pilot.legacy.equipped].effect)}
                       </>
                     )}
                   </p>
                 )}
-                {options()}
+                <Options />
               </>
             ) : (
               <>
                 <p>
                   {mode === "success" && ship.fight
-                    ? "Noyau récupéré. Khepri est hors de danger."
+                    ? t("Noyau récupéré. Khepri est hors de danger.")
                     : mode === "success"
-                      ? "Amarrage confirmé à la station Khepri."
-                      : "Le " +
+                      ? t("Amarrage confirmé à la station Khepri.")
+                      : t("Le") +
+                        " " +
                         ship.specs.name +
-                        " a perdu son intégrité structurelle."}
+                        " " +
+                        t("a perdu son intégrité structurelle.")}
                 </p>
                 {ship.freight ? (
                   <p>
                     {ship.haul || units(ship.freight) > 0
-                      ? "Cargaison perdue. "
+                      ? t("Cargaison perdue.") + " "
                       : ""}
-                    Tes crédits à quai sont conservés.
+                    {t("Tes crédits à quai sont conservés.")}
                   </p>
                 ) : ship.fight ? (
                   <p>
-                    Temps de vol {clock(ship.time)} · Cibles détruites{" "}
-                    {ship.fight.kills}/4
+                    {t("Temps de vol") + " "}
+                    {clock(ship.time)}
+                    {" " + t("· Cibles détruites")} {ship.fight.kills}/4
                     <br />
-                    Cellules récupérées {ship.fight.recovered} · Victoires{" "}
-                    {pilot.victories ?? 0}
+                    {t("Cellules récupérées") + " "}
+                    {ship.fight.recovered}
+                    {" " + t("· Victoires")} {pilot.victories ?? 0}
                     {pilot.combatBest
-                      ? " · Record " + clock(pilot.combatBest)
+                      ? " " + t("· Record") + " " + clock(pilot.combatBest)
                       : ""}
                   </p>
                 ) : (
                   <p>
-                    Temps de vol {clock(ship.time)} · Balises{" "}
-                    {Math.min(3, ship.stage)}/3
+                    {t("Temps de vol") + " "}
+                    {clock(ship.time)}
+                    {" " + t("· Balises")} {Math.min(3, ship.stage)}/3
                     <br />
-                    Vols réussis {pilot.completed}
-                    {pilot.best ? " · Record " + clock(pilot.best) : ""}
+                    {t("Vols réussis") + " "}
+                    {pilot.completed}
+                    {pilot.best
+                      ? " " + t("· Record") + " " + clock(pilot.best)
+                      : ""}
                   </p>
                 )}
               </>
@@ -1325,22 +1382,24 @@ function Overlay() {
                 {mode === "pause" ? (
                   <>
                     <Row icon={<Home />} go={() => change("menu")}>
-                      Suspendre le secteur
+                      {t("Suspendre le secteur")}
                     </Row>
                     {abandon ? (
                       <>
                         <p>
-                          Retourner à Khepri et abandonner le vol en cours ? La
-                          cargaison en vol sera perdue.{" "}
+                          {t(
+                            "Retourner à Khepri et abandonner le vol en cours ? La cargaison en vol sera perdue.",
+                          )}{" "}
                           {bank().pacts?.active
-                            ? "Contrat rompu, confiance de l’employeur −1. "
+                            ? t("Contrat rompu, confiance de l’employeur −1.") +
+                              " "
                             : ""}
                           {ship.courier
-                            ? "La mission de Mira sera annulée."
+                            ? t("La mission de Mira sera annulée.")
                             : ""}
                         </p>
                         <Row icon={<ArrowLeft />} go={() => setAbandon(false)}>
-                          Annuler
+                          {t("Annuler")}
                         </Row>
                         <Row
                           icon={<X />}
@@ -1354,7 +1413,7 @@ function Overlay() {
                             change("menu");
                           }}
                         >
-                          Confirmer l’abandon
+                          {t("Confirmer l’abandon")}
                         </Row>
                       </>
                     ) : (
@@ -1362,17 +1421,17 @@ function Overlay() {
                         className="reset"
                         onClick={() => setAbandon(true)}
                       >
-                        Abandonner le vol
+                        {t("Abandonner le vol")}
                       </button>
                     )}
                   </>
                 ) : (
                   <>
                     <Row icon={<RotateCcw />} primary go={sector}>
-                      Repartir de Khepri
+                      {t("Repartir de Khepri")}
                     </Row>
                     <Row icon={<Home />} go={() => change("menu")}>
-                      Menu principal
+                      {t("Menu principal")}
                     </Row>
                   </>
                 )}
@@ -1380,24 +1439,30 @@ function Overlay() {
             ) : mission ? (
               <>
                 <Row icon={<Home />} go={() => change("menu")}>
-                  Suspendre le vol
+                  {t("Suspendre le vol")}
                 </Row>
                 {abandon ? (
                   <>
                     <p>
                       {mission.day ? (
-                        "Abandonner cette tentative sans marquer de points ?"
+                        t("Abandonner cette tentative sans marquer de points ?")
                       ) : mission.path.at(-1)?.mandate ? (
-                        "Abandonner l’interception annule le contrat et coûte un point de confiance auprès de l’employeur."
+                        t(
+                          "Abandonner l’interception annule le contrat et coûte un point de confiance auprès de l’employeur.",
+                        )
                       ) : (
                         <>
-                          Tu perdras {100 - insurance(bank())} % des crédits en
-                          soute, tes archives et tes modules temporaires.
+                          {t("Tu perdras") + " "}
+                          {100 - insurance(bank())}
+                          {" " +
+                            t(
+                              "% des crédits en soute, tes archives et tes modules temporaires.",
+                            )}
                         </>
                       )}
                     </p>
                     <Row icon={<ArrowLeft />} go={() => setAbandon(false)}>
-                      Annuler
+                      {t("Annuler")}
                     </Row>
                     <Row
                       icon={<X />}
@@ -1405,12 +1470,12 @@ function Overlay() {
                         conclude(finishSector(mission, ship, true), true)
                       }
                     >
-                      Confirmer l’abandon
+                      {t("Confirmer l’abandon")}
                     </Row>
                   </>
                 ) : (
                   <button className="reset" onClick={() => setAbandon(true)}>
-                    Abandonner le vol
+                    {t("Abandonner le vol")}
                   </button>
                 )}
               </>
@@ -1421,10 +1486,10 @@ function Overlay() {
                   icon={<RotateCcw />}
                   go={() => launch(!!ship.fight)}
                 >
-                  Recommencer
+                  {t("Recommencer")}
                 </Row>
                 <Row icon={<Home />} go={() => change("menu")}>
-                  Menu principal
+                  {t("Menu principal")}
                 </Row>
               </>
             )}
@@ -1435,6 +1500,7 @@ function Overlay() {
   );
 }
 function HUD() {
+  const t = useText();
   const inverse = ship.q.conjugate();
   const rel = (p: V) => p.subtract(ship.pos).applyRotationQuaternion(inverse);
   // One radar path instead of reconciling hundreds of SVG elements per frame.
@@ -1575,15 +1641,18 @@ function HUD() {
       ) : (
         <div className="objective">
           <small>
-            Premier vol　/　{ship.stage + 1} sur {route.length}
+            {t("Premier vol　/") + "　"}
+            {ship.stage + 1}
+            {" " + t("sur") + " "}
+            {route.length}
           </small>
-          <strong>{ship.target.name}</strong>
+          <strong>{t(ship.target.name)}</strong>
           <span>
             {dock
-              ? "Amarrage à moins de 102 m · Vitesse < 35 m/s"
+              ? t("Amarrage à moins de 102 m · Vitesse < 35 m/s")
               : ship.stage === 3
-                ? "Rejoins le point d’observation"
-                : "Traverse l’anneau lumineux"}
+                ? t("Rejoins le point d’observation")
+                : t("Traverse l’anneau lumineux")}
           </span>
         </div>
       )}
@@ -1595,13 +1664,13 @@ function HUD() {
               (pin
                 ? pin.label
                 : station(ship)
-                  ? "Panneau des missions"
-                  : "Journal de bord")}
+                  ? t("Panneau des missions")
+                  : t("Journal de bord"))}
           </span>
         </button>
       )}
       <button className="pause" aria-label="Pause" onClick={back}>
-        Pause · Échap
+        {t("Pause · Échap")}
       </button>
       {!ship.fight &&
         !raid &&
@@ -1637,18 +1706,19 @@ function HUD() {
         <div className="assist">
           {ship.dockable ? (
             <>
-              <kbd>{key("dock")}</kbd> S’amarrer
+              <kbd>{key("dock")}</kbd>
+              {" " + t("S’amarrer")}
             </>
           ) : (
             <>
               <kbd>{key("assist")}</kbd>{" "}
               {pilot.settings.toggleGuide
                 ? guide
-                  ? "Couper le guidage"
-                  : "Activer le guidage"
+                  ? t("Couper le guidage")
+                  : t("Activer le guidage")
                 : guide
-                  ? "Guidage actif"
-                  : "Maintenir pour le guidage"}
+                  ? t("Guidage actif")
+                  : t("Maintenir pour le guidage")}
             </>
           )}
         </div>
@@ -1657,15 +1727,19 @@ function HUD() {
       {ship.nearest < 35 && (
         <div className="alert">
           <TriangleAlert size={16} />{" "}
-          {ship.hit > 2 ? "Impact" : "Obstacle à proximité"}
+          {ship.hit > 2 ? t("Impact") : t("Obstacle à proximité")}
         </div>
       )}
       <div className="gauges">
         {(
           [
-            ["Bouclier", (100 * ship.shield) / ship.specs.shield, <Shield />],
-            ["Coque", ship.hull, <Navigation />],
-            ["Énergie", ship.energy, <Zap />],
+            [
+              t("Bouclier"),
+              (100 * ship.shield) / ship.specs.shield,
+              <Shield />,
+            ],
+            [t("Coque"), ship.hull, <Navigation />],
+            [t("Énergie"), ship.energy, <Zap />],
           ] as const
         ).map(([name, value, icon]) => (
           <div key={name}>
@@ -1683,14 +1757,14 @@ function HUD() {
         <br />
         <span>
           {ship.freight?.lane
-            ? "Voie rapide"
+            ? t("Voie rapide")
             : guide
               ? "Auto"
               : ship.boosting
-                ? "Postcombustion"
+                ? t("Postcombustion")
                 : input.keys.has("drift")
-                  ? "Dérive"
-                  : key("forward") + " / " + key("brake") + "　Gaz"}
+                  ? t("Dérive")
+                  : key("forward") + " / " + key("brake") + "　" + t("Gaz")}
         </span>
       </div>
       <svg className="radar" viewBox="-110 -110 220 220">
@@ -1787,6 +1861,16 @@ function HUD() {
 }
 function App() {
   const [, draw] = useState(0);
+  const language = pilot.settings.language === "en" ? "en" : "fr";
+  const t = translator(language);
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = "LancerASTRA — " + t("La Fracture");
+    canvas.setAttribute(
+      "aria-label",
+      language === "en" ? "Khepri orbit" : "Orbite de Khepri",
+    );
+  }, [language, t]);
   useEffect(() => {
     refresh = () => draw((t) => t + 1);
     refresh();
@@ -1800,11 +1884,13 @@ function App() {
       mode !== "flight" &&
       mode !== "expedition");
   return (
-    <>
+    <LanguageContext.Provider value={language}>
       {mode === "menu" && !panel && <Menu />}
       {mode === "expedition" && (
         <Expedition
-          strafe={key("left") + " ou " + key("right")}
+          strafe={
+            key("left") + (language === "en" ? " or " : " ou ") + key("right")
+          }
           assist={key("assist")}
           inspect={world.inspect}
           abilityKey={key("ability")}
@@ -1893,7 +1979,7 @@ function App() {
       {mode === "flight" && <HUD />}
       {overlay && <Overlay />}
       {noStorage && (
-        <div className="warning">Sauvegarde locale indisponible</div>
+        <div className="warning">{t("Sauvegarde locale indisponible")}</div>
       )}
       {pilot.settings.fps && ready && (
         <div className="fps">
@@ -1903,7 +1989,7 @@ function App() {
             : ""}
         </div>
       )}
-    </>
+    </LanguageContext.Provider>
   );
 }
 createRoot(document.querySelector("#root")!).render(<App />);

@@ -1,3 +1,4 @@
+import { useText } from "./language";
 import {
   ArrowLeft,
   Check,
@@ -25,6 +26,7 @@ const insignia = {
 };
 type Props = { bank: Legacy; invest: (b: Legacy) => void; close: () => void };
 export function Crew({ bank, invest, close }: Props) {
+  const t = useText();
   const seat = aboard(bank);
   return (
     <div className="expedition crew">
@@ -32,20 +34,22 @@ export function Crew({ bank, invest, close }: Props) {
         <div className="expbar">
           <button onClick={close}>
             <ArrowLeft size={17} />
-            Retour au hangar
+            {t("Retour au hangar")}
           </button>
           <small>
-            <Users size={18} /> Station Khepri
+            <Users size={18} />
+            {" " + t("Station Khepri")}
           </small>
           <small aria-live="polite">
-            {seat ? roster[seat].name + " à bord" : "Siège libre"}
+            {seat ? roster[seat].name + " " + t("à bord") : t("Siège libre")}
           </small>
         </div>
         <div>
-          <h1>Équipage</h1>
+          <h1>{t("Équipage")}</h1>
           <p>
-            Choisis un spécialiste pour la prochaine expédition. Tu peux changer
-            gratuitement avant le départ.
+            {t(
+              "Choisis un spécialiste pour la prochaine expédition. Tu peux changer gratuitement avant le départ.",
+            )}
           </p>
         </div>
         <div className="roster">
@@ -63,10 +67,10 @@ export function Crew({ bank, invest, close }: Props) {
                   <Icon size={24} />
                 </div>
                 <div>
-                  <small>{person.role}</small>
+                  <small>{t(person.role)}</small>
                   <strong>{person.name}</strong>
                 </div>
-                <span>{person.effect}</span>
+                <span>{t(person.effect)}</span>
                 {ready ? (
                   <button
                     className={active ? "" : "engage"}
@@ -77,16 +81,17 @@ export function Crew({ bank, invest, close }: Props) {
                     {active ? (
                       <>
                         <Check size={16} />
-                        Débarquer {person.name}
+                        {t("Débarquer") + " "}
+                        {person.name}
                       </>
                     ) : (
-                      "Embarquer " + person.name
+                      t("Embarquer") + " " + person.name
                     )}
                   </button>
                 ) : (
                   <div className="crew-goal">
                     <LockKeyhole size={15} />
-                    {person.goal}
+                    {t(person.goal)}
                   </div>
                 )}
               </div>
@@ -95,54 +100,85 @@ export function Crew({ bank, invest, close }: Props) {
         </div>
         {seat === "pax" && (
           <div className="relay-brief" aria-live="polite">
-            <strong>Pax · Sous le radar</strong>
+            <strong>{t("Pax · Sous le radar")}</strong>
             {bank.paxPaid === 2
-              ? "Deux contrôles et les médicaments sont passés. La clinique de Nacre te doit une fière chandelle."
+              ? t(
+                  "Deux contrôles et les médicaments sont passés. La clinique de Nacre te doit une fière chandelle.",
+                )
               : bank.paxPaid
-                ? "La clinique a reçu le colis. Personne ne nous a suivis."
-                : "Une clinique attend ces médicaments. Charge le colis au premier saut. Évite le contrôle puis extrais pour 90 CR ou risque un second passage pour 180 CR."}
+                ? t("La clinique a reçu le colis. Personne ne nous a suivis.")
+                : t(
+                    "Une clinique attend ces médicaments. Charge le colis au premier saut. Évite le contrôle puis extrais pour 90 CR ou risque un second passage pour 180 CR.",
+                  )}
           </div>
         )}
         {seat === "lio" && (
           <div className="relay-brief" aria-live="polite">
-            <strong>Lio · Échos de l’Aurore</strong>
+            <strong>{t("Lio · Échos de l’Aurore")}</strong>
             {bank.survey === "rubis"
-              ? "Les archives sont intactes. J’ai retrouvé les relevés de mon ancien labo. Merci !"
+              ? t(
+                  "Les archives sont intactes. J’ai retrouvé les relevés de mon ancien labo. Merci !",
+                )
               : bank.survey === "crédits"
-                ? "Les archives sont déjà sur le marché. Au moins, on sait que la sonde a survécu."
+                ? t(
+                    "Les archives sont déjà sur le marché. Au moins, on sait que la sonde a survécu.",
+                  )
                 : bank.survey === "localisée"
-                  ? "La cache est localisée. Rapporte-moi les archives depuis le secteur libre. Récompense · " +
-                    archiveReward(bank)
-                  : "Mes données ont disparu avec l’Aurore. En secteur libre, suis les deux balises et confie-moi les archives. Récompense · " +
-                    archiveReward(bank)}
+                  ? t(
+                      "La cache est localisée. Rapporte-moi les archives depuis le secteur libre. Récompense ·",
+                    ) +
+                    " " +
+                    t(archiveReward(bank))
+                  : t(
+                      "Mes données ont disparu avec l’Aurore. En secteur libre, suis les deux balises et confie-moi les archives. Récompense ·",
+                    ) +
+                    " " +
+                    t(archiveReward(bank))}
           </div>
         )}
         {seat === "sol" && (
           <div className="relay-brief" aria-live="polite">
-            <strong>Sol · Une place à bord</strong>
+            <strong>{t("Sol · Une place à bord")}</strong>
             {bank.pilotRescued
-              ? "Ma sœur est rentrée. Iris l’a retrouvée grâce à toi. On vous doit une fière chandelle."
-              : "Ma sœur a lancé un SOS près du convoi. Pendant l’escorte de Mira, envoie Iris chercher sa capsule et protège le cargo. Je te verse " +
+              ? t(
+                  "Ma sœur est rentrée. Iris l’a retrouvée grâce à toi. On vous doit une fière chandelle.",
+                )
+              : t(
+                  "Ma sœur a lancé un SOS près du convoi. Pendant l’escorte de Mira, envoie Iris chercher sa capsule et protège le cargo. Je te verse",
+                ) +
+                " " +
                 rescuePay +
-                " CR à l’arrivée."}
+                " " +
+                t("CR à l’arrivée.")}
           </div>
         )}
         {seat === "yuna" && (
           <div className="relay-brief" aria-live="polite">
-            <strong>Yuna · Ligne de lumière</strong>
+            <strong>{t("Yuna · Ligne de lumière")}</strong>
             {bank.laneMapped
-              ? "La ligne est stable. Mes pilotes peuvent reprendre leurs rotations de nuit."
-              : "Mes pilotes perdent le signal entre les quais. En secteur libre, active la voie rapide et traverse les trois anneaux. Je te verse " +
+              ? t(
+                  "La ligne est stable. Mes pilotes peuvent reprendre leurs rotations de nuit.",
+                )
+              : t(
+                  "Mes pilotes perdent le signal entre les quais. En secteur libre, active la voie rapide et traverse les trois anneaux. Je te verse",
+                ) +
+                " " +
                 calibrationPay +
-                " CR à l’arrivée."}
+                " " +
+                t("CR à l’arrivée.")}
           </div>
         )}
         {seat === "noor" && (
           <div className="relay-brief" aria-live="polite">
-            <strong>Noor · Dernier relais</strong>
+            <strong>{t("Noor · Dernier relais")}</strong>
             {bank.relayDelivered
-              ? "Journal restauré. J’ai enfin retrouvé les voix de mon équipe."
-              : "Mon équipe a laissé un journal de bord. Au premier saut, prends la route à danger élevé. Récupère le journal après le combat et extrais-le. Récompense unique · " +
+              ? t(
+                  "Journal restauré. J’ai enfin retrouvé les voix de mon équipe.",
+                )
+              : t(
+                  "Mon équipe a laissé un journal de bord. Au premier saut, prends la route à danger élevé. Récupère le journal après le combat et extrais-le. Récompense unique ·",
+                ) +
+                " " +
                 relayReward(bank)}
           </div>
         )}

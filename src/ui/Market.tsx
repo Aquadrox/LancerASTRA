@@ -273,7 +273,7 @@ export function Market({
   const radio = radioMessage(ship, bank);
   const trade = f.phase === "trade";
   return (
-    <div className="expedition board">
+    <div lang="fr" className="expedition board">
       <div className="deck">
         <div className="expbar">
           <button onClick={close}>

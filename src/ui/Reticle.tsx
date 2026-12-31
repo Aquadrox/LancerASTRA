@@ -1,3 +1,4 @@
+import { useText } from "./language";
 import { ChevronsUp, Flame } from "lucide-react";
 import { type Pose, bearing, screenPoint, solution } from "../flight/aim";
 import { guns, shotLife } from "../flight/combat";
@@ -70,6 +71,7 @@ export function Reticle({
   pose: Pose;
   boost: string;
 }) {
+  const t = useText();
   const f = s.fight,
     impact = f?.recentImpact,
     d = s.drive,
@@ -104,11 +106,11 @@ export function Reticle({
       : "#65eaff";
   const fire = hot || heat >= 85 ? "#ff5346" : "#ff9b48";
   const alert = hot
-    ? "Surchauffe"
+    ? t("Surchauffe")
     : obstructed
-      ? "Obstacle"
+      ? t("Obstacle")
       : aligned && !inRange
-        ? "Hors portée"
+        ? t("Hors portée")
         : "";
   const direction = target && screenPoint(s, target.pos, aspect, pose);
   const cue =
@@ -139,9 +141,13 @@ export function Reticle({
       style={{ left: 50 + x * 50 + "%", top: 50 + y * 50 + "%" }}
     >
       <svg className="ring" viewBox="0 0 106 106" fill="none">
-        <Arc name="Réserve de postcombustion" value={d.percent} color={ice} />
+        <Arc
+          name={t("Réserve de postcombustion")}
+          value={d.percent}
+          color={ice}
+        />
         {(f || raid) && (
-          <Arc right name="Chauffe des armes" value={heat} color={fire} />
+          <Arc right name={t("Chauffe des armes")} value={heat} color={fire} />
         )}
         <path
           d="M 53 41v7 M 53 58v7 M41 53h7 M58 53h7"
@@ -171,20 +177,19 @@ export function Reticle({
           <g
             role="img"
             aria-label={
-              "Impact " +
-              (impact.hull ? "coque" : "bouclier") +
+              t(impact.hull ? "Impact coque" : "Impact bouclier") +
               " · " +
               (impact.vertical
                 ? impact.vertical > 0
-                  ? "dessus"
-                  : "dessous"
+                  ? t("dessus")
+                  : t("dessous")
                 : Math.abs(impact.angle) < 45
-                  ? "avant"
+                  ? t("avant")
                   : Math.abs(impact.angle) > 135
-                    ? "arrière"
+                    ? t("arrière")
                     : impact.pan > 0
-                      ? "droite"
-                      : "gauche")
+                      ? t("droite")
+                      : t("gauche"))
             }
             transform={
               "rotate(" +
@@ -233,7 +238,7 @@ export function Reticle({
       {rel && (
         <div className="bearing">
           <span>
-            {rel.label} {rel.degrees}°
+            {t(rel.label)} {rel.degrees}°
           </span>
           <i />
           <span>{Math.round(rel.distance)} m</span>
