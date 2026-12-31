@@ -38,13 +38,15 @@ Le [carnet de revue du pilote](REVUE.md) regroupe les parcours de test et les re
 - [x] **Équilibrage en solo** — Comparer 240 vols sur 20 graines. Le guidage et le tir continu suffisent à gagner chaque essai.
 - [ ] **Équilibrage de l’équipage** — Comparer avec le pilotage manuel. Vérifier la puissance des drones, l’intérêt des réparations de Noor et les relances de Yuna.
 - [x] **0.4.0-alpha.9 · Dernier relais** — Récupérer le journal de l’équipe de Noor sur la première route dangereuse. Permettre le détour, le report et la perte. Attribuer une récompense unique à l’extraction.
-- [ ] **Missions personnelles** — Relier Yuna, Sol, Lio et Pax à des décisions différentes dans le secteur libre et dans la Fracture.
+- [x] **0.4.0-alpha.10 · Ligne de lumière** — Yuna demande trois mesures dans les deux sens possibles de la liaison. Proposer des impulsions facultatives et régler la prime à quai, même lors d’un trajet à vide.
+- [ ] **Missions personnelles** — Relier Sol, Lio et Pax à des décisions différentes dans le secteur libre et dans la Fracture.
 
 ## Vers la 0.5 · Monde ouvert
 
 Le [plan de l’orbite de Khepri](MONDE_OUVERT.md) détaille les interactions, les factions proposées et les critères de validation. Les cases ci-dessous correspondent au travail à venir.
 
-- [ ] **Navigation libre** — Relier les stations par des voies rapides que l’on peut quitter. Accepter des missions depuis un cargo, une balise ou un appel de détresse sans interrompre le vol. Rejoindre la Fracture par une faille et retrouver le monde habité après la sortie.
+- [x] **Première voie rapide** — Relier Khepri et Nacre. Autoriser les sorties volontaires, le détour vers l’Aurore et la reprise du trajet après suspension.
+- [ ] **Navigation libre** — Étendre le réseau à d’autres stations. Accepter des missions depuis un cargo, une balise ou un appel de détresse sans interrompre le vol. Rejoindre la Fracture par une faille et retrouver le monde habité après la sortie.
 - [ ] **Routes commerciales et économie** — Relier extraction, production et consommation. Faire transporter le fret par des convois. Montrer les effets des livraisons, pénuries, interceptions et blocus sur les prix et les contrats.
 - [ ] **Secrets** — Sortir des voies balisées, trianguler un signal, explorer une épave et ramener une coque cachée au hangar. Conserver indices, découvertes et plans dans la sauvegarde.
 - [ ] **Factions et dissidences** — Donner à chaque groupe des technologies, des intérêts et des alliés propres. Rendre visibles les effets de la réputation sur les prix, les autorisations, les patrouilles et les contrats. Permettre de regagner la confiance perdue.

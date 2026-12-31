@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.4.0-alpha.9
+# LancerASTRA · La Fracture 0.4.0-alpha.10
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,14 @@ Jeu solo en 3D pour navigateur sur ordinateur. Pilote le chasseur Vanguard, l’
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Ligne de lumière · 0.4.0-alpha.10
+
+Dans **Secteur libre**, charge un contrat avec **F**, achète un lot au marché ou appuie sur **Tab** pour voyager à vide. Au départ, **V** engage la voie rapide jusqu’à **365 m/s**. Le vaisseau freine à l’arrivée. **F** confirme l’amarrage. Tu peux aussi cliquer sur les commandes du cockpit.
+
+Après ta première livraison personnelle, **Yuna** te propose de calibrer la liaison. Active la voie depuis le quai et franchis les trois anneaux dans l’ordre. Quand l’indication **Impulsion** devient orange, appuie sur **R** ou clique dessus. Chaque impulsion réussie ajoute **10 CR** aux **90 CR** de la mission. La prime est versée une seule fois, à l’amarrage. Yuna peut te joindre même si tu as choisi un autre spécialiste pour la Fracture.
+
+**V** ou un clic dans l’espace coupe la voie et les gaz. Tu peux aussi reprendre les commandes de vol ou suivre le signal de l’Aurore avec **C**. Les mesures validées restent en mémoire pendant le trajet. Si tu rates un anneau, termine ta livraison normalement et réessaie au prochain départ. Pendant l’escorte, **V** reste réservé à Iris.
 
 ## Dernier relais · 0.4.0-alpha.9
 
@@ -152,9 +160,9 @@ Pour une première visite guidée, maintenez **Espace** dès le départ jusqu'à
 | Postcombustion / dérive | Maj / Ctrl | Maj / Ctrl |
 | Guidage / amarrage | Espace / F | Espace / F |
 | Changer de cible ou viser le noyau | Tab | Tab |
-| Changer d’arme | R | R |
+| Changer d’arme ou envoyer une impulsion à Yuna | R | R |
 | Compétence en expédition ou signal du secteur libre | C | C |
-| Ordre suivant pour Iris en escorte | V | V |
+| Voie rapide ou ordre suivant pour Iris en escorte | V | V |
 | Marché et contrats du secteur libre | B | B |
 | Pause | Échap | Échap |
 

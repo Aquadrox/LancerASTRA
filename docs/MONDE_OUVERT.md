@@ -19,6 +19,14 @@ Chaque livraison terminée produit quatre unités locales et consomme jusqu’à
 
 L’épave de l’Aurore émet à 675 m. Une fouille à moins de 95 m et sous 35 m/s donne une fois par profil un canon ionique en stock, ou 90 CR si le pilote en possède déjà six. Le signal est facultatif.
 
+## Voie rapide et mission de Yuna · Alpha 10
+
+La voie relie les deux quais. Les anneaux sont des projections sans collision. L’entrée est possible à 63 m ou moins de l’axe entre les deux stations, à plus de 350 m de la destination, sans impact récent, détour ou escorte. Le pilote doit avoir choisi une destination par contrat, achat ou vol à vide. Le guidage rapide atteint 365 m/s et freine avant l’arrivée. La postcombustion garde sa propre réserve. La voie laisse à Mira sa trajectoire habituelle.
+
+La première livraison personnelle permet de recevoir la demande de Yuna, même sans l’embarquer. La mission débute en engageant la voie avant le premier anneau. Une mesure demande une traversée dans le sens du trajet à au moins 210 m/s sur l’axe. À moins de 270 m du prochain anneau et au-dessus du seuil de vitesse, le pilote peut préparer une impulsion. La sortie de voie annule l’impulsion en attente et conserve les mesures acquises. La suspension conserve aussi l’impulsion en attente.
+
+Les trois mesures donnent droit à 90 CR, plus 10 CR par impulsion validée, une seule fois par profil. La prime est indépendante du prix du fret et de la réputation. Le pilote doit s’amarrer à destination pour la recevoir. Un changement de destination à vide, l’abandon ou la destruction effacent les mesures du trajet.
+
 ## Évolutions envisagées
 
 Les sections suivantes décrivent les essais à venir. La [première escorte](ESCADRE_ET_EQUIPEMENT.md) emprunte déjà cette liaison.
