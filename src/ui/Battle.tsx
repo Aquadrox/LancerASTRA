@@ -1,5 +1,4 @@
 import { useText, combatText } from "./language";
-import { Customs } from "./Customs";
 import { fee } from "../flight/pax";
 import { skills } from "../flight/talents";
 import { Navigation } from "lucide-react";
@@ -65,8 +64,6 @@ export function Reactor({
 }
 
 export function Battle({
-  left,
-  right,
   pose,
   ship: s,
   input,
@@ -78,8 +75,6 @@ export function Battle({
   ship: ShipState;
   input: FlightInput;
   pose: Pose;
-  left: string;
-  right: string;
   cycle: string;
   ability: string;
   weapon: string;
@@ -91,35 +86,11 @@ export function Battle({
   const scan = f.scan;
   const scanning = scan && scan.cleared === undefined;
   const active = f.mods?.ability;
-  const warning = f.beam
-    ? f.beam.charge > 0
-      ? t("Laser dans") +
-        " " +
-        f.beam.charge.toFixed(1) +
-        " s · " +
-        left +
-        " / " +
-        right
-      : t("Laser actif · Écarte-toi")
-    : f.warning
-      ? f.sector?.janus
-        ? t("Double salve ·") + " " + left + " / " + right
-        : t("Salve imminente · Évite les tirs")
-      : "";
   const tracking = input.keys.has("assist");
   const scale = Math.tan(s.fov / 2);
 
   return (
     <>
-      {scanning && (
-        <Customs
-          warning={warning}
-          ship={s}
-          scan={scan}
-          left={left}
-          right={right}
-        />
-      )}
       <div className="objective">
         <small>
           {f.sector
@@ -372,11 +343,6 @@ export function Battle({
           </div>
         );
       })}
-      {!scanning && (warning || f.duration > 0) && (
-        <div className={"notice " + (warning ? "danger" : "")}>
-          {warning || combatText(f.message, t)}
-        </div>
-      )}
     </>
   );
 }

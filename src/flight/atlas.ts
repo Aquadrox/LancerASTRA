@@ -355,6 +355,10 @@ export function jump(s: ShipState, tracked?: { star: System; index: number }) {
     reverse: entry === 1,
     arrival: s.time,
   };
+  // The old system's obstacles no longer surround the ship.
+  s.contact = s.nearest = Infinity;
+  s.collisionAt = undefined;
+  s.guidanceStop = undefined;
   // Orient the ship and its wing toward the real objective, including signals
   // and the vault which do not have an entry in the regular sites array.
   const dir = objective(s.nav).pos.subtract(exit.pos).normalize();

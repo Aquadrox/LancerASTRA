@@ -1,3 +1,4 @@
+import { contactTime, horizon, minApproachSpeed } from "./alerts";
 import { cruiseLimit, wings, type Group } from "./formation";
 import {
   objective,
@@ -345,6 +346,9 @@ export class ShipState {
   time = 0;
   hit = 0;
   nearest = Infinity;
+  contact = Infinity;
+  collisionAt?: number;
+  guidanceStop?: number;
   // Customs fields surround every exit. Changing the selected target cannot evade a scan.
   get customs() {
     if (!this.nav || this.haul?.kind !== "sealed") return false;
@@ -616,10 +620,37 @@ export class ShipState {
       input.tap = false;
     }
     this.nearest = Infinity;
+    this.contact = Infinity;
+    const speed2 = this.vel.lengthSquared();
+    const lookAhead =
+      speed2 >= minApproachSpeed ** 2 ? Math.sqrt(speed2) * horizon : 0;
+    // Guidance slows down toward the selected dock. Don't project cruising
+    // speed through its centre while there is still room for damped braking.
+    let docking;
+    if (assist && this.freight && !departure && !convoy) {
+      const target = this.target;
+      // Khepri and Nacre have approach markers offset from the solid hull.
+      docking =
+        target.name === ports.khepri.name
+          ? station
+          : target.name === ports.nacre.name
+            ? refinery.pos
+            : target.pos;
+    }
     for (const body of this.bodies) {
       const distance2 = V.DistanceSquared(this.pos, body.pos);
-      if (distance2 >= (this.nearest + body.radius + collisionRadius) ** 2)
-        continue;
+      const radius = body.radius + collisionRadius;
+      if (
+        lookAhead &&
+        distance2 <= (lookAhead + radius) ** 2 &&
+        (body.pos !== docking ||
+          distance2 <= (radius + 0.32 * Math.sqrt(speed2)) ** 2)
+      )
+        this.contact = Math.min(
+          this.contact,
+          contactTime(this, body.pos, radius, distance2, speed2),
+        );
+      if (distance2 >= (this.nearest + radius) ** 2) continue;
       const gap = Math.sqrt(distance2) - body.radius - collisionRadius;
       this.nearest = Math.min(gap, this.nearest);
       if (gap >= 0) continue;
@@ -629,6 +660,7 @@ export class ShipState {
       this.vel.addInPlace(normal.scale(1.45 * impact));
       this.throttle = 0;
       if (impact > 3 && this.hit === 0) {
+        this.collisionAt = this.time;
         this.damage(10 + impact * 0.42);
       }
     }
@@ -656,6 +688,19 @@ export class ShipState {
     if (this.fight) return this.fight.tick(this, input, blocked);
     if (this.freight) {
       if (lane && (this.dockable || this.hit)) leaveLane(this);
+      // Only interrupt one-click guidance. Manual flight, escorts and
+      // departure turns retain their own steering and braking rules.
+      if (
+        input.cruise &&
+        !convoy &&
+        !departure &&
+        !lane &&
+        this.contact <= 0.6
+      ) {
+        input.cruise = false;
+        this.throttle = 0;
+        this.guidanceStop = this.time;
+      }
       // Brake within reach. Leave the docking decision to the pilot.
       if (input.cruise && (this.dockable || this.hit > 2.45)) {
         input.cruise = false;

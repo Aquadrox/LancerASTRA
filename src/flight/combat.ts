@@ -13,6 +13,7 @@ export const patrol = new V(2400, 0, 0);
 const dt = 1 / 60;
 export const guns: readonly Weapon[] = [catalogue.twin, catalogue.heavy];
 export const shotLife = 1.75;
+export const beamCharge = 1.35;
 function opponent(id: number, x: number, y: number, z: number) {
   const boss = id === 3,
     max = boss ? 560 : 108;
@@ -340,7 +341,7 @@ export class Encounter {
     enemy.hp = Math.max(0, enemy.hp - damage);
     if (split && enemy.hp && enemy.hp <= enemy.max / 2) {
       this.splitAt = this.time;
-      enemy.shot = 1.35;
+      enemy.shot = beamCharge;
       this.events.push("rupture");
       this.note("Janus · Faisceau de rupture", 2);
     }
@@ -543,11 +544,11 @@ export class Encounter {
     e.flash = Math.max(0, e.flash - dt);
     e.shot -= dt;
     if (e.elite || (e.boss && this.janusBeam)) {
-      if (!this.beam && e.shot <= 1.35 && range < 850) {
+      if (!this.beam && e.shot <= beamCharge && range < 850) {
         this.beam = {
           source: e.id,
           aim: s.pos.asArray(),
-          charge: 1.35,
+          charge: beamCharge,
           burn: e.boss ? 1.25 : 0.68,
         };
         // The audio follows the live charge, including after a suspension.

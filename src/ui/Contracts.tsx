@@ -172,7 +172,11 @@ export function ContractDetail({
         <p>
           {ready
             ? t("Objectif atteint. Rejoins le quai et choisis le destinataire.")
-            : tip}
+            : chase && there
+              ? t("Rapporte le noyau après l’interception") +
+                " · " +
+                t(portName(m.from))
+              : tip}
         </p>
       )}
       {a && s.haul?.kind === "sealed" && (

@@ -1183,5 +1183,13 @@
   "Cap actif": "On course",
   "saut": "jump",
   "Livraison": "Delivery",
-  "Changer d’objectif met le vol en pause. Choisis une mission ou une livraison avec les flèches et valide avec Entrée. Échap conserve ton cap.": "Switch objective pauses flight. Use the arrow keys to choose a mission or delivery, then press Enter. Press Esc to keep your current course."
+  "Changer d’objectif met le vol en pause. Choisis une mission ou une livraison avec les flèches et valide avec Entrée. Échap conserve ton cap.": "Switch objective pauses flight. Use the arrow keys to choose a mission or delivery, then press Enter. Press Esc to keep your current course.",
+  "Retour au quai": "Back to the dock",
+  "Reprise du vol": "Resume flight",
+  "Choisis le destinataire du noyau au quai pour toucher la prime.": "At the dock, choose who gets the core to collect your bounty.",
+  "Rapporte ton relevé au panneau des missions.": "Turn in your survey at the mission board.",
+  "Guidage coupé · Contourne l’obstacle": "Guidance off · Steer around the obstacle",
+  "Collision dans": "Collision in",
+  "Rapporte le noyau après l’interception": "Return the core after the interception",
+  "Coque critique": "Hull critical"
 }

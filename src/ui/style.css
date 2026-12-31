@@ -76,8 +76,7 @@ footer span,
 .switch,
 h2,
 label,
-.reset,
-.alert {
+.reset {
   display: flex;
   align-items: center;
 }
@@ -440,8 +439,7 @@ kbd {
 .target,
 .assist,
 .aim,
-.speed,
-.alert {
+.speed {
   left: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
@@ -468,11 +466,6 @@ kbd {
 .aim {
   top: 50%;
   font-size: 22px;
-}
-.alert {
-  bottom: 26%;
-  color: #ffae64;
-  gap: 10px;
 }
 .assist {
   top: 18%;
@@ -809,7 +802,6 @@ kbd {
 .drop,
 .notice,
 .reactor,
-.alert,
 .sight {
   pointer-events: none;
 }

@@ -505,7 +505,6 @@ export function Navigator({
     job = n.convoy;
   const choices = options(s, b).filter((o) => !run || o.job !== "hunt"),
     gate = !!p.to;
-  const arrival = nav.arrival !== undefined && s.time - nav.arrival < 2.6;
   const prompt = dial
     ? t("Trois signaux · Vise la bande claire")
     : p.action === "signal"
@@ -569,15 +568,6 @@ export function Navigator({
                       : "";
   return (
     <>
-      {arrival && (
-        <div
-          className="jump-flash"
-          style={{ "--star": st.color } as CSSProperties}
-        >
-          <strong>{t(st.name)}</strong>
-          <small>{t(st.landscape)}</small>
-        </div>
-      )}
       <div className="objective voyager" style={{ borderColor: st.color }}>
         <small style={{ color: st.color }}>
           {t(st.name)}

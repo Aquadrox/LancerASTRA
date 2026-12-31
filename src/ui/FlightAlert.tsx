@@ -1,0 +1,132 @@
+import type { CSSProperties } from "react";
+import {
+  CircleAlert,
+  Crosshair,
+  ShieldAlert,
+  TriangleAlert,
+} from "lucide-react";
+import { alertKind, horizon } from "../flight/alerts";
+import type { ShipState } from "../flight/model";
+import { beamCharge } from "../flight/combat";
+import { stars } from "../flight/atlas";
+import { Customs } from "./Customs";
+import { combatText, useText } from "./language";
+import "./alerts.css";
+
+export function FlightAlert({
+  ship: s,
+  left,
+  right,
+  brake,
+}: {
+  ship: ShipState;
+  left: string;
+  right: string;
+  brake: string;
+}) {
+  const t = useText();
+  const f = s.fight;
+  const kind = alertKind(s);
+  const seconds = (time: number) =>
+    (Math.ceil(time * 10) / 10).toFixed(1) + " s";
+  let text = "",
+    fraction: number | undefined;
+  switch (kind) {
+    case "charge":
+      fraction = f!.beam!.charge / beamCharge;
+      text =
+        t("Laser dans") +
+        " " +
+        seconds(f!.beam!.charge) +
+        " · " +
+        left +
+        " / " +
+        right;
+      break;
+    case "beam":
+      text = t("Laser actif · Écarte-toi");
+      break;
+    case "volley":
+      text = f!.sector?.janus
+        ? t("Double salve ·") + " " + left + " / " + right
+        : t("Salve imminente · Évite les tirs");
+      break;
+    case "collision":
+      fraction = s.contact / horizon;
+      text =
+        t("Collision dans") +
+        " " +
+        seconds(s.contact) +
+        " · " +
+        brake +
+        " " +
+        t("Freiner");
+      break;
+    case "impact":
+      text = t("Impact");
+      break;
+    case "hull":
+      text = t("Coque critique") + " · " + Math.ceil(s.hull) + " %";
+      break;
+    case "stop":
+      text = t("Guidage coupé · Contourne l’obstacle");
+      break;
+    case "near":
+      text =
+        t("Obstacle à proximité") +
+        " · " +
+        Math.max(0, Math.round(s.nearest)) +
+        " m";
+      break;
+    case "message":
+      text = combatText(f!.message, t);
+      break;
+  }
+  if (f?.scan && f.scan.cleared === undefined)
+    return (
+      <Customs
+        warning={text}
+        ship={s}
+        scan={f.scan}
+        left={left}
+        right={right}
+      />
+    );
+  if (!kind) {
+    const nav = s.nav;
+    if (nav?.arrival === undefined || s.time - nav.arrival >= 2.6) return null;
+    const star = stars[nav.system];
+    return (
+      <div
+        className="jump-flash"
+        style={{ "--star": star.color } as CSSProperties}
+      >
+        <strong>{t(star.name)}</strong>
+        <small>{t(star.landscape)}</small>
+      </div>
+    );
+  }
+  const Icon =
+    kind === "hull"
+      ? ShieldAlert
+      : kind === "near"
+        ? CircleAlert
+        : kind === "charge" || kind === "beam" || kind === "volley"
+          ? Crosshair
+          : TriangleAlert;
+  return (
+    <div
+      className={
+        "notice flight-alert" +
+        (kind === "near" || kind === "message" ? "" : " danger")
+      }
+      data-kind={kind}
+    >
+      {kind !== "message" && <Icon size={17} aria-hidden="true" />}
+      <span>{text}</span>
+      {fraction !== undefined && (
+        <i style={{ transform: "scaleX(" + Math.min(1, fraction) + ")" }} />
+      )}
+    </div>
+  );
+}

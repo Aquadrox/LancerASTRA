@@ -1,4 +1,6 @@
-import { useText } from "./language";
+import { stars } from "../flight/atlas";
+import type { FlightReturn } from "../flight/return";
+import { useText, reputationText } from "./language";
 import { Contract } from "./Customs";
 import { premium } from "../flight/pax";
 import { Crew } from "./Crew";
@@ -18,6 +20,7 @@ import {
   ArrowUpRight,
   Shuffle,
   Orbit,
+  Waypoints,
   Shield,
   Snowflake,
   BatteryCharging,
@@ -91,6 +94,9 @@ type Props = {
   run?: Run;
   strafe: string;
   report?: Report;
+  flightReturn?: FlightReturn;
+  prioritiesKey: string;
+  chooseReturn: () => void;
   store: (run: Run) => void;
   invest: (bank: Legacy) => void;
   exit: () => void;
@@ -432,6 +438,9 @@ export function Expedition({
   run,
   bank,
   report,
+  flightReturn,
+  prioritiesKey,
+  chooseReturn,
   store,
   exit,
   settle,
@@ -513,11 +522,13 @@ export function Expedition({
           </button>
           <small>
             <Orbit size={19} />{" "}
-            {run || report
-              ? (run ?? report!.run).day
-                ? t("Défi ·") + " " + (run ?? report!.run).day
-                : t("Graine") + " " + (run ?? report!.run).seed
-              : t("Station Khepri")}
+            {flightReturn
+              ? t(stars[flightReturn.systems[0]].name)
+              : run || report
+                ? (run ?? report!.run).day
+                  ? t("Défi ·") + " " + (run ?? report!.run).day
+                  : t("Graine") + " " + (run ?? report!.run).seed
+                : t("Station Khepri")}
           </small>
           <small>
             <Coins size={18} />
@@ -526,7 +537,7 @@ export function Expedition({
           </small>
         </div>
         {report ? (
-          <div className="brief result">
+          <div className={"brief result" + (flightReturn ? " returning" : "")}>
             <small>
               {t("Bilan de vol　/")}{" "}
               {report.run.day
@@ -650,9 +661,11 @@ export function Expedition({
             ) : report.run.path.at(-1)?.mandate ? (
               <p>
                 {report.outcome === "lost"
-                  ? t("Mandat annulé ·") + " " + bank.pacts?.history[0]?.delta
+                  ? t("Mandat annulé ·") +
+                    " " +
+                    reputationText(bank.pacts?.history[0]?.delta ?? "", t)
                   : t(
-                      "Cap tracé vers le quai de départ. Rejoins-le puis choisis le destinataire du noyau dans le journal pour toucher ta prime.",
+                      "Choisis le destinataire du noyau au quai pour toucher la prime.",
                     )}
               </p>
             ) : (
@@ -678,12 +691,41 @@ export function Expedition({
                 </p>
               </>
             )}
-            <button className="engage" onClick={again}>
-              {report.run.fromRift
-                ? t("Retour au secteur")
-                : t("Retour au hangar")}{" "}
-              <ArrowRight size={18} />
-            </button>
+            {flightReturn && (
+              <div className="return-route">
+                <small>
+                  <Waypoints size={16} />
+                  {flightReturn.handover
+                    ? t("Retour au quai")
+                    : t("Reprise du vol")}
+                </small>
+                <div>
+                  {flightReturn.systems.map((id, i) => (
+                    <span key={id} style={{ color: stars[id].color }}>
+                      {i > 0 && <ArrowRight size={16} />} {t(stars[id].name)}
+                    </span>
+                  ))}
+                  {flightReturn.site && <span>· {t(flightReturn.site)}</span>}
+                </div>
+                {flightReturn.handover === "mission" && (
+                  <span>
+                    {t("Rapporte ton relevé au panneau des missions.")}
+                  </span>
+                )}
+              </div>
+            )}
+            <div className="return-actions">
+              <button className="engage" onClick={again}>
+                {flightReturn ? t("Retour au secteur") : t("Retour au hangar")}{" "}
+                <ArrowRight size={18} />
+              </button>
+              {!!flightReturn?.count && (
+                <button className="choose-return" onClick={chooseReturn}>
+                  <kbd>{prioritiesKey}</kbd>
+                  {t("Changer d’objectif")} · {flightReturn.count}
+                </button>
+              )}
+            </div>
           </div>
         ) : run ? (
           <>

@@ -7,7 +7,6 @@ import {
 import {
   abandon,
   accept,
-  afterBattle,
   arriveEscort,
   current,
   encounter,
@@ -15,7 +14,6 @@ import {
   objectiveFor,
   resolve,
   rescueDial,
-  returnCourse,
   synchronize,
   visiblePods,
 } from "./flight/pacts";
@@ -91,7 +89,6 @@ import { Reticle } from "./ui/Reticle";
 import { Expedition } from "./ui/Expedition";
 import {
   freshLegacy,
-  settle,
   flightLength,
   forbidden,
   modules,
@@ -106,6 +103,8 @@ import {
   switchAtPort,
   enterSector,
 } from "./flight/checkpoint";
+import { finishFlight, type FlightReturn } from "./flight/return";
+import { FlightAlert } from "./ui/FlightAlert";
 import { Battle, Reactor, project } from "./ui/Battle";
 import { Settings, Mixer } from "./ui/Settings";
 import { version } from "../package.json";
@@ -132,7 +131,6 @@ import {
   Navigation,
   Shield,
   Zap,
-  TriangleAlert,
 } from "lucide-react";
 import "@fontsource/space-grotesk/latin-600.css";
 import "@fontsource/space-grotesk/latin-700.css";
@@ -163,6 +161,7 @@ const audio = new CockpitAudio();
 const canvas = document.querySelector("canvas")!;
 let pilot = initial;
 let report: Report | undefined;
+let flightReturn: FlightReturn | undefined;
 let lastCheckpoint = 0;
 const bank = () => pilot.legacy ?? freshLegacy();
 let receipt = { text: "", until: 0 };
@@ -191,6 +190,7 @@ function checkpoint() {
 }
 function expedition(run?: Run) {
   report = undefined;
+  flightReturn = undefined;
   if (run?.phase === "combat") {
     ship = enterCombat(run, bank(), pilot.snapshot);
     prev = ship.pos.clone();
@@ -205,17 +205,13 @@ function storeRun(run: Run) {
   expedition(run);
 }
 function conclude(run: Run, lost: boolean, cause?: "destruction") {
-  const result = settle(run, bank(), lost, cause);
-  const contract = run.path.at(-1)?.mandate;
-  const legacy = contract ? afterBattle(bank(), run, lost) : result.bank;
+  const result = finishFlight(run, bank(), pilot.sector, lost, cause);
   report = result.report;
+  flightReturn = result.flightReturn;
   pilot = {
     ...pilot,
-    legacy,
-    sector:
-      contract && !lost
-        ? returnCourse(legacy, run, pilot.sector)
-        : pilot.sector,
+    legacy: result.legacy,
+    sector: result.sector,
     run: undefined,
     snapshot: undefined,
   };
@@ -408,6 +404,11 @@ function choosePriority(row: Priority) {
     managePact({ action: "guide" });
   } else navigate(row.target, typeof row.id === "number" ? row.id : undefined);
 }
+function chooseReturn() {
+  if (mode !== "expedition" || !flightReturn?.count || !pilot.sector) return;
+  sector();
+  togglePriorities();
+}
 function openJournal() {
   if (!ship.freight || !["flight", "priorities", "journal"].includes(mode))
     return;
@@ -506,7 +507,7 @@ function managePact(action: PactAction) {
   }
   if (next === b && action.action !== "guide") return;
   if (
-    action.action === "drop" &&
+    (action.action === "drop" || action.action === "resolve") &&
     ship.nav?.mandate !== undefined &&
     ship.nav.mandate === a?.serial
   ) {
@@ -789,6 +790,17 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   const match = actions.find((a) => pilot.settings.keys[a] === e.code);
+  if (
+    mode === "expedition" &&
+    report &&
+    flightReturn?.count &&
+    match === "priorities" &&
+    !panel
+  ) {
+    e.preventDefault();
+    if (!e.repeat) chooseReturn();
+    return;
+  }
   if (capture) {
     e.preventDefault();
     if (e.repeat || !e.code || ["MetaLeft", "MetaRight"].includes(e.code))
@@ -1131,13 +1143,15 @@ function Menu() {
               <Row
                 hint={
                   pilot.run
-                    ? pilot.run.day
-                      ? t("Défi ·") + " " + pilot.run.day
-                      : craftOf(pilot.run.craft).name +
-                        " · " +
-                        pilot.run.cargo +
-                        " " +
-                        t("CR en soute")
+                    ? pilot.run.path.at(-1)?.mandate
+                      ? pilot.run.path.at(-1)?.ace
+                      : pilot.run.day
+                        ? t("Défi ·") + " " + pilot.run.day
+                        : craftOf(pilot.run.craft).name +
+                          " · " +
+                          pilot.run.cargo +
+                          " " +
+                          t("CR en soute")
                     : t("Fracture · Défi du jour · Hangar")
                 }
                 icon={<Orbit />}
@@ -1719,8 +1733,6 @@ function HUD() {
         />
       ) : ship.fight ? (
         <Battle
-          left={key("left")}
-          right={key("right")}
           pose={pose}
           ship={ship}
           input={input}
@@ -1822,12 +1834,12 @@ function HUD() {
         </div>
       )}
       <Reactor ship={ship} boost={key("boost")} />
-      {ship.nearest < 35 && (
-        <div className="alert">
-          <TriangleAlert size={16} />{" "}
-          {ship.hit > 2 ? t("Impact") : t("Obstacle à proximité")}
-        </div>
-      )}
+      <FlightAlert
+        ship={ship}
+        left={key("left")}
+        right={key("right")}
+        brake={key("brake")}
+      />
       <div className="gauges">
         {(
           [
@@ -1997,6 +2009,9 @@ function App() {
           run={pilot.run}
           bank={bank()}
           report={report}
+          flightReturn={flightReturn}
+          prioritiesKey={key("priorities")}
+          chooseReturn={chooseReturn}
           store={(run) => {
             sound();
             storeRun(run);
@@ -2178,11 +2193,13 @@ async function init() {
         const clockBefore = Math.floor(ship.time);
         const stage = ship.stage,
           hit = ship.hit,
+          stop = ship.guidanceStop,
           scanning = ship.fight?.scan?.remaining,
           wasHot = ship.fight?.hot,
           wasReady = ship.drive.ready,
           result = ship.tick(input, pilot.legacy?.network);
         if (ship.freight && result === "flight") {
+          if (ship.guidanceStop !== stop) audio.play("warning");
           if (
             trace !== false &&
             trace < 1 &&
