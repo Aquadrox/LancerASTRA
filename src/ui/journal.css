@@ -268,14 +268,8 @@
 .ticks i:nth-child(2) {
   margin-right: 5px;
 }
-.journal .log-report {
+.journal .requests .log-report {
   border-left: 2px solid var(--accent);
-}
-.journal .log-report p {
-  margin: 0;
-}
-.journal .log-report h3 {
-  margin: 0.45em 0;
 }
 @media (min-width: 721px) {
   .journal .requests {
@@ -357,4 +351,47 @@
   .ticks {
     margin: 0.32em 0;
   }
+}
+.journal .survey-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45em;
+  margin: 1em 0;
+}
+.survey-progress small {
+  margin-right: 0.5em;
+}
+.survey-progress span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  border: 1px solid #57708a66;
+  padding: 0.34em 0.54em;
+  font-size: 0.91em;
+  color: #ccdaeb;
+}
+.survey-progress svg {
+  color: var(--accent);
+}
+.survey-progress i {
+  background: var(--system);
+  height: 0.65em;
+  width: 0.65em;
+  border-radius: 50%;
+  box-shadow: 0 0 7px var(--system);
+}
+.survey-progress [aria-current="step"] {
+  color: white;
+  background: color-mix(in srgb, var(--system) 14%, transparent);
+  border-color: var(--system);
+}
+.journal .findings article {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.discovery-route {
+  margin-top: auto;
+  margin-bottom: 0.7em;
 }

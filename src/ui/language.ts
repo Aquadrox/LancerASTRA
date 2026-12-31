@@ -64,7 +64,7 @@ export function sectorText(text: string, t: typeof translate): string {
     )
     .replace(/^Intercepter /, "Intercept ")
     .replace(/^À quai · /, "Docked · ")
-    .replace(/^(.+) · (\+\d+ CR)$/, (_, label, pay) => t(label) + " · " + pay)
+    .replace(/^(.+) · (\+?\d+ CR)$/, (_, label, pay) => t(label) + " · " + pay)
     .replace(/^Archives vendues · /, "Archives sold · ")
     .replace(/^Mira · Livraison /, "Mira · Delivery ")
     .replace(
@@ -76,4 +76,21 @@ export function sectorText(text: string, t: typeof translate): string {
     )
     .replace(/^Échec · /, "Failed · ")
     .replace(" · Gain ", " · Profit ");
+}
+
+// Saved reports use the original house names, signed changes and final totals.
+export function reputationText(text: string, t: typeof translate) {
+  return text.replace(
+    /(Ligue|Forges|Veilleurs|Déliés)(?= [+-]?\d+ → )/g,
+    (name) => t(name),
+  );
+}
+export function requirementText(text: string, t: typeof translate) {
+  if (t === original) return text;
+  return t(text)
+    .replace(
+      /^(.+) · (\d+) requis\. (.+)$/,
+      (_, name, value, tip) => t(name) + " · " + value + " required. " + t(tip),
+    )
+    .replace(/^Rejoins (.+)\.$/, (_, port) => "Go to " + t(port) + ".");
 }

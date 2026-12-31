@@ -1,3 +1,9 @@
+import {
+  useText,
+  sectorText,
+  reputationText,
+  requirementText,
+} from "./language";
 import { useState } from "react";
 import {
   Radio,
@@ -32,7 +38,7 @@ import {
   type Port,
   portName,
   route,
-  waypoint,
+  type Goal,
   station,
 } from "../flight/missions";
 import type { ShipState } from "../flight/model";
@@ -64,6 +70,7 @@ export function Listing({
   select: () => void;
   selected: boolean;
 }) {
+  const t = useText();
   const m = briefs(b)[id],
     Icon = icons[m.kind];
   return (
@@ -78,13 +85,13 @@ export function Listing({
           {m.chapter
             ? "Fracture " + m.chapter + "/" + chapters.length + " · "
             : ""}
-          {m.kind} · {houses[m.employer][0]}
+          {t(m.kind)} · {t(houses[m.employer][0])}
         </small>
-        {m.title}
+        {t(m.title)}
       </span>
       <b>
         {b.pacts?.active?.id === id
-          ? "En cours"
+          ? t("En cours")
           : Math.max(...m.choices.map((v) => v.pay)) + bonus(b, m) + " CR"}
       </b>
     </button>
@@ -99,6 +106,7 @@ export function ContractDetail({
   active,
 }: { id: PactID; active: boolean } & ContractProps) {
   const [confirm, set] = useState<0 | 1 | "drop">();
+  const t = useText();
   const m = briefs(b)[id],
     a = active ? b.pacts?.active : undefined,
     h = houses[m.employer][0],
@@ -118,47 +126,66 @@ export function ContractDetail({
   const tip =
     m.kind === "Sauvetage"
       ? (a ? (a.rescued ?? 0) + " / " + capsuleCount + " · " : "") +
-        "À l’anomalie, synchronise les trois capsules dans la bande claire. Un raté élargit la zone."
+        t(
+          "À l’anomalie, synchronise les trois capsules dans la bande claire. Un raté élargit la zone.",
+        )
       : id === "janus"
-        ? "Au mirage, élimine la garde puis Janus. Évite les salves puis le laser. Rapporte son noyau."
+        ? t(
+            "Au mirage, élimine la garde puis Janus. Évite les salves puis le laser. Rapporte son noyau.",
+          )
         : m.kind === "Escorte"
-          ? "Le guidage suit Mira. Maintiens le clic gauche pour repousser trois vagues."
+          ? t(
+              "Le guidage suit Mira. Maintiens le clic gauche pour repousser trois vagues.",
+            )
           : m.kind === "Contrebande"
-            ? "Six caisses. Sous 72 m/s près des passages, tu échappes au contrôle. À 100 % de détection, demi-prime et Ligue −1."
-            : "Rejoins l’anomalie, lance l’interception dans le journal et rapporte le noyau au quai.";
+            ? t(
+                "Six caisses. Sous 72 m/s près des passages, tu échappes au contrôle. À 100 % de détection, demi-prime et Ligue −1.",
+              )
+            : t(
+                "Rejoins l’anomalie, lance l’interception dans le journal et rapporte le noyau au quai.",
+              );
   const fee = a?.fee ?? bonus(b, m);
   return (
     <article className="dispatch-detail contract-detail">
       <small>
         {m.chapter
-          ? "La Fracture · Acte " + m.chapter + " / " + chapters.length
-          : "Renouvelable"}
-        　/　{m.kind} · {h} {signed(standing(b, m.employer))}
+          ? t("La Fracture") +
+            " · " +
+            t("Acte") +
+            " " +
+            m.chapter +
+            " / " +
+            chapters.length
+          : t("Renouvelable")}
+        　/　{t(m.kind)} · {t(h)} {signed(standing(b, m.employer))}
       </small>
-      <h2>{m.title}</h2>
-      {!decide && <p>{m.story}</p>}
+      <h2>{t(m.title)}</h2>
+      {!decide && <p>{t(m.story)}</p>}
       <div className="legs">
         <Waypoints size={15} />
         {route(here, goal.star)
-          .map((i) => stars[i].name)
+          .map((i) => t(stars[i].name))
           .join(" → ")}{" "}
-        · {goal.label}
+        · {sectorText(goal.label, t)}
       </div>
       {!decide && (
         <p>
           {ready
-            ? "Objectif atteint. Rejoins le quai et choisis le destinataire."
+            ? t("Objectif atteint. Rejoins le quai et choisis le destinataire.")
             : tip}
         </p>
       )}
       {a && s.haul?.kind === "sealed" && (
-        <small>Signature détectée · {Math.floor(s.haul.trace * 100)} %</small>
+        <small>
+          {t("Signature détectée")} · {Math.floor(s.haul.trace * 100)} %
+        </small>
       )}
       {decide ? (
-        <strong>À toi de décider</strong>
+        <strong>{t("À toi de décider")}</strong>
       ) : (
         <small>
-          À l’arrivée · {fee ? "bonus de " + fee + " CR inclus" : "deux issues"}
+          {t("À l’arrivée")} ·{" "}
+          {fee ? t("Bonus") + " +" + fee + " CR" : t("deux issues")}
         </small>
       )}
       {([0, 1] as const).map((i) => {
@@ -167,8 +194,8 @@ export function ContractDetail({
         const summary = (
           <>
             <span>
-              {v.text}
-              <small>{r?.delta ?? impact(b, v).delta}</small>
+              {t(v.text)}
+              <small>{reputationText(r?.delta ?? impact(b, v).delta, t)}</small>
             </span>
             <b>{r?.pay ?? v.pay + fee} CR</b>
           </>
@@ -189,13 +216,17 @@ export function ContractDetail({
           </div>
         );
       })}
-      {reason && <p className="caution">{reason}</p>}
+      {reason && <p className="caution">{requirementText(reason, t)}</p>}
 
       {typeof confirm === "number" && decide && (
-        <p>{m.choices[confirm].after}</p>
+        <p>{t(m.choices[confirm].after)}</p>
       )}
       <div className="log-actions">
-        {!active && <small>Échec ou abandon · {h} −1</small>}
+        {!active && (
+          <small>
+            {t("Échec ou abandon")} · {t(h)} −1
+          </small>
+        )}
         {!active ? (
           <button
             className="take-job"
@@ -203,12 +234,12 @@ export function ContractDetail({
             onClick={() => onPact({ action: "accept", id })}
           >
             {m.kind === "Sauvetage"
-              ? "Localiser les capsules"
+              ? t("Localiser les capsules")
               : m.kind === "Escorte"
-                ? "Escorter Mira"
+                ? t("Escorter Mira")
                 : m.kind === "Prime"
-                  ? "Prendre la prime"
-                  : "Charger les caisses"}
+                  ? t("Prendre la prime")
+                  : t("Charger les caisses")}
           </button>
         ) : confirm === "drop" ? (
           <>
@@ -216,9 +247,9 @@ export function ContractDetail({
               className="take-job"
               onClick={() => onPact({ action: "drop" })}
             >
-              Rompre · {h} −1
+              {t("Rompre ·")} {t(h)} −1
             </button>
-            <button onClick={() => set(undefined)}>Annuler</button>
+            <button onClick={() => set(undefined)}>{t("Annuler")}</button>
           </>
         ) : (
           <>
@@ -228,7 +259,7 @@ export function ContractDetail({
                   className="take-job"
                   onClick={() => onPact({ action: "resolve", index: confirm })}
                 >
-                  Confirmer le choix
+                  {t("Confirmer le choix")}
                 </button>
               )
             ) : chase && there ? (
@@ -237,7 +268,7 @@ export function ContractDetail({
                 disabled={!!reason}
                 onClick={() => onPact({ action: "launch" })}
               >
-                Intercepter {m.ace}
+                {t("Intercepter")} {m.ace}
               </button>
             ) : (
               <button
@@ -246,10 +277,10 @@ export function ContractDetail({
                 onClick={() => onPact({ action: "guide" })}
               >
                 {s.courier?.escort
-                  ? "Escorte en vol"
+                  ? t("Escorte en vol")
                   : m.kind === "Sauvetage" && !ready && there
-                    ? "Retour aux capsules"
-                    : "Tracer le cap"}
+                    ? t("Retour aux capsules")
+                    : t("Tracer le cap")}
                 <ArrowUpRight size={15} />
               </button>
             )}
@@ -257,7 +288,7 @@ export function ContractDetail({
               disabled={!!suspended?.path.at(-1)?.mandate}
               onClick={() => set("drop")}
             >
-              Rompre le contrat
+              {t("Rompre le contrat")}
             </button>
           </>
         )}
@@ -272,8 +303,9 @@ export function Diplomacy({
 }: {
   b: Legacy;
   s: ShipState;
-  fly: (i: number) => void;
+  fly: (g: Goal) => void;
 }) {
+  const t = useText();
   const log = book(b),
     next = chapters[log.story.length],
     m = next && briefs(b)[next];
@@ -286,14 +318,14 @@ export function Diplomacy({
           return (
             <article className="standing" key={h}>
               <small>
-                {name}　{signed(value)} / 10　·　
+                {t(name)}　{signed(value)} / 10　·　
                 {value < 0
-                  ? "Méfiance"
+                  ? t("Méfiance")
                   : value >= 5
-                    ? "Allié"
+                    ? t("Allié")
                     : value >= 2
-                      ? "Partenaire"
-                      : "Neutre"}
+                      ? t("Partenaire")
+                      : t("Neutre")}
               </small>
               <div className="ticks">
                 {Array.from({ length: 12 }, (_, i) => (
@@ -310,52 +342,53 @@ export function Diplomacy({
                 ))}
               </div>
               <span>
-                {value >= 2 ? "✓" : "+2 ·"} {tech}
+                {value >= 2 ? "✓" : "+2 ·"} {t(tech)}
               </span>
-              <p>{repair}</p>
+              <p>{t(repair)}</p>
             </article>
           );
         })}
       </div>
       <article className="dispatch-detail">
         <small>
-          La Fracture · {log.story.length} / {chapters.length}
+          {t("La Fracture")} · {log.story.length} / {chapters.length}
         </small>
-        <h2>{m ? m.title : "La Fracture · Épilogue"}</h2>
+        <h2>{m ? t(m.title) : t("La Fracture · Épilogue")}</h2>
         {m ? (
           <p>
-            Acte {m.chapter} · {portName(m.from)}. Retrouve la suite de la
-            campagne dans les offres de la station.
+            {t("Acte")} {m.chapter} · {t(portName(m.from))}.{" "}
+            {t(
+              "Retrouve la suite de la campagne dans les offres de la station.",
+            )}
           </p>
         ) : (
-          <p>{log.story.at(-1)?.after}</p>
+          <p>{t(log.story.at(-1)?.after ?? "")}</p>
         )}
         {m && !log.active && station(s) !== m.from && (
           <button
             className="take-job"
             disabled={!!s.courier?.escort}
-            onClick={() =>
-              fly(waypoint(s.nav?.system ?? "khepri", home(m.from)))
-            }
+            onClick={() => fly(home(m.from))}
           >
-            Cap sur {portName(m.from)} <ArrowUpRight size={14} />
+            {t("Cap sur")} {t(portName(m.from))} <ArrowUpRight size={14} />
           </button>
         )}
-        {log.story[2] && <p>{log.story[2].after}</p>}
+        {log.story[2] && <p>{t(log.story[2].after)}</p>}
         {log.story.map((x) => (
           <p className="story-line" key={x.id}>
-            <Check size={14} /> {x.title} · {x.decision}
+            <Check size={14} /> {t(x.title)} · {t(x.decision)}
           </p>
         ))}
-        <div className="legs">Conditions des contrats</div>
+        <div className="legs">{t("Conditions des contrats")}</div>
         <p>
-          Sous zéro, la faction suspend les offres renouvelables. La Ligue et
-          les Forges majorent aussi leurs prix de 3 CR par unité. La campagne et
-          les livraisons de secours restent accessibles.
+          {t(
+            "Sous zéro, la faction suspend les offres renouvelables. La Ligue et les Forges majorent aussi leurs prix de 3 CR par unité. La campagne et les livraisons de secours restent accessibles.",
+          )}
         </p>
         <p>
-          À +2, services et contrats réservés. À +5, prime de fidélité de 35 CR.
-          Les gains sont plafonnés à 10 et les pertes à −2.
+          {t(
+            "À +2, services et contrats réservés. À +5, prime de fidélité de 35 CR. Les gains sont plafonnés à 10 et les pertes à −2.",
+          )}
         </p>
       </article>
     </div>

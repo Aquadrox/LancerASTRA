@@ -5,7 +5,7 @@ import {
 import { random } from "./random";
 import type { ShipState } from "./model";
 import type { Legacy } from "./expedition";
-import { market, units } from "./freight";
+import { interact, market, units } from "./freight";
 import { regroup } from "./formation";
 import { grant } from "./fleet";
 import { learned, type Skill } from "./talents";
@@ -136,6 +136,7 @@ export type Navigation = {
   tracking?: number;
   mandate?: number;
   destination?: System;
+  endpoint?: number;
 };
 export type Haul =
   | { kind: "sealed"; fee: 0; trace: number; quiet: boolean }
@@ -312,7 +313,7 @@ export function crossing(s: ShipState, prev: V) {
     after = V.Dot(axis, s.pos.subtract(p.pos));
   return before * after <= 0 && before !== after;
 }
-export function jump(s: ShipState) {
+export function jump(s: ShipState, tracked?: { star: System; index: number }) {
   if (
     !s.nav ||
     !s.hull ||
@@ -321,29 +322,40 @@ export function jump(s: ShipState) {
     s.distance > s.target.radius
   )
     return false;
-  const { system, seed, destination } = s.nav,
+  const { system, seed } = s.nav,
+    destination = tracked?.star ?? s.nav.destination,
+    endpoint = tracked?.index ?? s.nav.endpoint,
     gate = objective(s.nav);
   if (!gate.to) return false;
   const dest = gate.to,
     entry = sites[dest].findIndex((x) => x.to === system);
   const exit = sites[dest][entry],
     planned =
-      destination === "khepri" && dest === destination && s.haul?.kind === "ore"
-        ? sites[dest].findIndex((site) => site.action === "forge")
-        : destination
-          ? courseIndex(dest, destination)
-          : -1,
+      dest === destination && endpoint !== undefined
+        ? endpoint
+        : destination === "khepri" &&
+            dest === destination &&
+            s.haul?.kind === "ore"
+          ? sites[dest].findIndex((site) => site.action === "forge")
+          : destination
+            ? courseIndex(dest, destination)
+            : -1,
     index = planned >= 0 ? planned : entry === 0 ? 1 : 0,
-    next = sites[dest][index];
-  const dir = next.pos.subtract(exit.pos).normalize();
+    underway = planned >= 0 && dest !== destination;
   s.nav = {
     system: dest,
     seed,
     index,
-    destination: planned >= 0 && dest !== destination ? destination : undefined,
+    destination: underway ? destination : undefined,
+    endpoint: underway ? endpoint : undefined,
+    tracking: tracked ? s.nav.tracking : undefined,
+    mandate: tracked ? s.nav.mandate : undefined,
     reverse: entry === 1,
     arrival: s.time,
   };
+  // Orient the ship and its wing toward the real objective, including signals
+  // and the vault which do not have an entry in the regular sites array.
+  const dir = objective(s.nav).pos.subtract(exit.pos).normalize();
   s.pos.copyFrom(exit.pos.add(dir.scale(132)));
   s.q.copyFrom(
     Q.RotationYawPitchRoll(Math.atan2(dir.x, dir.z), -Math.asin(dir.y), 0),
@@ -560,6 +572,12 @@ export function options(s: ShipState, b: Legacy): Option[] {
     offer("hunt", "Défier le Zénith · 240 CR");
   if (at === "ice" || at === "solar") offer("board", "Panneau des missions");
   if (at === "outpost" || at === "forge") {
+    if (
+      !s.haul &&
+      units(s.freight) &&
+      at === (s.freight.from === "khepri" ? "forge" : "outpost")
+    )
+      offer("deliver", "Livrer la cargaison");
     if (at === "forge" && s.haul?.kind === "ore")
       offer("deliver", "Livrer le minerai · +" + s.haul.fee + " CR");
     if (at === "outpost" && empty && market(b, "khepri").stock >= 6)
@@ -629,7 +647,14 @@ export function transact(s: ShipState, b: Legacy, job: Job): Legacy {
       } else s.haul = { kind: "aid", fee: 115 };
       break;
     case "deliver": {
-      const { kind, fee } = s.haul!;
+      // A return through a gate can end directly at the local delivery dock.
+      // Reuse lane settlement so trade prices, reputation and bonuses agree.
+      if (!s.haul) {
+        s.nav = undefined;
+        s.freight = { ...s.freight, detour: false, echo: undefined };
+        return interact(s, b)?.bank ?? b;
+      }
+      const { kind, fee } = s.haul;
       credits += fee;
       s.haul = undefined;
       n.front = Math.min(

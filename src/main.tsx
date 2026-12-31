@@ -29,7 +29,9 @@ import {
   station,
   pinned,
   updateJob,
-  waypoint,
+  advanceSurvey,
+  plotGoal,
+  type Goal,
 } from "./flight/missions";
 import { buyHull } from "./flight/fleet";
 import { Atlas, Navigator } from "./ui/Atlas";
@@ -376,7 +378,7 @@ function openJournal() {
   sound();
   change(mode === "journal" ? "flight" : "journal");
 }
-function navigate(i: number, track?: number, destination?: System) {
+function navigate(i: number | Goal, track?: number, destination?: System) {
   if (
     !ship.freight ||
     !(mode === "flight" || mode === "atlas" || mode === "journal")
@@ -389,8 +391,12 @@ function navigate(i: number, track?: number, destination?: System) {
         ...b,
         network: { ...network(b), seed: Math.floor(Math.random() * 1e6) + 1 },
       };
-  if (!plot(ship, next, i, destination)) return;
-  if (track !== undefined && ship.nav) ship.nav.tracking = track;
+  if (
+    typeof i === "number"
+      ? !plot(ship, next, i, destination)
+      : !plotGoal(ship, next, i, track)
+  )
+    return;
   pilot = { ...pilot, legacy: next };
   audio.play("select");
   checkpoint();
@@ -438,16 +444,24 @@ function managePact(action: PactAction) {
     }
     case "guide": {
       if (!m || !a) return;
-      const i = waypoint(
-        ship.nav?.system ?? "khepri",
-        objectiveFor(m, !!a.ready),
-      );
-      if (!plot(ship, b, i) || !ship.nav) return;
+      if (!plotGoal(ship, b, objectiveFor(m, !!a.ready)) || !ship.nav) return;
       ship.nav.mandate = a.serial;
       break;
     }
   }
   if (next === b && action.action !== "guide") return;
+  if (
+    action.action === "drop" &&
+    ship.nav?.mandate !== undefined &&
+    ship.nav.mandate === a?.serial
+  ) {
+    ship.nav = {
+      ...ship.nav,
+      mandate: undefined,
+      destination: undefined,
+      endpoint: undefined,
+    };
+  }
   pilot = { ...pilot, legacy: next };
   orientation.copyFrom(ship.q);
   checkpoint();
@@ -465,20 +479,17 @@ function travel(job?: Job) {
   if (p.to) {
     const tracking = ship.nav.tracking,
       mandate = ship.nav.mandate;
-    if (!jump(ship)) return;
-    const goal = pinned(bank());
-    const m = current(bank()),
+    const goal = pinned(bank()),
+      m = current(bank()),
       active = bank().pacts?.active;
-    if (m && active && active.serial === mandate) {
-      ship.nav.index = waypoint(
-        ship.nav.system,
-        objectiveFor(m, !!active.ready),
-      );
-      ship.nav.mandate = mandate;
-    } else if (goal && tracking === goal.id) {
-      ship.nav.index = waypoint(ship.nav.system, goal);
-      ship.nav.tracking = tracking;
-    }
+    // Reconstruct tracked objectives for saves from before the route planner.
+    const tracked =
+      m && active && active.serial === mandate
+        ? objectiveFor(m, !!active.ready)
+        : goal && tracking === goal.id
+          ? goal
+          : undefined;
+    if (!jump(ship, tracked)) return;
     prev.copyFrom(ship.pos);
     orientation.copyFrom(ship.q);
     clear();
@@ -522,6 +533,11 @@ function travel(job?: Job) {
     }
     const discovery = discoveries[ship.nav.system].skill;
     const next = transact(ship, bank(), choice.job);
+    if (
+      (choice.job === "analyze" || choice.job === "salvage") &&
+      next !== bank()
+    )
+      advanceSurvey(ship, next);
     const delta = next.credits - bank().credits;
     pilot = { ...pilot, legacy: next };
     receipt = {
@@ -1673,13 +1689,15 @@ function HUD() {
         <button className="journal-key" onClick={openJournal}>
           <kbd>{key("journal")}</kbd>
           <span>
-            {label
-              ? sectorText(label, t)
-              : pin
-                ? sectorText(pin.label, t)
-                : station(ship)
-                  ? t("Panneau des missions")
-                  : t("Journal de bord")}
+            {pin && ship.nav?.tracking === pin.id && !decisionAt(ship, bank())
+              ? sectorText(pin.label, t)
+              : label
+                ? sectorText(label, t)
+                : pin
+                  ? sectorText(pin.label, t)
+                  : station(ship)
+                    ? t("Panneau des missions")
+                    : t("Journal de bord")}
           </span>
         </button>
       )}
@@ -1931,6 +1949,7 @@ function App() {
       )}
       {mode === "journal" && (
         <Journal
+          dockKey={key("dock")}
           suspended={pilot.run}
           onPact={managePact}
           buy={buyAtStation}
@@ -1943,6 +1962,16 @@ function App() {
             const b = bank(),
               next = updateJob(ship, b, id, action);
             if (next === b) return;
+            if (
+              ship.nav?.tracking === id &&
+              (action === "drop" || action === "claim")
+            )
+              ship.nav = {
+                ...ship.nav,
+                tracking: undefined,
+                destination: undefined,
+                endpoint: undefined,
+              };
             pilot = { ...pilot, legacy: next };
             audio.play(action === "claim" ? "loot" : "select");
             checkpoint();

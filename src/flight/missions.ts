@@ -1,5 +1,6 @@
 import {
   sites,
+  plot,
   route,
   stars,
   signals,
@@ -156,7 +157,13 @@ export function portName(p: Port) {
 export function journal(b: Legacy): Missions {
   return b.missions ?? { active: [], done: [] };
 }
-type Goal = { star: System; index: number; label: string; returning?: boolean };
+export type Goal = {
+  star: System;
+  index: number;
+  label: string;
+  returning?: boolean;
+  localFreight?: boolean;
+};
 export function goal(b: Legacy, m: Dispatch): Goal {
   const missing = m.readings.find((k) => !b.scans?.includes(k));
   const next =
@@ -217,6 +224,31 @@ export function waypoint(here: System, g: Goal) {
   const next = route(here, g.star)[1];
   return sites[here].findIndex((x) => x.to === next);
 }
+// A journal route ends at a specific site, unlike a system selected on the map.
+export function plotGoal(s: ShipState, b: Legacy, g: Goal, track?: number) {
+  const here = s.nav?.system ?? "khepri";
+  if (g.localFreight && here === "khepri" && s.freight && !s.haul) {
+    if (!plot(s, b, -1)) return false;
+    s.freight = { ...s.freight, detour: false, echo: undefined };
+    return true;
+  }
+  const remote = here !== g.star;
+  if (!plot(s, b, waypoint(here, g), remote ? g.star : undefined) || !s.nav)
+    return false;
+  if (remote) s.nav.endpoint = g.index;
+  s.nav.tracking = track;
+  return true;
+}
+export function advanceSurvey(s: ShipState, b: Legacy) {
+  const pin = pinned(b);
+  if (
+    pin &&
+    s.nav?.tracking === pin.id &&
+    (s.nav.index === surveyIndex || s.nav.index === secretIndex)
+  )
+    return plotGoal(s, b, pin, pin.id);
+  return false;
+}
 export function pinned(b: Legacy) {
   const id = journal(b).pin;
   if (id === undefined || !jobs[id]) return;
@@ -238,6 +270,7 @@ export function cargoGoal(s: ShipState): Goal | undefined {
             : "outpost";
   const [star, index] = docks[dest];
   return {
+    localFreight: !s.haul,
     star,
     index,
     label:

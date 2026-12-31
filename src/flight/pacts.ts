@@ -1,13 +1,19 @@
 import {
   cargo,
   network,
-  plot,
   stars,
   signals,
   surveyIndex,
   type System,
 } from "./atlas";
-import { docks, portName, station, waypoint, type Port } from "./missions";
+import {
+  docks,
+  portName,
+  station,
+  plotGoal,
+  waypoint,
+  type Port,
+} from "./missions";
 import { createRun, type Run, type Legacy } from "./expedition";
 import { market } from "./freight";
 import { duration } from "./convoy";
@@ -581,8 +587,7 @@ export function accept(
     s.vel.setAll(0);
     s.spin.setAll(0);
   } else {
-    const here = docks[m.from][0];
-    if (!plot(s, next, waypoint(here, objectiveFor(m, false)))) return b;
+    if (!plotGoal(s, next, objectiveFor(m, false))) return b;
     s.nav!.mandate = serial;
     if (m.kind === "Contrebande")
       s.haul = { kind: "sealed", fee: 0, trace: 0, quiet: false };
@@ -653,7 +658,7 @@ export function synchronize(s: ShipState, b: Legacy): Legacy {
   const ready = rescued === capsuleCount;
   if (ready) {
     const goal = objectiveFor(briefs(b).echoes, true);
-    if (!plot(s, b, waypoint(s.nav!.system, goal))) return b;
+    if (!plotGoal(s, b, goal)) return b;
     s.nav!.mandate = a.serial;
   }
   return {
@@ -846,7 +851,8 @@ export function returnCourse(
     run.path.at(-1)?.mandate !== a.serial
   )
     return sector;
-  const index = waypoint(nav.system, objectiveFor(m, true));
+  const goal = objectiveFor(m, true),
+    index = waypoint(nav.system, goal);
   return {
     ...sector,
     flight: {
@@ -856,6 +862,7 @@ export function returnCourse(
         seed: nav.seed,
         reverse: nav.reverse,
         index,
+        destination: goal.star === nav.system ? undefined : goal.star,
         mandate: a.serial,
       },
     },

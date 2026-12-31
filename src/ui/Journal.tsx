@@ -1,3 +1,4 @@
+import { useText, sectorText, reputationText } from "./language";
 import {
   Listing,
   Diplomacy,
@@ -25,7 +26,7 @@ import {
   portName,
   cargoGoal,
   route,
-  waypoint,
+  type Goal,
   type updateJob,
 } from "../flight/missions";
 import {
@@ -51,14 +52,17 @@ export function Journal({
   board,
   suspended,
   onPact,
+  dockKey,
 }: ContractProps & {
   buy: (id: Craft) => void;
   board: (id: Craft) => void;
   act: (id: number, a: Parameters<typeof updateJob>[3]) => void;
-  fly: (i: number, track?: number) => void;
+  dockKey: string;
+  fly: (i: Goal, track?: number) => void;
   close: () => void;
   quick: (job: Job | "local" | "market") => void;
 }) {
+  const t = useText();
   const port = station(s),
     here = s.nav?.system ?? "khepri",
     j = journal(b),
@@ -76,22 +80,27 @@ export function Journal({
     local.find((id) => briefs(b)[id].chapter) ??
     (!available.length ? local[0] : undefined);
 
+  const observing =
+    s.nav?.tracking !== undefined && j.active.includes(s.nav.tracking);
   const [tab, set] = useState(
     !active &&
+      !observing &&
       port &&
       !j.active.some((i) => jobs[i].port === port && goal(b, jobs[i]).returning)
       ? 0
       : 1,
   );
   const [pact, show] = useState<PactID | undefined>(
-    tab === 1 ? active?.id : first,
+    tab === 1 ? (observing ? undefined : active?.id) : first,
   );
   const [craft, choose] = useState<Craft>(s.craft);
   const owned = hangar(b),
     item = fleet[craft],
     price = prices[craft];
   const purchase = port && stock[port].includes(craft) && price;
-  const [selected, pick] = useState<number>();
+  const [selected, pick] = useState<number | undefined>(
+    observing ? s.nav?.tracking : undefined,
+  );
   const [cancel, confirm] = useState(false);
   const ids = [available, j.active, j.done][tab] ?? [];
   const id =
@@ -107,12 +116,15 @@ export function Journal({
     show(undefined);
     pick(i);
   };
+  const [report, read] = useState(0);
   const change = (i: number) => {
     show(i === 0 ? first : i === 1 ? active?.id : undefined);
     set(i);
+    read(0);
     pick(undefined);
     confirm(false);
   };
+  const entry = log.history[report] ?? log.history[0];
   const blocked = !!s.courier?.escort;
   const star = stars[here];
   const extras = options(s, b).filter((o) =>
@@ -126,7 +138,6 @@ export function Journal({
         : undefined;
   return (
     <div
-      lang="fr"
       className="expedition journal"
       style={{ "--accent": star.color } as CSSProperties}
     >
@@ -134,17 +145,19 @@ export function Journal({
         <div className="expbar">
           <button onClick={close}>
             <ArrowLeft size={16} />
-            Retour au vol
+            {t("Retour au vol")}
           </button>
           <small>
             <Orbit size={17} />
-            {star.name}　/　{port ? portName(port) : "En vol"}
+            {t(star.name)}　/　{port ? t(portName(port)) : t("En vol")}
           </small>
           <span>{b.credits} CR</span>
         </div>
         <div className="log-head">
-          <h1>{port ? "Panneau des missions" : "Journal de bord"}</h1>
-          <span>{b.scans?.length ?? 0} / 6 fréquences</span>
+          <h1>{t(port ? "Panneau des missions" : "Journal de bord")}</h1>
+          <span>
+            {b.scans?.length ?? 0} / 6 {t("fréquences")}
+          </span>
         </div>
         <nav>
           {[
@@ -154,14 +167,14 @@ export function Journal({
             "Découvertes",
             "Hangar",
             "Factions",
-          ].map((t, i) => (
+          ].map((label, i) => (
             <button
               key={i}
               disabled={(i === 0 || i === 4) && !port}
               aria-pressed={i === tab}
               onClick={() => change(i)}
             >
-              {t}{" "}
+              {t(label)}{" "}
               <b>
                 {
                   [
@@ -193,14 +206,14 @@ export function Journal({
                 >
                   <Orbit size={16} />
                   <span>
-                    <small>{fleet[id].role}</small>
+                    <small>{t(fleet[id].role)}</small>
                     {fleet[id].name}
                   </span>
                   <b>
                     {id === s.craft
-                      ? "À bord"
+                      ? t("À bord")
                       : owned.includes(id)
-                        ? "Acquis"
+                        ? t("Acquis")
                         : prices[id] + " CR"}
                   </b>
                 </button>
@@ -208,12 +221,13 @@ export function Journal({
             </div>
             <article className="dispatch-detail">
               <small>
-                {item.code}　/　{item.role}
+                {item.code}　/　{t(item.role)}
               </small>
               <h2>{item.name}</h2>
-              <p>{item.detail}</p>
+              <p>{t(item.detail)}</p>
               <div className="legs">
-                {item.speed} m/s · Bouclier {item.shield} · Soute {item.hold}
+                {item.speed} m/s · {t("Bouclier")} {item.shield} · {t("Soute")}{" "}
+                {item.hold}
               </div>
               {owned.includes(craft) ? (
                 <button
@@ -227,12 +241,12 @@ export function Journal({
                   onClick={() => board(craft)}
                 >
                   {s.craft === craft
-                    ? "À bord"
+                    ? t("À bord")
                     : cargo || s.haul
-                      ? "Livre le fret avant de changer"
+                      ? t("Livre le fret avant de changer")
                       : !s.nav && s.freight?.phase !== "offer"
-                        ? "Amarre-toi avec F"
-                        : "Piloter · " + item.name}
+                        ? t("Amarre-toi avec") + " " + dockKey
+                        : t("Piloter") + " · " + item.name}
                 </button>
               ) : (
                 purchase && (
@@ -241,13 +255,14 @@ export function Journal({
                     disabled={b.credits < purchase}
                     onClick={() => buy(craft)}
                   >
-                    Acheter · {purchase} CR
+                    {t("Acheter")} · {purchase} CR
                   </button>
                 )
               )}
               <p>
-                Les coques achetées restent dans ta flotte. Le choix du vaisseau
-                d’expédition se fait au chantier de Khepri.
+                {t(
+                  "Les coques achetées restent dans ta flotte. Le choix du vaisseau d’expédition se fait au chantier de Khepri.",
+                )}
               </p>
             </article>
           </div>
@@ -258,23 +273,28 @@ export function Journal({
                 found = b.scans?.includes(key);
               return (
                 <article key={k}>
-                  <small style={{ color: v.color }}>{v.name}</small>
-                  <h3>{found ? signals[key].name : "Fréquence inconnue"}</h3>
-                  <p>{found ? discoveries[key].story : v.landscape}</p>
+                  <small style={{ color: v.color }}>{t(v.name)}</small>
+                  <h3>{t(found ? signals[key].name : "Fréquence inconnue")}</h3>
+                  <p>{t(found ? discoveries[key].story : v.landscape)}</p>
+                  {!found && (
+                    <small className="discovery-route">
+                      {route(here, key)
+                        .map((i) => t(stars[i].name))
+                        .join(" → ")}
+                    </small>
+                  )}
                   {!found && (
                     <button
                       disabled={blocked}
                       onClick={() =>
-                        fly(
-                          waypoint(here, {
-                            star: key,
-                            index: surveyIndex,
-                            label: "",
-                          }),
-                        )
+                        fly({
+                          star: key,
+                          index: surveyIndex,
+                          label: signals[key].name,
+                        })
                       }
                     >
-                      Tracer le cap <ArrowUpRight size={14} />
+                      {t("Tracer le cap")} <ArrowUpRight size={14} />
                     </button>
                   )}
                 </article>
@@ -304,28 +324,31 @@ export function Journal({
               )}
               {tab === 2 &&
                 log.history.map((x, i) => (
-                  <article className="log-report" key={i}>
-                    <small>
-                      {x.title} · {x.pay} CR
-                    </small>
-                    <h3>{x.decision}</h3>
-                    <p>{x.after}</p>
-                    <small>{x.delta}</small>
-                  </article>
+                  <button
+                    className="log-report"
+                    key={i}
+                    aria-pressed={selected === undefined && report === i}
+                    onClick={() => {
+                      pick(undefined);
+                      read(i);
+                    }}
+                  >
+                    <BookOpen size={16} />
+                    <span>
+                      <small>{t(x.title)}</small>
+                      {t(x.decision)}
+                    </span>
+                    <b>{x.pay} CR</b>
+                  </button>
                 ))}
               {tab === 1 && cargo && s.haul?.kind !== "sealed" && (
-                <button
-                  disabled={blocked}
-                  onClick={() =>
-                    fly(
-                      here === "khepri" && !s.haul ? -1 : waypoint(here, cargo),
-                    )
-                  }
-                >
+                <button disabled={blocked} onClick={() => fly(cargo)}>
                   <Satellite size={18} />
                   <span>
-                    <small>{s.haul ? destinationText(s) : "Fret local"}</small>
-                    {cargo.label}
+                    <small>
+                      {t(s.haul ? destinationText(s) : "Fret local")}
+                    </small>
+                    {sectorText(cargo.label, t)}
                   </span>
                   <ArrowUpRight size={16} />
                 </button>
@@ -354,45 +377,46 @@ export function Journal({
                       <Radio size={17} />
                     )}
                     <span>
-                      <small>{portName(job.port)}</small>
-                      {job.title}
+                      <small>{t(portName(job.port))}</small>
+                      {t(job.title)}
                     </span>
                     <b>{job.fee} CR</b>
                   </button>
                 );
               })}
-              {tab === 0 && port && (
+              {tab === 0 && port && (!s.nav || extras.length > 0) && (
                 <>
-                  <small>Services du quai</small>
+                  <small>{t("Services du quai")}</small>
                   {extras.map((o) => (
                     <button key={o.job} onClick={() => quick(o.job)}>
-                      {o.label}
+                      {sectorText(o.label, t)}
                       <ArrowUpRight size={16} />
                     </button>
                   ))}
                   {!s.nav && (
                     <button onClick={() => quick("market")}>
-                      Ouvrir le marché et les contrats{" "}
+                      {t("Ouvrir le marché et les contrats")}{" "}
                       <ArrowUpRight size={16} />
                     </button>
                   )}
                   {!s.nav && s.freight?.phase === "offer" && (
                     <button onClick={() => quick("local")}>
-                      Accepter la livraison locale <ArrowUpRight size={16} />
+                      {t("Accepter la livraison locale")}{" "}
+                      <ArrowUpRight size={16} />
                     </button>
                   )}
                 </>
               )}
               {tab === 1 && s.courier && !s.courier.mandate && (
                 <p>
-                  Mira · {blocked ? "Escorte" : "Transport"} ·{" "}
-                  {s.courier.paused ? "En attente" : "En route"}
+                  Mira · {blocked ? t("Escorte") : t("Transport")} ·{" "}
+                  {s.courier.paused ? t("En attente") : t("En route")}
                 </p>
               )}
               {tab === 1 && b.network?.convoy && (
                 <p>
                   Tessa · {b.network.convoy.remaining} s ·{" "}
-                  {b.network.convoy.paused ? "En attente" : "Vers Nacre"}
+                  {b.network.convoy.paused ? t("En attente") : t("Vers Nacre")}
                 </p>
               )}
             </div>
@@ -414,20 +438,23 @@ export function Journal({
               selected === undefined &&
               log.history.length > 0 ? (
               <article className="dispatch-detail">
-                <small>Dernier rapport · {log.history[0].pay} CR</small>
-                <h2>{log.history[0].decision}</h2>
-                <p>{log.history[0].after}</p>
-                <strong>{log.history[0].delta}</strong>
+                <small>
+                  {report === 0 ? t("Dernier rapport") : t(entry.title)} ·{" "}
+                  {entry.pay} CR
+                </small>
+                <h2>{t(entry.decision)}</h2>
+                <p>{t(entry.after)}</p>
+                <strong>{reputationText(entry.delta, t)}</strong>
                 <div className="log-actions">
-                  {port && first && (
+                  {report === 0 && port && first && (
                     <button className="take-job" onClick={() => change(0)}>
                       {briefs(b)[first].chapter
-                        ? "Suite · " + briefs(b)[first].title
-                        : "Offres du quai"}
+                        ? t("Suite") + " · " + t(briefs(b)[first].title)
+                        : t("Offres du quai")}
                     </button>
                   )}
                   <button className="take-job" onClick={() => change(5)}>
-                    Voir les factions
+                    {t("Voir les factions")}
                   </button>
                 </div>
               </article>
@@ -435,24 +462,50 @@ export function Journal({
               <article className="dispatch-detail">
                 <small>
                   {tab === 2
-                    ? "Mission terminée"
+                    ? t("Mission terminée")
                     : m.boss
-                      ? "Chasse"
+                      ? t("Chasse")
                       : m.ship
-                        ? "Sauvetage"
-                        : "Exploration"}
+                        ? t("Sauvetage")
+                        : t("Exploration")}
                   　/　{m.fee} CR {m.ship && " + " + fleet[m.ship].name}
                 </small>
-                <h2>{m.title}</h2>
-                <p>{m.brief}</p>
+                <h2>{t(m.title)}</h2>
+                <p>{t(m.brief)}</p>
+                {tab !== 2 && m.readings.length > 1 && (
+                  <div className="survey-progress">
+                    <small>
+                      {t("Relevés")} ·{" "}
+                      {m.readings.filter((k) => b.scans?.includes(k)).length}/
+                      {m.readings.length}
+                    </small>
+                    {m.readings.map((k) => {
+                      const done = b.scans?.includes(k);
+                      return (
+                        <span
+                          key={k}
+                          style={
+                            { "--system": stars[k].color } as CSSProperties
+                          }
+                          aria-current={
+                            !done && k === g.star ? "step" : undefined
+                          }
+                        >
+                          {done ? <Check size={13} /> : <i />}
+                          {t(stars[k].name)}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
                 {tab !== 2 && (
                   <>
                     <div className="legs">
                       {route(here, g.star)
-                        .map((i) => stars[i].name)
+                        .map((i) => t(stars[i].name))
                         .join("　→　")}
                     </div>
-                    <strong>{g.label}</strong>
+                    <strong>{sectorText(g.label, t)}</strong>
                     <div className="log-actions">
                       {tab === 0 ? (
                         <button
@@ -463,7 +516,7 @@ export function Journal({
                             select(id);
                           }}
                         >
-                          Accepter la mission
+                          {t("Accepter la mission")}
                         </button>
                       ) : (
                         <>
@@ -476,7 +529,7 @@ export function Journal({
                                 select(id);
                               }}
                             >
-                              Réclamer · {m.fee} CR
+                              {t("Réclamer")} · {m.fee} CR
                               {m.ship && " + " + fleet[m.ship].name}
                             </button>
                           ) : (
@@ -485,10 +538,11 @@ export function Journal({
                               disabled={blocked}
                               onClick={() => {
                                 act(id, "pin");
-                                fly(waypoint(here, g), id);
+                                fly(g, id);
                               }}
                             >
-                              Suivre et tracer le cap <ArrowUpRight size={15} />
+                              {t("Suivre et tracer le cap")}{" "}
+                              <ArrowUpRight size={15} />
                             </button>
                           )}
                           <button
@@ -499,13 +553,17 @@ export function Journal({
                               } else confirm(true);
                             }}
                           >
-                            {cancel ? "Confirmer l’abandon" : "Abandonner"}
+                            {cancel
+                              ? t("Confirmer l’abandon")
+                              : t("Abandonner")}
                           </button>
                         </>
                       )}
                     </div>
                     {blocked && (
-                      <small>Termine l’escorte avant de changer de cap.</small>
+                      <small>
+                        {t("Termine l’escorte avant de changer de cap.")}
+                      </small>
                     )}
                   </>
                 )}
@@ -515,16 +573,38 @@ export function Journal({
                 <BookOpen size={24} />
                 <h2>
                   {tab === 0
-                    ? "Offres consultées"
+                    ? t("Offres consultées")
                     : tab === 1
-                      ? "Vol libre"
-                      : "Aucun rapport"}
+                      ? cargo
+                        ? t(s.haul ? destinationText(s) : "Fret local")
+                        : t("Vol libre")
+                      : t("Aucun rapport")}
                 </h2>
-                <p>
-                  Approche une station à moins de 95 m et ralentis sous 35 m/s
-                  pour consulter ses offres. Les relevés scientifiques restent
-                  acquis, même avant d’accepter une mission.
-                </p>
+                {tab === 1 && cargo ? (
+                  <>
+                    <div className="legs">
+                      {route(here, cargo.star)
+                        .map((i) => t(stars[i].name))
+                        .join(" → ")}
+                    </div>
+                    <strong>{sectorText(cargo.label, t)}</strong>
+                    <div className="log-actions">
+                      <button
+                        className="take-job"
+                        disabled={blocked}
+                        onClick={() => fly(cargo)}
+                      >
+                        {t("Tracer le cap")} <ArrowUpRight size={15} />
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <p>
+                    {t(
+                      "Approche une station à moins de 95 m et ralentis sous 35 m/s pour consulter ses offres. Les relevés scientifiques restent acquis, même avant d’accepter une mission.",
+                    )}
+                  </p>
+                )}
               </article>
             )}
           </div>
