@@ -1,3 +1,4 @@
+import { beltUpdate } from "./belt";
 import { rings } from "./orbit";
 import { wake } from "./wake";
 import { wingModels } from "./formation";
@@ -24,7 +25,6 @@ import { Color3 as C, Color4 } from "@babylonjs/core/Maths/math.color";
 import {
   Vector3 as V,
   Quaternion as Q,
-  Matrix,
 } from "@babylonjs/core/Maths/math.vector";
 import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
@@ -39,8 +39,6 @@ import { Texture } from "@babylonjs/core/Materials/Textures/texture";
 import { FresnelParameters } from "@babylonjs/core/Materials/fresnelParameters";
 import { paint, vec, flare, vanguard, workshop } from "./parts";
 import {
-  random,
-  onLane,
   rocks,
   station,
   route,
@@ -154,25 +152,11 @@ function space(scene: Scene, rock: Texture) {
   return { sky, moon, world, local, stars };
 }
 function belt(scene: Scene, rock: Texture) {
-  const rand = random(678);
   const stone = paint(scene, "#b0a198", 0, 0.045);
   stone.bumpTexture = rock;
   stone.diffuseTexture = new Texture("./rock.webp", scene);
   const field = new TransformNode("Ceinture", scene);
   const batches: Mesh[] = [];
-  let source = rocks;
-  const compose = (list: typeof rocks) =>
-    list.map(({ pos, radius }) => ({
-      pos,
-      radius,
-      hiddenInSector: list === rocks && onLane(pos, radius),
-      matrix: Matrix.Compose(
-        vec(radius, radius, radius),
-        Q.RotationYawPitchRoll(rand() * 6, rand() * 6, rand() * 6),
-        pos,
-      ),
-    }));
-  let bodies = compose(rocks);
   for (let k = 0; k < 8; k++) {
     const mesh = CreateIcoSphere(
       "Astéroïde",
@@ -187,78 +171,11 @@ function belt(scene: Scene, rock: Texture) {
     mesh.doNotSyncBoundingInfo = true;
     batches.push(mesh);
   }
-  const buffers = batches.map(() => new Float32Array(0));
-  const counts = new Uint32Array(batches.length);
-  let look = V.Zero(),
-    lastCone = 0;
-  let previous = vec(1e6),
-    lastQuality = "";
-  let sector = false;
-  function update(
-    pos: V,
-    quality: string,
-    commercial: boolean,
-    forward: V,
-    cone: number,
-    list: typeof rocks,
-  ) {
-    if (list !== source) {
-      source = list;
-      bodies = compose(list);
-      lastQuality = "";
-    }
-    if (
-      V.DistanceSquared(previous, pos) < 60 ** 2 &&
-      V.Dot(look, forward) > 0.985 &&
-      Math.abs(lastCone - cone) < 0.06 &&
-      lastQuality === quality &&
-      sector === commercial
-    )
-      return;
-    sector = commercial;
-    previous.copyFrom(pos);
-    look.copyFrom(forward);
-    lastCone = cone;
-    lastQuality = quality;
+  const update = beltUpdate(batches, (eco) => {
     // The finer relief is sub-pixel on small rocks at low resolution.
-    const texture = quality === "Éco" ? null : rock;
+    const texture = eco ? null : rock;
     if (stone.bumpTexture !== texture) stone.bumpTexture = texture;
-    counts.fill(0);
-    const edge = Math.cos(cone + 0.27);
-    const origin = V.Dot(pos, forward);
-    bodies.forEach(({ pos: center, radius, hiddenInSector, matrix }, i) => {
-      if (commercial && hiddenInSector) return;
-      const distance = V.Distance(pos, center);
-      // Include a guard band around the camera cone for translation, rotation and the chase camera.
-      if (
-        distance > 240 + radius * 2 &&
-        V.Dot(center, forward) - origin < distance * edge - radius * 1.5 - 105
-      )
-        return;
-      const size =
-        (radius / Math.max(1, distance)) *
-        (quality === "Éco" ? 0.55 : quality === "Ultra" ? 1.5 : 1);
-      // Keep the full silhouette nearby. At 540p in Eco, the first tier
-      // is roughly ten pixels across or less, with 20 triangles instead of 80.
-      const idx =
-        (size < 0.01 ? 0 : size < 0.045 ? 2 : size < 0.11 ? 4 : 6) + (i % 2);
-      const offset = counts[idx]++ * 16;
-      if (buffers[idx].length <= offset) {
-        const larger = new Float32Array(Math.max(256, offset * 2));
-        larger.set(buffers[idx]);
-        buffers[idx] = larger;
-        batches[idx].thinInstanceSetBuffer("matrix", larger, 16, false);
-      }
-      buffers[idx].set(matrix.m, offset);
-    });
-    batches.forEach((mesh, i) => {
-      mesh.setEnabled(counts[i] > 0);
-      if (counts[i]) {
-        mesh.thinInstanceCount = counts[i];
-        mesh.thinInstanceBufferUpdated("matrix");
-      }
-    });
-  }
+  });
   return { field, update, stone };
 }
 function base(scene: Scene) {

@@ -369,6 +369,13 @@ function triggerPulse() {
 }
 function toggleCruise() {
   if (!ship.freight || mode !== "flight" || ship.dockable) return;
+  if (!input.cruise && ship.waitingForBypass && !input.bypass?.points.length)
+    return;
+  if (input.cruise && input.bypass) {
+    ship.guidanceStop = undefined;
+    input.bypass = undefined;
+    ship.throttle = 0;
+  }
   input.cruise = !input.cruise;
   input.x = input.y = 0;
   audio.play("select");
@@ -381,10 +388,12 @@ function atlas() {
 }
 let journalEntry: Focus | undefined;
 let resumeCruise = false;
+let resumeBypass: typeof input.bypass;
 function togglePriorities() {
   if (mode === "priorities") {
     change("flight");
     input.cruise = resumeCruise;
+    input.bypass = resumeBypass;
     return;
   }
   if (
@@ -396,6 +405,7 @@ function togglePriorities() {
     return;
   sound();
   resumeCruise = input.cruise;
+  resumeBypass = input.bypass;
   change("priorities");
 }
 function choosePriority(row: Priority) {
@@ -884,6 +894,8 @@ window.addEventListener("keydown", (e) => {
         navigate(nextTarget(ship.nav, bank()));
       if (!e.repeat && match === "dock") travel();
       if (!e.repeat && match === "ability") answerTessa();
+      if (!e.repeat && match === "weapon" && input.bypass?.points.length)
+        toggleCruise();
       return;
     }
     if (ship.freight?.echo === "cache" && match === "weapon") {
@@ -1295,6 +1307,11 @@ function Controls() {
         </p>
         <p>
           {t(
+            "À Oris et Lyr, après un freinage automatique, clique sur Contourner ou utilise la touche Arme / Impulsion. Le repère vert indique le passage. Un clic dans l’espace rend les commandes.",
+          )}
+        </p>
+        <p>
+          {t(
             "Changer d’objectif met le vol en pause. Choisis une mission ou une livraison avec les flèches et valide avec Entrée. Échap conserve ton cap.",
           )}
         </p>
@@ -1639,15 +1656,17 @@ function HUD() {
       : raid &&
         raid.hp > 0 &&
         rel(pirate(ship.courier!, routePosition(ship.courier!)));
+  const bypass = input.bypass;
+  const waypoint = bypass?.points[bypass.index];
   const {
     style,
     angle,
     off,
     x: targetX,
     y: targetY,
-  } = project(ship, ship.target.pos, pose);
+  } = project(ship, waypoint ?? ship.target.pos, pose);
   // Keep off-screen arrows clear of the route controls and cargo manifest.
-  const edgeY = targetX < -0.26 ? 52 : targetX > 0.26 ? 61 : 19;
+  const edgeY = targetX < -0.26 ? 52 : targetX > 0.26 ? 61 : waypoint ? 27 : 19;
   const dock = isDock(ship.stage);
   const guide = input.keys.has("assist") || input.cruise;
   const b = bank();
@@ -1698,6 +1717,8 @@ function HUD() {
           assist={key("assist")}
           guide={guide}
           cruise={input.cruise}
+          bypass={bypass}
+          bypassKey={key("weapon")}
           act={travel}
           signal={key("ability")}
           answer={answerTessa}
@@ -1786,7 +1807,7 @@ function HUD() {
         !raid &&
         !(ship.freight && (ship.dockable || (!ship.nav && canRead(ship)))) && (
           <div
-            className="target"
+            className={waypoint ? "target bypass" : "target"}
             style={
               ship.freight && off
                 ? {
@@ -1808,7 +1829,12 @@ function HUD() {
             ) : (
               <b />
             )}
-            <span>{Math.round(ship.distance)} m</span>
+            <span>
+              {Math.round(
+                waypoint ? V.Distance(ship.pos, waypoint) : ship.distance,
+              )}{" "}
+              m
+            </span>
           </div>
         )}
       <Reticle pose={pose} ship={ship} input={input} boost={key("boost")} />
@@ -1839,6 +1865,8 @@ function HUD() {
         left={key("left")}
         right={key("right")}
         brake={key("brake")}
+        bypass={!!waypoint}
+        cruising={input.cruise}
       />
       <div className="gauges">
         {(
@@ -2199,7 +2227,8 @@ async function init() {
           wasReady = ship.drive.ready,
           result = ship.tick(input, pilot.legacy?.network);
         if (ship.freight && result === "flight") {
-          if (ship.guidanceStop !== stop) audio.play("warning");
+          if (ship.guidanceStop !== undefined && ship.guidanceStop !== stop)
+            audio.play("warning");
           if (
             trace !== false &&
             trace < 1 &&

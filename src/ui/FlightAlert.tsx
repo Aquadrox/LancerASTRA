@@ -18,15 +18,20 @@ export function FlightAlert({
   left,
   right,
   brake,
+  bypass,
+  cruising,
 }: {
   ship: ShipState;
   left: string;
   right: string;
   brake: string;
+  bypass: boolean;
+  cruising: boolean;
 }) {
   const t = useText();
   const f = s.fight;
   const kind = alertKind(s);
+  if (kind === "stop" && cruising) return null;
   const seconds = (time: number) =>
     (Math.ceil(time * 10) / 10).toFixed(1) + " s";
   let text = "",
@@ -69,7 +74,11 @@ export function FlightAlert({
       text = t("Coque critique") + " · " + Math.ceil(s.hull) + " %";
       break;
     case "stop":
-      text = t("Guidage coupé · Contourne l’obstacle");
+      text = t(
+        bypass
+          ? "Guidage coupé · Détour disponible"
+          : "Guidage coupé · Contourne l’obstacle",
+      );
       break;
     case "near":
       text =

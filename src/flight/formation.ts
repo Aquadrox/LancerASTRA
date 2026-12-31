@@ -51,7 +51,7 @@ function dockingSite(s: ShipState) {
     : undefined;
 }
 
-function slot(s: ShipState, i: number, layout: Layout) {
+function slot(s: ShipState, i: number, layout: Layout, bypass = false) {
   const side = i === 0 ? -1 : i === 1 ? 1 : 0;
   const job = s.courier,
     raid = job?.escort;
@@ -59,6 +59,7 @@ function slot(s: ShipState, i: number, layout: Layout) {
   if (berth && i <= berth.count)
     return s.target.pos.add(new V(side * 42, 67, 0));
   const narrow =
+    bypass ||
     layout === "File" ||
     (layout === "Auto" && (s.nearest < 100 || s.speed > 155));
   const dock = s.distance < 240 && !raid;
@@ -74,13 +75,14 @@ function slot(s: ShipState, i: number, layout: Layout) {
       ),
     );
   }
-  const offset = dock
-    ? new V(side * 28, 14 + i * 10, -(i + 1) * 46)
-    : narrow
-      ? new V(0, 14, -(i + 1) * 41)
-      : layout === "Escorte"
-        ? new V(side * 36, side ? 7 : 22, side ? 48 : 78)
-        : new V(side * 32, side ? 5 : 21, side ? -23 : -58);
+  const offset =
+    dock && !bypass
+      ? new V(side * 28, 14 + i * 10, -(i + 1) * 46)
+      : narrow
+        ? new V(0, 14, -(i + 1) * 41)
+        : layout === "Escorte"
+          ? new V(side * 36, side ? 7 : 22, side ? 48 : 78)
+          : new V(side * 32, side ? 5 : 21, side ? -23 : -58);
   return s.pos.add(offset.applyRotationQuaternion(s.q));
 }
 export function organize(s: ShipState, count: number, layout: Layout) {
@@ -117,7 +119,12 @@ export function regroup(s: ShipState) {
   s.group!.order = order;
   s.group!.sync = sync;
 }
-export function wings(s: ShipState, dt: number, network?: Network) {
+export function wings(
+  s: ShipState,
+  dt: number,
+  network?: Network,
+  bypass = false,
+) {
   const group = s.group;
   if (!group) return;
   const job = s.courier,
@@ -163,7 +170,7 @@ export function wings(s: ShipState, dt: number, network?: Network) {
     }
     const p = V.FromArray(w.p),
       v = V.FromArray(w.v);
-    const goal = slot(s, i, group.layout);
+    const goal = slot(s, i, group.layout, bypass);
     const desired = goal.subtract(p).scale(2.6);
     if (!berth || i > berth.count) desired.addInPlace(s.vel);
     const limit = s.freight?.lane ? 415 : wingTypes[i].drive.boostSpeed;

@@ -1,6 +1,6 @@
 {
   "name": "lancer-astra",
-  "version": "0.9.0-beta.8",
+  "version": "0.9.0-beta.9",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,7 @@
     "test:e2e": "playwright test",
     "portable": "node tools/portable.mjs",
     "balance": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/balance.ts')\"",
+    "belts": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/belts.ts')\"",
     "balance:solo": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/balance.ts')\"",
     "balance:compare": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/comparison.ts')\"",
     "balance:daily": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/daily.ts')\"",

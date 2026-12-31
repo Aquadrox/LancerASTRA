@@ -315,3 +315,18 @@
     margin-top: 0.3em;
   }
 }
+.freight .target.bypass,
+.freight .via {
+  color: #85ffcd;
+}
+.freight .target.bypass b {
+  border-radius: 50%;
+  border: 2px dashed;
+  box-shadow:
+    0 0 12px #56f7bf88,
+    inset 0 0 10px #56f7bf55;
+}
+.freight-prompt.cruise.via {
+  border-color: #68efbc;
+  background: linear-gradient(115deg, #073738f5, #021d29f5);
+}

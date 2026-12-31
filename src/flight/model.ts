@@ -1,3 +1,4 @@
+import { planBypass, type Bypass } from "./bypass";
 import { contactTime, horizon, minApproachSpeed } from "./alerts";
 import { cruiseLimit, wings, type Group } from "./formation";
 import {
@@ -125,6 +126,7 @@ export type GameState =
 export type FlightInput = {
   toggleGuide?: boolean;
   cruise: boolean;
+  bypass?: Bypass;
   keys: Set<Action>;
   x: number;
   y: number;
@@ -349,6 +351,12 @@ export class ShipState {
   contact = Infinity;
   collisionAt?: number;
   guidanceStop?: number;
+  get waitingForBypass() {
+    return (
+      this.guidanceStop !== undefined &&
+      (this.nav?.system === "oris" || this.nav?.system === "lyr")
+    );
+  }
   // Customs fields surround every exit. Changing the selected target cannot evade a scan.
   get customs() {
     if (!this.nav || this.haul?.kind !== "sealed") return false;
@@ -437,6 +445,35 @@ export class ShipState {
     )
       leaveLane(this);
     const lane = !!this.freight?.lane;
+    if (!this.waitingForBypass) input.bypass = undefined;
+    else if (keys.size || lane || this.courier?.escort || this.dockable) {
+      this.guidanceStop = undefined;
+      input.bypass = undefined;
+    } else if (!input.cruise) {
+      // Pausing or loading a save never re-engages guidance. Recalculate
+      // from rest rather than persisting stale waypoints in a checkpoint.
+      this.throttle = 0;
+      if (this.speed < 1 && !input.bypass) {
+        const points = planBypass(this);
+        if (points) input.bypass = { points, index: 0 };
+        else this.guidanceStop = undefined;
+      }
+    }
+    const bypass = input.cruise ? input.bypass : undefined;
+    let waypoint = bypass?.points[bypass.index];
+    if (
+      bypass &&
+      waypoint &&
+      V.DistanceSquared(this.pos, waypoint) < 6 ** 2 &&
+      this.speed < 12
+    ) {
+      waypoint = bypass.points[++bypass.index];
+      if (!waypoint) {
+        this.guidanceStop = undefined;
+        input.bypass = undefined;
+      }
+    }
+    const aim = waypoint ?? this.target.pos;
     const assist = lane || keys.has("assist") || input.cruise;
     const convoy = this.courier?.escort && assist ? this.courier : undefined;
     const slot =
@@ -444,12 +481,10 @@ export class ShipState {
       routePosition(convoy).add(new V(-convoy.offset, -10, -sign(convoy) * 86));
     const dock = !!this.freight || isDock(this.stage);
     const departure =
-      assist && this.nav ? this.departureHeading(this.target.pos) : undefined;
+      assist && this.nav && !waypoint ? this.departureHeading(aim) : undefined;
     if (assist) {
       const goal =
-        slot && convoy
-          ? slot.add(new V(0, 0, sign(convoy) * 165))
-          : this.target.pos;
+        slot && convoy ? slot.add(new V(0, 0, sign(convoy) * 165)) : aim;
       const relative = (
         departure ?? goal.subtract(this.pos).normalize()
       ).applyRotationQuaternion(this.q.conjugate());
@@ -485,10 +520,8 @@ export class ShipState {
       ((input.direct ? 0 : tilt) - this.bank) * (1 - Math.exp(-step * 6));
     const forward = this.forward;
     const aligned =
-      V.Dot(
-        forward,
-        departure ?? this.target.pos.subtract(this.pos).normalize(),
-      ) > (departure ? 0.98 : 0.9);
+      V.Dot(forward, departure ?? aim.subtract(this.pos).normalize()) >
+      (bypass ? 0.997 : departure ? 0.98 : 0.9);
     if (assist)
       this.throttle = aligned
         ? Math.min(
@@ -520,6 +553,10 @@ export class ShipState {
               step,
         ),
       );
+    if (waypoint)
+      this.throttle = aligned
+        ? Math.min(78, V.Distance(this.pos, waypoint) * 1.5)
+        : 0;
     if (departure) this.throttle = Math.min(58, this.throttle);
     // Brake on approach using the same damped velocity control as normal guidance.
     if (lane && aligned)
@@ -622,8 +659,18 @@ export class ShipState {
     this.nearest = Infinity;
     this.contact = Infinity;
     const speed2 = this.vel.lengthSquared();
+    // Guidance stops at each bend. A rock beyond that stop is not on
+    // this leg, but always include the distance needed for damped braking.
+    const speed = Math.sqrt(speed2);
     const lookAhead =
-      speed2 >= minApproachSpeed ** 2 ? Math.sqrt(speed2) * horizon : 0;
+      speed < minApproachSpeed
+        ? 0
+        : waypoint
+          ? Math.min(
+              speed * horizon,
+              Math.max(speed * 0.35, V.Distance(this.pos, waypoint)),
+            )
+          : speed * horizon;
     // Guidance slows down toward the selected dock. Don't project cruising
     // speed through its centre while there is still room for damped braking.
     let docking;
@@ -643,13 +690,12 @@ export class ShipState {
       if (
         lookAhead &&
         distance2 <= (lookAhead + radius) ** 2 &&
-        (body.pos !== docking ||
-          distance2 <= (radius + 0.32 * Math.sqrt(speed2)) ** 2)
-      )
-        this.contact = Math.min(
-          this.contact,
-          contactTime(this, body.pos, radius, distance2, speed2),
-        );
+        (body.pos !== docking || distance2 <= (radius + 0.32 * speed) ** 2)
+      ) {
+        const contact = contactTime(this, body.pos, radius, distance2, speed2);
+        if (!waypoint || contact * speed <= lookAhead)
+          this.contact = Math.min(this.contact, contact);
+      }
       if (distance2 >= (this.nearest + radius) ** 2) continue;
       const gap = Math.sqrt(distance2) - body.radius - collisionRadius;
       this.nearest = Math.min(gap, this.nearest);
@@ -664,7 +710,7 @@ export class ShipState {
         this.damage(10 + impact * 0.42);
       }
     }
-    if (this.group) wings(this, step, network);
+    if (this.group) wings(this, step, network, !!waypoint);
     if (this.nav && !this.hit && this.hull > 0 && this.hull < 100) {
       const repair =
         (anomaly === "oris" ? 2 : 0) + Number(!!this.perks?.repair);
@@ -699,10 +745,13 @@ export class ShipState {
       ) {
         input.cruise = false;
         this.throttle = 0;
+        input.bypass = undefined;
         this.guidanceStop = this.time;
       }
       // Brake within reach. Leave the docking decision to the pilot.
       if (input.cruise && (this.dockable || this.hit > 2.45)) {
+        input.bypass = undefined;
+        this.guidanceStop = undefined;
         input.cruise = false;
         this.throttle = 0;
       }

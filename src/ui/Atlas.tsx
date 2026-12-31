@@ -1,3 +1,4 @@
+import type { Bypass } from "../flight/bypass";
 import { useText, sectorText } from "./language";
 import {
   ArrowLeft,
@@ -471,6 +472,8 @@ export function Navigator({
   answer,
   guide,
   cruise,
+  bypass,
+  bypassKey,
   act,
   toggle,
   run,
@@ -486,6 +489,8 @@ export function Navigator({
   answer: () => void;
   guide: boolean;
   cruise: boolean;
+  bypass?: Bypass;
+  bypassKey: string;
   act: (job?: Job) => void;
   toggle: () => void;
   silence: () => void;
@@ -499,6 +504,7 @@ export function Navigator({
     p = objective(nav),
     n = network(b),
     ready = p.to ? s.distance <= p.radius : s.dockable;
+  const waypoint = bypass?.points[bypass.index];
   const dial = decision ? rescueDial(s, b) : undefined;
   const effect = nearbySignal(s);
   const range = radioRange(s, n),
@@ -578,17 +584,20 @@ export function Navigator({
         </small>
         <strong>{sectorText(p.name, t)}</strong>
         <span>
-          {gate
-            ? t("Traverse le centre ou active à 90 m")
-            : ready
-              ? t("À portée")
-              : s.distance < s.reach
-                ? t("Freine sous 35 m/s")
-                : t("Approche à") +
-                  " " +
-                  s.reach +
-                  " " +
-                  t("m · Vitesse < 35 m/s")}
+          {waypoint && bypass ? (
+            <b className="via">
+              {t("Détour")} {bypass.index + 1}/{bypass.points.length} ·{" "}
+              {Math.round(V.Distance(s.pos, waypoint))} m
+            </b>
+          ) : gate ? (
+            t("Traverse le centre ou active à 90 m")
+          ) : ready ? (
+            t("À portée")
+          ) : s.distance < s.reach ? (
+            t("Freine sous 35 m/s")
+          ) : (
+            t("Approche à") + " " + s.reach + " " + t("m · Vitesse < 35 m/s")
+          )}
         </span>
         {prompt && <p>{prompt}</p>}
         {effect && (
@@ -684,7 +693,9 @@ export function Navigator({
           <div className="skip">
             {s.group.members.length}
             {" " + t("en formation ·") + " "}
-            {sectorText(wingStatus(s), t)}
+            {waypoint && cruise && !s.group.members.some((w) => w.avoiding)
+              ? t("File")
+              : sectorText(wingStatus(s), t)}
           </div>
         )}
       </div>
@@ -743,14 +754,23 @@ export function Navigator({
         </button>
       ) : (
         <button
-          className="freight-prompt cruise"
+          className={
+            "freight-prompt cruise" + (waypoint && !cruise ? " via" : "")
+          }
           onClick={toggle}
-          disabled={guide && !cruise}
+          disabled={!cruise && (guide || (s.waitingForBypass && !waypoint))}
         >
           {cruise ? (
             t("Reprendre les commandes")
           ) : guide ? (
             t("Guidage actif")
+          ) : waypoint ? (
+            <>
+              <Route size={16} />
+              {t("Contourner")} <kbd>{bypassKey}</kbd>
+            </>
+          ) : s.waitingForBypass ? (
+            t(bypass ? "Passage bloqué · Pilotage manuel" : "Freinage…")
           ) : (
             <>
               {t("Activer le guidage") + " "}

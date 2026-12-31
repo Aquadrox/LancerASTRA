@@ -295,6 +295,7 @@ export function plot(
   } else if (index !== surveyIndex && !targets(next, !!n.clue)[index])
     return false;
   leaveLane(s);
+  s.guidanceStop = undefined;
   s.nav = next;
   return true;
 }
