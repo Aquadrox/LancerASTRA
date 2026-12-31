@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.2
+# LancerASTRA · La Fracture 0.9.0-beta.3
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,16 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## À l’écoute · 0.9.0-beta.3
+
+Dans **Paramètres → Mixage audio**, essaie **Écouter** pour comparer les moteurs, les armes et les alertes. Choisis **Priorité** pour mieux entendre les dangers en combat ou **Discret** pour de longues traversées. Le profil **Équilibré** rétablit les trois niveaux par défaut. Tu peux aussi déplacer chaque curseur au clavier. Le jeu enregistre le mixage sans modifier le volume général.
+
+En **Défense de Khepri** et en expédition, un arc à l’intérieur du viseur indique d’où vient le dernier tir reçu. Lis-le comme une horloge, avec l’avant à midi et l’arrière à six heures. Deux chevrons signalent un tir plongeant ou venant du dessous. Le bleu indique que le bouclier a absorbé le coup. L’orange avec une pointe supplémentaire signale une perte de coque. La flèche ambre extérieure continue de suivre ta cible.
+
+Les moteurs changent de timbre avec la coque, les gaz et la poussée. Pendant une alerte, les armes et le moteur passent brièvement au second plan. Un son montant annonce le laser des élites et de Janus. Dès qu’il commence, décale-toi avec **Q / D** sur AZERTY.
+
+![Mixage audio du cockpit avec les trois boutons d’écoute](docs/mixage.jpg)
 
 ## Les voix jumelles · 0.9.0-beta.2
 

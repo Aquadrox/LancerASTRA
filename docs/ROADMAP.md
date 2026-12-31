@@ -102,7 +102,7 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Lisibilité** — Expliquer les modes dès l’accueil, regrouper les réglages, afficher les touches personnalisées et distinguer les élites au radar. Proposer un cockpit plus contrasté.
 - [x] **Rendu** — Ajouter les anneaux inclinés de Khepri et un sillage de postcombustion qui suit les tuyères. Réutiliser les tampons des astéroïdes, alléger les objets éloignés et charger les modèles de combat à la demande. Adapter plus vite la résolution sous 25 images/s.
 - [x] **Défi quotidien** — Récompenser le déplacement latéral sur les routes dangereuses. Conserver une patrouille accessible et les règles des défis suspendus. Comparer les résultats sur [270 sorties simulées](EQUILIBRAGE.md#impulsion--défi-du-jour).
-- [ ] **Avant la 1.0** — Recueillir le ressenti sur les virages et les temps de réaction. Comparer Auto et Éco sur GPU dans Brave. Revoir la domination de Braise selon les essais de tir manuel. Poursuivre la finition sonore et la localisation.
+- [ ] **Avant la 1.0** — Recueillir le ressenti sur les virages et les temps de réaction. Comparer Auto et Éco sur GPU dans Brave. Revoir la domination de Braise selon les essais de tir manuel. Vérifier le confort sonore avec le pilote et poursuivre la localisation.
 
 ## Vers la 1.0 · Les voix jumelles · 0.9 bêta 2
 
@@ -110,7 +110,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Janus à Umbra** — Deux phases, plaques mobiles, double salve et laser annoncé. Préparation selon la décision précédente, suspension en combat et reprise de la prime après une défaite. Le cap du retour se trace au sortir d’une interception réussie.
 - [x] **Épilogue** — Conserver les cinq décisions et débloquer la réparation en navigation ou une prime d’escorte durable. Voir les [conséquences](MONDE_OUVERT.md#réputation-et-campagne) et les [128 combats simulés](EQUILIBRAGE.md#janus--finale-de-la-campagne).
 - [ ] **Essais pilote** — Comparer les deux préparations, la synchronisation et les alertes sur GPU dans Brave. [Parcours du carnet](REVUE.md).
-- [ ] **Finition sonore** — Harmoniser le niveau des moteurs, des armes et des signaux d’alerte dans les différents modes.
+
+## Vers la 1.0 · À l’écoute · 0.9 bêta 3
+
+- [x] **Mixage du cockpit** — Séparer moteurs, armes et alertes. Offrir trois profils, une écoute par catégorie et un réglage fin au clavier ou à la souris. Conserver les réglages, le volume et le mode muet des anciens profils.
+- [x] **Vol et combat** — Adapter le timbre aux huit coques, aux gaz et à la poussée. Atténuer moteurs et tirs pendant les alertes. Différencier les impacts, le cargo en difficulté, la chauffe en escorte et le laser des élites. Synchroniser la charge avec la pause et la reprise.
+- [x] **Vol sans son** — Indiquer la direction du tir reçu et la perte de coque à l’intérieur du viseur en arène sans déplacer le repère de cible.
+- [ ] **Écoute pilote** — Comparer au casque et sur haut-parleurs. Juger la fatigue, les écarts de volume et la lisibilité des impacts au contact. Voir [β3A à β3E](REVUE.md).
 - [ ] **Localisation** — Finaliser les textes français et couvrir l’interface et les dialogues en anglais.
 
 ## Validation de la 0.3
