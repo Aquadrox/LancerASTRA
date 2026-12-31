@@ -657,9 +657,18 @@ export function transact(s: ShipState, b: Legacy, job: Job): Legacy {
       // A return through a gate can end directly at the local delivery dock.
       // Reuse lane settlement so trade prices, reputation and bonuses agree.
       if (!s.haul) {
+        const course = s.nav;
         s.nav = undefined;
         s.freight = { ...s.freight, detour: false, echo: undefined };
-        return interact(s, b)?.bank ?? b;
+        const settled = interact(s, b);
+        // Unloading a secondary shipment must not unpin a report or a bounty.
+        if (
+          !settled ||
+          course.tracking !== undefined ||
+          course.mandate !== undefined
+        )
+          s.nav = course;
+        return settled?.bank ?? b;
       }
       const { kind, fee } = s.haul;
       credits += fee;

@@ -28,6 +28,7 @@ import {
   type Priority,
 } from "./flight/priorities";
 import { Priorities } from "./ui/Priorities";
+import { dockServices, type Service } from "./flight/services";
 import { Journal } from "./ui/Journal";
 import {
   hunt,
@@ -393,7 +394,7 @@ function atlas() {
   sound();
   change(mode === "atlas" ? "flight" : "atlas");
 }
-let journalEntry: Focus | undefined;
+let journalEntry: Focus | "board" | "hangar" | undefined;
 let resumeCruise = false;
 let resumeBypass: typeof input.bypass;
 function togglePriorities() {
@@ -432,6 +433,34 @@ function openJournal() {
   sound();
   journalEntry = undefined;
   change(mode === "journal" ? "flight" : "journal");
+}
+function activateService(request?: Service) {
+  if (mode !== "flight") return;
+  const services = dockServices(ship, bank());
+  if (!services) return;
+  // Never fall through to a different transaction if a button goes stale.
+  const item = request
+    ? services.actions.find(
+        (a) =>
+          a.job === request.job &&
+          a.focus === request.focus &&
+          a.label === request.label &&
+          a.title === request.title,
+      )
+    : services.actions[0];
+  if (!item) return;
+  if (item.job === "local") dockAction();
+  else if (
+    item.job === "report" ||
+    item.job === "pact" ||
+    item.job === "board" ||
+    item.job === "hangar"
+  ) {
+    journalEntry =
+      item.job === "board" || item.job === "hangar" ? item.job : item.focus;
+    sound();
+    change("journal");
+  } else travel(item.job);
 }
 function navigate(i: number | Goal, track?: number, destination?: System) {
   if (
@@ -885,6 +914,10 @@ window.addEventListener("keydown", (e) => {
       ["forward", "brake", "drift", "boost"].includes(match)
     )
       input.keys.delete("assist");
+    if (match === "dock" && station(ship)) {
+      if (!e.repeat) activateService();
+      return;
+    }
     if (match === "dock" && ship.nav && flightDecision(ship, bank())) {
       if (!e.repeat) interactPact();
       return;
@@ -966,7 +999,9 @@ window.addEventListener("keyup", (e) => {
 window.addEventListener("pointermove", (e) => {
   if (mode !== "flight") return;
   if (
-    (e.target as Element).closest(ship.courier?.escort ? "button" : ".squad")
+    (e.target as Element).closest(
+      ship.courier?.escort ? "button" : ".squad, .dock-links, .dock-prompt",
+    )
   ) {
     input.x = input.y = 0;
     return;
@@ -1704,7 +1739,16 @@ function HUD() {
   );
   const count = ship.freight && !raid ? priorityCount(ship, b) : 0;
   const decision = ship.freight ? flightDecision(ship, b) : undefined;
-  const label = ship.freight && sectorText(journalLabel(ship, b, decision), t);
+  const services = ship.freight && dockServices(ship, b);
+  const panel = services && { ...services, activateService };
+  const main = services?.actions[0];
+  const label =
+    ship.freight &&
+    (main?.title
+      ? t(main.title)
+      : main?.focus === "freight"
+        ? t("Livraison")
+        : sectorText(journalLabel(ship, b, decision), t));
   return (
     <div
       className={
@@ -1730,6 +1774,7 @@ function HUD() {
         />
       ) : ship.nav ? (
         <Navigator
+          panel={panel}
           squad={squad}
           decision={decision}
           interactPact={interactPact}
@@ -1761,6 +1806,7 @@ function HUD() {
         />
       ) : ship.freight ? (
         <FreightHUD
+          panel={panel}
           squad={squad}
           atlas={atlas}
           atlasKey={key("atlas")}

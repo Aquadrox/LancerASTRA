@@ -1,3 +1,4 @@
+import { DockPrompt, DockLinks, type DockPanel } from "./Services";
 import { useText, sectorText } from "./language";
 import {
   canJoin,
@@ -47,6 +48,7 @@ export function FreightHUD({
   laneKey,
   pulseKey,
   pulse,
+  panel,
   squad,
   receipt,
   board,
@@ -72,6 +74,7 @@ export function FreightHUD({
   laneKey: string;
   pulseKey: string;
   pulse: () => void;
+  panel?: DockPanel;
   squad: React.ReactNode;
   receipt: string;
   board: string;
@@ -130,6 +133,7 @@ export function FreightHUD({
                   " " +
                   t("m · Vitesse < 35 m/s")}
         </span>
+        {panel && <DockLinks panel={panel} />}
         {onRoute && (f.lane || canJoin(ship)) && (
           <button
             className="lane-toggle"
@@ -298,20 +302,12 @@ export function FreightHUD({
           {ship.courier.fee} CR
         </button>
       )}
-      {ready && f.echo === "cache" ? null : ready || reading ? (
+      {panel ? (
+        <DockPrompt panel={panel} shortcut={dock} />
+      ) : ready && f.echo === "cache" ? null : ready || reading ? (
         <button className="freight-prompt ready" onClick={act}>
           <kbd>{dock}</kbd>
-          {beacon
-            ? t("Relever le signal")
-            : f.detour
-              ? t("Fouiller l’épave")
-              : offer
-                ? t("Accepter et charger")
-                : f.phase === "trade"
-                  ? t("Vendre le lot")
-                  : count
-                    ? t("Livrer la cargaison")
-                    : t("S’amarrer")}
+          {t(beacon ? "Relever le signal" : "Fouiller l’épave")}
         </button>
       ) : f.lane ? (
         <div

@@ -1,3 +1,4 @@
+import { dockServices } from "../flight/services";
 import { journalFocus, type Focus } from "../flight/priorities";
 import { useText, sectorText, reputationText } from "./language";
 import {
@@ -60,7 +61,7 @@ export function Journal({
   board: (id: Craft) => void;
   act: (id: number, a: Parameters<typeof updateJob>[3]) => void;
   dockKey: string;
-  initialFocus?: Focus;
+  initialFocus?: Focus | "board" | "hangar";
   fly: (i: Goal, track?: number) => void;
   close: () => void;
   quick: (job: Job | "local" | "market") => void;
@@ -83,8 +84,17 @@ export function Journal({
     local.find((id) => briefs(b)[id].chapter) ??
     (!available.length ? local[0] : undefined);
 
-  const focus = initialFocus ?? journalFocus(s, b);
-  const [tab, set] = useState(focus === undefined && port ? 0 : 1);
+  const services = port && dockServices(s, b);
+  const delivery = services?.actions.find((a) => a.focus === "freight");
+  const focus =
+    initialFocus ?? services?.actions[0].focus ?? journalFocus(s, b);
+  const [tab, set] = useState(
+    port && focus === "hangar"
+      ? 4
+      : port && (focus === undefined || focus === "board")
+        ? 0
+        : 1,
+  );
   const [pact, show] = useState<PactID | undefined>(
     tab === 0 ? first : focus === "pact" ? active?.id : undefined,
   );
@@ -115,7 +125,8 @@ export function Journal({
   };
   const [report, read] = useState(0);
   const change = (i: number) => {
-    const target = i === 1 ? journalFocus(s, b) : undefined;
+    const target =
+      i === 1 ? (services?.actions[0].focus ?? journalFocus(s, b)) : undefined;
     viewLoad(target === "freight");
     show(
       i === 0
@@ -354,7 +365,14 @@ export function Journal({
                 <button
                   disabled={blocked}
                   aria-pressed={freight}
-                  onClick={() => fly(cargo)}
+                  onClick={() => {
+                    if (!delivery) fly(cargo);
+                    else {
+                      viewLoad(true);
+                      show(undefined);
+                      confirm(false);
+                    }
+                  }}
                 >
                   <Satellite size={18} />
                   <span>
@@ -605,9 +623,18 @@ export function Journal({
                       <button
                         className="take-job"
                         disabled={blocked}
-                        onClick={() => fly(cargo)}
+                        onClick={() =>
+                          delivery
+                            ? quick(
+                                delivery.job === "local" ? "local" : "deliver",
+                              )
+                            : fly(cargo)
+                        }
                       >
-                        {t("Tracer le cap")} <ArrowUpRight size={15} />
+                        {delivery
+                          ? sectorText(delivery.label, t)
+                          : t("Tracer le cap")}{" "}
+                        <ArrowUpRight size={15} />
                       </button>
                     </div>
                   </>

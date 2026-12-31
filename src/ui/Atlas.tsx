@@ -1,3 +1,4 @@
+import { DockPrompt, DockLinks, type DockPanel } from "./Services";
 import type { Bypass } from "../flight/bypass";
 import { useText, sectorText } from "./language";
 import {
@@ -461,6 +462,7 @@ export function Navigator({
   bank: b,
   select,
   close,
+  panel,
   squad,
   receipt,
   decision,
@@ -480,6 +482,7 @@ export function Navigator({
   tab,
   atlasKey,
 }: Props & {
+  panel?: DockPanel;
   squad: React.ReactNode;
   receipt: string;
   decision?: string;
@@ -510,7 +513,9 @@ export function Navigator({
   const effect = nearbySignal(s);
   const range = radioRange(s, n),
     job = n.convoy;
-  const choices = options(s, b).filter((o) => !run || o.job !== "hunt"),
+  const choices = panel
+      ? []
+      : options(s, b).filter((o) => !run || o.job !== "hunt"),
     gate = !!p.to;
   const prompt = dial
     ? t("Trois signaux · Vise la bande claire")
@@ -626,6 +631,7 @@ export function Navigator({
                     : t("Reste près du cargo")}
                 </p>
               ))}
+        {panel && <DockLinks panel={panel} />}
         {ready &&
           choices.slice(decision ? 0 : 1).map((o) => (
             <button className="distress" key={o.job} onClick={() => act(o.job)}>
@@ -692,7 +698,9 @@ export function Navigator({
         </button>
         {squad}
       </div>
-      {dial ? (
+      {panel ? (
+        <DockPrompt panel={panel} shortcut={dock} />
+      ) : dial ? (
         <button
           className="rescue-sync freight-prompt ready"
           aria-label={t("Synchroniser")}
