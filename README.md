@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.6.0-alpha.1
+# LancerASTRA · La Fracture 0.7.0-alpha.1
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -10,9 +10,17 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
 
+## Serments · 0.7.0-alpha.1
+
+À Khepri, ouvre **Secteur libre → J → Station → Les noms effacés**. Six personnes que la Ligue a déclarées mortes viennent de monter à bord du cargo de Mira. Couvre son trajet vers Nacre, puis décide à qui confier le registre. La campagne se joue en trois actes. Tu peux aussi choisir l’un des neuf contrats renouvelables répartis entre les six quais.
+
+![Les offres de Khepri et le premier dilemme de Mira](docs/serments.jpg)
+
+**J → Factions** montre les services gagnés ou perdus, la suite de la campagne et les livraisons qui rétablissent la confiance. À l’arrivée, sélectionne une issue puis confirme. La décision et les crédits persistent sur ton profil. [Guide des contrats et de la réputation](docs/MONDE_OUVERT.md)
+
 ## Horizons · 0.6.0-alpha.1
 
-Dans **Secteur libre**, appuie sur **J** à la station Khepri. Accepte **La marée silencieuse**, sélectionne **Suivre et tracer le cap** et maintiens **Espace** pour approcher. Analyse la fréquence avec **F**. Rouvre **J** pour tracer le retour, puis réclame les 80 CR au quai. Avec les 60 CR du relevé, tu peux acheter le Sillage dans **J → Hangar**.
+Dans **Secteur libre**, appuie sur **J** à la station Khepri. Sélectionne puis accepte **La marée silencieuse**, sélectionne **Suivre et tracer le cap** et maintiens **Espace** pour approcher. Analyse la fréquence avec **F**. Rouvre **J** pour tracer le retour, puis réclame les 80 CR au quai. Avec les 60 CR du relevé, tu peux acheter le Sillage dans **J → Hangar**.
 
 ![Panneau des missions au départ de Khepri](docs/panneau.jpg)
 

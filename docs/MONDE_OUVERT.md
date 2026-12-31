@@ -1,4 +1,50 @@
-# Horizons · Monde ouvert
+# Serments · Monde ouvert
+
+## Contrats de faction en 0.7
+
+En **Secteur libre**, approche le quai ciblé, ralentis et ouvre **J → Station**. Les contrats à choix utilisent un emplacement commun. Les douze missions d’exploration, les contrats du marché et tes relevés restent disponibles. Pars à vide et termine une éventuelle expédition avant de prendre une prime. Les commandes indiquées ici sont celles du profil par défaut.
+
+| Quai | Offre rejouable | Objectif |
+| --- | --- | --- |
+| Khepri | Caravane de nuit | Protéger Mira jusqu’à Nacre |
+| Khepri | Pavillons noirs | Transporter des transpondeurs jusqu’à Umbra |
+| Khepri | Le courtier des brumes | Traquer Nadir dans le Voile |
+| Nacre | Acier sous embargo | Couvrir le retour de Mira à Khepri |
+| Oris | Dette de poussière | Traquer Mordant dans la ceinture |
+| Umbra | Les sans-papiers | Rejoindre Hélios avec six capsules. Déliés +2 requis |
+| Lyr | Sang froid | Passer les cristaux en fraude jusqu’à Oris |
+| Lyr | Le brise-glace | Intercepter Iskra à Lyr |
+| Solis | Érosion solaire | Affronter Périhélie et son escorte. Veilleurs +2 requis |
+
+**Escorte** — Mira doit être libre. Le guidage suit le cargo. Garde la souris au centre et maintiens le clic gauche. **V** alterne les ordres d’Iris, **R** change d’arme. Après la troisième vague, attends la fin du trajet puis rejoins le quai et ouvre **J**. La livraison personnelle de la 0.4 n’est pas requise. L’ancienne escorte du marché et la mission personnelle de Sol restent distinctes.
+
+**Contrebande** — Six caisses occupent la soute. À moins de 465 m d’un passage, en approche à plus de 72 m/s, la douane accumule ta signature, même si tu changes de cible. La postcombustion double le rythme. Active **Mode furtif** avant la zone pour limiter la poussée à 62 m/s et couper la postcombustion. Surveille ta vitesse réelle, surtout en translation. Le relevé se cumule entre les sauts. À 100 %, la prime est divisée par deux, arrondie vers le bas. La Ligue retire aussi un point au règlement.
+
+**Prime** — Rejoins l’anomalie du système cible, même si tu l’as déjà analysée. Ouvre **J → Intercepter**. L’arène conserve l’ambiance du système. Poursuis avec **Espace**, tire au clic gauche et décale-toi pendant la visée du laser. Détruis l’escorte et la cible, récupère le noyau puis choisis **Retour au secteur**. Dans **J**, trace le cap vers le commanditaire. La prime se règle au quai. Pendant un combat suspendu, utilise **Reprendre l’interception**.
+
+### Réputation et campagne
+
+Le journal présente les gains et pertes avant la confirmation. Le paiement et les variations de confiance sont enregistrés ensemble. Les rangs sont bornés de −2 à +10. Une défaite ou une rupture coûte un point chez l’employeur, sans prime. Une simple suspension conserve le contrat, la signature douanière et les choix. **Terminées** conserve les huit derniers rapports de faction, y compris les échecs. Les décisions de campagne restent dans **Factions**.
+
+| Faction | Effet à +2 | Regagner sa confiance |
+| --- | --- | --- |
+| Ligue | Bouclier +1/s en navigation | Livrer les alliages de Nacre à Khepri |
+| Forges | Refroidissement plus rapide | Livrer des cellules à Nacre |
+| Veilleurs | Scanner à 180 m, licence d’extracteur et de convoi | Acheminer des cellules de Khepri aux mines d’Oris |
+| Déliés | Sauf-conduit au blocus et détection douanière réduite de 65 % | Transporter les secours de la balise du Voile à Umbra |
+
+Sous zéro, la faction refuse ses contrats renouvelables. La Ligue et les Forges majorent aussi leur tarif d’achat local de 3 CR par unité. À +2 puis +5, elles accordent des remises de 2 puis 4 CR. Un employeur à +5 ajoute 35 CR aux nouveaux contrats. La campagne reste accessible même si la faction te refuse ses autres missions.
+
+<details>
+<summary>Les trois actes et leurs conséquences</summary>
+
+1. **Les noms effacés** à Khepri. Escorter Mira vers Nacre. Cacher les rescapés favorise les Forges. Transmettre le registre favorise la Ligue.
+2. **Le prix du silence** à Nacre. Passer les doses jusqu’à Umbra. Les distribuer mène à Vesper dans le Voile. Livrer les codes aux Veilleurs révèle le Notaire à Oris.
+3. **La porte des disparus** au refuge d’Umbra. Revenir au refuge avec le noyau et décider du sort du passage. L’ouvrir ajoute 40 CR aux contrats de contrebande suivants. Le sceller ajoute 40 CR aux prochaines chasses. Ce bonus se cumule avec la fidélité avant une éventuelle retenue douanière.
+
+</details>
+
+## Horizons · 0.6
 
 ## Six systèmes en 0.6
 
