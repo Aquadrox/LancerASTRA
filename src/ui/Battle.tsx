@@ -157,6 +157,19 @@ export function Battle({
           <div>
             Cible suivante <kbd>{cycle}</kbd>
           </div>
+          {s.craft === "alcyon" && (
+            <div className={f.droneState === "En appui" ? "locked" : ""}>
+              Drones ×2 <span>{f.droneState}</span>
+            </div>
+          )}
+          {s.craft === "rempart" && (
+            <div className={f.barrierFlash ? "locked" : ""}>
+              Arc frontal{" "}
+              <span>
+                {!s.shield ? "Épuisé" : f.barrierFlash ? "−40 %" : "±60°"}
+              </span>
+            </div>
+          )}
           {active && (
             <div
               className={

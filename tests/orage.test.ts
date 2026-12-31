@@ -38,7 +38,7 @@ for (const count of [12, 2, 1, 0]) {
 it("conserve l’atelier de l’alpha 5 et ajoute un seul équipement d’Orage", () => {
   const pilot = install({ ...bank, credits: 500 }, "cormoran", "prism");
   const w = pilot.workshop!;
-  const { orage, ...kits } = w.kits;
+  const { orage, rempart, alcyon, ...kits } = w.kits;
   const save = structuredClone(pilot);
   save.workshop!.kits = kits as typeof w.kits;
   save.workshop!.owned = { ...w.owned, coreM: 2, twin: 3, heavy: 3 };

@@ -38,7 +38,7 @@ function guide(s: ShipState, until = () => s.dockable) {
 it("complète les anciens ateliers sans recréer un Prisme ni perdre les achats", () => {
   const old = install(install(rich, "vanguard", "prism"), "vanguard", "forge");
   const w = old.workshop!;
-  const { cormoran, orage, ...kits } = w.kits;
+  const { cormoran, orage, rempart, alcyon, ...kits } = w.kits;
   const save = {
     ...old,
     workshop: { kits, owned: { ...w.owned, coreM: 1, heavy: 2, twin: 2 } },

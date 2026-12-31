@@ -45,7 +45,7 @@ export const catalogue = {
     boost: 0,
     cooldown: 0,
     description:
-      "Réacteur de série du Vanguard, du Cormoran et de l’Orage. Alimente les deux armes standard.",
+      "Réacteur de série des coques à connecteur M. Alimente les deux armes standard.",
   },
   cruise: {
     slot: "reactor",
@@ -214,6 +214,8 @@ export const partIds = Object.keys(catalogue) as PartId[];
 export const part = (id: PartId): Part => catalogue[id];
 export type Kit = Record<Slot, PartId>;
 export const limits = {
+  rempart: { connector: "M", mount: "Moyen", mass: 85, thermal: 106 },
+  alcyon: { connector: "M", mount: "Léger", mass: 58, thermal: 78 },
   orage: { connector: "M", mount: "Moyen", mass: 72, thermal: 94 },
   cormoran: { connector: "M", mount: "Léger", mass: 76, thermal: 80 },
   vanguard: { connector: "M", mount: "Moyen", mass: 66, thermal: 84 },
@@ -229,15 +231,14 @@ export type Workshop = {
   owned: Partial<Record<PartId, number>>;
 };
 export function starter(): Workshop {
-  return {
-    kits: {
-      orage: standard("orage"),
-      cormoran: standard("cormoran"),
-      vanguard: standard("vanguard"),
-      sillage: standard("sillage"),
-    },
-    owned: { coreM: 3, coreS: 1, twin: 4, heavy: 4, prism: 1 },
-  };
+  const kits = {} as Workshop["kits"];
+  const owned: Workshop["owned"] = { prism: 1 };
+  for (const id of craftIds) {
+    kits[id] = standard(id);
+    for (const piece of Object.values(kits[id]))
+      owned[piece] = (owned[piece] ?? 0) + 1;
+  }
+  return { kits, owned };
 }
 
 export function inspectKit(craft: Craft, kit: Kit) {
@@ -302,7 +303,7 @@ export function validWorkshop(w: Workshop) {
 export function workshopOf(bank: Legacy) {
   let w = bank.workshop;
   // Complete older saves with exactly one standard outfit for each new hull.
-  for (const id of ["cormoran", "orage"] as const) {
+  for (const id of ["cormoran", "orage", "rempart", "alcyon"] as const) {
     if (!w?.kits || !w.owned || w.kits[id]) continue;
     const owned = { ...w.owned },
       kit = standard(id);

@@ -218,7 +218,7 @@
 }
 @media (min-width: 721px) {
   .fleet-row {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) 1.25fr;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) 1.36fr;
   }
   .fleet-row button:not(.engage) {
     padding: 0.85em;
@@ -250,19 +250,17 @@
   }
 }
 @media (max-width: 720px) {
-  .fleet-row .engage {
-    grid-column: auto;
-  }
   .fitting .shop-title {
     flex-wrap: wrap;
   }
   .fitting .hulls {
+    flex-wrap: wrap;
     gap: 4px;
     font-size: 0.9em;
   }
 }
 
-@media (min-width: 721px) and (max-width: 1120px) {
+@media (min-width: 721px) and (max-width: 1340px) {
   .fleet-row button:not(.engage) small {
     display: none;
   }
@@ -271,11 +269,26 @@
     letter-spacing: 0;
   }
 }
-@media (max-width: 720px) {
+@media (min-width: 721px) and (max-width: 1050px) {
+  .fleet-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 1.4fr;
+    gap: 5px;
+  }
   .fleet-row .engage {
-    grid-column: span 2;
+    grid-area: 1/4/3/5;
+  }
+  .fleet-row button:not(.engage) {
+    padding: 0.42em 0.72em;
+    font-size: 0.94em;
+  }
+  .drydock .specs p {
+    font-size: 0.94em;
   }
   .fitting .hulls {
-    flex-wrap: wrap;
+    gap: 0.28em;
+  }
+  .fitting .hulls button {
+    padding: 0.58em 0.52em;
+    font-size: 0.94em;
   }
 }

@@ -78,6 +78,48 @@ export const fleet = {
       boostSpeed: 196,
     },
   },
+  rempart: {
+    code: "FR-05",
+    name: "Rempart",
+    role: "Frégate",
+    detail:
+      "En expédition, le bouclier absorbe 40 % des dégâts de face. Garde la menace dans les 60° autour du nez.",
+    hold: 16,
+    speed: 88,
+    thrust: 58,
+    turn: 1.26,
+    strafe: 34,
+    shield: 170,
+    drive: {
+      ...vanguardDrive,
+      capacity: 138,
+      costPerSecond: 38,
+      rechargePerSecond: 12,
+      cooldownSeconds: 3.8,
+      boostSpeed: 163,
+    },
+  },
+  alcyon: {
+    code: "PD-06",
+    name: "Alcyon",
+    role: "Porte-drones",
+    detail:
+      "En expédition, maintiens le clic gauche. Deux drones visent ta cible à moins de 420 m, même en surchauffe.",
+    hold: 14,
+    speed: 106,
+    thrust: 72,
+    turn: 1.64,
+    strafe: 51,
+    shield: 85,
+    drive: {
+      ...vanguardDrive,
+      capacity: 94,
+      costPerSecond: 32,
+      rechargePerSecond: 15,
+      cooldownSeconds: 2.8,
+      boostSpeed: 202,
+    },
+  },
 } as const;
 export type Craft = keyof typeof fleet;
 export const craftIds = Object.keys(fleet) as Craft[];

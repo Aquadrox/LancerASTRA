@@ -1,3 +1,4 @@
+import { rempart, alcyon } from "./capital";
 import { orage } from "./orage";
 import { AdaptiveResolution } from "./quality";
 import { dockLights } from "./docks";
@@ -294,7 +295,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   edge.intensity = 0.26;
   const rock = basalt(s);
   const { sky, moon, world } = space(s, rock);
-  const factories = { vanguard, sillage, cormoran, orage };
+  const factories = { vanguard, sillage, cormoran, orage, rempart, alcyon };
   const hangar = new Map<Craft, ReturnType<typeof vanguard>>();
   let visible: ReturnType<typeof vanguard> | undefined;
   const combat = combatScene(s);

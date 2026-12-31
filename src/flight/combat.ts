@@ -1,7 +1,7 @@
 import { magazine } from "./fleet";
 import { catalogue, type Weapon } from "./equipment";
 import { skills, type Skill } from "./talents";
-import { solution } from "./aim";
+import { intercept, solution } from "./aim";
 import type { Sector, Loadout } from "./expedition";
 import { random } from "./random";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
@@ -32,7 +32,7 @@ function opponent(id: number, x: number, y: number, z: number) {
 }
 export type Enemy = ReturnType<typeof opponent>;
 export type Shot = {
-  tint?: Weapon["tint"];
+  tint?: Weapon["tint"] | "drone";
   pos: V;
   vel: V;
   kind: "laser" | "shell" | "missile" | "hostile" | "plasma";
@@ -72,6 +72,18 @@ function segmentHit(a: V, b: V, p: V, r: number) {
   return V.DistanceSquared(p, a.add(v.scale(t))) < r * r;
 }
 
+// Shared by the simulation and render layer. Rebuild the formation from
+// encounter time so a checkpoint does not need to store two more transforms.
+export function dronePosition(ship: ShipState, time: number, side: number) {
+  const phase = time * 1.7;
+  return ship.pos.add(
+    new V(
+      side * (9 + Math.cos(phase)),
+      1.5 + side * Math.sin(phase) * 1.5,
+      6 + side * 2 * Math.cos(phase),
+    ).applyRotationQuaternion(ship.q),
+  );
+}
 export class Encounter {
   enemies = [
     opponent(0, 0, 6, 275),
@@ -117,6 +129,61 @@ export class Encounter {
       : this.sector.level === 4
         ? "Le Gardien"
         : "Le Ravageur";
+  }
+  barrierFlash = 0;
+  droneDelay = 0;
+  droneSide = -1;
+  droneState: "En attente" | "Hors portée" | "Obstacle" | "En appui" =
+    "En attente";
+  // A defensive sector follows the bow, independently of camera lag and bank.
+  incoming(s: ShipState, damage: number, direction: V) {
+    if (this.mods?.ability === "phase" && this.skillTime > 0) return;
+    if (
+      s.craft === "rempart" &&
+      s.shield > 0 &&
+      V.Dot(s.forward, direction.normalizeToNew()) >= 0.5
+    ) {
+      // Only shielded damage benefits. The underlying hull has no free armour.
+      const resistance = this.mods?.resistance ?? 1;
+      damage -= 0.4 * Math.min(damage, s.shield / (0.6 * resistance));
+      this.barrierFlash = 0.32;
+    }
+    s.damage(damage);
+  }
+  private support(
+    s: ShipState,
+    i: FlightInput,
+    blocked: (a: V, b: V) => boolean,
+  ) {
+    this.droneDelay = Math.max(0, this.droneDelay - dt);
+    const target = this.focus;
+    if (!target || !(i.fire || i.tap)) {
+      this.droneState = "En attente";
+      return;
+    }
+    if (V.DistanceSquared(s.pos, target.pos) >= 420 ** 2) {
+      this.droneState = "Hors portée";
+      return;
+    }
+    if (this.droneDelay > 0) return;
+    const pos = dronePosition(s, this.time, this.droneSide);
+    const lead = intercept(pos, target, 650);
+    if (blocked(pos, lead) || blocked(s.pos, pos)) {
+      this.droneState = "Obstacle";
+      this.droneDelay = 0.12;
+    } else {
+      this.droneState = "En appui";
+      this.shots.push({
+        pos,
+        vel: lead.subtract(pos).normalize().scale(650),
+        kind: "laser",
+        tint: "drone",
+        damage: 9,
+        life: 0.85,
+      });
+      this.droneDelay = 0.36;
+    }
+    this.droneSide *= -1;
   }
   selected = 0;
   skillUsed = false;
@@ -446,10 +513,13 @@ export class Encounter {
     if (
       line &&
       segmentHit(line.start, line.end, s.pos, 6.5) &&
-      !blocked(line.start, s.pos) &&
-      !(this.mods?.ability === "phase" && this.skillTime > 0)
+      !blocked(line.start, s.pos)
     )
-      s.damage(45 * dt * (1 + 0.1 * (this.sector?.level ?? 0)));
+      this.incoming(
+        s,
+        45 * dt * (1 + 0.1 * (this.sector?.level ?? 0)),
+        line.start.subtract(s.pos),
+      );
     b.burn -= dt;
     if (b.burn <= 0) {
       const enemy = this.enemies.find((e) => e.id === b.source);
@@ -459,6 +529,7 @@ export class Encounter {
   }
   tick(s: ShipState, i: FlightInput, blocked: (a: V, b: V) => boolean) {
     this.time += dt;
+    this.barrierFlash = Math.max(0, this.barrierFlash - dt);
     this.skillTime = Math.max(0, this.skillTime - dt);
     this.duration = Math.max(0, this.duration - dt);
     this.hitConfirm = Math.max(0, this.hitConfirm - dt);
@@ -468,6 +539,7 @@ export class Encounter {
     for (const enemy of this.enemies) this.fly(s, enemy);
     this.discharge(s, blocked);
     if (!s.hull) return "lost";
+    if (s.craft === "alcyon") this.support(s, i, blocked);
     if (this.enemies.length) this.fire(s, i);
     for (const shot of this.shots) {
       if (shot.seek?.hp) {
@@ -485,8 +557,7 @@ export class Encounter {
       }
       if (shot.kind === "hostile" || shot.kind === "plasma") {
         if (segmentHit(a, b, s.pos, shot.kind === "plasma" ? 7 : 5)) {
-          if (this.mods?.ability !== "phase" || !this.skillTime)
-            s.damage(shot.damage);
+          this.incoming(s, shot.damage, shot.vel.negate());
           if (!s.hull) return "lost";
           shot.life = 0;
         }

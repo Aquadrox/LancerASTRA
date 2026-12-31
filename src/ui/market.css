@@ -252,13 +252,20 @@
   }
 }
 @media (min-width: 741px) and (max-height: 600px) {
+  .board .deck {
+    gap: 1vh;
+    padding: 1vh 0;
+  }
+  .board .course {
+    height: 15vh;
+  }
   .board .deck:has(.courier-row) .board-head {
     display: none;
   }
   .board .deck:has(.courier-row) .route-label span {
     display: none;
   }
-  .board .deck:has(.courier-row) .deal {
+  .board .deck .deal {
     padding: 0.8em;
     gap: 0.45em;
   }
@@ -266,7 +273,7 @@
     font-size: 12px;
     padding: 0.52em 1em;
   }
-  .board .deck:has(.courier-row) .factions > div {
+  .board .deck .factions > div {
     padding: 0.6em;
   }
 }
@@ -334,5 +341,27 @@
   .dock-fleet {
     gap: 0.31em;
     flex-wrap: wrap;
+  }
+}
+@media (max-width: 1210px) {
+  .board .expbar {
+    flex-wrap: wrap;
+  }
+  .board .dock-fleet {
+    flex-wrap: wrap;
+    justify-content: center;
+    flex: 1;
+  }
+  .board .dock-fleet button {
+    font-size: 11px;
+    padding: 0.52em 0.4em;
+    letter-spacing: 0;
+    gap: 0.22em;
+  }
+}
+@media (max-width: 940px) {
+  .board .dock-fleet {
+    order: 1;
+    flex-basis: 100%;
   }
 }

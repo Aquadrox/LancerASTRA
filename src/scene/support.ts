@@ -1,0 +1,80 @@
+import { Quaternion } from "@babylonjs/core/Maths/math.vector";
+import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
+import type { Scene } from "@babylonjs/core/scene";
+import type { ShipState } from "../flight/model";
+import { dronePosition } from "../flight/combat";
+import { flare, paint, workshop } from "./parts";
+import { heading } from "./heading";
+
+const tilt = Quaternion.RotationYawPitchRoll(0, Math.PI / 2, 0);
+function drone(s: Scene) {
+  const { root, box, hull, finish } = workshop(s, "Drone");
+  const shell = paint(s, "#cfdbfc"),
+    claw = paint(s, "#7751bb"),
+    ion = paint(s, "#50ffcd", 2);
+  hull(
+    shell,
+    [-0.84, 0, 0.32, 0, 0.26],
+    [-0.34, 0, 0.52, 0, 0.46],
+    [0.55, 0, 0.33, 0, 0.23],
+    [1.24, 0, 0.12, 0, 0.11],
+  );
+  for (const k of [-1, 1]) {
+    hull(
+      claw,
+      [-0.98, k * 0.87, 0.18, 0.23, 0.26],
+      [-0.1, k * 0.59, 0.37, 0.11, 0.21],
+      [0.84, k * 0.36, 0.12, -0.06, 0.08],
+    );
+    box(ion, k * 0.86, 0.23, -1, 0.3, 0.28, 0.08);
+  }
+  finish();
+  const lamp = flare(s, "#50ffda", 2.5, root);
+  lamp.position.z = -0.94;
+  return root;
+}
+function barrier(s: Scene) {
+  const mesh = CreateSphere(
+    "Bouclier frontal",
+    { diameter: 19, segments: 16, slice: 1 / 3 },
+    s,
+  );
+  const surface = paint(s, "#5ccaff", 1.3);
+  surface.disableLighting = true;
+  surface.backFaceCulling = false;
+  surface.disableDepthWrite = true;
+  surface.alphaMode = 1;
+  mesh.material = surface;
+  mesh.isPickable = false;
+  return { mesh, surface };
+}
+// Instantiate these effects only when a pilot takes the relevant hull to combat.
+export function supportScene(s: Scene) {
+  let wing: ReturnType<typeof drone>[] | undefined;
+  let arc: ReturnType<typeof barrier> | undefined;
+  return (ship: ShipState, menu: boolean) => {
+    const f = menu ? undefined : ship.fight;
+    const flying = f && ship.craft === "alcyon" && !!f.focus;
+    if (flying) wing ??= [drone(s), drone(s)];
+    wing?.forEach((root, index) => {
+      root.setEnabled(!!flying);
+      if (!flying) return;
+      const side = index ? 1 : -1;
+      root.position.copyFrom(dronePosition(ship, f.time, side));
+      root.rotationQuaternion = heading(
+        f.focus!.pos.subtract(root.position),
+        side * 0.24,
+      );
+    });
+    const impact = f?.barrierFlash ?? 0;
+    if (!impact) {
+      arc?.mesh.setEnabled(false);
+      return;
+    }
+    arc ??= barrier(s);
+    arc.mesh.setEnabled(true);
+    arc.mesh.position.copyFrom(ship.pos);
+    arc.mesh.rotationQuaternion = ship.q.multiply(tilt);
+    arc.surface.alpha = (0.24 * impact) / 0.32;
+  };
+}

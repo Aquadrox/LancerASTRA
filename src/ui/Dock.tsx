@@ -113,7 +113,7 @@ export function Dock({ edit, bank, inspect, close, select }: Props) {
           <div className="dock-view">
             <div
               role="img"
-              aria-label={"Vue 3D du " + spec.name}
+              aria-label={"Vue 3D · " + spec.name}
               className="inspect"
               onPointerDown={(e) => {
                 e.currentTarget.setPointerCapture(e.pointerId);
@@ -169,7 +169,9 @@ export function Dock({ edit, bank, inspect, close, select }: Props) {
           })}
           <button className="engage" onClick={() => select(id)}>
             {id === current ? "Conserver" : "Choisir"}{" "}
-            {id === "orage" ? "l’Orage" : "le " + spec.name}
+            {id === "orage" || id === "alcyon"
+              ? "l’" + spec.name
+              : "le " + spec.name}
             <ArrowRight size={18} />
           </button>
         </div>

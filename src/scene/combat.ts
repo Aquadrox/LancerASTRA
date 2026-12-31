@@ -1,3 +1,4 @@
+import { supportScene } from "./support";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { heading } from "./heading";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
@@ -67,6 +68,7 @@ export function interceptor(s: Scene, boss: boolean) {
   return { root, shield, flash };
 }
 export function combatScene(s: Scene) {
+  const support = supportScene(s);
   const opponents = [false, false, false, true].map((boss) =>
     interceptor(s, boss),
   );
@@ -91,6 +93,7 @@ export function combatScene(s: Scene) {
   crest.finish();
   crest.root.parent = opponents[0].root;
   const colors = {
+    drone: "#43ffd4",
     laser: "#55e9ff",
     prism: "#ad80ff",
     ruby: "#ff4873",
@@ -162,6 +165,7 @@ export function combatScene(s: Scene) {
   const bursts: ReturnType<typeof burst>[] = [];
   const cells: ReturnType<typeof cell>[] = [];
   return (ship: ShipState, menu: boolean) => {
+    support(ship, menu);
     const f = menu ? undefined : ship.fight;
     const beam = f?.beamLine();
     beamCore.setEnabled(!!beam);
@@ -217,7 +221,13 @@ export function combatScene(s: Scene) {
       p.scaling.set(
         width,
         width,
-        v.kind === "laser" ? 21 : v.kind === "missile" ? 12 : 7,
+        v.tint === "drone"
+          ? 10
+          : v.kind === "laser"
+            ? 21
+            : v.kind === "missile"
+              ? 12
+              : 7,
       );
       p.rotationQuaternion = heading(v.vel);
       if (v.kind === "missile") {
