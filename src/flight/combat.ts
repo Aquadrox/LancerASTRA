@@ -1,3 +1,4 @@
+import { scanSeconds, tickScan, type Scan } from "./pax";
 import { magazine } from "./fleet";
 import { catalogue, type Weapon } from "./equipment";
 import { skills, type Skill } from "./talents";
@@ -86,6 +87,7 @@ export function dronePosition(ship: ShipState, time: number, side: number) {
   );
 }
 export class Encounter {
+  scan?: Scan;
   enemies = [
     opponent(0, 0, 6, 275),
     opponent(1, -135, 34, 358),
@@ -96,6 +98,12 @@ export class Encounter {
     readonly mods?: Loadout,
   ) {
     if (!sector) return;
+    if (sector.passage)
+      this.scan = {
+        stage: sector.passage,
+        center: patrol.x,
+        remaining: scanSeconds,
+      };
     const rng = random(sector.formation);
     this.enemies = this.enemies.slice(0, sector.count);
     for (const enemy of this.enemies) {
@@ -547,6 +555,7 @@ export class Encounter {
     this.bursts = this.bursts.filter(
       (b) => (b.age += dt) < (b.color === "hit" ? 0.19 : 0.85),
     );
+    if (this.scan) tickScan(s, dt);
     for (const enemy of this.enemies) this.fly(s, enemy);
     this.discharge(s, blocked);
     if (!s.hull) return "lost";
@@ -592,7 +601,8 @@ export class Encounter {
       const dist = V.Distance(drop.pos, s.pos);
       if (dist > drop.radius) continue;
       if (drop.core) {
-        if (!this.searching) return "success";
+        if (!this.searching && (!this.scan || this.scan.cleared !== undefined))
+          return "success";
         continue;
       }
       if (drop.archive || drop.relay) {

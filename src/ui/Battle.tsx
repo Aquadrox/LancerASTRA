@@ -1,3 +1,5 @@
+import { Customs } from "./Customs";
+import { fee } from "../flight/pax";
 import { skills } from "../flight/talents";
 import { Navigation } from "lucide-react";
 import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
@@ -61,6 +63,8 @@ export function Reactor({
 }
 
 export function Battle({
+  left,
+  right,
   pose,
   ship: s,
   input,
@@ -72,6 +76,8 @@ export function Battle({
   ship: ShipState;
   input: FlightInput;
   pose: Pose;
+  left: string;
+  right: string;
   cycle: string;
   ability: string;
   weapon: string;
@@ -79,6 +85,8 @@ export function Battle({
 }) {
   const f = s.fight!,
     target = f.focus;
+  const scan = f.scan;
+  const scanning = scan && scan.cleared === undefined;
   const active = f.mods?.ability;
   const warning = f.beam
     ? f.beam.charge > 0
@@ -92,6 +100,15 @@ export function Battle({
 
   return (
     <>
+      {scanning && (
+        <Customs
+          warning={warning}
+          ship={s}
+          scan={scan}
+          left={left}
+          right={right}
+        />
+      )}
       <div className="objective">
         <small>
           {f.sector
@@ -112,6 +129,16 @@ export function Battle({
         </strong>
         <span>
           {tracking ? "Poursuite active" : assist + " · Maintenir pour suivre"}
+          {scan && !scanning && (
+            <>
+              <br />
+              <span className="found">
+                {scan.cleared
+                  ? "Pax · +" + fee(scan.stage) + " CR à extraire"
+                  : "Pax · Colis saisi"}
+              </span>
+            </>
+          )}
           {f.archive && (
             <>
               <br />
@@ -282,7 +309,7 @@ export function Battle({
           </div>
         );
       })}
-      {(warning || f.duration > 0) && (
+      {!scanning && (warning || f.duration > 0) && (
         <div className={"notice " + (warning ? "danger" : "")}>
           {warning || f.message}
         </div>

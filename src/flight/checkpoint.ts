@@ -87,7 +87,7 @@ export function snapshot(ship: ShipState) {
     ship.fight!;
   return {
     ...flightData(ship),
-    combat,
+    combat: combat.scan ? { ...combat, scan: { ...combat.scan } } : combat,
     enemies: enemies.map(({ pos, vel, ...e }) => ({
       ...e,
       pos: vector(pos),
@@ -121,6 +121,7 @@ export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
   if (!saved) return ship;
   restoreFlight(ship, saved);
   Object.assign(f, saved.combat);
+  if (saved.combat.scan) f.scan = { ...saved.combat.scan };
   f.enemies = saved.enemies.map((e) => ({
     ...e,
     pos: V.FromArray(e.pos),
@@ -140,6 +141,9 @@ export function finishSector(run: Run, ship: ShipState, lost: boolean): Run {
   return {
     ...run,
     phase: "choice",
+    ...(fight.scan?.cleared !== undefined
+      ? { parcel: fight.scan.cleared ? fight.scan.stage : ("saisi" as const) }
+      : {}),
     ...(!lost && fight.relayLog ? { relayLog: true } : {}),
     ...(!lost && fight.archived
       ? { recoveredSkills: [...(run.recoveredSkills ?? []), fight.archived] }

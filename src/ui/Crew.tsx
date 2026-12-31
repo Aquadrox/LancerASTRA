@@ -93,6 +93,16 @@ export function Crew({ bank, invest, close }: Props) {
             );
           })}
         </div>
+        {seat === "pax" && (
+          <div className="relay-brief" aria-live="polite">
+            <strong>Pax · Sous le radar</strong>
+            {bank.paxPaid === 2
+              ? "Deux contrôles et les médicaments sont passés. La clinique de Nacre te doit une fière chandelle."
+              : bank.paxPaid
+                ? "La clinique a reçu le colis. Personne ne nous a suivis."
+                : "Une clinique attend ces médicaments. Charge le colis au premier saut. Évite le contrôle puis extrais pour 90 CR ou risque un second passage pour 180 CR."}
+          </div>
+        )}
         {seat === "lio" && (
           <div className="relay-brief" aria-live="polite">
             <strong>Lio · Échos de l’Aurore</strong>

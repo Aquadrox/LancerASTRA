@@ -686,7 +686,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.4.0-alpha.12</span>
+        <span>V 0.4.0-alpha.13</span>
       </footer>
     </div>
   );
@@ -1102,6 +1102,8 @@ function HUD() {
         />
       ) : ship.fight ? (
         <Battle
+          left={key("left")}
+          right={key("right")}
           pose={pose}
           ship={ship}
           input={input}
@@ -1303,6 +1305,7 @@ function App() {
       {mode === "menu" && !panel && <Menu />}
       {mode === "expedition" && (
         <Expedition
+          strafe={key("left") + " ou " + key("right")}
           assist={key("assist")}
           inspect={world.inspect}
           abilityKey={key("ability")}
@@ -1411,6 +1414,7 @@ async function init() {
           wave = raid?.wave;
         const stage = ship.stage,
           hit = ship.hit,
+          scanning = ship.fight?.scan?.remaining,
           wasHot = ship.fight?.hot,
           wasReady = ship.drive.ready,
           result = ship.tick(input);
@@ -1421,6 +1425,12 @@ async function init() {
               cue === "hit" || cue === "explosion" ? ship.fight.lastPan : 0,
             );
           }
+          if (
+            scanning &&
+            ship.fight.scan?.remaining === 0 &&
+            result === "flight"
+          )
+            checkpoint();
           if (wasHot !== ship.fight.hot)
             audio.play(ship.fight.hot ? "hot" : "ready");
         }

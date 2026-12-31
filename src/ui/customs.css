@@ -1,0 +1,131 @@
+.pax-offer {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  padding: 0.8em 1em;
+  background: linear-gradient(110deg, #291b35ee, #10172eef);
+  border: 1px solid #ba90ff55;
+  color: #dfbaff;
+}
+.pax-offer > div {
+  flex: 1;
+}
+.pax-offer strong,
+.pax-offer span {
+  display: block;
+}
+.pax-offer span {
+  margin-top: 0.25em;
+  color: #d0ddef;
+  font-size: 0.92em;
+}
+.pax-offer button {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  background: #d8b6ff;
+  color: #130925;
+  padding: 0.8em 1.2em;
+  font-weight: 700;
+}
+.pax-offer.loaded {
+  border-color: #67edcc;
+  color: #88ffdc;
+  background: #073138df;
+}
+.pax-offer.loaded button {
+  background: #123a49;
+  color: #bbffe7;
+  border: 1px solid currentColor;
+}
+.pax-offer button:hover {
+  background: #fff;
+  color: #16152e;
+}
+.customs {
+  --signal: #ffc17d;
+  z-index: 3;
+  pointer-events: none;
+  top: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.7em 1em;
+  width: clamp(236px, 26vw, 420px);
+  color: var(--signal);
+  background: linear-gradient(110deg, #171023f5, #061529eb);
+  border-top: 2px solid currentColor;
+  box-shadow: 0 6px 25px #0005;
+}
+.customs.clear {
+  --signal: #75ffcd;
+}
+.customs > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.customs .scan-line {
+  background: linear-gradient(90deg, #35ad99 22%, #bb4b36 22% 78%, #35ad99 78%);
+  height: 7px;
+  margin: 1em 0;
+  position: relative;
+}
+.scan-line i {
+  position: absolute;
+  transform: translateX(-50%) rotate(45deg);
+  background: white;
+  box-shadow: 0 0 7px white;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #092339;
+}
+.customs kbd {
+  padding: 0.25em 0.42em;
+  min-width: 1.75em;
+}
+@media (min-width: 721px) and (max-height: 650px) {
+  .deck:has(.pax-offer) .starmap {
+    display: none;
+  }
+  .deck:has(.pax-offer) .routebody {
+    gap: 0.15em;
+    max-width: 83%;
+  }
+  .deck:has(.pax-offer) .routecard b {
+    padding-top: 0.42em;
+  }
+  .deck:has(.pax-offer) .link {
+    margin: 0;
+  }
+  .deck:has(.pax-offer) .planet {
+    opacity: 0.55;
+  }
+  .pax-offer {
+    padding: 0.52em 0.8em;
+  }
+  .pax-offer span {
+    font-size: 0.87em;
+  }
+  .customs {
+    padding: 0.45em 0.7em;
+    top: 3%;
+  }
+}
+@media (max-width: 720px) {
+  .pax-offer {
+    flex-wrap: wrap;
+  }
+  .pax-offer > svg {
+    display: none;
+  }
+  .pax-offer > div {
+    min-width: 200px;
+  }
+}
+
+.customs .scan-warning {
+  margin-top: 0.5em;
+  color: #ffb19a;
+  border-top: 1px solid #ed705f80;
+  padding-top: 0.35em;
+}

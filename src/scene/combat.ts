@@ -1,3 +1,4 @@
+import { customsField } from "./customs";
 import { supportScene } from "./support";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { heading } from "./heading";
@@ -164,9 +165,15 @@ export function combatScene(s: Scene) {
   plasma.disableDepthWrite = true;
   const bursts: ReturnType<typeof burst>[] = [];
   const cells: ReturnType<typeof cell>[] = [];
+  let field: ReturnType<typeof customsField> | undefined;
   return (ship: ShipState, menu: boolean) => {
     support(ship, menu);
     const f = menu ? undefined : ship.fight;
+    if (f?.scan && f.scan.cleared === undefined) {
+      field ??= customsField(s);
+      field.root.setEnabled(true);
+      field.update(f.scan, ship.pos.z, ship.pos.y);
+    } else field?.root.setEnabled(false);
     const beam = f?.beamLine();
     beamCore.setEnabled(!!beam);
     beamGlow.setEnabled(!!beam);

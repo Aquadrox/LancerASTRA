@@ -408,6 +408,10 @@ export class ShipState {
       const goal = forward
         .scale(this.boosting ? this.drive.spec.boostSpeed : this.throttle)
         .add(V.Right().applyRotationQuaternion(this.q).scale(strafe));
+      // During a customs pass, guidance keeps aiming at the enemy but leaves
+      // the entire scan axis to the pilot, even when the target crosses it.
+      if (assist && this.fight?.scan && this.fight.scan.cleared === undefined)
+        goal.x = strafe;
       V.LerpToRef(
         this.vel,
         goal,

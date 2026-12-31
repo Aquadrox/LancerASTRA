@@ -1,3 +1,5 @@
+import { Contract } from "./Customs";
+import { premium } from "../flight/pax";
 import { Crew } from "./Crew";
 import { aboard, roster } from "../flight/crew";
 import { Workshop } from "./Workshop";
@@ -74,6 +76,7 @@ type Props = {
   assist: string;
   bank: Legacy;
   run?: Run;
+  strafe: string;
   report?: Report;
   store: (run: Run) => void;
   invest: (bank: Legacy) => void;
@@ -316,6 +319,7 @@ function Hangar({
   );
 }
 export function Expedition({
+  strafe,
   inspect,
   abilityKey,
   assist,
@@ -389,6 +393,7 @@ export function Expedition({
     );
   const level = run?.path.length ?? 0;
   const chooseCard = run?.phase === "choice";
+  const extra = run ? premium(run, bank) : 0;
   return (
     <div className={"expedition " + (!run && !report ? "hangar" : "")}>
       <div className="deck">
@@ -433,6 +438,19 @@ export function Expedition({
                   .join(" · ")}
               </p>
             )}
+            {report.paxBonus && (
+              <p className="found">
+                Pax · Colis livré · {report.paxBonus} CR inclus dans le total
+              </p>
+            )}
+            {report.run.parcel === "saisi" && (
+              <p className="found">Pax · Colis saisi · Aucune prime</p>
+            )}
+            {report.outcome === "lost" &&
+              report.run.parcel &&
+              report.run.parcel !== "saisi" && (
+                <p className="found">Pax · Colis perdu · Prime non assurée</p>
+              )}
             {report.reward && (
               <p className="found">
                 Noor · Journal restauré · {report.reward}
@@ -484,6 +502,18 @@ export function Expedition({
                 </span>
               </div>
             </div>
+            <Contract run={run} bank={bank} store={store} strafe={strafe} />
+            {run.parcel === "saisi" && level <= 2 && (
+              <div className="found">
+                Pax · Colis saisi · Ton butin reste en soute.
+              </div>
+            )}
+            {extra > 0 && !(level === 1 && !chooseCard) && (
+              <div className="found">
+                Pax · Colis à bord · +{extra} CR à l’extraction · Prime non
+                assurée
+              </div>
+            )}
             {run.relayLog && (
               <div className="found">
                 Noor · Journal en soute · Extrais-le pour recevoir{" "}
@@ -539,7 +569,7 @@ export function Expedition({
               </div>
               {level > 0 ? (
                 <button className="engage" onClick={() => settle(false)}>
-                  Extraire {run.cargo} CR <ArrowRight size={18} />
+                  Extraire {run.cargo + extra} CR <ArrowRight size={18} />
                 </button>
               ) : (
                 <span>{assist} · Guidage　/　Clic gauche · Tir</span>
@@ -550,7 +580,11 @@ export function Expedition({
                 <>
                   <span>
                     Abandonner ce vol et perdre {100 - insurance(bank)} % du
-                    butin, les archives et tout journal en soute ?
+                    butin, les archives
+                    {extra
+                      ? " et la prime de Pax"
+                      : " et tout journal en soute"}{" "}
+                    ?
                   </span>
                   <button onClick={() => setConfirm(false)}>Annuler</button>
                   <button onClick={() => settle(true)}>Confirmer</button>

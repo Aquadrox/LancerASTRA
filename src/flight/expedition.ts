@@ -1,3 +1,4 @@
+import { offer, premium, type Passage, type Parcel } from "./pax";
 import { aboard, type Specialist } from "./crew";
 import type { Survey } from "./echo";
 import type { Economy, Port } from "./freight";
@@ -60,6 +61,7 @@ export const effects = [
   "Verrouillage des missiles deux fois plus rapide",
 ];
 export type Sector = {
+  passage?: Passage;
   relay?: boolean;
   elite?: boolean;
   name: string;
@@ -139,6 +141,7 @@ export const relic = (tier: number) =>
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
 export type Legacy = {
+  paxPaid?: Passage;
   pilotRescued?: boolean;
   laneMapped?: boolean;
   relayDelivered?: boolean;
@@ -168,6 +171,8 @@ export const freshLegacy = (): Legacy => ({
   wins: 0,
 });
 export type Run = {
+  passage?: Passage;
+  parcel?: Parcel;
   crew?: Specialist;
   kit?: Kit;
   craft?: Craft;
@@ -341,9 +346,10 @@ export function depart(
   bank: Legacy = freshLegacy(),
 ): Run {
   const sector = destinations(run, bank)[index];
-  return run.phase === "map" && sector
-    ? { ...run, phase: "combat", path: [...run.path, sector] }
-    : run;
+  if (run.phase !== "map" || !sector) return run;
+  const { passage, ...rest } = run;
+  if (passage && passage === offer(run, bank)) sector.passage = passage;
+  return { ...rest, phase: "combat", path: [...run.path, sector] };
 }
 export function relayReward(bank: Legacy) {
   return workshopOf(bank).owned.cruise
@@ -351,6 +357,7 @@ export function relayReward(bank: Legacy) {
     : catalogue.cruise.name;
 }
 export type Report = {
+  paxBonus?: number;
   reward?: string;
   outcome: "lost" | "extract" | "win";
   run: Run;
@@ -358,9 +365,10 @@ export type Report = {
 };
 export function settle(run: Run, bank: Legacy, lost: boolean) {
   const win = !lost && run.path.length === zones.length;
+  const paxBonus = lost ? 0 : premium(run, bank);
   const income = lost
     ? Math.floor((run.cargo * insurance(bank)) / 100)
-    : run.cargo;
+    : run.cargo + paxBonus;
   const delivered =
     !lost && run.crew === "noor" && run.relayLog && !bank.relayDelivered;
   const reward = delivered ? relayReward(bank) : undefined;
@@ -368,6 +376,7 @@ export function settle(run: Run, bank: Legacy, lost: boolean) {
   const bonus = workshop?.owned.cruise ? catalogue.cruise.price : 0;
   const report: Report = {
     ...(reward ? { reward } : {}),
+    ...(paxBonus ? { paxBonus } : {}),
     outcome: lost ? "lost" : win ? "win" : "extract",
     run,
     income,
@@ -384,6 +393,9 @@ export function settle(run: Run, bank: Legacy, lost: boolean) {
           }
         : {}),
       ...(delivered ? { relayDelivered: true } : {}),
+      ...(paxBonus && (run.parcel === 1 || run.parcel === 2)
+        ? { paxPaid: run.parcel }
+        : {}),
       ...(workshop && !bonus
         ? { workshop: { ...workshop, owned: { ...workshop.owned, cruise: 1 } } }
         : {}),
