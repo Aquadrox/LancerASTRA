@@ -27,6 +27,12 @@ La première livraison personnelle permet de recevoir la demande de Yuna, même 
 
 Les trois mesures donnent droit à 90 CR, plus 10 CR par impulsion validée, une seule fois par profil. La prime est indépendante du prix du fret et de la réputation. Le pilote doit s’amarrer à destination pour la recevoir. Un changement de destination à vide, l’abandon ou la destruction effacent les mesures du trajet.
 
+## Appel de Sol · Alpha 11
+
+Sur la liaison Khepri–Nacre dans les deux sens, une [escorte de Mira](ESCADRE_ET_EQUIPEMENT.md#une-place-à-bord--alpha-11) peut recevoir un SOS, même avant le recrutement de Sol. Une croix orange au radar indique la capsule. Le pilote a sept secondes pour envoyer Iris sans ouvrir de menu. La troisième attaque peut alors survenir pendant son absence.
+
+La prime unique de 100 CR s’ajoute au paiement de l’escorte à l’arrivée de Mira si la pilote est à bord. Le rappel, l’expiration, la perte du cargo ou la sortie d’escorte laissent la mission disponible pour une nouvelle escorte. Les escortes suspendues avant l’alpha 11 gardent leur déroulement initial.
+
 ## Évolutions envisagées
 
 Les sections suivantes décrivent les essais à venir. La [première escorte](ESCADRE_ET_EQUIPEMENT.md) emprunte déjà cette liaison.

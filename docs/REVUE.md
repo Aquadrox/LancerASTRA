@@ -1,10 +1,10 @@
 # LancerASTRA · Carnet de revue du pilote
 
-**En développement · 0.4.0-alpha.10**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
+**En développement · 0.4.0-alpha.11**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
 
 Les cases suivent tes essais. Elles restent ouvertes tant que tu n’as pas donné ton avis. Lors d’une demande de test, la fiche et le HTML seront fournis ensemble pour la même révision.
 
-**Pour revoir les nouveautés**, commence par la voie rapide de Yuna. Les sorties de Noor et la comparaison des deux coques restent à ta disposition. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
+**Pour revoir les nouveautés**, commence par l’appel de Sol pendant l’escorte de Mira. Les parcours de Yuna et Noor et la comparaison des deux coques restent ouverts. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
 
 ## Avant de décoller
 
@@ -12,7 +12,19 @@ Extrais le ZIP portable et ouvre son fichier HTML dans Brave sur ordinateur. Le 
 
 Les touches ci-dessous correspondent au clavier AZERTY par défaut. Si tu as modifié les commandes, les indications du cockpit font foi. Si une expédition est déjà en cours, termine-la à ta convenance pour accéder au hangar. La suspension conserve le vol. L’abandon fait perdre du butin.
 
-## Priorité · Ligne de lumière · Alpha 10
+## Priorité · Une place à bord · Alpha 11
+
+Le SOS n’apparaît que sur une **nouvelle escorte** entre Khepri et Nacre. Si tu avais déjà suspendu une escorte avant cette mise à jour, termine-la d’abord. Inutile d’avoir embarqué Sol. Le sauvetage paie une seule fois par profil. Pour essayer les deux choix, commence par le rappel.
+
+- [ ] **11A · Préparer le vol** — Dans **Secteur libre**, charge le premier contrat avec **F**, active la voie avec **V** et livre à Nacre avec **F**. Si tu as déjà livré, rejoins Mira à quai avec une soute vide et du stock disponible. Ouvre **B → Escorter · +95 CR**. Laisse le guidage actif et maintiens le **clic gauche** au centre pour tirer sur les pirates.
+- [ ] **11B · Garder sa couverture** — Après le début de la deuxième attaque, repère la croix orange et le message de Sol. Ignore l’appel pendant sept secondes ou envoie Iris avec **C** puis rappelle-la avec **C** avant la fin du transfert. Le sauvetage doit se fermer et les ordres rester disponibles. Si Mira arrive, tu touches le paiement normal. Amarre-toi avec **F** et lance une autre escorte depuis le quai de Mira.
+- [ ] **11C · Répondre au SOS** — Pendant l’appel, clique sur **Envoyer Iris** ou appuie sur **C**. Iris quitte la formation. Vérifie la progression du transfert et protège Mira pendant la troisième attaque. Pour tester la reprise, fais **Échap → Suspendre le secteur** pendant le transfert, rouvre le même HTML puis choisis **Reprendre le secteur**. Reprends le tir. Iris doit finir la récupération, puis reprendre son ordre. En mode **Protéger**, « Garde du cargo » confirme son retour à portée.
+- [ ] **11D · Retrouver Sol** — À l’arrivée de Mira, attends un seul reçu incluant **100 CR de Sol**. Avec cinq unités, le total est de **235 CR** depuis Nacre ou **230 CR** depuis Khepri. Suspends le secteur et embarque Sol dans **Expédition → Équipage**. Il doit évoquer le retour de sa sœur. Vérifie que le SOS ne se répète plus à la prochaine escorte.
+- [ ] **11E · Ressenti** — As-tu compris le risque avant de répondre ? As-tu hésité à rappeler Iris ? Quand le pirate passe près du cargo, le décalage des noms des alliés garde-t-il le cadre de tir lisible ? Sur une petite fenêtre, arrives-tu à surveiller la coque de Mira et le transfert sans perdre le viseur ?
+
+**Limites** — La capsule est fixe. Seule Iris peut récupérer la pilote. Quitter l’escorte ou perdre Mira annule la prime même après le transfert. Une nouvelle escorte permet de réessayer.
+
+## Ligne de lumière · Alpha 10
 
 Prévois deux trajets dans le **Secteur libre**. Sur un profil neuf, Yuna te contacte au retour. Si tu as déjà livré du fret, commence les impulsions dès l’aller. Sa mission est unique et ne demande pas de changer ton équipage. Tu peux ignorer les impulsions et garder les 90 CR de base.
 
@@ -53,7 +65,7 @@ Dans **Expédition → Changer de vaisseau**, prends les coques à tour de rôle
 
 - [ ] **Ordres et reprise.** La formation est active au départ. Passe de **Protéger** à **Attaquer** avec **V**. Fais **Échap → Suspendre le secteur**, puis **Reprendre le secteur**. Iris doit garder son ordre et Mira son intégrité. Sélectionne **Protéger** à la souris.
 - [ ] **Tir rapproché.** Pendant les trois attaques, maintiens le **clic gauche** quand le cadre du pirate est vert. **R** alterne laser et canon. Si la ligne est bloquée, le jeu doit indiquer l’allié concerné. Sous 180 m ou hors écran, le repère indique la direction et l’angle par rapport au nez du vaisseau.
-- [ ] **Arrivée.** Une seule prime doit apparaître si Mira survit. Avec cinq unités, attends-toi à **135 CR** de Nacre vers Khepri ou **130 CR** dans l’autre sens, plus un point de réputation à destination. Le total dépend du stock de départ. Termine l’amarrage avec **F** à portée du quai. Utilise **Échap → Suspendre le secteur** pour revenir au menu.
+- [ ] **Arrivée.** Une seule prime doit apparaître si Mira survit. Avec cinq unités, attends-toi à **135 CR** de Nacre vers Khepri ou **130 CR** dans l’autre sens, plus un point de réputation à destination. Le total dépend du stock de départ. Ajoute 100 CR si tu as aussi réussi le sauvetage de Sol. Termine l’amarrage avec **F** à portée du quai. Utilise **Échap → Suspendre le secteur** pour revenir au menu.
 
 **Ton ressenti** — Où as-tu perdu le pirate de vue, s’il t’a échappé ? Est-ce que les sons distinguent un tir réussi d’une attaque contre Mira ? Est-ce que le guidage te laisse assez à faire ?
 
@@ -91,7 +103,8 @@ Dans **Expédition → Changer de vaisseau**, prends les coques à tour de rôle
 | [Alpha 7 · 02d6225](https://github.com/Aquadrox/LancerASTRA/commit/02d6225) | 91 tests unitaires. Sous Chromium, embarquement et reprise avec Noor, sélection du Sillage sur écran étroit et rechargement immédiat de l’atelier. [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52903562987). | Brave sur ta machine, WebGPU sur une version servie en ligne et performances avec une carte graphique réelle. |
 | [Alpha 8 · 21f8484](https://github.com/Aquadrox/LancerASTRA/commit/21f8484) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52906523636), 107 tests, [72 expéditions simulées](EQUILIBRAGE.md), six coques en livraison et en escorte. Sous Chromium hors ligne, interception frontale, reprise avec l’Alcyon et premier secteur terminé avec chaque nouvelle coque. Hangar, atelier et marché vérifiés à 800 × 500. | Sensation de poids du Rempart, visibilité des drones et difficulté sans guidage. Rendu et fluidité dans Brave sur ton PC. |
 | [Alpha 9 · ec5d09b](https://github.com/Aquadrox/LancerASTRA/commit/ec5d09b) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52907200265). 110 tests. Dans Chromium hors connexion, récupération du journal, extraction avec 165 CR et un Horizon M, puis dialogue après rechargement. Reprise, détour ignoré, perte et compensation du doublon vérifiés en simulation. | Justesse du risque, lisibilité du choix et intérêt du dialogue. Noor est la première spécialiste avec une mission. |
-| [Alpha 10 · e40ca65](https://github.com/Aquadrox/LancerASTRA/commit/e40ca65) | 129 tests. Freinage lors de 60 sorties, six coques, deux directions, prime unique, reprise et mesures facultatives. Dans Chromium, aller-retour, détour, paiement et rechargement. | Tester le confort des impulsions, la fluidité et les contrastes dans Brave. La voie relie uniquement Khepri à Nacre et reste indisponible en escorte. |
+| [Alpha 10 · e40ca65](https://github.com/Aquadrox/LancerASTRA/commit/e40ca65) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52915443752). 129 tests. Freinage lors de 60 sorties, six coques, deux directions, prime unique, reprise et mesures facultatives. Dans Chromium, aller-retour, détour, paiement et rechargement. | Tester le confort des impulsions, la fluidité et les contrastes dans Brave. La voie relie uniquement Khepri à Nacre et reste indisponible en escorte. |
+| [Alpha 11 · e685468](https://github.com/Aquadrox/LancerASTRA/commit/e685468) | 147 tests, dont 18 pour le secours. Six coques dans les deux sens, rappel, expiration, perte, paiement unique et reprise. Dans Chromium à 800 × 500, appel au clavier et à la souris, suspension, retour au hangar et reçu de 235 CR depuis Nacre. | Fenêtre de réponse, intérêt du rappel et lisibilité des alliés au combat. Fluidité dans Brave sur ton PC. |
 
 Les essais hors ligne automatisés utilisent le HTML autonome servi en mémoire dans Chromium. Sur la défense de Khepri à 960 × 540 en Standard, le relevé logiciel indicatif passe d’environ 135 000 triangles par image en alpha 5 à 70 000 en alpha 7. Le temps par image varie fortement sur ce banc. Aucun gain de FPS sur ton PC n’est établi.
 

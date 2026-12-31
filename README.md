@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.4.0-alpha.10
+# LancerASTRA · La Fracture 0.4.0-alpha.11
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,14 @@ Jeu solo en 3D pour navigateur sur ordinateur. Pilote le chasseur Vanguard, l’
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Une place à bord · 0.4.0-alpha.11
+
+Dans **Secteur libre**, termine une livraison, puis rejoins Mira à quai avec la soute vide. Lance **B → Escorter**. Pendant la deuxième attaque, Sol signale que sa sœur dérive dans une capsule. Tu as sept secondes pour répondre.
+
+Appuie sur **C** ou clique sur **Envoyer Iris**. Tu défends alors le cargo seul. Iris reprend son ordre après le transfert. Si la situation se dégrade, **C** la rappelle et interrompt le sauvetage. Tu peux aussi ignorer l’appel et garder ta formation.
+
+Ramène la pilote et Mira à bon port pour obtenir **100 CR de plus**, une fois par profil. En cas d’échec, Sol rappellera à la prochaine escorte. Après une escorte réussie, tu peux embarquer Sol dans **Expédition → Équipage**.
 
 ## Ligne de lumière · 0.4.0-alpha.10
 
@@ -161,7 +169,7 @@ Pour une première visite guidée, maintenez **Espace** dès le départ jusqu'à
 | Guidage / amarrage | Espace / F | Espace / F |
 | Changer de cible ou viser le noyau | Tab | Tab |
 | Changer d’arme ou envoyer une impulsion à Yuna | R | R |
-| Compétence en expédition ou signal du secteur libre | C | C |
+| Compétence en expédition, signal ou envoi et rappel d’Iris | C | C |
 | Voie rapide ou ordre suivant pour Iris en escorte | V | V |
 | Marché et contrats du secteur libre | B | B |
 | Pause | Échap | Échap |

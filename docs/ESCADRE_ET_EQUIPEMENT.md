@@ -14,6 +14,12 @@ L’[atelier de Khepri](#atelier-de-khepri) est jouable depuis la version 0.4.0-
 
 Le pilote et Iris coupent leur tir si un allié passe dans l’axe. L’objectif est de maintenir le cargo en vie jusqu’à l’arrivée. La suspension conserve l’ordre et la progression. Le premier essai se limite à un ailier et à un trajet balisé. Les formations libres et l’amarrage en groupe restent à développer.
 
+## Une place à bord · alpha 11
+
+L’appel de Sol arrive 13 secondes après le départ. **C** ou **Envoyer Iris** détache l’ailière. Elle cesse le feu et garde ses distances avec les deux vaisseaux. Un faisceau bleu signale le transfert. Il faut cumuler quatre secondes à moins de 36 m de la capsule. Pendant ce temps, chaque salve qui touche Mira lui coûte 24 points.
+
+Iris reprend automatiquement son ordre après la récupération ou un rappel avec **C**. Avec **Protéger**, attends « Garde du cargo » pour retrouver la réduction des dégâts. Le choix des ordres avec **V** redevient disponible dès la fin du détachement. Le rappel annule le secours pour ce trajet. Suspendre le secteur garde le temps de transfert et la position d’Iris.
+
 ## Mira et le Cormoran · alpha 5
 
 Après une première livraison personnelle, la ligne de Mira apparaît dans le marché **B**. Le même bouton donne l’ordre, suspend le trajet ou le relance. La carte et le radar indiquent la position du cargo. Mira emprunte une voie latérale réservée et s’écarte à l’approche du pilote. Elle parcourt cette liaison en 28 secondes de simulation du secteur, puis attend un nouvel ordre à destination. Les menus, la Fracture et la fermeture du navigateur interrompent sa progression.
