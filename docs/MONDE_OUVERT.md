@@ -73,6 +73,15 @@ Sur les six quais, sous 35 m/s et à portée du repère ciblé, lis le bouton or
 
 Le pilote peut repartir à tout moment. Les commandes d’une escorte, les balises, les épaves et les passages entre systèmes conservent leurs interactions habituelles.
 
+### Départ du quai
+
+Une fois les remises du quai terminées, regarde sous les services du cockpit ou dans **J → Terminées**. **Tracer le cap** indique l’objectif, les systèmes à traverser et la distance jusqu’au premier repère. Si tu vois « Portail · Lyr · 916 m », ces 916 m te séparent du portail. Le prochain repère apparaît après la traversée.
+
+- Le quai propose d’abord l’objectif suivi s’il reste accessible, puis la cargaison et les autres missions par nombre de sauts. Si une chasse exige de vider la soute, la livraison passe devant. Avec un journal vide, une exploration facultative peut viser un signal encore inconnu. Elle ne signe aucun contrat.
+- Avec des objectifs actifs, ouvre **T**. Survole une ligne ou utilise **↑ ↓** pour comparer les départs. **Entrée** ou un clic sélectionne le cap. **Échap** ferme le panneau sans changement. Pour partir ailleurs, garde les commandes ou choisis un repère sur **N**.
+- Un avertissement orange signale par exemple que le trajet direct coupe la station. Dégage la coque en pilotage manuel ou demande le guidage avec **Espace**. Dans les ceintures, surveille le freinage et la proposition de contournement. La carte de départ ne calcule pas de détour.
+- Le premier avertissement applicable apparaît. Une condition de mission passe avant les obstacles du premier tronçon, puis viennent le contrôle du fret scellé et le blocus en cours sur un trajet par Oris. Le blocus peut évoluer en vol.
+
 ### Panneaux et journal
 
 **J** suspend le vol. À quai, la station propose deux missions uniques, ses services et son hangar. Approche le repère ciblé à 95 m ou moins, sous 35 m/s. La liaison locale conserve sa tolérance de 102 m. À distance, **En cours** liste les missions, le fret et les convois. **Découvertes** conserve les indices. **Terminées** garde les rapports des missions de station.

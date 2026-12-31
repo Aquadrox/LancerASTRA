@@ -171,7 +171,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Cockpit** — Donner la priorité à l’objectif suivi sur les six quais. Afficher les autres actions, les missions disponibles et le hangar sans imposer un passage par la carte. [Commandes](MONDE_OUVERT.md#services-du-quai).
 - [x] **Remises** — Livrer directement, ouvrir le bon rapport ou la bonne décision de faction et conserver la confirmation. Garder le cap suivi après un déchargement secondaire. Vérifier la reprise et le départ en français et en anglais.
 - [ ] **Essais pilote** — Vérifier la lisibilité avec trois ailiers, le risque de chargement involontaire et la compréhension du paiement. Voir [Q1 à Q5](REVUE.md).
-- [ ] **Suite vers la 1.0** — Faciliter le départ après une remise. Montrer le prochain objectif disponible, le trajet et les éventuels obstacles au départ. Permettre de reprendre le cap ou de repartir librement sans lancer le guidage à l’insu du pilote. Garder ouverts les essais dans Brave, le mixage et l’équilibrage.
+
+## Vers la 1.0 · Départ du quai · 0.9 bêta 12
+
+- [x] **Après la remise** — Attendre la dernière opération à régler sur place, puis proposer un objectif dans le cockpit et le journal. Préférer une livraison à une chasse bloquée par la soute. Proposer une exploration facultative quand le journal est vide. [Commandes](MONDE_OUVERT.md#départ-du-quai).
+- [x] **Trajet** — Comparer les itinéraires sur **T** au quai. Indiquer la distance au prochain repère et avertir des obstacles, du contrôle douanier ou du blocus. Conserver le pilotage manuel au choix du cap.
+- [ ] **Essais pilote** — Vérifier le choix proposé après paiement, le dégagement de la station et la lecture en petit écran. Voir [S1 à S5](REVUE.md). Les essais dans Brave, le mixage et l’équilibrage restent ouverts.
+- [ ] **Suite vers la 1.0** — Étendre le journal aux missions des spécialistes, en commençant par la liaison Khepri–Nacre. Montrer le prochain geste, le lieu et les prérequis, et retrouver le fil après un détour sans accepter de mission à la place du pilote.
 
 ## Validation de la 0.3
 

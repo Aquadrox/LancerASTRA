@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.11
+# LancerASTRA · La Fracture 0.9.0-beta.12
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Départ du quai · 0.9.0-beta.12
+
+Après la dernière remise, **Tracer le cap** propose le prochain objectif et la distance au premier repère. Pour comparer tes missions, ouvre **T**, parcours la liste avec **↑ ↓** et valide avec **Entrée**. **Échap** conserve ton cap. Tu peux aussi choisir un autre trajet sur **N**. Le guidage reste à ta main. [Lire les alertes au départ](docs/MONDE_OUVERT.md#départ-du-quai).
+
+![Depuis la face opposée des mines d’Oris, le trajet vers Khepri coupe la station](docs/depart-oris.jpg)
 
 ## Services du quai · 0.9.0-beta.11
 
