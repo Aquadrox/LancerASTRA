@@ -71,6 +71,7 @@ export function Reticle({
   boost: string;
 }) {
   const f = s.fight,
+    impact = f?.recentImpact,
     d = s.drive,
     target = f?.focus;
   const aspect = innerWidth / innerHeight;
@@ -165,6 +166,49 @@ export function Reticle({
             stroke="#fff4c9"
             strokeWidth="2.6"
           />
+        )}
+        {impact && (
+          <g
+            role="img"
+            aria-label={
+              "Impact " +
+              (impact.hull ? "coque" : "bouclier") +
+              " · " +
+              (impact.vertical
+                ? impact.vertical > 0
+                  ? "dessus"
+                  : "dessous"
+                : Math.abs(impact.angle) < 45
+                  ? "avant"
+                  : Math.abs(impact.angle) > 135
+                    ? "arrière"
+                    : impact.pan > 0
+                      ? "droite"
+                      : "gauche")
+            }
+            transform={
+              "rotate(" +
+              (impact.vertical
+                ? impact.vertical > 0
+                  ? 0
+                  : 180
+                : impact.angle) +
+              " 53 53)"
+            }
+            opacity={Math.min(1, (0.72 - (f!.time - impact.at)) * 3)}
+            fill={impact.hull ? "#ff6845" : "#93eaff"}
+            stroke="#091221"
+            strokeWidth="1.2"
+          >
+            <path
+              d={
+                impact.vertical
+                  ? "M43 27L53 19L63 27L53 24Z M43 33L53 25L63 33L53 30Z"
+                  : "M35 29Q53 15 71 29L56 25L53 30L50 25Z"
+              }
+            />
+            {impact.hull && <path d="M49 35L53 31L57 35Z" />}
+          </g>
         )}
         {cue && (
           <path

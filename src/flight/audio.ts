@@ -1,5 +1,13 @@
-import type { GameSettings } from "./model";
-import type { Cue } from "./combat";
+import type { GameSettings, ShipState } from "./model";
+import {
+  groups,
+  level,
+  presets,
+  engineVoice,
+  routeSound,
+  type Group,
+  type Effect,
+} from "./mix";
 import burst from "../sounds/burst.wav?inline";
 import drive from "../sounds/drive.wav?inline";
 import heavy from "../sounds/heavy.wav?inline";
@@ -11,19 +19,6 @@ import button from "../sounds/switch.wav?inline";
 
 const sounds = { burst, drive, heavy, laser, missile, impact, boost, button };
 type Sample = keyof typeof sounds;
-type Effect =
-  | Cue
-  | "resonance"
-  | "miss"
-  | "button"
-  | "select"
-  | "damage"
-  | "empty"
-  | "success"
-  | "lost"
-  | "boost"
-  | "hot"
-  | "ready";
 type Layer = [Sample, number, number, number?]; // sample, level, pitch ratio, delay (seconds)
 const layers: Record<Effect, Layer[]> = {
   resonance: [
@@ -40,9 +35,18 @@ const layers: Record<Effect, Layer[]> = {
     ["button", 0.48, 0.76],
     ["button", 0.34, 1.22, 0.065],
   ],
+  discharge: [
+    ["laser", 0.3, 0.53],
+    ["impact", 0.18, 0.7],
+  ],
+  shield: [
+    ["impact", 0.38, 1.65],
+    ["laser", 0.13, 2.25],
+  ],
+  convoy: [["impact", 0.3, 0.78]],
   damage: [
-    ["impact", 0.41, 0.6],
-    ["burst", 0.21, 1.8],
+    ["impact", 0.54, 0.6],
+    ["burst", 0.31, 1.35],
   ],
   hit: [["impact", 0.19, 1.3]],
   shoot: [
@@ -50,12 +54,12 @@ const layers: Record<Effect, Layer[]> = {
     ["button", 0.19, 0.67],
   ],
   cannon: [
-    ["heavy", 0.65, 1.2],
+    ["heavy", 0.48, 1.2],
     ["impact", 0.29, 0.83],
   ],
-  explosion: [["burst", 0.78, 1]],
-  boost: [["boost", 0.29, 1.14]],
-  salvo: [["missile", 0.68, 1]],
+  explosion: [["burst", 0.58, 1]],
+  boost: [["boost", 0.205, 1.14]],
+  salvo: [["missile", 0.51, 1]],
   loot: [
     ["button", 0.34, 1.3],
     ["impact", 0.16, 1.7, 0.05],
@@ -69,12 +73,13 @@ const layers: Record<Effect, Layer[]> = {
     ["impact", 0.19, 1.4],
     ["boost", 0.16, 1.6],
   ],
-  lost: [["burst", 0.86, 0.75]],
+  lost: [["burst", 0.62, 0.75]],
 };
 // Short cockpit signals remain distinct from exterior sounds.
 const signals: Partial<Record<Effect, number[]>> = {
   lock: [1160, 1520],
-  warning: [490, 490, 490],
+  warning: [550, 550, 550],
+  convoy: [760, 430, 760],
   empty: [380, 215],
   hot: [640, 325],
   ready: [950],
@@ -91,6 +96,15 @@ export class CockpitAudio {
   private accelerating = false;
   private jet?: GainNode;
   private lastVolume = -1;
+  private buses!: Record<Group | "ui", GainNode>;
+  private filter?: BiquadFilterNode;
+  private duck?: GainNode;
+  private lastMix?: GameSettings["mix"];
+  private charging = false;
+  private beam?: { tone: OscillatorNode; gain: GainNode };
+  private demo?: GainNode;
+  private ready?: Promise<void[]>;
+  private sampleId = 0;
 
   start(settings: GameSettings) {
     if (!this.ctx) {
@@ -103,71 +117,183 @@ export class CockpitAudio {
       this.master = ctx.createGain();
       this.master.gain.value = 0;
       this.master.connect(limiter).connect(ctx.destination);
+      this.duck = ctx.createGain();
+      this.duck.connect(this.master);
+      this.buses = {
+        engine: ctx.createGain(),
+        combat: ctx.createGain(),
+        alerts: ctx.createGain(),
+        ui: this.master,
+      };
+      this.buses.engine.connect(this.duck);
+      this.buses.combat.connect(this.duck);
+      this.buses.alerts.connect(this.master);
       this.thrust = ctx.createGain();
       this.thrust.gain.value = 0;
-      this.thrust.connect(this.master);
-      for (const name of Object.keys(sounds) as Sample[]) {
-        // Inline PCM keeps the double-click edition independent of file permissions.
-        const data = atob(sounds[name].split(",")[1]);
-        const bytes = Uint8Array.from(data, (ch) => ch.charCodeAt(0));
-        void ctx
-          .decodeAudioData(bytes.buffer)
-          .then((buffer) => {
-            this.buffers[name] = buffer;
-            if (name === "drive") {
-              const loop = (this.engine = ctx.createBufferSource());
-              loop.buffer = buffer;
-              loop.loop = true;
-              loop.connect(this.thrust!);
-              loop.start();
-            } else if (name === "button") this.play("button");
-          })
-          .catch(() => console.warn("Son indisponible", name));
-      }
+      this.filter = ctx.createBiquadFilter();
+      this.filter.type = "lowpass";
+      this.filter.Q.value = -3;
+      this.thrust.connect(this.filter).connect(this.buses.engine);
+      this.ready = Promise.all(
+        (Object.keys(sounds) as Sample[]).map(async (name) => {
+          // Inline PCM keeps the double-click edition independent of file permissions.
+          const data = atob(sounds[name].split(",")[1]);
+          const bytes = Uint8Array.from(data, (ch) => ch.charCodeAt(0));
+          await ctx
+            .decodeAudioData(bytes.buffer)
+            .then((buffer) => {
+              this.buffers[name] = buffer;
+              if (name === "drive") {
+                const loop = (this.engine = ctx.createBufferSource());
+                loop.buffer = buffer;
+                loop.loop = true;
+                loop.connect(this.thrust!);
+                loop.start();
+              } else if (name === "button") this.play("button");
+            })
+            .catch(() => console.warn("Son indisponible", name));
+        }),
+      );
     }
     if (this.ctx.state === "suspended") void this.ctx.resume();
-    this.update(settings, 0, false);
+    this.applyMix(settings, this.ctx.currentTime);
   }
-  update(
-    settings: GameSettings,
-    speed: number,
-    flying: boolean,
-    boosting = false,
-  ) {
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    const volume = settings.muted ? 0 : settings.volume / 100;
+  private applyMix(settings: GameSettings, now: number) {
+    const volume = settings.muted ? 0 : level(settings.volume);
     if (volume !== this.lastVolume) {
       this.master!.gain.setTargetAtTime(volume, now, 0.012);
       this.lastVolume = volume;
     }
-    const power = Math.min(1, speed / 205);
-    this.engine?.playbackRate.setTargetAtTime(0.88 + 0.86 * power, now, 0.14);
-    this.thrust!.gain.setTargetAtTime(
-      flying ? 0.105 + power * 0.22 : 0,
-      now,
-      0.09,
-    );
-    const active = flying && boosting;
+    const mix = settings.mix ?? presets.Équilibré;
+    if (mix !== this.lastMix) {
+      for (const group of groups)
+        this.buses[group].gain.setTargetAtTime(level(mix[group]), now, 0.015);
+      this.lastMix = mix;
+    }
+  }
+  update(settings: GameSettings, ship?: ShipState) {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.applyMix(settings, now);
+    if (ship) {
+      const voice = engineVoice(
+        ship.craft,
+        ship.speed / ship.drive.spec.boostSpeed,
+        ship.throttle / ship.specs.speed,
+        ship.boosting,
+      );
+      this.engine?.playbackRate.setTargetAtTime(voice.pitch, now, 0.14);
+      this.filter!.frequency.setTargetAtTime(voice.cutoff, now, 0.07);
+      this.thrust!.gain.setTargetAtTime(voice.gain, now, 0.09);
+    } else this.thrust!.gain.setTargetAtTime(0, now, 0.045);
+    const active = !!ship?.boosting;
     if (active && !this.accelerating) this.play("boost");
     if (!active && this.accelerating)
       this.jet?.gain.setTargetAtTime(0, now, 0.08);
     this.accelerating = active;
+    this.followBeam(ship?.fight?.beam, now);
+  }
+
+  // A charge can be interrupted by a kill or a pause. Never schedule its
+  // discharge ahead of the simulation, particularly on a slow frame.
+  private followBeam(beam: { charge: number } | undefined, now: number) {
+    if (!beam || !this.lastVolume || !this.lastMix?.alerts) {
+      if (this.beam) {
+        this.beam.gain.gain.setTargetAtTime(0, now, 0.015);
+        this.beam.tone.stop(now + 0.09);
+        this.beam = undefined;
+        this.release(now);
+      }
+      return;
+    }
+    const charging = beam.charge > 0;
+    if (!this.beam) {
+      const tone = this.ctx!.createOscillator(),
+        gain = this.ctx!.createGain();
+      tone.type = "triangle";
+      gain.gain.value = 0;
+      tone.connect(gain).connect(this.buses.alerts);
+      this.beam = { tone, gain };
+      this.charging = true;
+      gain.gain.setTargetAtTime(0.093, now, 0.02);
+      tone.start();
+      this.soften(now);
+    }
+    if (this.charging !== charging) {
+      this.charging = charging;
+      this.beam.gain.gain.setTargetAtTime(charging ? 0.093 : 0.068, now, 0.02);
+      if (!charging) this.play("discharge");
+    }
+    this.beam.tone.frequency.setTargetAtTime(
+      charging ? 400 + 520 * (1 - beam.charge / 1.35) : 139,
+      now,
+      0.028,
+    );
+  }
+
+  private soften(now: number) {
+    const gain = this.duck!.gain;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(0.42, now, 0.016);
+  }
+  private release(now: number) {
+    this.duck!.gain.setTargetAtTime(1, now, 0.12);
+  }
+  stopPreview() {
+    this.sampleId++;
+    if (!this.demo) return;
+    this.demo.gain.setTargetAtTime(0, this.ctx!.currentTime, 0.012);
+    this.demo = undefined;
+  }
+  async preview(group: Group, settings: GameSettings) {
+    this.stopPreview();
+    this.start(settings);
+    const id = this.sampleId;
+    await this.ready;
+    if (id !== this.sampleId || !this.ctx || !this.lastVolume) return;
+    const out = (this.demo = this.ctx.createGain());
+    out.connect(this.buses[group]);
+    this.emit(
+      group === "engine" ? "boost" : group === "combat" ? "cannon" : "warning",
+      0,
+      out,
+    );
   }
   play(effect: Effect, pan = 0) {
     const c = this.ctx;
-    if (!c || !this.master || this.lastVolume === 0) return;
+    if (!c || !this.lastVolume) return;
+    const group = routeSound[effect];
+    if (group !== "ui" && !this.lastMix?.[group]) return;
     const now = c.currentTime;
     // A slow frame can contain several simulation ticks. Avoid stacked copies.
-    if (
-      now - (this.recent.get(effect) ?? -1) <
-      (effect === "boost" ? 0.34 : 0.045)
-    )
-      return;
+    const spacing =
+      effect === "boost"
+        ? 0.34
+        : effect === "damage" || effect === "shield"
+          ? 0.21
+          : 0.045;
+    if (now - (this.recent.get(effect) ?? -1) < spacing) return;
     this.recent.set(effect, now);
+    if (
+      !this.beam &&
+      (effect === "warning" ||
+        effect === "convoy" ||
+        effect === "hot" ||
+        effect === "empty" ||
+        effect === "damage")
+    ) {
+      this.soften(now);
+      this.release(now + 0.4);
+    }
+    this.emit(effect, pan, this.buses[group]);
+  }
+
+  private emit(effect: Effect, pan: number, out: GainNode) {
+    const c = this.ctx!;
+    const now = c.currentTime;
     const position = c.createStereoPanner();
     position.pan.value = Math.min(0.85, Math.max(-0.85, pan));
-    position.connect(this.master);
+    position.connect(out);
     for (const [sample, level, pitch, delay = 0] of layers[effect]) {
       const buffer = this.buffers[sample];
       if (!buffer) continue;
@@ -176,7 +302,7 @@ export class CockpitAudio {
       source.buffer = buffer;
       source.playbackRate.value = pitch * (0.95 + Math.random() * 0.1);
       gain.gain.value = level;
-      if (effect === "boost") this.jet = gain;
+      if (effect === "boost" && out === this.buses.engine) this.jet = gain;
       source.connect(gain).connect(position);
       source.start(now + delay);
     }
@@ -186,7 +312,10 @@ export class CockpitAudio {
         envelope = c.createGain();
       signal.frequency.value = frequency;
       envelope.gain.setValueAtTime(0, start);
-      envelope.gain.linearRampToValueAtTime(0.07, start + 0.004);
+      envelope.gain.linearRampToValueAtTime(
+        effect === "warning" || effect === "convoy" ? 0.115 : 0.084,
+        start + 0.004,
+      );
       envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.125);
       signal.connect(envelope).connect(position);
       signal.start(start);

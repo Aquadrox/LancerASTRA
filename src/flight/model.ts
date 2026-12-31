@@ -76,6 +76,7 @@ export type GameSettings = {
   toggleGuide?: boolean;
   quality: "Auto" | "Éco" | "Standard" | "Ultra";
   volume: number;
+  mix?: import("./mix").Mix;
   muted: boolean;
   layout: "AZERTY" | "QWERTY";
   sensitivity: number;

@@ -233,3 +233,113 @@
     height: 36px;
   }
 }
+
+.audio-tools,
+.audio-tools button,
+.mix-strip button,
+.master-strip button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.audio-tools {
+  justify-content: space-between;
+  margin-top: 1.4vh;
+}
+.preferences .settings .audio-tools .meter-option {
+  margin: 0;
+  gap: 4px;
+}
+.audio-tools button,
+.mixer button:not(.switch button) {
+  border: var(--line);
+  padding: 7px 10px;
+  background: #142c42;
+  color: var(--ice);
+  font:
+    500 13px "Space Grotesk",
+    sans-serif;
+}
+.audio-tools button:hover,
+.mixer button:enabled:hover {
+  color: var(--orange);
+}
+.mixer button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.mixer .switch button {
+  font-size: 14px;
+}
+.master-strip,
+.mix-strip {
+  display: grid;
+  align-items: center;
+  gap: 1.5vw;
+}
+.master-strip {
+  grid-template-columns: auto auto 1fr 52px;
+  margin-bottom: 2vh;
+}
+.mix-strip {
+  grid-template-columns: 36% 1fr 52px auto;
+  border-top: var(--line);
+  padding: 1.75vh 0;
+}
+.mixer input {
+  accent-color: var(--ice);
+  min-width: 0;
+  height: 26px;
+}
+.mixer p,
+.mix-strip small {
+  color: #bfd4e8;
+  line-height: 1.4;
+  font-size: 13px;
+}
+.mixer p {
+  margin: 1.5vh 0;
+}
+.mix-strip label {
+  display: block;
+}
+.mix-strip small {
+  display: block;
+  font-size: 12px;
+}
+.mixer output {
+  text-align: right;
+  color: var(--ice);
+  font: 14px var(--mono);
+}
+@media (max-width: 820px) {
+  .preferences .settings .audio-tools .meter-option {
+    font-size: 12px;
+  }
+  .audio-tools button {
+    font-size: 12px;
+    gap: 5px;
+    padding: 7px;
+  }
+}
+@media (max-width: 620px) {
+  .mix-strip {
+    grid-template-columns: 1fr 48px auto;
+  }
+  .mix-strip label {
+    grid-column: 1/-1;
+  }
+  .master-strip {
+    grid-template-columns: auto 1fr auto;
+  }
+  .master-strip input {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .mixer .switch button {
+    font-size: 12px;
+  }
+  .audio-tools {
+    flex-wrap: wrap;
+  }
+}

@@ -174,7 +174,19 @@ export class Encounter {
       damage -= 0.4 * Math.min(damage, s.shield / (0.6 * resistance));
       this.barrierFlash = 0.32;
     }
+    // Remember the approach in ship space at the instant of impact.
+    const local = direction
+      .normalizeToNew()
+      .applyRotationQuaternion(s.q.conjugate());
+    const before = s.hull;
     s.damage(damage);
+    this.impact = {
+      at: this.time,
+      pan: local.x,
+      angle: (Math.atan2(local.x, local.z) * 180) / Math.PI,
+      vertical: Math.abs(local.y) > 0.87 ? Math.sign(local.y) : 0,
+      hull: s.hull < before,
+    };
   }
   private support(
     s: ShipState,
@@ -280,6 +292,18 @@ export class Encounter {
   duration = 0;
   hitConfirm = 0;
   lastPan = 0;
+  impact?: {
+    at: number;
+    pan: number;
+    angle: number;
+    vertical: number;
+    hull: boolean;
+  };
+  get recentImpact() {
+    return this.impact && this.time - this.impact.at < 0.72
+      ? this.impact
+      : undefined;
+  }
   get focus() {
     return this.enemies.find((e) => e.id === this.selected);
   }
@@ -526,7 +550,7 @@ export class Encounter {
           charge: 1.35,
           burn: e.boss ? 1.25 : 0.68,
         };
-        this.events.push("warning");
+        // The audio follows the live charge, including after a suspension.
       }
       return;
     }

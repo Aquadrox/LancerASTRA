@@ -90,7 +90,7 @@ import {
   enterSector,
 } from "./flight/checkpoint";
 import { Battle, Reactor, project } from "./ui/Battle";
-import { Settings } from "./ui/Settings";
+import { Settings, Mixer } from "./ui/Settings";
 import { version } from "../package.json";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
@@ -211,7 +211,7 @@ let ship = new ShipState(),
 let pose = { pos: ship.pos, q: ship.q };
 let prev = ship.pos.clone(),
   orientation = ship.q.clone();
-let panel: "" | "Commandes" | "Paramètres" = "",
+let panel: "" | "Commandes" | "Paramètres" | "Mixage audio" = "",
   capture: Action | null = null;
 let ready = false,
   error = false,
@@ -226,7 +226,7 @@ function persist() {
 }
 function update(fields: Partial<GameSettings>) {
   pilot = { ...pilot, settings: { ...pilot.settings, ...fields } };
-  audio.update(pilot.settings, 0, false);
+  audio.update(pilot.settings);
   persist();
   refresh();
 }
@@ -278,7 +278,7 @@ function change(next: GameState) {
         };
     persist();
   }
-  if (next !== "flight") audio.update(pilot.settings, 0, false);
+  if (next !== "flight") audio.update(pilot.settings);
   refresh();
 }
 function launch(combat = false) {
@@ -289,7 +289,10 @@ function launch(combat = false) {
 }
 function back() {
   if (capture) capture = null;
-  else if (panel) panel = "";
+  else if (panel === "Mixage audio") {
+    audio.stopPreview();
+    panel = "Paramètres";
+  } else if (panel) panel = "";
   else if (mode === "flight") change("pause");
   else if (
     mode === "journal" ||
@@ -1204,16 +1207,29 @@ function Overlay() {
           <>
             {panel === "Commandes" ? (
               <Controls />
+            ) : panel === "Mixage audio" ? (
+              <Mixer
+                s={pilot.settings}
+                update={update}
+                preview={(group) => void audio.preview(group, pilot.settings)}
+              />
             ) : (
-              <Settings s={pilot.settings} update={update} sound={sound} />
+              <Settings
+                s={pilot.settings}
+                update={update}
+                sound={sound}
+                openMixer={() => {
+                  panel = "Mixage audio";
+                  refresh();
+                }}
+              />
             )}
             <Row
               primary
               icon={<ArrowLeft />}
               go={() => {
                 capture = null;
-                panel = "";
-                refresh();
+                back();
               }}
             >
               Retour
@@ -1943,6 +1959,7 @@ async function init() {
         const raid = ship.courier?.escort,
           rescuePhase = raid?.rescue?.phase,
           lastShot = raid?.flash,
+          raidHot = raid?.hot,
           lastHit = raid?.hit,
           kills = raid?.kills,
           wave = raid?.wave;
@@ -2013,7 +2030,8 @@ async function init() {
           if (raid) {
             if (raid.flash > (lastShot ?? 0))
               audio.play(raid.gun === "laser" ? "shoot" : "cannon");
-            if (raid.hit > (lastHit ?? 0)) audio.play("damage");
+            if (raid.hit > (lastHit ?? 0)) audio.play("convoy");
+            if (raid.hot !== raidHot) audio.play(raid.hot ? "hot" : "ready");
             if (raid.kills !== kills) audio.play("explosion");
             if (raid.wave !== wave) audio.play("warning");
             if (raid.rescue && raid.rescue.phase !== rescuePhase) {
@@ -2068,7 +2086,10 @@ async function init() {
           checkpoint();
         }
         if (stage !== ship.stage) audio.play("loot");
-        if (hit < ship.hit) audio.play("damage");
+        const incoming = ship.fight?.impact;
+        if (incoming && incoming.at === ship.fight?.time)
+          audio.play(incoming.hull ? "damage" : "shield", incoming.pan);
+        else if (hit < ship.hit) audio.play("damage");
         if (result !== "flight") {
           if (ship.fight?.sector && pilot.run) {
             const lost = result === "lost";
@@ -2093,12 +2114,7 @@ async function init() {
       )
         checkpoint();
       if (mode !== "flight") acc = 0;
-      audio.update(
-        pilot.settings,
-        ship.speed,
-        mode === "flight",
-        ship.boosting,
-      );
+      audio.update(pilot.settings, mode === "flight" ? ship : undefined);
     } else acc = 0;
     if (
       (panel ||
