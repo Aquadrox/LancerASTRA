@@ -3,7 +3,7 @@ import { premium } from "../flight/pax";
 import { Crew } from "./Crew";
 import { aboard, roster } from "../flight/crew";
 import { Workshop } from "./Workshop";
-import { craftOf, type Craft } from "../flight/fleet";
+import { buyHull, hangar, craftOf, type Craft } from "../flight/fleet";
 import { Dock } from "./Dock";
 import { TalentStrip, Talents } from "./Talents";
 import { skills, insurance } from "../flight/talents";
@@ -371,11 +371,13 @@ export function Expedition({
   if (docked)
     return (
       <Dock
+        buy={(id) => invest(buyHull(bank, id))}
         bank={bank}
         inspect={inspect}
         edit={edit}
         close={() => dock(false)}
         select={(craft) => {
+          if (!hangar(bank).includes(craft)) return;
           invest({ ...bank, craft });
           dock(false);
         }}
@@ -414,13 +416,20 @@ export function Expedition({
         </div>
         {report ? (
           <div className="brief result">
-            <small>Bilan de vol　/　{report.run.path.length} sur 5</small>
+            <small>
+              Bilan de vol　/　
+              {report.run.path.at(-1)?.sentinel
+                ? "Solis"
+                : report.run.path.length + " sur 5"}
+            </small>
             <h1>
               {report.outcome === "lost"
                 ? "Expédition perdue"
-                : report.outcome === "win"
-                  ? "Gardien vaincu"
-                  : "Extraction réussie"}
+                : report.run.path.at(-1)?.sentinel
+                  ? "Zénith vaincu"
+                  : report.outcome === "win"
+                    ? "Gardien vaincu"
+                    : "Extraction réussie"}
             </h1>
             <p>
               {report.run.kills} cibles détruites　·　

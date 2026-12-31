@@ -12,6 +12,8 @@ import { interceptor } from "./combat";
 import { cormoran } from "./cormoran";
 import {
   sites,
+  signals,
+  secret,
   stars,
   cache,
   mist,
@@ -162,8 +164,15 @@ function clouds(scene: Scene, parent: TransformNode) {
 }
 function aperture(scene: Scene, p: Site) {
   const a = workshop(scene, p.name),
-    rift = p.worm || p.action === "rift";
-  const color = p.action === "rift" ? "#ff552d" : rift ? "#cf78ff" : "#36eeff";
+    rift = p.worm || p.action === "rift" || p.action === "hunt";
+  const color =
+    p.action === "hunt"
+      ? "#ffbb19"
+      : p.action === "rift"
+        ? "#ff552d"
+        : rift
+          ? "#cf78ff"
+          : "#36eeff";
   const lamp = paint(scene, color, 1.9),
     metal = paint(scene, "#53617b"),
     dark = paint(scene, "#172434");
@@ -251,13 +260,205 @@ function outpost(scene: Scene, site: Site) {
   flare(scene, "#75ffff", 115, a.root, 20).position.z = -51;
   return a.root;
 }
+
+// The ring plane crosses the planet twice. Each pixel chooses the visible
+// surface from the two depths, so the far arc disappears behind the globe.
+function iceGiant(scene: Scene, parent: TransformNode) {
+  const noise = turbulence();
+  const ice = sheet(
+    scene,
+    parent,
+    "Lyr · géante aux anneaux",
+    28700,
+    896,
+    (u, v) => {
+      const x = 0.955 * u - 0.296 * v,
+        y = 0.296 * u + 0.955 * v;
+      const r = Math.hypot(x, y),
+        d = Math.hypot(x, y / 0.226);
+      const planet = r < 0.368,
+        ring = d > 0.431 && d < 0.98 && !(d > 0.74 && d < 0.769);
+      const line = 0.5 + 0.3 * Math.sin(d * 298) + 0.2 * Math.sin(d * 983);
+      if (ring && (!planet || y > 0)) {
+        const a =
+          (0.43 + 0.4 * line + 0.17 * Math.sin(d * 43)) * (d > 0.89 ? 0.44 : 1);
+        const l =
+          (x < 0 && y < 0 && -x < 0.58 ? 0.28 : 1) * (0.64 + 0.36 * line);
+        return [133 * l, 255 * l, 240 * l, 255 * a];
+      }
+      if (!planet) {
+        const glow = Math.exp(-Math.abs(r - 0.368) * 25);
+        return [52, 248, 213, glow * 185];
+      }
+      const z = Math.sqrt(0.368 ** 2 - r * r);
+      const warp = noise(x * 6 + 5, y * 9 + 4);
+      const f = noise(x * 2 + 9, (y + z * 0.16) * 72 + warp * 0.98);
+      const l = 0.045 + Math.max(0, 1.8 * x - 1.42 * y + 1.6 * z) ** 0.78;
+      const edge = Math.exp(-z * 16);
+      return [
+        (43 + 115 * f) * l + 78 * edge,
+        (128 + 121 * f) * l + 221 * edge,
+        (121 + 124 * f) * l + 240 * edge,
+        255,
+      ];
+    },
+  );
+  ice.position.set(-4320, 3910, 16800);
+  const aurora = sheet(
+    scene,
+    parent,
+    "Aurore boréale",
+    34000,
+    384,
+    (u, v, r) => {
+      const y = v + 0.23 * Math.sin(u * 3.1) + 0.09 * Math.sin(u * 8.3),
+        f = noise(64 * u, y * 4 + 10);
+      return [
+        38 + f * 72,
+        245,
+        162 + f * 130,
+        260 * f * Math.exp(-Math.abs(y + f * 0.08) * 10) * Math.max(0, 1 - r),
+      ];
+    },
+  );
+  aurora.position.set(12300, 6000, 15200);
+  aurora.material!.alphaMode = 1;
+}
+function binary(scene: Scene, parent: TransformNode) {
+  const noise = turbulence();
+  for (const k of [-1, 1]) {
+    const star = sheet(
+      scene,
+      parent,
+      k === 1 ? "Solis A" : "Solis B",
+      k === 1 ? 18400 : 9800,
+      512,
+      (x, y, r) => {
+        const a = Math.atan2(y, x);
+        const f = noise(x * 9 + 4, y * 9 + 5),
+          t = noise(4 * x + f * 3, 4 * y + f * 3);
+        const plume = Math.sin(a * 21 + f * 9 - r * 8) * 0.5 + 0.5;
+        const light =
+          r < 0.414
+            ? 0.45 +
+              0.68 * t +
+              0.43 * f +
+              0.26 * Math.sqrt(1 - (r / 0.414) ** 2)
+            : Math.exp(-Math.max(0, r - 0.414) * 7) *
+              (0.25 + 0.74 * plume + 0.4 * t);
+        return k === 1
+          ? [
+              255,
+              158 * light,
+              69 * light ** 2,
+              255 * Math.min(1, light) * Math.max(0, 1 - r ** 6),
+            ]
+          : [
+              108 * light,
+              164 * light,
+              255,
+              255 * Math.min(1, light) * Math.max(0, 1 - r ** 6),
+            ];
+      },
+    );
+    star.position.set(k === 1 ? 4810 : -3440, k === 1 ? 3270 : 2020, 17900);
+    for (const aspect of [1, 28, 140]) {
+      const glow = flare(
+        scene,
+        k === 1 ? "#ff5513" : "#447fff",
+        aspect === 1 ? 33000 : 21300,
+        parent,
+        aspect,
+      );
+      glow.position.copyFrom(star.position);
+      glow.material!.alpha = aspect === 1 ? 0.21 : 0.27;
+    }
+  }
+  const dust = sheet(
+    scene,
+    parent,
+    "Courant de plasma",
+    37500,
+    384,
+    (u, v, r) => {
+      const f = noise(u * 4 + 12, v * 7 + 12),
+        g = noise(8 * u + f * 2, 16 * v + f * 4);
+      const k =
+        Math.max(0, g - 0.32) *
+        Math.exp(-Math.abs(v + 0.17 * u - 0.06 * Math.sin(7 * u)) * 8);
+      return [255, 53 + 125 * g, 70 + 65 * f, 294 * k * Math.max(0, 1 - r * r)];
+    },
+  );
+  dust.material!.alphaMode = 1;
+  dust.position.set(1340, -4430, 16500);
+}
+function resonance(scene: Scene, id: System, parent: TransformNode) {
+  const a = workshop(scene, signals[id].name);
+  const color = stars[id].color,
+    bright = paint(scene, color, 1.9),
+    shade = paint(scene, "#172442");
+  const count = { khepri: 4, oris: 8, voile: 3, umbra: 5, lyr: 6, solis: 12 }[
+    id
+  ];
+  for (let i = 0; i < count; i++) {
+    const t = (i * Math.PI * 2) / count,
+      size = id === "lyr" ? 20 : id === "oris" ? 15 : 9;
+    const x = 18 * Math.cos(t),
+      y = 18 * Math.sin(t);
+    a.tube(shade, x, y, 0, 6, size * 1.6, 0.1).rotation.y = t;
+    a.tube(bright, x, y, 0, 3, size * 2, 0.1).rotation.y = t;
+    a.box(bright, x * 1.6, y * 1.6, 0, 3, 1, 1).rotation.z = t;
+  }
+  for (let i = 0; i < 3; i++) {
+    const r = ringMesh(
+      "Onde",
+      { diameter: 37 + i * 10, thickness: 0.42, tessellation: 80 },
+      scene,
+    );
+    a.part(r, bright).rotation.set(0.4 + i * 1.04, 0.5, i * 0.62);
+  }
+  a.finish();
+  a.root.parent = parent;
+  a.root.position.copyFrom(signals[id].pos);
+  const heart = flare(scene, color, 86, a.root);
+  flare(scene, "#f8fffc", 55, a.root, 15);
+  const pulse = sheet(scene, parent, "Résonance", 144, 128, (x, y, r) => [
+    210,
+    255,
+    255,
+    154 * Math.exp(-Math.abs(r - 0.77) * 135),
+  ]);
+  pulse.position.copyFrom(a.root.position);
+  pulse.material!.alphaMode = 1;
+  return (t: number, scanned: boolean) => {
+    a.root.rotation.set(t * 0.12, t * 0.27, t * 0.45);
+    heart.scaling.setAll(0.73 + 0.32 * Math.sin(t * 3));
+    pulse.setEnabled(!scanned);
+    if (!scanned) {
+      const phase = (t * 0.48) % 1;
+      pulse.scaling.setAll(phase * 1.6 + 0.45);
+      pulse.material!.alpha = 1 - phase;
+    }
+  };
+}
 export function cosmos(scene: Scene) {
   const regions = new Map<System, ReturnType<typeof region>>();
   function region(id: System) {
     const root = new TransformNode(stars[id].name, scene);
+    const objects = new TransformNode("Sites", scene);
+    objects.parent = root;
     const sky = new TransformNode("Ciel", scene);
     sky.parent = root;
     if (id === "umbra") blackHole(scene, sky);
+    if (id === "lyr") iceGiant(scene, sky);
+    if (id === "solis") binary(scene, sky);
+    const signal = resonance(scene, id, objects);
+    const vault = id === "lyr" ? outpost(scene, secret(1)) : undefined;
+    if (vault) {
+      vault.parent = root;
+      vault.scaling.setAll(0.43);
+      vault.rotation.z = 0.87;
+    }
     if (id === "oris") {
       const globe = CreateSphere(
         "Lune de fer",
@@ -277,18 +478,19 @@ export function cosmos(scene: Scene) {
     }
     const layers = id === "voile" ? clouds(scene, root) : [];
     const gates = sites[id].map((p) => {
-      if (!p.to && p.action !== "rift") return;
+      if (!p.to && p.action !== "rift" && p.action !== "hunt") return;
       const a = aperture(scene, p);
       a.root.position.copyFrom(p.pos);
-      a.root.parent = root;
+      a.root.parent = objects;
       a.root.rotationQuaternion = heading(gateAxis(p));
       return a;
     });
     const stations = sites[id].map((p) => {
-      if (id === "khepri" || p.to || p.action === "rift") return;
+      if (id === "khepri" || p.to || p.action === "rift" || p.action === "hunt")
+        return;
       const base = outpost(scene, p);
       base.position.copyFrom(p.pos);
-      base.parent = root;
+      base.parent = objects;
       return base;
     });
     const extension = id === "oris" ? outpost(scene, sites.oris[2]) : undefined;
@@ -309,8 +511,25 @@ export function cosmos(scene: Scene) {
     return {
       root,
       sky,
-      update(s: ShipState, eye: V, eco: boolean, n?: Network) {
-        sky.rotation.y = s.nav?.reverse ? Math.PI : 0;
+      update(
+        s: ShipState,
+        eye: V,
+        eco: boolean,
+        n?: Network,
+        scans: System[] = [],
+      ) {
+        objects.setEnabled(!s.fight);
+        signal(s.time, scans.includes(id));
+        if (vault && s.nav) {
+          vault.setEnabled(scans.includes("lyr") && scans.length >= 2);
+          vault.position.copyFrom(secret(s.nav.seed).pos);
+          vault.rotation.x = 0.18 * s.time;
+        }
+        sky.rotation.y = s.fight?.sector?.sentinel
+          ? -0.67
+          : s.nav?.reverse
+            ? Math.PI
+            : 0;
         if (id === "oris" && n) {
           const hostile = restricted(n) && n.rebels < 2;
           if (hostile) {
@@ -366,8 +585,11 @@ export function cosmos(scene: Scene) {
     enabled: boolean,
     eco: boolean,
     n?: Network,
+    scans?: System[],
   ) => {
-    const id = s.nav?.system ?? "khepri";
+    const id = s.fight?.sector?.sentinel
+      ? "solis"
+      : (s.nav?.system ?? "khepri");
     if (enabled && !regions.has(id)) regions.set(id, region(id));
     const next = enabled ? regions.get(id) : undefined;
     if (next !== active) {
@@ -375,7 +597,7 @@ export function cosmos(scene: Scene) {
       active = next;
       active?.root.setEnabled(true);
     }
-    active?.update(s, eye, eco, n);
+    active?.update(s, eye, eco, n, scans);
     const density = enabled && id === "voile" ? mist(s.pos) : 0;
     scene.fogMode = enabled && id === "voile" ? 2 : 0;
     scene.fogDensity = 0.00089 * density;

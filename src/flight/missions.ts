@@ -1,0 +1,296 @@
+import {
+  sites,
+  stars,
+  signals,
+  surveyIndex,
+  secretIndex,
+  cargo,
+  objective,
+  type System,
+} from "./atlas";
+import { grant, hangar, type Craft } from "./fleet";
+import type { ShipState } from "./model";
+import { createRun, type Run, type Legacy } from "./expedition";
+import { payment, ports } from "./freight";
+export const docks = {
+  outpost: ["khepri", 2],
+  forge: ["khepri", 3],
+  mine: ["oris", 2],
+  refuge: ["umbra", 2],
+  ice: ["lyr", 2],
+  solar: ["solis", 2],
+} as const;
+export type Port = keyof typeof docks;
+export const stock: Record<Port, Craft[]> = {
+  outpost: ["sillage", "cormoran"],
+  forge: ["cormoran", "orage"],
+  mine: ["rempart", "cormoran"],
+  refuge: ["orage"],
+  ice: ["sillage"],
+  solar: ["rempart", "orage"],
+};
+type Dispatch = {
+  port: Port;
+  title: string;
+  brief: string;
+  fee: number;
+  ship?: Craft;
+  readings: System[];
+  boss?: boolean;
+  vault?: boolean;
+};
+export const jobs: Dispatch[] = [
+  {
+    port: "outpost",
+    title: "La marée silencieuse",
+    brief:
+      "La Ligue cherche la source des perturbations de la voie. Analyse la fréquence de Khepri.",
+    fee: 80,
+    readings: ["khepri"],
+  },
+  {
+    port: "forge",
+    title: "Le métal qui chante",
+    brief: "Les Forges veulent retrouver la signature du minerai d’Oris.",
+    fee: 125,
+    readings: ["oris"],
+  },
+  {
+    port: "mine",
+    title: "Phares dans le brouillard",
+    brief:
+      "Compare la magnétite locale au signal du Voile pour guider les futurs convois.",
+    fee: 170,
+    readings: ["oris", "voile"],
+  },
+  {
+    port: "refuge",
+    title: "L’escadrille fantôme",
+    brief:
+      "Déchiffre les deux signaux qui commandent les drones des Déliés. Leur porte-drones sera à toi.",
+    fee: 75,
+    readings: ["umbra", "voile"],
+    ship: "alcyon",
+  },
+  {
+    port: "ice",
+    title: "Sous la banquise",
+    brief:
+      "Localise la crypte à Lyr avec deux fréquences, dont celle de Lyr. Extrais l’Astre avant de revenir.",
+    fee: 150,
+    readings: ["lyr"],
+    vault: true,
+  },
+  {
+    port: "solar",
+    title: "Éclipse totale",
+    brief:
+      "Neutralise le Zénith dans la Couronne, puis rapporte le relevé solaire à Hélios. Soute vide et aucune expédition en cours pour le combat.",
+    fee: 200,
+    readings: ["solis"],
+    boss: true,
+  },
+  {
+    port: "outpost",
+    title: "Les six voix",
+    brief:
+      "Réunis les six fréquences et rapporte la carte complète à la Ligue.",
+    fee: 420,
+    readings: ["khepri", "lyr", "solis", "voile", "oris", "umbra"],
+  },
+  {
+    port: "forge",
+    title: "Four solaire",
+    brief: "Enregistre le spectre du jet de plasma de Solis pour les Forges.",
+    fee: 145,
+    readings: ["solis"],
+  },
+  {
+    port: "mine",
+    title: "Glace noire",
+    brief:
+      "Les mineurs recherchent une source de glace. Relève le chant de Lyr.",
+    fee: 140,
+    readings: ["lyr"],
+  },
+  {
+    port: "refuge",
+    title: "Lumière captive",
+    brief: "Observe le mirage d’Umbra sans quitter le système.",
+    fee: 90,
+    readings: ["umbra"],
+  },
+  {
+    port: "ice",
+    title: "Courants polaires",
+    brief: "Compare les courants de Lyr et de Solis.",
+    fee: 150,
+    readings: ["lyr", "solis"],
+  },
+  {
+    port: "solar",
+    title: "Ombre portée",
+    brief: "Calibre l’observatoire avec les relevés d’Umbra et de Khepri.",
+    fee: 175,
+    readings: ["umbra", "khepri"],
+  },
+];
+// IDs are stable save keys. Append new entries without reordering this list.
+export type Missions = { active: number[]; done: number[]; pin?: number };
+export function station(s: ShipState): Port | undefined {
+  if (!s.freight || !s.hull || !s.dockable) return;
+  if (!s.nav)
+    return s.freight.detour
+      ? undefined
+      : s.target.name === ports.khepri.name
+        ? "outpost"
+        : "forge";
+  const a = objective(s.nav).action;
+  if (a && a in docks) return a as Port;
+}
+export function portName(p: Port) {
+  const [star, i] = docks[p];
+  return sites[star][i].name;
+}
+export function journal(b: Legacy): Missions {
+  return b.missions ?? { active: [], done: [] };
+}
+type Goal = { star: System; index: number; label: string; returning?: boolean };
+export function goal(b: Legacy, m: Dispatch): Goal {
+  const missing = m.readings.find((k) => !b.scans?.includes(k));
+  const next =
+    missing ?? (m.vault && (b.scans?.length ?? 0) < 2 ? "khepri" : undefined);
+  if (next)
+    return {
+      star: next,
+      index: surveyIndex,
+      label: "Analyser · " + signals[next].name,
+    };
+  if (m.boss && !b.sentinel)
+    return { star: "solis", index: 3, label: "Vaincre le Zénith" };
+  if (m.vault && !hangar(b).includes("astre"))
+    return { star: "lyr", index: secretIndex, label: "Fouiller la crypte" };
+  const [star, index] = docks[m.port];
+  return {
+    star,
+    index,
+    label: "Rapporter · " + portName(m.port),
+    returning: true,
+  };
+}
+export function updateJob(
+  s: ShipState,
+  b: Legacy,
+  id: number,
+  action: "accept" | "claim" | "pin" | "drop",
+): Legacy {
+  const j = journal(b),
+    m = jobs[id],
+    active = j.active.includes(id);
+  if (!s.freight || !m || j.done.includes(id)) return b;
+  if (action === "accept") {
+    if (active || station(s) !== m.port) return b;
+    return { ...b, missions: { ...j, active: [...j.active, id], pin: id } };
+  }
+  if (!active) return b;
+  if (action === "pin") return { ...b, missions: { ...j, pin: id } };
+  const remaining = j.active.filter((n) => n !== id);
+  const missions = {
+    ...j,
+    active: remaining,
+    pin: j.pin === id ? remaining[0] : j.pin,
+  };
+  if (action === "drop") return { ...b, missions };
+  if (action !== "claim" || station(s) !== m.port || !goal(b, m).returning)
+    return b;
+  const next = {
+    ...b,
+    missions: { ...missions, done: [...j.done, id] },
+    credits: b.credits + m.fee,
+  };
+  return m.ship ? grant(next, m.ship) : next;
+}
+export function route(here: System, dest: System) {
+  const queue: System[][] = [[here]],
+    seen = new Set<System>([here]);
+  for (const path of queue) {
+    const current = path.at(-1)!;
+    if (current === dest) return path;
+    for (const site of sites[current])
+      if (site.to && !seen.has(site.to)) {
+        seen.add(site.to);
+        queue.push([...path, site.to]);
+      }
+  }
+  return [];
+}
+export function waypoint(here: System, g: Goal) {
+  if (here === g.star) return g.index;
+  const next = route(here, g.star)[1];
+  return sites[here].findIndex((x) => x.to === next);
+}
+export function pinned(b: Legacy) {
+  const id = journal(b).pin;
+  if (id === undefined || !jobs[id]) return;
+  const m = jobs[id];
+  return { ...goal(b, m), title: m.title, id };
+}
+export function cargoGoal(s: ShipState): Goal | undefined {
+  if (!cargo(s)) return;
+  const kind = s.haul?.kind;
+  const dest =
+    kind === "ore"
+      ? "forge"
+      : kind === "aid"
+        ? "refuge"
+        : kind === "cells"
+          ? "mine"
+          : s.freight!.from === "khepri"
+            ? "forge"
+            : "outpost";
+  const [star, index] = docks[dest];
+  return {
+    star,
+    index,
+    label:
+      portName(dest) + " · " + (s.haul?.fee ?? payment(s.freight!)) + " CR",
+  };
+}
+export function hunt(
+  s: ShipState,
+  b: Legacy,
+  suspended?: Run,
+): Run | undefined {
+  if (
+    !s.freight ||
+    s.nav?.system !== "solis" ||
+    objective(s.nav).action !== "hunt" ||
+    !s.dockable ||
+    cargo(s) ||
+    suspended ||
+    b.sentinel ||
+    !s.hull
+  )
+    return;
+  const seed = s.nav.seed;
+  return {
+    ...createRun(seed, s.craft, b),
+    kit: s.kit,
+    fromRift: true,
+    phase: "combat",
+    path: [
+      {
+        sentinel: true,
+        level: 0,
+        name: stars.solis.name,
+        danger: true,
+        anomaly: 2,
+        credits: 240,
+        count: 2,
+        boss: true,
+        formation: seed,
+        angle: 1.75,
+      },
+    ],
+  };
+}

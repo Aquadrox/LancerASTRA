@@ -44,7 +44,7 @@ export function wingStatus(s: ShipState) {
 function dockingSite(s: ShipState) {
   if (!s.dockable) return;
   if (!s.nav) return s.freight?.detour ? undefined : s.target.name;
-  return ["outpost", "mine", "forge", "refuge"].includes(
+  return ["outpost", "mine", "forge", "refuge", "ice", "solar"].includes(
     sites[s.nav.system][s.nav.index]?.action ?? "",
   )
     ? s.target.name

@@ -26,7 +26,7 @@ import {
   rates,
 } from "../src/flight/freight";
 
-const rich = { ...freshLegacy(), credits: 1000 };
+const rich = { ...freshLegacy(), ships: craftIds, credits: 1000 };
 function guide(s: ShipState, until = () => s.dockable) {
   const input = newInput();
   input.keys.add("assist");

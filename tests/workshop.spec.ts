@@ -1,3 +1,4 @@
+import { fleetProfile } from "./profile";
 import { test, expect } from "@playwright/test";
 test.use({ viewport: { width: 960, height: 540 } });
 test("monter le Prisme, comparer un canon incompatible et décoller après rechargement", async ({
@@ -17,6 +18,7 @@ test("monter le Prisme, comparer un canon incompatible et décoller après recha
   await button("Paramètres").click();
   await button("Éco").click();
   await button("Retour").click();
+  await fleetProfile(page, ["sillage"]);
   await button("Expédition").click();
   await button("Atelier").click();
   await button("Installer").click();

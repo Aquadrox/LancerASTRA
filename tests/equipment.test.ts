@@ -30,7 +30,7 @@ import {
 import { craftIds } from "../src/flight/fleet";
 import { newInput } from "../src/flight/model";
 
-const bank = { ...freshLegacy(), credits: 500 };
+const bank = { ...equippedPilot(), credits: 500 };
 const fit = (start: Legacy) =>
   install(
     install(install(start, "vanguard", "prism"), "vanguard", "cruise"),
@@ -41,7 +41,7 @@ const sortie = (pilot?: Legacy) =>
   depart(choose(createRun(36721, "vanguard", pilot), 0), 0, pilot);
 
 it("offre un Prisme, rend la pièce déposée et permet le transfert entre coques", () => {
-  const pilot = freshLegacy();
+  const pilot = equippedPilot();
   expect(workshopOf(pilot)).toEqual(starter());
   const a = install(pilot, "vanguard", "prism");
   expect(available(a.workshop!, "prism")).toBe(0);
@@ -169,3 +169,7 @@ it("permet de rejoindre chaque montage compatible et de revenir en série sans r
         }
   }
 });
+
+function equippedPilot() {
+  return { ...freshLegacy(), ships: craftIds };
+}

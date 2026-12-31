@@ -120,6 +120,26 @@ export const fleet = {
       boostSpeed: 202,
     },
   },
+  astre: {
+    code: "EX-08",
+    name: "Astre",
+    role: "Explorateur des glaces",
+    detail:
+      "Coque à double étrave de Lyr. Propulsion endurante, soute intermédiaire et réacteur moyen.",
+    speed: 126,
+    thrust: 86,
+    turn: 1.88,
+    strafe: 68,
+    hold: 16,
+    shield: 85,
+    drive: {
+      ...vanguardDrive,
+      capacity: 144,
+      rechargePerSecond: 21,
+      cooldownSeconds: 2.4,
+      boostSpeed: 216,
+    },
+  },
   spectre: {
     code: "SP-07",
     name: "Spectre",
@@ -143,9 +163,40 @@ export const fleet = {
 } as const;
 export type Craft = keyof typeof fleet;
 export const allCraft = Object.keys(fleet) as Craft[];
-export const craftIds: Craft[] = allCraft.filter((c) => c !== "spectre");
-export const hangar = (b: import("./expedition").Legacy) =>
-  b.network?.prototype ? allCraft : craftIds;
+export const craftIds: Craft[] = allCraft.filter(
+  (c) => c !== "spectre" && c !== "astre",
+);
+type Legacy = import("./expedition").Legacy;
+export const prices: Partial<Record<Craft, number>> = {
+  sillage: 140,
+  cormoran: 210,
+  orage: 350,
+  rempart: 480,
+};
+export const hangar = (b: Legacy) =>
+  allCraft.filter(
+    (id) =>
+      id === "vanguard" ||
+      b.ships?.includes(id) ||
+      (id === "spectre" && b.network?.prototype),
+  );
+export function grant(b: Legacy, id: Craft): Legacy {
+  if (hangar(b).includes(id)) return b;
+  return { ...b, ships: [...(b.ships ?? []), id] };
+}
+export function buyHull(b: Legacy, id: Craft): Legacy {
+  const price = prices[id];
+  if (!price || b.credits < price || hangar(b).includes(id)) return b;
+  return grant({ ...b, credits: b.credits - price }, id);
+}
+export const unlockHint = (id: Craft) =>
+  id === "alcyon"
+    ? "Mission · Refuge d’Umbra"
+    : id === "spectre"
+      ? "Indice · Balise du Voile"
+      : id === "astre"
+        ? "Secret · Glaces de Lyr"
+        : prices[id] + " CR";
 export const craftOf = (id?: Craft) => fleet[id ?? "vanguard"];
 
 export const magazine = (craft?: Craft) => (craft === "orage" ? 12 : 6);

@@ -1,3 +1,4 @@
+import { fleetProfile } from "./profile";
 import { test, expect } from "@playwright/test";
 test.use({ viewport: { width: 960, height: 540 } });
 test("découvrir le signal, commercer, déléguer et retrouver Mira après reprise", async ({
@@ -19,6 +20,7 @@ test("découvrir le signal, commercer, déléguer et retrouver Mira après repri
   await button("Paramètres").click();
   await button("Éco").click();
   await button("Retour").click();
+  await fleetProfile(page, ["cormoran", "sillage"]);
   await button("Expédition").click();
   await page.locator(".fleet-open").click();
   await page.locator(".fleet-row button").filter({ hasText: "CT-03" }).click();

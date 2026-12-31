@@ -14,7 +14,7 @@ for (const c of craftIds)
   it(
     c + " · rappelle ses montages sans racheter ni modifier un vol suspendu",
     () => {
-      const bank = freshLegacy();
+      const bank = equippedPilot();
       const initial = remember(install(bank, c, "prism"), c, "A");
       const inFlight = createRun(123, c, initial);
       const swapped = remember(applyConfiguration(initial, c, "Série"), c, "B");
@@ -30,7 +30,7 @@ for (const c of craftIds)
     },
   );
 it("n’applique aucune pièce si un autre appareil utilise le Prisme", () => {
-  let b = install({ ...freshLegacy(), credits: 600 }, "orage", "forge");
+  let b = install({ ...equippedPilot(), credits: 600 }, "orage", "forge");
   b = remember(install(b, "orage", "prism"), "orage", "A");
   b = install(applyConfiguration(b, "orage", "Série"), "vanguard", "prism");
   expect(configuration(b, "orage", "A")?.reason).toContain(
@@ -41,9 +41,13 @@ it("n’applique aucune pièce si un autre appareil utilise le Prisme", () => {
   expect(workshopOf(b).kits.vanguard.laser).toBe("prism");
 });
 it("ignore les montages corrompus ou incompatibles", () => {
-  const b = remember(freshLegacy(), "sillage", "A");
+  const b = remember(equippedPilot(), "sillage", "A");
   b.presets!.sillage!.A!.cannon = "siege";
   expect(applyConfiguration(b, "sillage", "A")).toBe(b);
   b.presets!.sillage!.A!.cannon = "twin";
   expect(configuration(b, "sillage", "A")).toBeUndefined();
 });
+
+function equippedPilot() {
+  return { ...freshLegacy(), ships: craftIds };
+}

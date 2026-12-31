@@ -1,8 +1,9 @@
+import { fleetProfile } from "./profile";
 import { test, expect } from "@playwright/test";
 
 test.use({ viewport: { width: 800, height: 500 } });
 
-test("six coques sur petit écran et reprise du porte-drones", async ({
+test("huit coques sur petit écran et reprise du porte-drones", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -13,10 +14,11 @@ test("six coques sur petit écran et reprise du porte-drones", async ({
   await click("Paramètres");
   await click("Éco");
   await click("Retour");
+  await fleetProfile(page, ["alcyon"]);
   await click("Expédition");
   await page.locator(".fleet-open").click();
   const hulls = page.locator(".fleet-row button[aria-pressed]");
-  await expect(hulls).toHaveCount(6);
+  await expect(hulls).toHaveCount(8);
   await expect(page.locator(".fleet-row")).toBeInViewport({ ratio: 1 });
   await page.getByRole("button", { name: /FR-05/ }).click();
   await expect(page.locator(".specs")).toContainText("170 pts");

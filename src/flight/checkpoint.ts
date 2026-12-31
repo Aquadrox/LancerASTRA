@@ -1,3 +1,4 @@
+import { station } from "./missions";
 import { technology } from "./atlas";
 import { finished } from "./echo";
 import { hangar, magazine, type Craft } from "./fleet";
@@ -66,11 +67,12 @@ export function enterSector(bank: Legacy, saved?: SectorSave) {
 export function switchAtPort(ship: ShipState, bank: Legacy, craft: Craft) {
   const f = ship.freight;
   if (
-    ship.nav ||
+    !station(ship) ||
     ship.haul ||
     !f ||
-    f.phase !== "offer" ||
-    f.detour ||
+    (ship.nav
+      ? f.phase === "trade" || f.phase === "loaded"
+      : f.phase !== "offer" || f.detour) ||
     !ship.dockable ||
     ship.hull <= 0 ||
     !hangar(bank).includes(craft) ||

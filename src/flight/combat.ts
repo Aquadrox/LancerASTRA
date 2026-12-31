@@ -133,12 +133,15 @@ export class Encounter {
     return this.sector ? this.sector.count + Number(this.sector.boss) : 4;
   }
   get bossName() {
-    return !this.sector
-      ? "Le Briseur"
-      : this.sector.level === 4
-        ? "Le Gardien"
-        : "Le Ravageur";
+    return this.sector?.sentinel
+      ? "Le Zénith"
+      : !this.sector
+        ? "Le Briseur"
+        : this.sector.level === 4
+          ? "Le Gardien"
+          : "Le Ravageur";
   }
+  eclipse = false;
   barrierFlash = 0;
   droneDelay = 0;
   droneSide = -1;
@@ -324,8 +327,11 @@ export class Encounter {
       const boss = opponent(3, -30, 45, 635);
       boss.name = this.bossName;
       if (this.sector)
-        boss.hp = boss.max =
-          this.sector.level === 4 ? 1100 : 350 + 110 * this.sector.level;
+        boss.hp = boss.max = this.sector.sentinel
+          ? 620
+          : this.sector.level === 4
+            ? 1100
+            : 350 + 110 * this.sector.level;
       this.enemies.push(boss);
       this.note("Renfort hostile · " + boss.name, 3);
       this.events.push("warning");
@@ -495,6 +501,27 @@ export class Encounter {
       const up = V.Cross(dir, side).normalize();
       for (const v of [-0.12, -0.06, 0.06, 0.12]) directions.push(up.scale(v));
     }
+    if (e.boss && this.sector?.sentinel) {
+      const up = V.Cross(dir, side).normalize();
+      const phase = e.hp < e.max / 2;
+      if (phase && !this.eclipse) {
+        this.eclipse = true;
+        this.note("Éclipse · Double spirale", 3);
+        this.events.push("warning");
+      }
+      directions.length = 0;
+      const rays = phase ? 12 : 7;
+      for (let i = 0; i < rays; i++) {
+        const angle = this.time * 1.6 + (i * 2 * Math.PI) / rays;
+        const radius = phase && i % 2 ? 0.18 : 0.086;
+        directions.push(
+          side
+            .scale(Math.cos(angle) * radius)
+            .add(up.scale(Math.sin(angle) * radius)),
+        );
+      }
+      directions.push(V.Zero());
+    }
     for (const offset of directions) {
       this.shots.push({
         pos: e.pos.clone(),
@@ -505,7 +532,13 @@ export class Encounter {
       });
     }
     e.shot =
-      (cross ? 2.15 : e.boss ? 2.65 : 2.8 + e.id * 0.2) *
+      (e.boss && this.eclipse
+        ? 1.7
+        : cross
+          ? 2.15
+          : e.boss
+            ? 2.65
+            : 2.8 + e.id * 0.2) *
       (this.sector?.danger && this.sector.level < 4 ? 0.87 : 1);
   }
   beamLine() {

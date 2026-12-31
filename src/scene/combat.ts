@@ -163,6 +163,7 @@ export function combatScene(s: Scene) {
   const plasma = paint(s, "#ffa229", 2.4);
   plasma.alpha = 0.55;
   plasma.disableDepthWrite = true;
+  let crown: TransformNode | undefined;
   const bursts: ReturnType<typeof burst>[] = [];
   const cells: ReturnType<typeof cell>[] = [];
   let field: ReturnType<typeof customsField> | undefined;
@@ -174,6 +175,33 @@ export function combatScene(s: Scene) {
       field.root.setEnabled(true);
       field.update(f.scan, ship.pos.z, ship.pos.y);
     } else field?.root.setEnabled(false);
+    const zenith = f?.sector?.sentinel && f.enemies.find((e) => e.boss);
+    if (zenith) {
+      if (!crown) {
+        const a = workshop(s, "Couronne solaire"),
+          light = paint(s, "#ffab38", 2.3),
+          dark = paint(s, "#362956");
+        for (let i = 0; i < 12; i++) {
+          const t = (i * Math.PI) / 6,
+            x = Math.cos(t),
+            y = Math.sin(t);
+          a.box(dark, x * 11, y * 11, 0, 6, 1.3, 1.5).rotation.z = t;
+          a.box(light, x * 13.7, y * 13.7, 0, 2.4, 0.74, 2).rotation.z = t;
+        }
+        a.part(
+          ringMesh(
+            "Corona",
+            { diameter: 21, thickness: 0.5, tessellation: 64 },
+            s,
+          ),
+          light,
+        ).rotation.x = Math.PI / 2;
+        crown = a.finish();
+        crown.parent = opponents[3].root;
+      }
+      crown.rotation.z = f.time * (f.eclipse ? 1.65 : 0.56);
+    }
+    crown?.setEnabled(!!zenith);
     const beam = f?.beamLine();
     beamCore.setEnabled(!!beam);
     beamGlow.setEnabled(!!beam);

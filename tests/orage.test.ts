@@ -1,3 +1,4 @@
+import { craftIds } from "../src/flight/fleet";
 import { it, expect } from "vitest";
 import {
   freshLegacy,
@@ -36,7 +37,11 @@ for (const count of [12, 2, 1, 0]) {
   );
 }
 it("conserve l’atelier de l’alpha 5 et ajoute un seul équipement d’Orage", () => {
-  const pilot = install({ ...bank, credits: 500 }, "cormoran", "prism");
+  const pilot = install(
+    { ...bank, ships: craftIds, credits: 500 },
+    "cormoran",
+    "prism",
+  );
   const w = pilot.workshop!;
   const { orage, rempart, alcyon, ...kits } = w.kits;
   const save = structuredClone(pilot);

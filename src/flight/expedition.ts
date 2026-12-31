@@ -61,6 +61,7 @@ export const effects = [
   "Verrouillage des missiles deux fois plus rapide",
 ];
 export type Sector = {
+  sentinel?: boolean;
   passage?: Passage;
   relay?: boolean;
   elite?: boolean;
@@ -141,6 +142,10 @@ export const relic = (tier: number) =>
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
 export type Legacy = {
+  ships?: Craft[];
+  scans?: import("./atlas").System[];
+  sentinel?: boolean;
+  missions?: import("./missions").Missions;
   network?: import("./atlas").Network;
   paxPaid?: Passage;
   pilotRescued?: boolean;
@@ -166,6 +171,7 @@ export type Legacy = {
   wins: number;
 };
 export const freshLegacy = (): Legacy => ({
+  ships: [],
   credits: 0,
   ranks: trees.map(() => 0),
   extracts: 0,
@@ -401,6 +407,7 @@ export function settle(run: Run, bank: Legacy, lost: boolean) {
       ...(workshop && !bonus
         ? { workshop: { ...workshop, owned: { ...workshop.owned, cruise: 1 } } }
         : {}),
+      ...(!lost && run.path.at(-1)?.sentinel ? { sentinel: true } : {}),
       credits: bank.credits + income + bonus,
       extracts: bank.extracts + Number(!lost),
       wins: bank.wins + Number(win),

@@ -112,7 +112,9 @@ export function Battle({
       <div className="objective">
         <small>
           {f.sector
-            ? f.sector.name + " · " + (f.sector.level + 1) + "/5"
+            ? f.sector.sentinel
+              ? "Solis · La Couronne"
+              : f.sector.name + " · " + (f.sector.level + 1) + "/5"
             : "Défense de Khepri"}
           　/　{f.kills} sur {f.total}
         </small>

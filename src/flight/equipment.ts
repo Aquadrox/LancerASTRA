@@ -214,6 +214,7 @@ export const partIds = Object.keys(catalogue) as PartId[];
 export const part = (id: PartId): Part => catalogue[id];
 export type Kit = Record<Slot, PartId>;
 export const limits = {
+  astre: { connector: "M", mount: "Léger", mass: 60, thermal: 81 },
   spectre: { connector: "S", mount: "Léger", mass: 49, thermal: 76 },
   rempart: { connector: "M", mount: "Moyen", mass: 85, thermal: 106 },
   alcyon: { connector: "M", mount: "Léger", mass: 58, thermal: 78 },
@@ -294,7 +295,7 @@ export function available(w: Workshop, id: PartId) {
 export function validWorkshop(w: Workshop) {
   if (!w?.owned || !w.kits) return false;
   for (const craft of allCraft) {
-    if (craft === "spectre" && !w.kits.spectre) continue;
+    if (!craftIds.includes(craft) && !w.kits[craft]) continue;
     const kit = w.kits[craft];
     if (!kit || inspectKit(craft, kit)?.problems.length !== 0) return false;
   }
@@ -305,7 +306,7 @@ export function validWorkshop(w: Workshop) {
 export function workshopOf(bank: Legacy) {
   let w = bank.workshop ?? starter();
   // Complete older saves with exactly one standard outfit for each new hull.
-  for (const id of hangar(bank).slice(2)) {
+  for (const id of new Set([...craftIds, ...hangar(bank)])) {
     if (!w?.kits || !w.owned || w.kits[id]) continue;
     const owned = { ...w.owned },
       kit = standard(id);
@@ -361,6 +362,7 @@ export function remember(
   craft: Craft,
   name: Exclude<Preset, "Série">,
 ): Legacy {
+  if (!hangar(bank).includes(craft)) return bank;
   const kit = workshopOf(bank).kits[craft];
   return {
     ...bank,
@@ -371,6 +373,7 @@ export function remember(
   };
 }
 export function configuration(bank: Legacy, craft: Craft, name: Preset) {
+  if (!hangar(bank).includes(craft)) return;
   const w = workshopOf(bank);
   const kit =
     name === "Série" ? standard(craft) : bank.presets?.[craft]?.[name];

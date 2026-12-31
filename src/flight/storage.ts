@@ -1,3 +1,6 @@
+import { allCraft } from "./fleet";
+import { standard, slotIds } from "./equipment";
+import { freshLegacy } from "./expedition";
 import { defaults, type SaveGame } from "./model";
 export const initial: SaveGame = {
   version: 1,
@@ -25,12 +28,26 @@ function open() {
     db.onerror = () => reject(db.error);
   });
 }
+// 0.5 had no ownership record. Keep flown, reserved and customised hulls.
+export function migrate(p: SaveGame): SaveGame {
+  if (p.legacy?.ships || (!p.legacy && !p.run && !p.sector)) return p;
+  const b = p.legacy ?? freshLegacy();
+  const ships = allCraft.filter(
+    (id) =>
+      id !== "vanguard" &&
+      ([b.craft, p.run?.craft, p.sector?.craft].includes(id) ||
+        b.presets?.[id] ||
+        (b.workshop?.kits[id] &&
+          slotIds.some((k) => b.workshop!.kits[id][k] !== standard(id)[k]))),
+  );
+  return { ...p, legacy: { ...b, ships } };
+}
 export async function restore() {
   const db = await open();
   return new Promise<SaveGame>((resolve, reject) => {
     const read = db.transaction("pilot").objectStore("pilot").get(1);
     read.onsuccess = () =>
-      resolve(read.result?.version === 1 ? read.result : initial);
+      resolve(read.result?.version === 1 ? migrate(read.result) : initial);
     read.onerror = () => reject(read.error);
   });
 }

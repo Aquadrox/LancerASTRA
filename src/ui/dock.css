@@ -309,3 +309,27 @@
 .fitting .hulls:has(button:nth-child(7)) {
   flex-wrap: wrap;
 }
+.fleet-row [data-locked="true"]:not([aria-pressed="true"]) {
+  color: #b4bed4;
+  background: #091223aa;
+}
+.drydock .engage:disabled,
+.drydock .dock-edit:disabled {
+  background: #243148;
+  color: #b9c9de;
+  cursor: default;
+}
+@media (min-width: 1051px) {
+  .fleet-row:has(button:nth-child(9)) {
+    grid-template-columns: repeat(8, minmax(0, 1fr)) 1.65fr;
+  }
+}
+@media (min-width: 721px) and (max-width: 1050px) {
+  .fleet-row:has(button:nth-child(9)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 1.52fr;
+  }
+  .fleet-row:has(button:nth-child(9)) .engage {
+    grid-area: 1/5/3/6;
+    white-space: normal;
+  }
+}

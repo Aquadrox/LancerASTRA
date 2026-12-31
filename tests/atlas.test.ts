@@ -21,13 +21,14 @@ import {
 } from "../src/flight/atlas";
 import { type Legacy, freshLegacy } from "../src/flight/expedition";
 import { interact, purchase, market } from "../src/flight/freight";
-import { hangar, allCraft } from "../src/flight/fleet";
+import { hangar, craftIds, allCraft } from "../src/flight/fleet";
 import { install, validWorkshop, workshopOf } from "../src/flight/equipment";
 import { organize, layouts } from "../src/flight/formation";
 import { command, escort, advance } from "../src/flight/convoy";
 import { canJoin } from "../src/flight/lane";
 const bank: Legacy = {
   ...freshLegacy(),
+  ships: craftIds,
   credits: 500,
   network: { ...network(freshLegacy()), seed: 414 },
 };

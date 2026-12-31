@@ -11,6 +11,14 @@ import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import type { CSSProperties } from "react";
 import {
   stars,
+  nextTarget,
+  resonanceEffects,
+  nearbySignal,
+  signals,
+  surveyIndex,
+  secretIndex,
+  discoveries,
+  secret,
   targets,
   network,
   war,
@@ -46,10 +54,12 @@ type Props = {
   close: () => void;
 };
 const position = {
-  khepri: [19, 27],
-  oris: [77, 27],
-  voile: [77, 76],
-  umbra: [19, 76],
+  khepri: [50, 25],
+  oris: [84, 25],
+  lyr: [16, 25],
+  voile: [84, 74],
+  umbra: [50, 74],
+  solis: [16, 74],
 };
 export function Atlas({
   ship: s,
@@ -100,8 +110,12 @@ export function Atlas({
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <path d="M19 27 H77 V76" stroke="#75dcfb" />
-              <path d="M77 76 H19 V27" stroke="#d88aff" strokeDasharray="2 2" />
+              <path d="M16 74 V25 H84 V74" stroke="#75dcfb" />
+              <path
+                d="M16 74 C16 104 84 104 84 74 M50 74 V25 M50 74 H84"
+                stroke="#d88aff"
+                strokeDasharray="2 2"
+              />
             </svg>
             {(Object.keys(stars) as System[]).map((id) => {
               const [x, y] = position[id],
@@ -151,6 +165,34 @@ export function Atlas({
                   <Navigation size={15} />
                 </button>
               ))}
+            {!raid && (
+              <button
+                className="waypoint survey"
+                onClick={() => select(surveyIndex)}
+                aria-pressed={s.nav?.index === surveyIndex}
+              >
+                <Radio size={16} />{" "}
+                {b.scans?.includes(here)
+                  ? signals[here].name + " ✓"
+                  : "Fréquence inconnue"}{" "}
+                <span>
+                  {Math.round(V.Distance(s.pos, signals[here].pos))} m
+                </span>
+              </button>
+            )}
+            {!raid &&
+              here === "lyr" &&
+              b.scans?.includes("lyr") &&
+              b.scans.length >= 2 &&
+              !b.ships?.includes("astre") && (
+                <button
+                  className="waypoint survey"
+                  onClick={() => select(secretIndex)}
+                >
+                  {secret(n.seed).name}
+                  <span>Signal déchiffré</span>
+                </button>
+              )}
             {here === "khepri" && !s.haul && !raid && (
               <button className="waypoint" onClick={() => select(-1)}>
                 Liaison Khepri – Nacre{" "}
@@ -323,45 +365,64 @@ export function Navigator({
     p = objective(nav),
     n = network(b),
     ready = p.to ? s.distance <= p.radius : s.dockable;
+  const effect = nearbySignal(s);
   const range = radioRange(s, n),
     job = n.convoy;
-  const choices = options(s, b),
+  const choices = options(s, b).filter((o) => !run || o.job !== "hunt"),
     gate = !!p.to;
   const arrival = nav.arrival !== undefined && s.time - nav.arrival < 2.6;
   const prompt =
-    p.action === "rift"
-      ? cargo(s)
-        ? "Vide ta soute pour entrer"
-        : run
-          ? "Reprendre l’expédition en cours"
-          : s.specs.name +
-            " · " +
-            (b.equipped ? skills[b.equipped].name : "Sans compétence") +
-            " · Retour ici · Assurance " +
-            insurance(b) +
-            " %"
-      : p.action === "mine" && n.watch < 0
-        ? "Quai fermé · Livre des cellules de Khepri"
-        : p.action === "mine"
-          ? "Veilleurs +" +
-            n.watch +
-            " · " +
-            n.ore +
-            " minerais · " +
-            (n.refinery
-              ? "Extracteur actif"
-              : n.watch >= 2
-                ? "Extracteur · 160 CR"
-                : "Licence à +2")
-          : p.action === "refuge"
-            ? "Déliés +" + n.rebels + " · Secours au Voile · Sauf-conduit à +2"
-            : p.action === "scan"
-              ? n.clue
-                ? "Signal localisé à Oris"
-                : "Transmission chiffrée"
-              : p.action === "wreck" && n.plans
-                ? "Plans à rapporter à Khepri"
-                : "";
+    p.action === "signal"
+      ? b.scans?.includes(nav.system)
+        ? discoveries[nav.system].story
+        : ready
+          ? "Signal stable · Analyse disponible"
+          : "Signal instable · Approche pour analyser"
+      : p.action === "hunt"
+        ? b.sentinel
+          ? "La Couronne est libre"
+          : cargo(s)
+            ? "Vide ta soute pour entrer"
+            : run
+              ? "Termine l’expédition en cours"
+              : "Zénith · Chasseur de la Couronne · Retour à Solis"
+        : p.action === "secret"
+          ? "Archive des glaces · EX-08"
+          : p.action === "rift"
+            ? cargo(s)
+              ? "Vide ta soute pour entrer"
+              : run
+                ? "Reprendre l’expédition en cours"
+                : s.specs.name +
+                  " · " +
+                  (b.equipped ? skills[b.equipped].name : "Sans compétence") +
+                  " · Retour ici · Assurance " +
+                  insurance(b) +
+                  " %"
+            : p.action === "mine" && n.watch < 0
+              ? "Quai fermé · Livre des cellules de Khepri"
+              : p.action === "mine"
+                ? "Veilleurs +" +
+                  n.watch +
+                  " · " +
+                  n.ore +
+                  " minerais · " +
+                  (n.refinery
+                    ? "Extracteur actif"
+                    : n.watch >= 2
+                      ? "Extracteur · 160 CR"
+                      : "Licence à +2")
+                : p.action === "refuge"
+                  ? "Déliés +" +
+                    n.rebels +
+                    " · Secours au Voile · Sauf-conduit à +2"
+                  : p.action === "scan"
+                    ? n.clue
+                      ? "Signal localisé à Oris"
+                      : "Transmission chiffrée"
+                    : p.action === "wreck" && n.plans
+                      ? "Plans à rapporter à Khepri"
+                      : "";
   return (
     <>
       {arrival && (
@@ -388,6 +449,9 @@ export function Navigator({
                 : "Approche à " + s.reach + " m · Vitesse < 35 m/s"}
         </span>
         {prompt && <p>{prompt}</p>}
+        {effect && (
+          <p style={{ color: "#ffdc8c" }}>{resonanceEffects[effect]}</p>
+        )}
         {nav.system === "oris" && restricted(n) && n.rebels < 2 && (
           <p>Blocus · Patrouille des Déliés</p>
         )}
@@ -434,9 +498,7 @@ export function Navigator({
         </button>
         <button
           className="board-link"
-          onClick={() =>
-            select((nav.index + 1) % targets(nav, !!n.clue).length)
-          }
+          onClick={() => select(nextTarget(nav, b))}
         >
           <kbd>{tab}</kbd>Changer de cap
           <ArrowRight size={16} />

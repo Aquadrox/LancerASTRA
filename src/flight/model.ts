@@ -2,6 +2,8 @@ import { cruiseLimit, wings, type Group } from "./formation";
 import {
   objective,
   sites,
+  signals,
+  nearbySignal,
   localBodies,
   nearRoute,
   mist,
@@ -46,6 +48,7 @@ export const bindings = {
   market: "KeyB",
   wing: "KeyV",
   atlas: "KeyN",
+  journal: "KeyJ",
 };
 export type Action = keyof typeof bindings;
 export const labels: Record<Action, string> = {
@@ -65,6 +68,7 @@ export const labels: Record<Action, string> = {
   market: "Marché et contrats",
   wing: "Voie rapide / Ailier",
   atlas: "Carte stellaire",
+  journal: "Missions et journal",
 };
 export type GameSettings = {
   quality: "Auto" | "Éco" | "Standard" | "Ultra";
@@ -104,6 +108,7 @@ export type GameState =
   | "pause"
   | "success"
   | "lost"
+  | "journal"
   | "atlas"
   | "market"
   | "expedition";
@@ -192,7 +197,7 @@ export const rocks = course();
 // Keep approaches to the optional salvage site clear, even if the pilot
 // leaves the main lane halfway. Training and combat keep the original belt.
 export function onLane(p: V, r: number) {
-  if (nearRoute(p, r, sites.khepri)) return true;
+  if (nearRoute(p, r, [...sites.khepri, signals.khepri])) return true;
   if (p.z >= -330 && p.z <= 2250 && Math.hypot(p.x, p.y) < r + 205) return true;
   const t = Math.max(0, Math.min(1, p.x / wreck.pos.x));
   const minZ = ports.khepri.pos.z * (1 - t) + wreck.pos.z * t;
@@ -317,7 +322,9 @@ export class ShipState {
     if (
       this.nav &&
       this.perks?.scanner &&
-      ["scan", "wreck"].includes(objective(this.nav).action ?? "")
+      ["scan", "wreck", "signal", "secret"].includes(
+        objective(this.nav).action ?? "",
+      )
     )
       return 180;
     return this.target.radius;
@@ -481,6 +488,9 @@ export class ShipState {
     if (this.group?.sync && !lane && !convoy)
       this.throttle = Math.min(this.throttle, cruiseLimit(this.group));
     this.drive.tick(keys.has("boost"), !assist && !keys.has("drift"), step);
+    const anomaly = nearbySignal(this);
+    if (anomaly === "solis" && this.drive.cooling > 0)
+      this.drive.cooling = Math.max(0, this.drive.cooling - step);
     if (this.nav && this.perks?.coolant && this.drive.cooling > 0)
       this.drive.cooling = Math.max(0, this.drive.cooling - step * 0.2);
     if (assist || !keys.has("drift")) {
@@ -532,13 +542,19 @@ export class ShipState {
       }
     }
     if (this.group) wings(this, step, network);
+    if (anomaly === "oris" && !this.hit && this.hull > 0)
+      this.hull = Math.min(100, this.hull + step * 2);
     if (!this.hit)
       this.shield = Math.min(
         this.specs.shield,
         this.shield +
           step *
-            (this.nav && this.perks?.shield ? 5 : 4) *
-            (this.nav?.system === "voile" ? 1 - 0.8 * mist(this.pos) : 1) *
+            ((this.nav && this.perks?.shield ? 5 : 4) +
+              (anomaly === "lyr" ? 10 : anomaly === "khepri" ? 6 : 0)) *
+            (anomaly === "umbra" ? 3 : 1) *
+            (this.nav?.system === "voile" && anomaly !== "voile"
+              ? 1 - 0.8 * mist(this.pos)
+              : 1) *
             (this.fight?.mods?.regen ?? 1) *
             (this.fight?.sector?.anomaly === 1 ? 0.5 : 1),
       );

@@ -7,6 +7,8 @@ import type { ShipState } from "./model";
 import type { Legacy } from "./expedition";
 import { market, units } from "./freight";
 import { regroup } from "./formation";
+import { grant } from "./fleet";
+import { learned, type Skill } from "./talents";
 import { leaveLane } from "./lane";
 
 export const stars = {
@@ -28,6 +30,18 @@ export const stars = {
     color: "#cf97ff",
     info: "La brume absorbe la lumière et ralentit la recharge du bouclier.",
   },
+  lyr: {
+    name: "Lyr",
+    landscape: "Anneaux de glace",
+    color: "#67ffbf",
+    info: "Le chant des cristaux traverse la banquise orbitale. Cherche les éclats verts près du plan des anneaux.",
+  },
+  solis: {
+    name: "Solis",
+    landscape: "Étoiles jumelles",
+    color: "#ffbc55",
+    info: "Les jets de plasma accélèrent le refroidissement du propulseur. Une sentinelle garde la Couronne.",
+  },
   umbra: {
     name: "Umbra",
     landscape: "Trou noir",
@@ -42,7 +56,19 @@ export type Site = {
   radius: number;
   to?: System;
   worm?: boolean;
-  action?: "mine" | "scan" | "refuge" | "rift" | "wreck" | "outpost" | "forge";
+  action?:
+    | "ice"
+    | "solar"
+    | "hunt"
+    | "signal"
+    | "secret"
+    | "mine"
+    | "scan"
+    | "refuge"
+    | "rift"
+    | "wreck"
+    | "outpost"
+    | "forge";
 };
 const gate = (
   to: System,
@@ -70,6 +96,7 @@ export const sites: Record<System, Site[]> = {
     gate("umbra", 470, -95, 1340, true),
     point("outpost", "Station Khepri", 0, 0, -94),
     point("forge", "Raffinerie de Nacre", 0, 0, 1870),
+    gate("lyr", -520, 145, 740),
   ],
   oris: [
     gate("khepri", 0, 0, -150),
@@ -80,6 +107,18 @@ export const sites: Record<System, Site[]> = {
     gate("oris", 0, 0, -150),
     gate("umbra", 0, -60, 1880, true),
     point("scan", "Balise des brumes", -480, 155, 935),
+    gate("solis", 560, -55, 1140, true),
+  ],
+  lyr: [
+    gate("khepri", 0, 0, -150),
+    gate("solis", 0, 130, 2130),
+    point("ice", "Observatoire de Lyr", 430, 65, 1120),
+  ],
+  solis: [
+    gate("lyr", 0, 0, -150),
+    gate("voile", 0, 35, 2060, true),
+    point("solar", "Station Hélios", -440, 40, 1200),
+    point("hunt", "La Couronne", 530, -50, 1250),
   ],
   umbra: [
     gate("voile", 0, 0, -150, true),
@@ -94,6 +133,7 @@ export type Navigation = {
   seed: number;
   reverse?: boolean;
   arrival?: number;
+  tracking?: number;
 };
 export type Haul = { kind: "cells" | "ore" | "aid"; fee: number };
 export type Network = {
@@ -136,7 +176,57 @@ export function targets(nav: Navigation, clue: boolean) {
   const list = sites[nav.system];
   return nav.system === "oris" && clue ? [...list, cache(nav.seed)] : list;
 }
+export const surveyIndex = 90,
+  secretIndex = 91;
+export const signals: Record<System, Site> = {
+  khepri: point("signal", "Onde de marée", -280, 120, 420),
+  oris: point("signal", "Flèche de magnétite", 220, 110, 700),
+  voile: point("signal", "Écho des brumes", -200, 120, 720),
+  umbra: point("signal", "Mirage gravitationnel", 195, -105, 1310),
+  lyr: point("signal", "Chœur des glaces", -218, 26, 820),
+  solis: point("signal", "Jet de plasma", 205, 130, 750),
+};
+export const resonanceEffects: Record<System, string> = {
+  khepri: "Onde de marée · Bouclier +6/s",
+  oris: "Magnétite · Réparation de coque +2/s",
+  voile: "Écho · Brume neutralisée",
+  umbra: "Mirage · Triple régénération",
+  lyr: "Cristaux · Bouclier +10/s",
+  solis: "Jet de plasma · Refroidissement ×2",
+};
+export function nearbySignal(s: ShipState) {
+  if (!s.freight || s.courier?.escort) return;
+  const star = s.nav?.system ?? "khepri";
+  return V.DistanceSquared(s.pos, signals[star].pos) <
+    (star === "solis" ? 340 : 210) ** 2
+    ? star
+    : undefined;
+}
+export function nextTarget(nav: Navigation, b: Legacy) {
+  const ids = targets(nav, !!b.network?.clue).map((_, i) => i);
+  ids.push(surveyIndex);
+  if (
+    nav.system === "lyr" &&
+    b.scans?.includes("lyr") &&
+    b.scans.length >= 2 &&
+    !b.ships?.includes("astre")
+  )
+    ids.push(secretIndex);
+  return ids[(ids.indexOf(nav.index) + 1) % ids.length];
+}
+export function secret(seed: number) {
+  const rng = random(Math.imul(12641, seed));
+  return point(
+    "secret",
+    "Crypte de l’Astre",
+    -540 - rng() * 230,
+    180 + rng() * 160,
+    1140 + rng() * 395,
+  );
+}
 export function objective(nav: Navigation) {
+  if (nav.index === surveyIndex) return signals[nav.system];
+  if (nav.index === secretIndex) return secret(nav.seed);
   return sites[nav.system][nav.index] ?? cache(nav.seed);
 }
 export function plot(s: ShipState, b: Legacy, index: number) {
@@ -148,7 +238,16 @@ export function plot(s: ShipState, b: Legacy, index: number) {
     return true;
   }
   const next = { system, index, seed: n.seed, reverse: s.nav?.reverse };
-  if (!targets(next, !!n.clue)[index]) return false;
+  if (index === secretIndex) {
+    if (
+      system !== "lyr" ||
+      !b.scans?.includes("lyr") ||
+      b.scans.length < 2 ||
+      b.ships?.includes("astre")
+    )
+      return false;
+  } else if (index !== surveyIndex && !targets(next, !!n.clue)[index])
+    return false;
   leaveLane(s);
   s.nav = next;
   return true;
@@ -156,7 +255,7 @@ export function plot(s: ShipState, b: Legacy, index: number) {
 export function gateAxis(p: Site) {
   return sites.khepri.includes(p)
     ? p.pos.normalizeToNew()
-    : p.action === "rift"
+    : p.action === "rift" || p.action === "hunt"
       ? new V(-1, 0, 1).normalize()
       : V.Forward();
 }
@@ -227,14 +326,29 @@ export function field(nav: Navigation) {
   if (bodies) return bodies;
   bodies = [];
   const oris = nav.system === "oris",
-    rng = random(oris ? 642 : nav.system === "voile" ? 127 : 508);
-  const points = targets(nav, true);
-  for (let i = 0; i < (oris ? 1250 : 135); i++) {
+    rng = random(
+      oris
+        ? 642
+        : nav.system === "lyr"
+          ? 317
+          : nav.system === "solis"
+            ? 213
+            : nav.system === "voile"
+              ? 127
+              : 508,
+    );
+  const points = [
+    ...targets(nav, true),
+    signals[nav.system],
+    ...(nav.system === "lyr" ? [secret(nav.seed)] : []),
+  ];
+  for (let i = 0; i < (oris ? 1250 : nav.system === "lyr" ? 780 : 135); i++) {
     const pos = new V(
       rng() * 3300 - 1650,
       (rng() - 0.5) * (oris ? 980 : 1800),
       rng() * 3800 - 860,
     );
+    if (nav.system === "lyr") pos.y = pos.x * 0.19 + (rng() - 0.5) * 190;
     const radius = 7 + rng() ** 4 * (oris ? 86 : 44);
     if (
       nearRoute(pos, radius, points) ||
@@ -316,9 +430,8 @@ export function localBodies(nav: Navigation) {
   bodies = [
     ...field(nav),
     ...sites[nav.system]
-      .filter(
-        (p) =>
-          p.action === "mine" || p.action === "refuge" || p.action === "scan",
+      .filter((p) =>
+        ["mine", "refuge", "ice", "solar", "scan"].includes(p.action ?? ""),
       )
       .map((p) => ({ pos: p.pos, radius: p.action === "scan" ? 13 : 46 })),
   ];
@@ -344,6 +457,10 @@ export function destinationText(s: ShipState) {
       : "Secours → Umbra";
 }
 export type Job =
+  | "analyze"
+  | "salvage"
+  | "hunt"
+  | "board"
   | "peace"
   | "take"
   | "deliver"
@@ -363,6 +480,18 @@ export function options(s: ShipState, b: Legacy): Option[] {
     list: Option[] = [];
   const offer = (job: Job, label: string) => list.push({ job, label });
   const at = site.action;
+  if (at === "signal" && !b.scans?.includes(s.nav.system))
+    offer("analyze", "Analyser l’anomalie");
+  if (
+    at === "secret" &&
+    b.scans?.includes("lyr") &&
+    b.scans.length >= 2 &&
+    !b.ships?.includes("astre")
+  )
+    offer("salvage", "Récupérer l’Astre");
+  if (at === "hunt" && empty && !b.sentinel)
+    offer("hunt", "Défier le Zénith · 240 CR");
+  if (at === "ice" || at === "solar") offer("board", "Panneau des missions");
   if (at === "outpost" || at === "forge") {
     if (at === "forge" && s.haul?.kind === "ore")
       offer("deliver", "Livrer le minerai · +" + s.haul.fee + " CR");
@@ -418,6 +547,10 @@ export function transact(s: ShipState, b: Legacy, job: Job): Legacy {
     nacre: { ...market(b, "nacre") },
   };
   switch (job) {
+    case "analyze":
+      return survey(b, s.nav.system);
+    case "salvage":
+      return grant(b, "astre");
     case "take":
       if (at === "outpost") {
         m.khepri.stock -= 6;
@@ -558,4 +691,41 @@ export function simulate(b: Legacy, s?: ShipState): Legacy {
     }
   }
   return next;
+}
+
+export const discoveries: Record<System, { story: string; skill?: Skill }> = {
+  khepri: {
+    story:
+      "Les oscillations cachent les coordonnées d’une arche prise dans la glace de Lyr.",
+  },
+  oris: {
+    story: "Une boussole minière pointe sous les anneaux de Lyr.",
+    skill: "repair",
+  },
+  voile: {
+    story: "Dans le bruit du Voile, une voix murmure le nom du vaisseau perdu.",
+    skill: "phase",
+  },
+  umbra: {
+    story:
+      "Le signal émis par les Déliés précède son propre envoi de douze secondes.",
+    skill: "jam",
+  },
+  lyr: {
+    story: "Deux fréquences différentes ouvrent la crypte. L’une résonne ici.",
+    skill: "salvage",
+  },
+  solis: {
+    story:
+      "Le jet dévoile le rythme des deux soleils et la séquence de tir du Zénith.",
+    skill: "rupture",
+  },
+};
+export function survey(b: Legacy, system: System): Legacy {
+  if (b.scans?.includes(system)) return b;
+  const skill = discoveries[system].skill;
+  const next = { ...b, scans: [...(b.scans ?? []), system] };
+  return skill && !learned(b, skill)
+    ? { ...next, archives: [...(b.archives ?? []), skill] }
+    : { ...next, credits: b.credits + 60 };
 }

@@ -1,3 +1,4 @@
+import { fleetProfile } from "./profile";
 import { test, expect } from "@playwright/test";
 test.use({ viewport: { width: 960, height: 540 } });
 test("reprendre en plein combat, extraire et investir une seule fois", async ({
@@ -72,6 +73,7 @@ test("inspecter une coque, annuler puis décoller en Sillage", async ({
   await button("Paramètres").click();
   await button("Éco").click();
   await button("Retour").click();
+  await fleetProfile(page, ["sillage"]);
   await button("Expédition").click();
   const seed = page.getByLabel("Graine", { exact: true });
   await seed.fill("36721");

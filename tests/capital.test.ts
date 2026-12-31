@@ -1,3 +1,4 @@
+import { craftIds } from "../src/flight/fleet";
 import { expect, it } from "vitest";
 import {
   Vector3 as V,
@@ -116,7 +117,7 @@ it("Alcyon · coupe le tir sans cible à portée ou quand la ligne est bloquée"
 });
 it("migre les quatre coques et leurs montages sans dupliquer les pièces ni les crédits", () => {
   const b = remember(
-    install({ ...bank, credits: 500 }, "orage", "prism"),
+    install({ ...bank, ships: craftIds, credits: 500 }, "orage", "prism"),
     "orage",
     "A",
   );

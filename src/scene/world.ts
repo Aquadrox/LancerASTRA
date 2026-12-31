@@ -4,6 +4,7 @@ import { rempart, alcyon } from "./capital";
 import { orage } from "./orage";
 import { AdaptiveResolution } from "./quality";
 import { dockLights } from "./docks";
+import { astre } from "./astre";
 import { cormoran } from "./cormoran";
 import { commerce } from "./commerce";
 import { sillage } from "./sillage";
@@ -234,7 +235,7 @@ function belt(scene: Scene, rock: Texture) {
         mesh.thinInstanceSetBuffer("matrix", Float32Array.from(buffers[i]));
     });
   }
-  return { field, update };
+  return { field, update, stone };
 }
 function base(scene: Scene) {
   const { root, part, tube, box, finish } = workshop(scene, "Station Khepri");
@@ -311,6 +312,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   const universe = cosmos(s),
     wings = wingModels(s);
   const factories = {
+    astre,
     spectre: (s: Scene) => sillage(s, true),
     vanguard,
     sillage,
@@ -323,7 +325,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   let visible: ReturnType<typeof vanguard> | undefined;
   const combat = combatScene(s);
   const active = new TransformNode("Mission", s);
-  const { field, update } = belt(s, rock),
+  const { field, update, stone } = belt(s, rock),
     stationMesh = base(s);
   field.parent = stationMesh.parent = active;
   let trade: ReturnType<typeof commerce> | undefined;
@@ -437,6 +439,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     q: Q,
     selected: Craft,
     network?: import("../flight/atlas").Network,
+    scans?: import("../flight/atlas").System[],
   ) {
     inspectionChanged = false;
     const id = menu ? (inspection ?? selected) : ship.craft;
@@ -460,9 +463,13 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     timer += dt;
     combat(ship, menu);
     active.setEnabled(!menu);
-    const region = menu ? undefined : ship.nav?.system;
+    const region = menu
+      ? undefined
+      : ship.fight?.sector?.sentinel
+        ? "solis"
+        : ship.nav?.system;
     const far = !menu && ship.abroad;
-    local.setEnabled(!far);
+    local.setEnabled(!far && !ship.fight?.sector?.sentinel);
     stationMesh.setEnabled(!far);
     stars.rotation.x =
       region === "oris"
@@ -472,7 +479,24 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
           : region === "umbra"
             ? 4
             : 0;
-    if (region === "oris") {
+    if (region === "lyr") {
+      stone.diffuseColor.set(0.93, 1.42, 1.8);
+      stone.emissiveColor.set(0.04, 0.16, 0.21);
+      stone.specularColor.set(0.52, 0.88, 0.94);
+    } else {
+      stone.diffuseColor.set(0.69, 0.63, 0.596);
+      stone.emissiveColor.setAll(0);
+      stone.specularColor.setAll(0.045);
+    }
+    if (region === "lyr") {
+      stars.rotation.x = 1.97;
+      key.diffuse.set(0.56, 1, 0.91);
+      fill.diffuse.set(0.33, 0.75, 1);
+    } else if (region === "solis") {
+      stars.rotation.x = 5.1;
+      key.diffuse.set(1, 0.68, 0.26);
+      fill.diffuse.set(0.42, 0.55, 1);
+    } else if (region === "oris") {
       key.diffuse.set(1, 0.59, 0.31);
       fill.diffuse.set(0.86, 0.61, 0.54);
     } else if (region === "voile") {
@@ -577,9 +601,10 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     universe(
       ship,
       camera.position,
-      !menu && !!ship.freight,
+      !menu && (!!ship.freight || !!ship.fight?.sector?.sentinel),
       quality === "Éco",
       network,
+      scans,
     );
     s.render();
   }

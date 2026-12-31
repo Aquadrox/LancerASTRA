@@ -8,11 +8,19 @@ import {
   ArrowRight,
   RotateCcw,
 } from "lucide-react";
-import { craftOf, hangar, type Craft } from "../flight/fleet";
+import {
+  craftOf,
+  allCraft,
+  prices,
+  unlockHint,
+  hangar,
+  type Craft,
+} from "../flight/fleet";
 import { build, type Legacy } from "../flight/expedition";
 import "./dock.css";
 
 type Props = {
+  buy: (id: Craft) => void;
   edit: (id: Craft) => void;
   bank: Legacy;
   inspect: (id?: Craft, dx?: number, dy?: number) => void;
@@ -46,7 +54,7 @@ const labels = [
 ];
 const number = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 
-export function Dock({ edit, bank, inspect, close, select }: Props) {
+export function Dock({ buy, edit, bank, inspect, close, select }: Props) {
   const current = bank.craft ?? "vanguard";
   const [id, choose] = useState<Craft>(current);
   const drag = useRef<{ x: number; y: number } | null>(null);
@@ -56,8 +64,10 @@ export function Dock({ edit, bank, inspect, close, select }: Props) {
   }, [id, inspect]);
   const spec = craftOf(id);
   const values = stats(id, bank);
+  const owned = hangar(bank).includes(id),
+    price = prices[id];
   const comparison =
-    id === current ? hangar(bank).find((other) => other !== id)! : current;
+    id === current ? allCraft.find((other) => other !== id)! : current;
   const other = stats(comparison, bank);
   return (
     <div className="expedition drydock">
@@ -69,9 +79,13 @@ export function Dock({ edit, bank, inspect, close, select }: Props) {
           </button>
           <small>
             <Orbit size={18} />
-            Chantier de Khepri
+            Chantier de Khepri · {bank.credits} CR
           </small>
-          <button className="dock-edit" onClick={() => edit(id)}>
+          <button
+            disabled={!owned}
+            className="dock-edit"
+            onClick={() => edit(id)}
+          >
             <Wrench size={16} /> Atelier · {craftOf(id).name}
           </button>
         </div>
@@ -146,12 +160,16 @@ export function Dock({ edit, bank, inspect, close, select }: Props) {
           </div>
         </div>
         <div className="fleet-row">
-          {hangar(bank).map((key) => {
+          {allCraft.map((key) => {
             const f = craftOf(key);
             return (
               <button
                 key={key}
                 aria-label={f.code + " · " + f.name + " · " + f.role}
+                title={
+                  hangar(bank).includes(key) ? "En flotte" : unlockHint(key)
+                }
+                data-locked={!hangar(bank).includes(key)}
                 aria-pressed={id === key}
                 onClick={() => choose(key)}
               >
@@ -160,6 +178,7 @@ export function Dock({ edit, bank, inspect, close, select }: Props) {
                     {f.code}　/　{f.role}
                   </small>
                   {f.name}
+                  {!hangar(bank).includes(key) && " ⋄"}
                 </span>
                 {current === key && (
                   <Check size={18} aria-label="Vaisseau sélectionné" />
@@ -167,13 +186,23 @@ export function Dock({ edit, bank, inspect, close, select }: Props) {
               </button>
             );
           })}
-          <button className="engage" onClick={() => select(id)}>
-            {id === current ? "Conserver" : "Choisir"}{" "}
-            {id === "orage" || id === "alcyon"
-              ? "l’" + spec.name
-              : "le " + spec.name}
-            <ArrowRight size={18} />
-          </button>
+          {!owned ? (
+            <button
+              className="engage"
+              disabled={!price || price > bank.credits}
+              onClick={() => buy(id)}
+            >
+              {price ? "Acheter · " + price + " CR" : unlockHint(id)}
+            </button>
+          ) : (
+            <button className="engage" onClick={() => select(id)}>
+              {id === current ? "Conserver" : "Choisir"}{" "}
+              {id === "orage" || id === "alcyon" || id === "astre"
+                ? "l’" + spec.name
+                : "le " + spec.name}
+              <ArrowRight size={18} />
+            </button>
+          )}
         </div>
       </div>
     </div>
