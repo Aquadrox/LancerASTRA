@@ -9,7 +9,6 @@ import {
   accept,
   afterBattle,
   arriveEscort,
-  decisionAt,
   current,
   encounter,
   fail,
@@ -19,9 +18,18 @@ import {
   returnCourse,
   synchronize,
   visiblePods,
-  capsuleCount,
 } from "./flight/pacts";
 import type { PactAction } from "./ui/Contracts";
+import {
+  flightDecision,
+  journalLabel,
+  focusOf,
+  priorityCount,
+  priorities,
+  type Focus,
+  type Priority,
+} from "./flight/priorities";
+import { Priorities } from "./ui/Priorities";
 import { Journal } from "./ui/Journal";
 import {
   hunt,
@@ -251,6 +259,7 @@ function clear() {
 }
 function change(next: GameState) {
   if (
+    next === "priorities" ||
     next === "journal" ||
     next === "atlas" ||
     next === "pause" ||
@@ -304,6 +313,7 @@ function back() {
     panel = "Paramètres";
   } else if (panel) panel = "";
   else if (mode === "flight") change("pause");
+  else if (mode === "priorities") togglePriorities();
   else if (
     mode === "journal" ||
     mode === "atlas" ||
@@ -373,15 +383,47 @@ function atlas() {
   sound();
   change(mode === "atlas" ? "flight" : "atlas");
 }
-function openJournal() {
-  if (!ship.freight || !["flight", "journal"].includes(mode)) return;
+let journalEntry: Focus | undefined;
+let resumeCruise = false;
+function togglePriorities() {
+  if (mode === "priorities") {
+    change("flight");
+    input.cruise = resumeCruise;
+    return;
+  }
+  if (
+    mode !== "flight" ||
+    !ship.freight ||
+    ship.courier?.escort ||
+    !priorityCount(ship, bank())
+  )
+    return;
   sound();
+  resumeCruise = input.cruise;
+  change("priorities");
+}
+function choosePriority(row: Priority) {
+  if (mode !== "priorities") return;
+  if (row.id === "pact") {
+    managePact({ action: "guide" });
+  } else navigate(row.target, typeof row.id === "number" ? row.id : undefined);
+}
+function openJournal() {
+  if (!ship.freight || !["flight", "priorities", "journal"].includes(mode))
+    return;
+  sound();
+  journalEntry = undefined;
   change(mode === "journal" ? "flight" : "journal");
 }
 function navigate(i: number | Goal, track?: number, destination?: System) {
   if (
     !ship.freight ||
-    !(mode === "flight" || mode === "atlas" || mode === "journal")
+    !(
+      mode === "flight" ||
+      mode === "atlas" ||
+      mode === "journal" ||
+      mode === "priorities"
+    )
   )
     return;
   const b = bank();
@@ -397,7 +439,10 @@ function navigate(i: number | Goal, track?: number, destination?: System) {
       : !plotGoal(ship, next, i, track)
   )
     return;
-  pilot = { ...pilot, legacy: next };
+  pilot = {
+    ...pilot,
+    legacy: track !== undefined ? updateJob(ship, next, track, "pin") : next,
+  };
   audio.play("select");
   checkpoint();
   change("flight");
@@ -405,7 +450,12 @@ function navigate(i: number | Goal, track?: number, destination?: System) {
 function interactPact() {
   if (mode !== "flight") return;
   const dial = rescueDial(ship, bank());
-  if (!dial) return openJournal();
+  if (!dial) {
+    journalEntry = "pact";
+    sound();
+    change("journal");
+    return;
+  }
   const next = synchronize(ship, bank());
   if (next === bank()) return;
   pilot = { ...pilot, legacy: next };
@@ -419,7 +469,12 @@ function interactPact() {
   refresh();
 }
 function managePact(action: PactAction) {
-  if (mode !== "journal" || !ship.freight) return;
+  if (
+    (mode !== "journal" &&
+      !(mode === "priorities" && action.action === "guide")) ||
+    !ship.freight
+  )
+    return;
   const b = bank(),
     a = b.pacts?.active,
     m = current(b);
@@ -744,9 +799,16 @@ window.addEventListener("keydown", (e) => {
     capture = null;
     update({ keys });
   } else if (
+    match === "priorities" &&
+    ship.freight &&
+    (mode === "flight" || mode === "priorities")
+  ) {
+    e.preventDefault();
+    if (!e.repeat) togglePriorities();
+  } else if (
     match === "journal" &&
     ship.freight &&
-    (mode === "flight" || mode === "journal")
+    (mode === "flight" || mode === "journal" || mode === "priorities")
   ) {
     e.preventDefault();
     if (!e.repeat) openJournal();
@@ -784,7 +846,7 @@ window.addEventListener("keydown", (e) => {
       ["forward", "brake", "drift", "boost"].includes(match)
     )
       input.keys.delete("assist");
-    if (match === "dock" && ship.nav && decisionAt(ship, bank())) {
+    if (match === "dock" && ship.nav && flightDecision(ship, bank())) {
       if (!e.repeat) interactPact();
       return;
     }
@@ -1217,6 +1279,11 @@ function Controls() {
             "Sur la carte stellaire, survole un système pour voir les étapes, puis clique pour tracer le cap. Après chaque saut, le prochain passage est ciblé. Choisir un autre repère remplace le trajet.",
           )}
         </p>
+        <p>
+          {t(
+            "Changer d’objectif met le vol en pause. Choisis une mission ou une livraison avec les flèches et valide avec Entrée. Échap conserve ton cap.",
+          )}
+        </p>
       </details>
       <div className="keylist">
         {actions.map((a) => (
@@ -1569,15 +1636,10 @@ function HUD() {
   const edgeY = targetX < -0.26 ? 52 : targetX > 0.26 ? 61 : 19;
   const dock = isDock(ship.stage);
   const guide = input.keys.has("assist") || input.cruise;
-  const pin = ship.freight && pinned(bank());
-  const m = ship.freight && current(bank()),
-    active = bank().pacts?.active;
-  const label =
-    m &&
-    active &&
-    (m.kind === "Sauvetage" && !active.ready
-      ? "Capsules · " + (active.rescued ?? 0) + "/" + capsuleCount
-      : (decisionAt(ship, bank()) ?? objectiveFor(m, !!active.ready).label));
+  const b = bank();
+  const count = ship.freight && !raid ? priorityCount(ship, b) : 0;
+  const decision = ship.freight ? flightDecision(ship, b) : undefined;
+  const label = ship.freight && sectorText(journalLabel(ship, b, decision), t);
   return (
     <div
       className={
@@ -1603,7 +1665,7 @@ function HUD() {
         />
       ) : ship.nav ? (
         <Navigator
-          decision={decisionAt(ship, bank())}
+          decision={decision}
           interactPact={interactPact}
           silence={() => {
             if (ship.haul?.kind !== "sealed") return;
@@ -1686,20 +1748,24 @@ function HUD() {
         </div>
       )}
       {ship.freight && !raid && (
-        <button className="journal-key" onClick={openJournal}>
-          <kbd>{key("journal")}</kbd>
-          <span>
-            {pin && ship.nav?.tracking === pin.id && !decisionAt(ship, bank())
-              ? sectorText(pin.label, t)
-              : label
-                ? sectorText(label, t)
-                : pin
-                  ? sectorText(pin.label, t)
-                  : station(ship)
-                    ? t("Panneau des missions")
-                    : t("Journal de bord")}
-          </span>
-        </button>
+        <div className="mission-controls">
+          <button className="journal-key" onClick={openJournal} title={label}>
+            <kbd>{key("journal")}</kbd>
+            <span>{label}</span>
+          </button>
+          {count > 0 && (
+            <button
+              className="priority-key"
+              onClick={togglePriorities}
+              aria-label={t("Changer d’objectif")}
+              title={t("Changer d’objectif")}
+            >
+              <kbd>{key("priorities")}</kbd>
+              <Waypoints size={15} />
+              {count}
+            </button>
+          )}
+        </div>
       )}
       <button className="pause" aria-label="Pause" onClick={back}>
         {t("Pause · Échap")}
@@ -1909,7 +1975,8 @@ function App() {
   }, []);
   const overlay =
     panel ||
-    (mode !== "journal" &&
+    (mode !== "priorities" &&
+      mode !== "journal" &&
       mode !== "atlas" &&
       mode !== "market" &&
       mode !== "menu" &&
@@ -1947,8 +2014,20 @@ function App() {
           }
         />
       )}
+      {mode === "priorities" && (
+        <Priorities
+          rows={priorities(ship, bank(), pilot.run)}
+          selected={focusOf(ship, bank())}
+          here={ship.nav?.system ?? "khepri"}
+          choose={choosePriority}
+          close={togglePriorities}
+          logbook={openJournal}
+          journalKey={key("journal")}
+        />
+      )}
       {mode === "journal" && (
         <Journal
+          initialFocus={journalEntry}
           dockKey={key("dock")}
           suspended={pilot.run}
           onPact={managePact}
@@ -2252,6 +2331,7 @@ async function init() {
       (panel ||
         (mode === "expedition" && !world.inspectionChanged) ||
         mode === "pause" ||
+        mode === "priorities" ||
         mode === "journal" ||
         mode === "atlas" ||
         mode === "market" ||

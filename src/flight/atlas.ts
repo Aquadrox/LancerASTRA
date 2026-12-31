@@ -134,6 +134,7 @@ export type Navigation = {
   reverse?: boolean;
   arrival?: number;
   tracking?: number;
+  delivery?: boolean;
   mandate?: number;
   destination?: System;
   endpoint?: number;
@@ -349,6 +350,7 @@ export function jump(s: ShipState, tracked?: { star: System; index: number }) {
     destination: underway ? destination : undefined,
     endpoint: underway ? endpoint : undefined,
     tracking: tracked ? s.nav.tracking : undefined,
+    delivery: s.nav.delivery,
     mandate: tracked ? s.nav.mandate : undefined,
     reverse: entry === 1,
     arrival: s.time,
@@ -657,6 +659,7 @@ export function transact(s: ShipState, b: Legacy, job: Job): Legacy {
       const { kind, fee } = s.haul;
       credits += fee;
       s.haul = undefined;
+      s.nav = { ...s.nav, delivery: undefined };
       n.front = Math.min(
         4,
         Math.max(-3, (n.front ?? 0) + (kind === "aid" ? -2 : 1)),

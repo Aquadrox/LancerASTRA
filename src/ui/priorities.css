@@ -1,0 +1,228 @@
+.priority-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #03152673, #010611b8);
+  backdrop-filter: blur(4px);
+}
+.priorities {
+  display: flex;
+  flex-direction: column;
+  width: min(94vw, 600px);
+  max-height: 92vh;
+  padding: clamp(14px, 3vh, 30px);
+  background: linear-gradient(145deg, #0c2339f7, #050f20fa 68%);
+  border: var(--line);
+  border-top: 2px solid var(--ice);
+  box-shadow: 0 18px 80px #0007;
+  font-size: clamp(13px, 1.05vw, 17px);
+}
+.priorities header,
+.priorities footer,
+.priorities small,
+.priorities b,
+.priorities footer button {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+}
+.priorities header,
+.priorities footer {
+  position: static;
+  justify-content: space-between;
+}
+.priorities small,
+.priorities footer,
+.priority-range,
+.priorities b {
+  font: 500 0.87em var(--mono);
+}
+.priorities small {
+  text-transform: uppercase;
+  color: var(--star, var(--ice));
+  letter-spacing: 0.055em;
+  flex-wrap: wrap;
+}
+.priorities h2 {
+  font-size: 1.85em;
+  margin: 0.2em 0 0;
+}
+.priorities header button {
+  padding: 0.65em;
+  border: var(--line);
+}
+.priority-list {
+  display: grid;
+  gap: 0.5em;
+  margin: 1em -0.2em;
+  padding: 0.2em;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.priority-list button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 1em;
+  align-items: center;
+  text-align: left;
+  color: #c4d9ee;
+  background: linear-gradient(
+    106deg,
+    color-mix(in srgb, var(--star) 9%, transparent),
+    #0f203680 60%
+  );
+  border: var(--line);
+  border-left: 3px solid var(--star);
+  padding: 0.85em 1em;
+}
+.priority-list button:hover,
+.priority-list button:focus-visible {
+  background: #193851;
+  outline: 1px solid var(--ice);
+  outline-offset: -1px;
+  color: white;
+}
+.priority-list button > svg:first-child {
+  color: var(--star);
+}
+.priority-list strong {
+  display: block;
+  font-size: 1.17em;
+  color: white;
+  margin: 0.16em 0;
+}
+.priority-list em {
+  color: #ffca83;
+  display: block;
+  font-style: normal;
+  margin-top: 0.2em;
+}
+.priorities b {
+  color: #9bf9db;
+  font-size: 0.97em;
+  gap: 0.35em;
+}
+.priority-range {
+  color: #ffcc96;
+  white-space: nowrap;
+}
+.priorities footer {
+  color: #b4cade;
+}
+.priorities footer button {
+  color: white;
+}
+.priorities footer button:hover {
+  color: var(--ice);
+}
+.hud .mission-controls {
+  top: 4%;
+  left: 51%;
+  transform: translateX(-50%);
+  max-width: 36%;
+  display: flex;
+  align-items: stretch;
+  gap: 0.25em;
+}
+.mission-controls button {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.55em 0.7em;
+  color: var(--ice);
+  background: #061525f5;
+  border: var(--line);
+  min-width: 0;
+}
+.mission-controls button:hover {
+  color: white;
+  border-color: var(--ice);
+}
+.mission-controls span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mission-controls .priority-key {
+  flex-shrink: 0;
+  color: #ffd19a;
+}
+.mission-controls kbd {
+  padding: 2px 6px;
+  font-size: inherit;
+}
+.freight .objective {
+  max-width: 28.5vw;
+  overflow-wrap: anywhere;
+}
+.hud .courier-hud {
+  top: calc(4% + 3.6em);
+  left: 51%;
+  max-width: 36vw;
+  white-space: normal;
+}
+.freight .jump-flash {
+  padding-top: 17vh;
+}
+@media (max-width: 960px) {
+  .hud .mission-controls {
+    max-width: 38%;
+    left: 52%;
+  }
+  .mission-controls button {
+    padding: 0.45em;
+    gap: 0.4em;
+  }
+  .freight .objective {
+    padding-left: 9px;
+  }
+  .freight .objective strong {
+    font-size: 17px;
+  }
+  .freight .objective small {
+    letter-spacing: 0.04em;
+  }
+  .hud .courier-hud {
+    top: calc(4% + 3.8em);
+    left: 52%;
+  }
+}
+@media (max-width: 700px) {
+  .hud .mission-controls {
+    left: 51%;
+    max-width: 35%;
+  }
+  .mission-controls:has(.priority-key) .journal-key span {
+    display: none;
+  }
+  .priority-list button {
+    gap: 0.6em;
+    padding: 0.65em;
+  }
+  .priority-list button > svg {
+    display: none;
+  }
+  .priority-list button {
+    grid-template-columns: 1fr auto;
+  }
+  .priorities footer {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-height: 600px) {
+  .priorities {
+    max-height: 96vh;
+    padding: 0.9em;
+  }
+  .priorities h2 {
+    font-size: 1.5em;
+  }
+  .priority-list {
+    margin-block: 0.5em;
+  }
+  .priority-list button {
+    padding-block: 0.55em;
+  }
+}

@@ -499,7 +499,7 @@ export function Navigator({
     p = objective(nav),
     n = network(b),
     ready = p.to ? s.distance <= p.radius : s.dockable;
-  const dial = rescueDial(s, b);
+  const dial = decision ? rescueDial(s, b) : undefined;
   const effect = nearbySignal(s);
   const range = radioRange(s, n),
     job = n.convoy;

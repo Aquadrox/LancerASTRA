@@ -138,24 +138,6 @@
 .findings button {
   font-size: 0.9em;
 }
-.hud .journal-key {
-  top: 4%;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 0.65em;
-  align-items: center;
-  padding: 0.65em 1em;
-  color: var(--ice);
-  background: #071221e0;
-  border: var(--line);
-  max-width: 34vw;
-}
-.hud .journal-key span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 @media (max-height: 600px) {
   .journal .deck {
     gap: 0.9em;
@@ -179,12 +161,6 @@
   .journal nav {
     flex-wrap: wrap;
     gap: 0.6em;
-  }
-  .hud .journal-key {
-    left: auto;
-    right: 4%;
-    top: 12%;
-    transform: none;
   }
 }
 

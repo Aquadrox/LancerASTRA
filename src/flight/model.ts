@@ -50,6 +50,7 @@ export const bindings = {
   wing: "KeyV",
   atlas: "KeyN",
   journal: "KeyJ",
+  priorities: "KeyT",
 };
 export type Action = keyof typeof bindings;
 export const labels: Record<Action, string> = {
@@ -70,6 +71,7 @@ export const labels: Record<Action, string> = {
   wing: "Voie rapide / Ailier",
   atlas: "Carte stellaire",
   journal: "Missions et journal",
+  priorities: "Changer d’objectif",
 };
 export type GameSettings = {
   language?: "fr" | "en";
@@ -114,6 +116,7 @@ export type GameState =
   | "pause"
   | "success"
   | "lost"
+  | "priorities"
   | "journal"
   | "atlas"
   | "market"
@@ -364,16 +367,16 @@ export class ShipState {
   get distance() {
     return V.Distance(this.pos, this.target.pos);
   }
-  get reach() {
+  reachFor(site: ReturnType<typeof objective>) {
     if (
-      this.nav &&
       this.perks?.scanner &&
-      ["scan", "wreck", "signal", "secret"].includes(
-        objective(this.nav).action ?? "",
-      )
+      ["scan", "wreck", "signal", "secret"].includes(site.action ?? "")
     )
       return 180;
-    return this.target.radius;
+    return site.radius;
+  }
+  get reach() {
+    return this.nav ? this.reachFor(objective(this.nav)) : this.target.radius;
   }
   get dockable() {
     return (

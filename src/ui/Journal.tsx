@@ -1,3 +1,4 @@
+import { journalFocus, type Focus } from "../flight/priorities";
 import { useText, sectorText, reputationText } from "./language";
 import {
   Listing,
@@ -53,11 +54,13 @@ export function Journal({
   suspended,
   onPact,
   dockKey,
+  initialFocus,
 }: ContractProps & {
   buy: (id: Craft) => void;
   board: (id: Craft) => void;
   act: (id: number, a: Parameters<typeof updateJob>[3]) => void;
   dockKey: string;
+  initialFocus?: Focus;
   fly: (i: Goal, track?: number) => void;
   close: () => void;
   quick: (job: Job | "local" | "market") => void;
@@ -80,26 +83,19 @@ export function Journal({
     local.find((id) => briefs(b)[id].chapter) ??
     (!available.length ? local[0] : undefined);
 
-  const observing =
-    s.nav?.tracking !== undefined && j.active.includes(s.nav.tracking);
-  const [tab, set] = useState(
-    !active &&
-      !observing &&
-      port &&
-      !j.active.some((i) => jobs[i].port === port && goal(b, jobs[i]).returning)
-      ? 0
-      : 1,
-  );
+  const focus = initialFocus ?? journalFocus(s, b);
+  const [tab, set] = useState(focus === undefined && port ? 0 : 1);
   const [pact, show] = useState<PactID | undefined>(
-    tab === 1 ? (observing ? undefined : active?.id) : first,
+    tab === 0 ? first : focus === "pact" ? active?.id : undefined,
   );
+  const [freight, viewLoad] = useState(focus === "freight");
   const [craft, choose] = useState<Craft>(s.craft);
   const owned = hangar(b),
     item = fleet[craft],
     price = prices[craft];
   const purchase = port && stock[port].includes(craft) && price;
   const [selected, pick] = useState<number | undefined>(
-    observing ? s.nav?.tracking : undefined,
+    typeof focus === "number" ? focus : undefined,
   );
   const [cancel, confirm] = useState(false);
   const ids = [available, j.active, j.done][tab] ?? [];
@@ -109,19 +105,28 @@ export function Journal({
       : tab === 1 && j.pin !== undefined
         ? j.pin
         : ids[0];
-  const m = jobs[id],
+  const m = tab === 1 && freight && cargo ? undefined : jobs[id],
     g = m && goal(b, m);
   const select = (i: number) => {
     confirm(false);
+    viewLoad(false);
     show(undefined);
     pick(i);
   };
   const [report, read] = useState(0);
   const change = (i: number) => {
-    show(i === 0 ? first : i === 1 ? active?.id : undefined);
+    const target = i === 1 ? journalFocus(s, b) : undefined;
+    viewLoad(target === "freight");
+    show(
+      i === 0
+        ? first
+        : i === 1 && (target === "pact" || target === undefined)
+          ? active?.id
+          : undefined,
+    );
     set(i);
     read(0);
-    pick(undefined);
+    pick(typeof target === "number" ? target : undefined);
     confirm(false);
   };
   const entry = log.history[report] ?? log.history[0];
@@ -319,7 +324,11 @@ export function Journal({
                   id={active.id}
                   b={b}
                   selected={contract === active.id}
-                  select={() => show(active.id)}
+                  select={() => {
+                    viewLoad(false);
+                    show(active.id);
+                    confirm(false);
+                  }}
                 />
               )}
               {tab === 2 &&
@@ -342,7 +351,11 @@ export function Journal({
                   </button>
                 ))}
               {tab === 1 && cargo && s.haul?.kind !== "sealed" && (
-                <button disabled={blocked} onClick={() => fly(cargo)}>
+                <button
+                  disabled={blocked}
+                  aria-pressed={freight}
+                  onClick={() => fly(cargo)}
+                >
                   <Satellite size={18} />
                   <span>
                     <small>
@@ -360,6 +373,7 @@ export function Journal({
                     key={i}
                     onClick={() => select(i)}
                     aria-pressed={
+                      !freight &&
                       !contract &&
                       !(
                         tab === 2 &&
@@ -537,7 +551,6 @@ export function Journal({
                               className="take-job"
                               disabled={blocked}
                               onClick={() => {
-                                act(id, "pin");
                                 fly(g, id);
                               }}
                             >

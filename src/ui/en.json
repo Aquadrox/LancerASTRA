@@ -1177,5 +1177,11 @@
   "Depuis le blocus, trois capsules dérivent dans les glaces de Lyr. L’inspecteur reconnaît six voix sur le registre des morts.": "Since the blockade, three pods have been drifting among the ice at Lyr. The inspector recognizes six voices from the register of the dead.",
   "La survivante a fait taire les leurres. Janus garde les identités volées près du trou noir. Coque de Janus −25 %.": "The survivor silenced the decoys. Janus guards the stolen identities near the black hole. Janus hull −25%.",
   "La douane a isolé le signal original. Janus garde les identités volées près du trou noir. Coque de Janus −25 %.": "Customs isolated the original signal. Janus guards the stolen identities near the black hole. Janus hull −25%.",
-  "Fret local": "Local freight"
+  "Fret local": "Local freight",
+  "Vol en pause": "Flight paused",
+  "Changer d’objectif": "Switch objective",
+  "Cap actif": "On course",
+  "saut": "jump",
+  "Livraison": "Delivery",
+  "Changer d’objectif met le vol en pause. Choisis une mission ou une livraison avec les flèches et valide avec Entrée. Échap conserve ton cap.": "Switch objective pauses flight. Use the arrow keys to choose a mission or delivery, then press Enter. Press Esc to keep your current course."
 }

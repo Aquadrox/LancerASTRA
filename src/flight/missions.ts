@@ -162,7 +162,7 @@ export type Goal = {
   index: number;
   label: string;
   returning?: boolean;
-  localFreight?: boolean;
+  freight?: boolean;
 };
 export function goal(b: Legacy, m: Dispatch): Goal {
   const missing = m.readings.find((k) => !b.scans?.includes(k));
@@ -198,7 +198,17 @@ export function updateJob(
   if (!s.freight || !m || j.done.includes(id)) return b;
   if (action === "accept") {
     if (active || station(s) !== m.port) return b;
-    return { ...b, missions: { ...j, active: [...j.active, id], pin: id } };
+    return {
+      ...b,
+      missions: {
+        ...j,
+        active: [...j.active, id],
+        pin:
+          s.nav?.tracking !== undefined && j.active.includes(s.nav.tracking)
+            ? s.nav.tracking
+            : id,
+      },
+    };
   }
   if (!active) return b;
   if (action === "pin") return { ...b, missions: { ...j, pin: id } };
@@ -227,7 +237,7 @@ export function waypoint(here: System, g: Goal) {
 // A journal route ends at a specific site, unlike a system selected on the map.
 export function plotGoal(s: ShipState, b: Legacy, g: Goal, track?: number) {
   const here = s.nav?.system ?? "khepri";
-  if (g.localFreight && here === "khepri" && s.freight && !s.haul) {
+  if (g.freight && here === "khepri" && s.freight && !s.haul) {
     if (!plot(s, b, -1)) return false;
     s.freight = { ...s.freight, detour: false, echo: undefined };
     return true;
@@ -237,6 +247,7 @@ export function plotGoal(s: ShipState, b: Legacy, g: Goal, track?: number) {
     return false;
   if (remote) s.nav.endpoint = g.index;
   s.nav.tracking = track;
+  if (g.freight) s.nav.delivery = true;
   return true;
 }
 export function advanceSurvey(s: ShipState, b: Legacy) {
@@ -270,7 +281,7 @@ export function cargoGoal(s: ShipState): Goal | undefined {
             : "outpost";
   const [star, index] = docks[dest];
   return {
-    localFreight: !s.haul,
+    freight: true,
     star,
     index,
     label:
