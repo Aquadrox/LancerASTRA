@@ -9,6 +9,7 @@ import {
   Orbit,
   Dice5,
 } from "lucide-react";
+import { calibrationPay } from "../flight/lane";
 import { aboard, assign, contacts, roster } from "../flight/crew";
 import { relayReward, type Legacy } from "../flight/expedition";
 import "./crew.css";
@@ -90,6 +91,16 @@ export function Crew({ bank, invest, close }: Props) {
             );
           })}
         </div>
+        {seat === "yuna" && (
+          <div className="relay-brief" aria-live="polite">
+            <strong>Yuna · Ligne de lumière</strong>
+            {bank.laneMapped
+              ? "La ligne est stable. Mes pilotes peuvent reprendre leurs rotations de nuit."
+              : "Mes pilotes perdent le signal entre les quais. En secteur libre, active la voie rapide et traverse les trois anneaux. Je te verse " +
+                calibrationPay +
+                " CR à l’arrivée."}
+          </div>
+        )}
         {seat === "noor" && (
           <div className="relay-brief" aria-live="polite">
             <strong>Noor · Dernier relais</strong>

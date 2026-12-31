@@ -138,6 +138,7 @@ export const relic = (tier: number) =>
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
 export type Legacy = {
+  laneMapped?: boolean;
   relayDelivered?: boolean;
   crew?: Specialist;
   workshop?: Workshop;

@@ -1,3 +1,4 @@
+import { toggleLane, pulse, leaveLane } from "./flight/lane";
 import { roster } from "./flight/crew";
 import { orders, pirate, type Order } from "./flight/escort";
 import { EscortHUD } from "./ui/Escort";
@@ -250,6 +251,20 @@ function keyName(key: string) {
   );
 }
 const key = (a: Action) => keyName(pilot.settings.keys[a]);
+function switchLane() {
+  if (mode !== "flight" || !toggleLane(ship, bank())) return;
+  input.cruise = false;
+  input.x = input.y = 0;
+  audio.play(ship.freight?.lane ? "boost" : "select");
+  checkpoint();
+  refresh();
+}
+function triggerPulse() {
+  if (mode !== "flight" || !pulse(ship)) return;
+  audio.play("ready");
+  checkpoint();
+  refresh();
+}
 function toggleCruise() {
   if (!ship.freight || mode !== "flight" || ship.dockable) return;
   input.cruise = !input.cruise;
@@ -326,6 +341,7 @@ function dockAction(count?: number) {
   const to = ports[f.from].to;
   const gain = market(result.bank, to).trust - market(bank(), to).trust;
   pilot = { ...pilot, legacy: result.bank };
+  const bonus = result.calibrated ? "Yuna +" + result.calibrated + " CR" : "";
   const profit =
     f.phase === "trade"
       ? " · Gain " + (result.payout - f.order.paid) + " CR"
@@ -341,13 +357,16 @@ function dockAction(count?: number) {
           " · " +
           ports[to].short +
           " +" +
-          gain
-        : ""),
+          gain +
+          (bonus ? " · " + bonus : "")
+        : bonus),
     until: ship.time + 5,
   };
   orientation.copyFrom(ship.q);
   input.x = input.y = 0;
-  audio.play(result.payout || result.found ? "success" : "loot");
+  audio.play(
+    result.payout || result.found || result.calibrated ? "success" : "loot",
+  );
   checkpoint();
   if (mode === "market") change("flight");
 }
@@ -388,11 +407,20 @@ window.addEventListener("keydown", (e) => {
       }
       return;
     }
+    if (ship.freight?.lane && match === "weapon") {
+      if (!e.repeat) triggerPulse();
+      return;
+    }
+    if (ship.freight && match === "wing") {
+      if (!e.repeat) switchLane();
+      return;
+    }
     if (ship.freight && (match === "dock" || match === "cycle")) {
       if (e.repeat) return;
       if (match === "cycle") {
         const target = switchPort(ship.freight);
         if (target === ship.freight) return;
+        leaveLane(ship);
         ship.freight = target;
         audio.play("select");
       } else {
@@ -438,18 +466,19 @@ window.addEventListener("pointermove", (e) => {
     y = (2 * e.clientY) / innerHeight - 1;
   input.pointerX = x;
   input.pointerY = y;
-  if (input.cruise) return;
+  if (input.cruise || ship.freight?.lane) return;
   input.x = curve(x, pilot.settings.sensitivity);
   input.y = curve(y, pilot.settings.sensitivity);
 });
 window.addEventListener("pointerdown", (e) => {
   if (
-    input.cruise &&
+    (input.cruise || ship.freight?.lane) &&
     !ship.courier?.escort &&
     e.button === 0 &&
     !(e.target as Element).closest("button")
   ) {
-    toggleCruise();
+    if (ship.freight?.lane) switchLane();
+    else toggleCruise();
     return;
   }
   if (
@@ -643,7 +672,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.4.0-alpha.9</span>
+        <span>V 0.4.0-alpha.10</span>
       </footer>
     </div>
   );
@@ -1001,8 +1030,11 @@ function HUD() {
     style,
     angle,
     off,
+    x: targetX,
     y: targetY,
   } = project(ship, ship.target.pos, pose);
+  // Keep off-screen arrows clear of the route controls and cargo manifest.
+  const edgeY = targetX < -0.26 ? 52 : targetX > 0.26 ? 61 : 19;
   const dock = isDock(ship.stage);
   const guide = input.keys.has("assist") || input.cruise;
   return (
@@ -1034,6 +1066,10 @@ function HUD() {
           cycle={key("cycle")}
           guided={guide}
           cruise={input.cruise}
+          laneKey={key("wing")}
+          pulseKey={key("weapon")}
+          pulse={triggerPulse}
+          switchLane={switchLane}
           toggleCruise={toggleCruise}
           receipt={receipt.until > ship.time ? receipt.text : ""}
           board={key("market")}
@@ -1075,7 +1111,10 @@ function HUD() {
           className="target"
           style={
             ship.freight && off
-              ? { ...style, top: Math.min(64, 50 + 50 * targetY) + "%" }
+              ? {
+                  ...style,
+                  top: Math.min(64, Math.max(edgeY, 50 + 50 * targetY)) + "%",
+                }
               : style
           }
         >
@@ -1138,13 +1177,15 @@ function HUD() {
         <b>{Math.round(ship.speed)}</b> m/s
         <br />
         <span>
-          {guide
-            ? "Auto"
-            : ship.boosting
-              ? "Postcombustion"
-              : input.keys.has("drift")
-                ? "Dérive"
-                : key("forward") + " / " + key("brake") + "　Gaz"}
+          {ship.freight?.lane
+            ? "Voie rapide"
+            : guide
+              ? "Auto"
+              : ship.boosting
+                ? "Postcombustion"
+                : input.keys.has("drift")
+                  ? "Dérive"
+                  : key("forward") + " / " + key("brake") + "　Gaz"}
         </span>
       </div>
       <svg className="radar" viewBox="-110 -110 220 220">
@@ -1327,7 +1368,9 @@ async function init() {
         );
         prev.copyFrom(ship.pos);
         orientation.copyFrom(ship.q);
-        const heard = ship.freight?.discovered;
+        const heard = ship.freight?.discovered,
+          scans = ship.freight?.scans,
+          inLane = ship.freight?.lane;
         const raid = ship.courier?.escort,
           lastShot = raid?.flash,
           lastHit = raid?.hit,
@@ -1376,6 +1419,10 @@ async function init() {
             input.fire = input.tap = false;
             checkpoint();
           }
+        }
+        if (inLane && (scans !== ship.freight?.scans || !ship.freight?.lane)) {
+          audio.play(scans !== ship.freight?.scans ? "loot" : "select");
+          checkpoint();
         }
         if (!heard && ship.freight?.discovered) {
           audio.play("select");

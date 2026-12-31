@@ -1,3 +1,4 @@
+import { trafficLights } from "./lane";
 import { dockLights } from "./docks";
 import { squadron } from "./escort";
 import type { ShipState } from "../flight/model";
@@ -184,6 +185,7 @@ export function commerce(scene: Scene) {
       beacon.position.set(x, -26, z);
     }
   lane.finish();
+  const lights = trafficLights(scene, network);
   network.setEnabled(false);
   const salvage = workshop(scene, "Aurore");
   salvage.root.parent = network;
@@ -232,6 +234,7 @@ export function commerce(scene: Scene) {
   return {
     root: network,
     update(ship: ShipState) {
+      lights(ship);
       const time = ship.time,
         done = ship.freight?.salvaged,
         job = ship.courier;

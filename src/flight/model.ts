@@ -1,3 +1,4 @@
+import { crossGate, leaveLane, laneSpeed } from "./lane";
 import { sign } from "./escort";
 import { advance, routePosition, type Courier } from "./convoy";
 import type { Kit } from "./equipment";
@@ -44,10 +45,10 @@ export const labels: Record<Action, string> = {
   assist: "Guidage automatique",
   dock: "Amarrage",
   cycle: "Cible suivante",
-  weapon: "Changer d’arme",
+  weapon: "Arme / Impulsion",
   ability: "Compétence / Signal",
   market: "Marché et contrats",
-  wing: "Ordre à l’ailier",
+  wing: "Voie rapide / Ailier",
 };
 export type GameSettings = {
   quality: "Auto" | "Éco" | "Standard" | "Ultra";
@@ -286,7 +287,16 @@ export class ShipState {
     this.hit = Math.max(0, this.hit - step);
     const pressed = (k: Action) => Number(keys.has(k));
     if (input.cruise && (!this.freight || keys.size > 0)) input.cruise = false;
-    const assist = keys.has("assist") || input.cruise;
+    if (
+      this.freight?.lane &&
+      (this.freight.detour ||
+        this.courier?.escort ||
+        this.hit ||
+        keys.size > Number(keys.has("assist")))
+    )
+      leaveLane(this);
+    const lane = !!this.freight?.lane;
+    const assist = lane || keys.has("assist") || input.cruise;
     const convoy = this.courier?.escort && assist ? this.courier : undefined;
     const slot =
       convoy &&
@@ -370,6 +380,12 @@ export class ShipState {
               step,
         ),
       );
+    // Brake on approach using the same damped velocity control as normal guidance.
+    if (lane && aligned)
+      this.throttle = Math.min(
+        laneSpeed,
+        Math.max(0, (this.distance - 55) * 1.05),
+      );
     if (slot && convoy) {
       const offset = sign(convoy) * (slot.z - this.pos.z);
       this.throttle = Math.max(
@@ -402,7 +418,9 @@ export class ShipState {
         this.vel,
       );
     }
+    const previousZ = this.pos.z;
     this.pos.addInPlace(this.vel.scale(step));
+    if (lane) crossGate(this, previousZ);
     if (this.freight && this.courier) {
       advance(this, step, input);
       input.tap = false;
@@ -436,6 +454,7 @@ export class ShipState {
     if (!this.hull) return "lost";
     if (this.fight) return this.fight.tick(this, input, blocked);
     if (this.freight) {
+      if (lane && (this.dockable || this.hit)) leaveLane(this);
       // Brake within reach. Leave the docking decision to the pilot.
       if (input.cruise && (this.dockable || this.hit > 2.45)) {
         input.cruise = false;

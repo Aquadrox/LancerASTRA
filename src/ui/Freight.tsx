@@ -1,3 +1,13 @@
+import {
+  canJoin,
+  canCalibrate,
+  gates,
+  pulseReady,
+  pulsePay,
+  reward,
+  remaining,
+  laneSpeed,
+} from "../flight/lane";
 import { eta } from "../flight/convoy";
 import {
   Package,
@@ -22,6 +32,10 @@ export function FreightHUD({
   guided,
   cruise,
   toggleCruise,
+  switchLane,
+  laneKey,
+  pulseKey,
+  pulse,
   receipt,
   board,
   signal,
@@ -37,6 +51,10 @@ export function FreightHUD({
   guided: boolean;
   cruise: boolean;
   toggleCruise: () => void;
+  switchLane: () => void;
+  laneKey: string;
+  pulseKey: string;
+  pulse: () => void;
   receipt: string;
   board: string;
   signal: string;
@@ -52,6 +70,14 @@ export function FreightHUD({
   const count = units(f),
     cash = payment(f),
     trust = market(bank, origin.to).trust;
+  const onRoute = !f.detour && !offer;
+  const mission = canCalibrate(ship, bank),
+    scans = f.scans ?? 0;
+  const windowOpen = pulseReady(ship);
+  const progress = Math.max(
+    0,
+    100 * (1 - ship.distance / Math.abs(to.pos.z - origin.pos.z)),
+  );
   return (
     <>
       <div className="objective">
@@ -67,6 +93,33 @@ export function FreightHUD({
               ? "Freine sous 35 m/s"
               : "Approche à " + ship.target.radius + " m · Vitesse < 35 m/s"}
         </span>
+        {onRoute && (f.lane || canJoin(ship)) && (
+          <button
+            className="lane-toggle"
+            onClick={switchLane}
+            aria-pressed={!!f.lane}
+          >
+            <ChevronsRight size={16} />
+            <kbd>{laneKey}</kbd>
+            {f.lane ? "Quitter la voie" : "Voie rapide · " + laneSpeed + " m/s"}
+          </button>
+        )}
+        {onRoute && !bank.laneMapped && (mission || f.scans !== undefined) && (
+          <div className="lane-task">
+            <b>
+              Yuna · {scans}/{gates.length} anneaux
+            </b>
+            <span>
+              {scans === gates.length
+                ? "À l’amarrage · +" + reward(f) + " CR"
+                : !mission
+                  ? "Anneau manqué · Réessaie au retour"
+                  : f.lane
+                    ? "Prime à l’arrivée · +" + reward(f) + " CR"
+                    : "Calibre la voie rapide · +" + reward(f) + " CR"}
+            </span>
+          </div>
+        )}
         {f.discovered && !f.salvaged && (
           <button className="distress" onClick={divert}>
             <Radio size={16} /> <kbd>{signal}</kbd>
@@ -74,6 +127,20 @@ export function FreightHUD({
           </button>
         )}
       </div>
+      {mission && f.lane && (
+        <button className="lane-pulse" onClick={pulse} disabled={!windowOpen}>
+          {f.armed ? (
+            "Impulsion armée"
+          ) : (
+            <>
+              <kbd>{pulseKey}</kbd>
+              {windowOpen
+                ? "Impulsion · +" + pulsePay + " CR"
+                : "Anneau à " + Math.ceil(remaining(ship)) + " m"}
+            </>
+          )}
+        </button>
+      )}
       <div className="manifest">
         <div className="account">
           <Coins size={15} />
@@ -156,6 +223,15 @@ export function FreightHUD({
                   ? "Livrer la cargaison"
                   : "S’amarrer"}
         </button>
+      ) : f.lane ? (
+        <div
+          className="lane-progress"
+          role="progressbar"
+          aria-label="Trajet rapide"
+          aria-valuenow={Math.round(progress)}
+        >
+          <i style={{ width: progress + "%" }} />
+        </div>
       ) : (
         <button
           className="freight-prompt cruise"

@@ -1,6 +1,7 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import type { ShipState } from "./model";
 import type { Legacy } from "./expedition";
+import { gates, reward, leaveLane } from "./lane";
 import { craftIds } from "./fleet";
 import { workshopOf } from "./equipment";
 export const ports = {
@@ -42,6 +43,10 @@ export type Economy = Record<Port, Market>;
 export type Order = { units: number; paid: number; price: number };
 export type Freight = {
   from: Port;
+  lane?: boolean;
+  scans?: number;
+  armed?: boolean;
+  synced?: number;
   detour?: boolean;
   discovered?: boolean;
   salvaged?: boolean;
@@ -80,7 +85,8 @@ export function destination(f: Freight) {
 export function switchPort(f: Freight): Freight {
   if (f.detour) return { ...f, detour: false };
   if (f.phase === "loaded" || f.phase === "trade") return f;
-  return { ...f, phase: f.phase === "free" ? "offer" : "free" };
+  const { lane, scans, armed, synced, ...rest } = f;
+  return { ...rest, phase: f.phase === "free" ? "offer" : "free" };
 }
 export function units(f: Freight) {
   return f.phase === "trade"
@@ -185,10 +191,16 @@ export function divert(ship: ShipState) {
   const f = ship.freight;
   if (ship.courier?.escort || !f?.discovered || f.salvaged || ship.hull <= 0)
     return false;
-  ship.freight = { ...f, detour: !f.detour };
+  leaveLane(ship);
+  ship.freight = { ...ship.freight!, detour: !f.detour };
   return true;
 }
-export type Result = { bank: Legacy; payout: number; found?: string };
+export type Result = {
+  bank: Legacy;
+  payout: number;
+  calibrated?: number;
+  found?: string;
+};
 export function interact(ship: ShipState, bank: Legacy): Result | undefined {
   const f = ship.freight;
   if (!f || !ship.dockable || ship.hull <= 0) return;
@@ -220,8 +232,19 @@ export function interact(ship: ShipState, bank: Legacy): Result | undefined {
     return { payout: 0, bank };
   }
   const payout = payment(f);
-  const { order, ...rest } = f;
+  const { order, lane, scans, armed, synced, ...rest } = f;
   ship.freight = { ...rest, from: ports[f.from].to, phase: "offer" };
   stop(ship);
-  return { payout, bank: payout ? settleFreight(bank, f) : bank };
+  const next = payout ? settleFreight(bank, f) : bank;
+  if (bank.deliveries && !bank.laneMapped && scans === gates.length)
+    return {
+      payout,
+      calibrated: reward(f),
+      bank: {
+        ...next,
+        laneMapped: true,
+        credits: next.credits + reward(f),
+      },
+    };
+  return { payout, bank: next };
 }
