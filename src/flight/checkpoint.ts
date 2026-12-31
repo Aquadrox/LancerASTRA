@@ -11,7 +11,8 @@ import { freshLegacy, build, type Run, type Legacy } from "./expedition";
 // IndexedDB does not retain Babylon prototypes. Persist coordinates and target ids.
 const vector = (v: V) => [v.x, v.y, v.z];
 function flightData(ship: ShipState) {
-  const { drive, spin, pos, q, vel, fight, craft, freight, ...flight } = ship;
+  const { drive, spin, pos, q, vel, fight, craft, freight, stable, ...flight } =
+    ship;
   return {
     flight: {
       ...flight,
@@ -152,7 +153,10 @@ export function finishSector(run: Run, ship: ShipState, lost: boolean): Run {
   return {
     ...run,
     phase: "choice",
-    ...(fight.scan?.cleared !== undefined
+    ...(fight.scan?.storm && fight.scan.cleared && !lost
+      ? { dodges: (run.dodges ?? 0) + 1 }
+      : {}),
+    ...(!fight.scan?.storm && fight.scan?.cleared !== undefined
       ? { parcel: fight.scan.cleared ? fight.scan.stage : ("saisi" as const) }
       : {}),
     ...(!lost && fight.salvage ? { salvage: fight.salvage } : {}),

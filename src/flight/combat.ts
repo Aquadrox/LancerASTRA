@@ -105,6 +105,13 @@ export class Encounter {
         center: patrol.x,
         remaining: scanSeconds,
       };
+    if (sector.storm)
+      this.scan = {
+        storm: true,
+        stage: sector.level === 0 ? 1 : 2,
+        center: patrol.x,
+        remaining: scanSeconds,
+      };
     const rng = random(sector.formation);
     this.enemies = this.enemies.slice(0, sector.count);
     for (const enemy of this.enemies) {
@@ -605,6 +612,7 @@ export class Encounter {
       (b) => (b.age += dt) < (b.color === "hit" ? 0.19 : 0.85),
     );
     if (this.scan) tickScan(s, dt);
+    if (!s.hull) return "lost";
     for (const enemy of this.enemies) this.fly(s, enemy);
     this.discharge(s, blocked);
     if (!s.hull) return "lost";

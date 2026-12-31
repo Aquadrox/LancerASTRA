@@ -512,7 +512,7 @@ export function exhaust(
       plume.position.set(x, 0, -0.5);
       plume.material = m;
     }
-  return engines;
+  return Object.assign(engines, { offsets });
 }
 
 // A glazed arch made from connected frames. Only the upper canopy is exposed.

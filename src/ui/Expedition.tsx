@@ -35,6 +35,7 @@ import {
   dailyRun,
   utcDay,
   dailyPrize,
+  dodgeBonus,
   scoreParts,
   dailyLength,
   flightLength,
@@ -210,6 +211,7 @@ function Chart({
               elite,
               wreck,
               shadow,
+              storm,
             },
             index,
           ) => (
@@ -256,6 +258,11 @@ function Chart({
                 {archive && (
                   <div className="found">
                     ⬡ Archive · {skills[archive].name}
+                  </div>
+                )}
+                {storm && (
+                  <div className="found">
+                    Onde ionique · Esquive +{dodgeBonus} pts
                   </div>
                 )}
                 {elite && (
@@ -374,7 +381,7 @@ function Hangar({
         </span>
         <span>
           Vanguard de série · {dailyLength} noyaux{" "}
-          <small>Routes + coque + vitesse</small>
+          <small>Routes + coque + vitesse + esquives</small>
         </span>
         <strong>
           {best
@@ -588,6 +595,7 @@ export function Expedition({
                     <>
                       Routes {report.run.cargo} · Coque +{score.hull} · Vitesse
                       +{score.speed}
+                      {score.dodge > 0 && " · Esquive +" + score.dodge}
                       <br />
                     </>
                   )}
@@ -729,7 +737,11 @@ export function Expedition({
               </div>
               {run.day ? (
                 <span>
-                  Bonus final · Coque restante + 1 pt par seconde sous 3 min
+                  {run.storms && !chooseCard
+                    ? "Onde · Décale-toi avec " +
+                      strafe +
+                      " pour éviter l’impact"
+                    : "Bonus final · Coque restante + 1 pt par seconde sous 3 min"}
                 </span>
               ) : level > 0 ? (
                 <button className="engage" onClick={() => settle(false)}>

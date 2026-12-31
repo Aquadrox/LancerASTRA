@@ -259,13 +259,15 @@ export function basalt(s: Scene) {
       b * ((1 - a) * p(i, j + 1) + a * p(i + 1, j + 1))
     );
   };
+  const octaves = Array.from({ length: 7 }, (_, i) => ({
+    size: 8 << i,
+    weight: Math.pow(2 ** -i, 0.56),
+  }));
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
       let h = 0;
-      for (let size = 8; size <= n; size *= 2)
-        h +=
-          Math.abs(noise((x * size) / n, (y * size) / n, size)) *
-          Math.pow(8 / size, 0.56);
+      for (const { size, weight } of octaves)
+        h += Math.abs(noise((x * size) / n, (y * size) / n, size)) * weight;
       data[4 * (y * n + x)] = Math.min(255, h * 102);
     }
   return relief(s, n, data, 0.018);

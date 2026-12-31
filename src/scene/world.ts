@@ -1,3 +1,5 @@
+import { rings } from "./orbit";
+import { wake } from "./wake";
 import { wingModels } from "./formation";
 import { cosmos } from "./cosmos";
 import { rempart, alcyon } from "./capital";
@@ -134,6 +136,7 @@ function space(scene: Scene, rock: Texture) {
   const world = planet("Khepri", vec(6400, -14000, 13500), 12700, true);
   world.rotation.x = 0.43;
   limb(local, world.position, 12700);
+  rings(world, 12700);
   const moon = planet("Ioé", vec(1500, 2550, 11800), 450);
   const star = vec(10200, 5250, 19800);
   const sun = CreateSphere("Soleil", { diameter: 540, segments: 16 }, scene);
@@ -170,17 +173,22 @@ function belt(scene: Scene, rock: Texture) {
       ),
     }));
   let bodies = compose(rocks);
-  for (let k = 0; k < 6; k++) {
+  for (let k = 0; k < 8; k++) {
     const mesh = CreateIcoSphere(
       "Astéroïde",
-      { subdivisions: k < 2 ? 2 : k < 4 ? 5 : 10, flat: false },
+      { subdivisions: [1, 2, 5, 10][k >> 1], flat: false },
       scene,
     );
     mesh.material = stone;
     mesh.parent = field;
     terrain(mesh, k % 2);
+    // Visibility is already filtered per rock below. Avoid a second bounds rebuild for the batch.
+    mesh.alwaysSelectAsActiveMesh = true;
+    mesh.doNotSyncBoundingInfo = true;
     batches.push(mesh);
   }
+  const buffers = batches.map(() => new Float32Array(0));
+  const counts = new Uint32Array(batches.length);
   let look = V.Zero(),
     lastCone = 0;
   let previous = vec(1e6),
@@ -208,31 +216,47 @@ function belt(scene: Scene, rock: Texture) {
     )
       return;
     sector = commercial;
-    previous = pos.clone();
+    previous.copyFrom(pos);
     look.copyFrom(forward);
     lastCone = cone;
     lastQuality = quality;
-    const buffers = batches.map(() => [] as number[]);
+    // The finer relief is sub-pixel on small rocks at low resolution.
+    const texture = quality === "Éco" ? null : rock;
+    if (stone.bumpTexture !== texture) stone.bumpTexture = texture;
+    counts.fill(0);
+    const edge = Math.cos(cone + 0.27);
+    const origin = V.Dot(pos, forward);
     bodies.forEach(({ pos: center, radius, hiddenInSector, matrix }, i) => {
       if (commercial && hiddenInSector) return;
       const distance = V.Distance(pos, center);
       // Include a guard band around the camera cone for translation, rotation and the chase camera.
       if (
         distance > 240 + radius * 2 &&
-        V.Dot(center.subtract(pos), forward) <
-          distance * Math.cos(cone + 0.27) - radius * 1.5 - 105
+        V.Dot(center, forward) - origin < distance * edge - radius * 1.5 - 105
       )
         return;
       const size =
         (radius / Math.max(1, distance)) *
         (quality === "Éco" ? 0.55 : quality === "Ultra" ? 1.5 : 1);
-      const idx = (size < 0.045 ? 0 : size < 0.11 ? 2 : 4) + (i % 2);
-      buffers[idx].push(...matrix.m);
+      // Keep the full silhouette nearby. At 540p in Eco, the first tier
+      // is roughly ten pixels across or less, with 20 triangles instead of 80.
+      const idx =
+        (size < 0.01 ? 0 : size < 0.045 ? 2 : size < 0.11 ? 4 : 6) + (i % 2);
+      const offset = counts[idx]++ * 16;
+      if (buffers[idx].length <= offset) {
+        const larger = new Float32Array(Math.max(256, offset * 2));
+        larger.set(buffers[idx]);
+        buffers[idx] = larger;
+        batches[idx].thinInstanceSetBuffer("matrix", larger, 16, false);
+      }
+      buffers[idx].set(matrix.m, offset);
     });
     batches.forEach((mesh, i) => {
-      mesh.setEnabled(buffers[i].length > 0);
-      if (buffers[i].length)
-        mesh.thinInstanceSetBuffer("matrix", Float32Array.from(buffers[i]));
+      mesh.setEnabled(counts[i] > 0);
+      if (counts[i]) {
+        mesh.thinInstanceCount = counts[i];
+        mesh.thinInstanceBufferUpdated("matrix");
+      }
     });
   }
   return { field, update, stone };
@@ -323,7 +347,8 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   };
   const hangar = new Map<Craft, ReturnType<typeof vanguard>>();
   let visible: ReturnType<typeof vanguard> | undefined;
-  const combat = combatScene(s);
+  let combat: ReturnType<typeof combatScene> | undefined;
+  let ribbon: ReturnType<typeof wake> | undefined;
   const active = new TransformNode("Mission", s);
   const { field, update, stone } = belt(s, rock),
     stationMesh = base(s);
@@ -461,7 +486,10 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       resize();
     }
     timer += dt;
-    combat(ship, menu);
+    if (!menu && ship.fight) combat ??= combatScene(s);
+    combat?.(ship, menu);
+    const eco =
+      quality === "Éco" || (quality === "Auto" && adaptive.scale <= 0.7);
     active.setEnabled(!menu);
     const region = menu
       ? undefined
@@ -470,7 +498,8 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         : (ship.fight?.sector?.region ?? ship.nav?.system);
     const far = !menu && ship.abroad;
     local.setEnabled(
-      !far && !ship.fight?.sector?.sentinel && !ship.fight?.sector?.region,
+      menu ||
+        (!far && !ship.fight?.sector?.sentinel && !ship.fight?.sector?.region),
     );
     stationMesh.setEnabled(!far);
     stars.rotation.x =
@@ -561,7 +590,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       const cone = Math.atan(Math.tan(ship.fov / 2) * Math.hypot(aspect, 1));
       update(
         pos,
-        quality,
+        eco ? "Éco" : quality,
         !!ship.freight,
         V.Forward().applyRotationQuaternion(view),
         cone,
@@ -580,6 +609,16 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         pos.add(ship.chase.applyRotationQuaternion(view)),
       );
     }
+    const streak = !menu && ship.boosting && !settings.stable;
+    if (streak) ribbon ??= wake(s);
+    ribbon?.(
+      ship,
+      pos,
+      craft.rotationQuaternion!,
+      fighter.jets.position.z,
+      fighter.jets.offsets,
+      streak,
+    );
     fighter.jets.scaling.z =
       (menu
         ? inspection
@@ -607,7 +646,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         (!!ship.freight ||
           !!ship.fight?.sector?.sentinel ||
           !!ship.fight?.sector?.region),
-      quality === "Éco",
+      eco,
       network,
       scans,
     );

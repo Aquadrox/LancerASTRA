@@ -79,7 +79,7 @@ export function Customs({
   return (
     <div className={"customs" + (safe ? " clear" : "")} role="status">
       <div>
-        <b>Pax · Contrôle</b>
+        <b>{scan.storm ? "Onde ionique" : "Pax · Contrôle"}</b>
         <time>{(Math.ceil(10 * scan.remaining) / 10).toFixed(1)} s</time>
       </div>
       <div className="scan-line">

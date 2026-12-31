@@ -38,6 +38,7 @@ export function FreightHUD({
   bank,
   cycle,
   dock,
+  toggleGuide,
   assist,
   guided,
   cruise,
@@ -61,6 +62,7 @@ export function FreightHUD({
   bank: Legacy;
   cycle: string;
   dock: string;
+  toggleGuide?: boolean;
   assist: string;
   guided: boolean;
   cruise: boolean;
@@ -314,7 +316,9 @@ export function FreightHUD({
             "Guidage actif"
           ) : (
             <>
-              Activer le guidage <span>ou maintenir</span> <kbd>{assist}</kbd>
+              Activer le guidage{" "}
+              <span>{toggleGuide ? "ou presser" : "ou maintenir"}</span>{" "}
+              <kbd>{assist}</kbd>
             </>
           )}
           <ChevronsRight size={14} />

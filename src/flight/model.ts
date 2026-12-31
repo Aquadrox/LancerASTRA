@@ -71,6 +71,9 @@ export const labels: Record<Action, string> = {
   journal: "Missions et journal",
 };
 export type GameSettings = {
+  stable?: boolean;
+  contrast?: boolean;
+  toggleGuide?: boolean;
   quality: "Auto" | "Éco" | "Standard" | "Ultra";
   volume: number;
   muted: boolean;
@@ -81,7 +84,7 @@ export type GameSettings = {
   keys: typeof bindings;
 };
 export const defaults: GameSettings = {
-  quality: "Standard",
+  quality: "Auto",
   volume: 45,
   muted: false,
   layout: "AZERTY",
@@ -113,6 +116,7 @@ export type GameState =
   | "market"
   | "expedition";
 export type FlightInput = {
+  toggleGuide?: boolean;
   cruise: boolean;
   keys: Set<Action>;
   x: number;
@@ -227,7 +231,35 @@ export function curve(v: number, sensitivity: number) {
   const t = Math.max(0, (Math.abs(v) - 0.035) / 0.965);
   return Math.sign(v) * (0.47 * t + 1.18 * t * t) * sensitivity;
 }
+// One circular neutral zone in screen pixels. Keep the pointer used by the guns independent.
+export function steering(
+  x: number,
+  y: number,
+  aspect: number,
+  sensitivity: number,
+) {
+  const u = x * Math.max(1, aspect),
+    v = y * Math.max(1, 1 / aspect);
+  const radius = Math.hypot(u, v);
+  const gain =
+    radius > 0
+      ? Math.min(1, curve(Math.min(radius, 1), sensitivity)) / radius
+      : 0;
+  return { x: u * gain, y: v * gain };
+}
+export function turnResponse(current: number, goal: number, guided: boolean) {
+  // Settle quickly on release and brake before crossing into a reverse turn.
+  const rate = guided
+    ? 16
+    : current * goal < 0
+      ? 24
+      : Math.abs(goal) < Math.abs(current)
+        ? 22
+        : 12;
+  return current + (goal - current) * (1 - Math.exp(-step * rate));
+}
 export class ShipState {
+  stable = false;
   fight?: Encounter;
   freight?: Freight;
   perks?: ReturnType<typeof import("./atlas").technology>;
@@ -273,12 +305,13 @@ export class ShipState {
   bank = 0;
 
   get fov() {
-    return 1.03 + this.speed * 0.00092;
+    return this.stable ? 1.08 : 1.03 + this.speed * 0.00092;
   }
   get chase() {
-    return new V(0, 4.4, -20.5 - this.speed * 0.019);
+    return new V(0, 4.4, this.stable ? -22 : -20.5 - this.speed * 0.019);
   }
   view(q = this.q) {
+    if (this.stable) return q;
     return q.multiply(
       Q.RotationYawPitchRoll(
         -this.spin.x * 0.036,
@@ -394,14 +427,7 @@ export class ShipState {
     );
     // Ease in, then settle more quickly for fine corrections around the reticle.
     const blend = (v: number, goal: number) =>
-      input.direct
-        ? goal
-        : v +
-          (goal - v) *
-            (1 -
-              Math.exp(
-                -step * (assist ? 16 : Math.abs(goal) < Math.abs(v) ? 20 : 10),
-              ));
+      input.direct ? goal : turnResponse(v, goal, assist);
     this.spin.set(
       blend(this.spin.x, turn.x),
       blend(this.spin.y, turn.y),

@@ -13,7 +13,8 @@ export class AdaptiveResolution {
     this.count = this.elapsed = 0;
     const before = this.scale;
     this.fast = frame < 0.018 ? this.fast + 1 : 0;
-    if (frame > 0.025) this.scale = Math.max(0.6, this.scale - 0.1);
+    if (frame > 0.025)
+      this.scale = Math.max(0.6, this.scale - (frame > 0.04 ? 0.2 : 0.1));
     else if (this.fast >= 3) {
       this.scale = Math.min(1, this.scale + 0.1);
       this.fast = 0;

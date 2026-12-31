@@ -4,7 +4,7 @@ import { skills } from "../flight/talents";
 import { Navigation } from "lucide-react";
 import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { ShipState, FlightInput } from "../flight/model";
-import { anomalies, dailyLength } from "../flight/expedition";
+import { anomalies, dailyLength, dodgeBonus } from "../flight/expedition";
 
 import { screenPoint, type Pose } from "../flight/aim";
 export function project(s: ShipState, pos: Vector3, pose: Pose) {
@@ -142,14 +142,23 @@ export function Battle({
                   : "Intercepte les pirates"}
         </strong>
         <span>
-          {tracking ? "Poursuite active" : assist + " · Maintenir pour suivre"}
+          {input.toggleGuide
+            ? assist +
+              (tracking ? " · Couper la poursuite" : " · Suivre la cible")
+            : tracking
+              ? "Poursuite active"
+              : assist + " · Maintenir pour suivre"}
           {scan && !scanning && (
             <>
               <br />
               <span className="found">
-                {scan.cleared
-                  ? "Pax · +" + fee(scan.stage) + " CR à extraire"
-                  : "Pax · Colis saisi"}
+                {scan.storm
+                  ? scan.cleared
+                    ? "Esquive · +" + dodgeBonus + " pts"
+                    : "Onde subie"
+                  : scan.cleared
+                    ? "Pax · +" + fee(scan.stage) + " CR à extraire"
+                    : "Pax · Colis saisi"}
               </span>
             </>
           )}

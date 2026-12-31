@@ -64,6 +64,7 @@ export type Wreck = { name: string; craft: Craft; credits: number };
 export type Sector = {
   wreck?: Wreck;
   daily?: boolean;
+  storm?: boolean;
   shadow?: boolean;
   mandate?: number;
   ace?: string;
@@ -189,6 +190,8 @@ export const freshLegacy = (): Legacy => ({
 });
 export type Run = {
   day?: string;
+  storms?: boolean;
+  dodges?: number;
   salvage?: number;
   tech?: keyof typeof forbidden;
   corruption?: number;
@@ -233,11 +236,12 @@ export function createRun(
 }
 export const dailyLength = 2;
 export const dailyPrize = 180;
+export const dodgeBonus = 25;
 export function utcDay(now = new Date()) {
   return now.toISOString().slice(0, 10);
 }
 export function dailyRun(day = utcDay()): Run {
-  return { ...createRun(Number(day.replaceAll("-", ""))), day };
+  return { ...createRun(Number(day.replaceAll("-", ""))), day, storms: true };
 }
 export function flightLength(run: Run) {
   return run.day ? dailyLength : zones.length;
@@ -297,6 +301,7 @@ export function destinations(run: Run, bank: Legacy = freshLegacy()): Sector[] {
     elite: shadow || (danger && !final),
     ...(shadow ? { shadow: true } : {}),
     ...(run.day ? { daily: true } : {}),
+    ...(run.storms && danger ? { storm: true } : {}),
     ...(salvage && i !== wreck ? { wreck: salvage } : {}),
     // At level zero the skill archive is always on the patrol route.
     ...(relay && danger ? { relay: true } : {}),
@@ -433,7 +438,8 @@ export type Report = {
 export function scoreParts(run: Run) {
   const hull = Math.ceil(run.hull);
   const speed = Math.max(0, 180 - Math.floor(run.time));
-  return { hull, speed, total: run.cargo + hull + speed };
+  const dodge = (run.dodges ?? 0) * dodgeBonus;
+  return { hull, speed, dodge, total: run.cargo + hull + speed + dodge };
 }
 function settleDaily(run: Run, bank: Legacy, lost: boolean) {
   const day = run.day!;

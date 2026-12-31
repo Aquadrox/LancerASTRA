@@ -1,6 +1,6 @@
 {
   "name": "lancer-astra",
-  "version": "0.8.0-alpha.1",
+  "version": "0.9.0-beta.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,8 @@
     "portable": "node tools/portable.mjs",
     "balance": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/balance.ts')\"",
     "balance:solo": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/balance.ts')\"",
-    "balance:compare": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/comparison.ts')\""
+    "balance:compare": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/comparison.ts')\"",
+    "balance:daily": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/daily.ts')\""
   },
   "dependencies": {
     "@babylonjs/core": "9.40.0",

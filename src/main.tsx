@@ -85,6 +85,8 @@ import {
   enterSector,
 } from "./flight/checkpoint";
 import { Battle, Reactor, project } from "./ui/Battle";
+import { Settings } from "./ui/Settings";
+import { version } from "../package.json";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
 import {
@@ -120,7 +122,7 @@ import {
 import { makeWorld } from "./scene/world";
 import {
   ShipState,
-  curve,
+  steering,
   step,
   newInput,
   labels,
@@ -710,6 +712,24 @@ window.addEventListener("keydown", (e) => {
     if (!e.repeat) toggleMarket();
   } else if (mode === "flight" && match) {
     e.preventDefault();
+    if (match === "assist" && pilot.settings.toggleGuide) {
+      if (e.repeat) return;
+      if (ship.freight) {
+        if (ship.freight.lane) switchLane();
+        else toggleCruise();
+      } else {
+        if (input.keys.has("assist")) input.keys.delete("assist");
+        else input.keys.add("assist");
+        input.x = input.y = 0;
+        audio.play("select");
+      }
+      return;
+    }
+    if (
+      pilot.settings.toggleGuide &&
+      ["forward", "brake", "drift", "boost"].includes(match)
+    )
+      input.keys.delete("assist");
     if (match === "dock" && ship.nav && decisionAt(ship, bank())) {
       if (!e.repeat) openJournal();
       return;
@@ -780,7 +800,11 @@ window.addEventListener("keydown", (e) => {
 });
 window.addEventListener("keyup", (e) => {
   for (const a of actions)
-    if (pilot.settings.keys[a] === e.code) input.keys.delete(a);
+    if (
+      pilot.settings.keys[a] === e.code &&
+      !(a === "assist" && pilot.settings.toggleGuide)
+    )
+      input.keys.delete(a);
 });
 window.addEventListener("pointermove", (e) => {
   if (mode !== "flight") return;
@@ -793,8 +817,11 @@ window.addEventListener("pointermove", (e) => {
   input.pointerX = x;
   input.pointerY = y;
   if (input.cruise || ship.freight?.lane) return;
-  input.x = curve(x, pilot.settings.sensitivity);
-  input.y = curve(y, pilot.settings.sensitivity);
+  if (pilot.settings.toggleGuide && input.keys.has("assist")) return;
+  Object.assign(
+    input,
+    steering(x, y, innerWidth / innerHeight, pilot.settings.sensitivity),
+  );
 });
 window.addEventListener("pointerdown", (e) => {
   if (
@@ -870,7 +897,9 @@ function Row({
   children,
   go,
   primary = false,
+  hint,
 }: {
+  hint?: string;
   icon: ReactNode;
   children: ReactNode;
   go: () => void;
@@ -885,7 +914,10 @@ function Row({
       }}
     >
       {icon}
-      <span>{children}</span>
+      <span>
+        {children}
+        {hint && <small aria-hidden="true">{hint}</small>}
+      </span>
       <ChevronRight size={18} />
     </button>
   );
@@ -956,10 +988,24 @@ function Menu() {
       </header>
       <main>
         <Logo />
-        <nav>
+        <nav aria-label="Sélection du vol">
           {ready ? (
             <>
-              <Row icon={<Orbit />} primary go={() => expedition(pilot.run)}>
+              <Row
+                hint={
+                  pilot.run
+                    ? pilot.run.day
+                      ? "Défi · " + pilot.run.day
+                      : craftOf(pilot.run.craft).name +
+                        " · " +
+                        pilot.run.cargo +
+                        " CR en soute"
+                    : "Fracture · Défi du jour · Hangar"
+                }
+                icon={<Orbit />}
+                primary
+                go={() => expedition(pilot.run)}
+              >
                 {pilot.run?.path.at(-1)?.mandate
                   ? "Reprendre l’interception"
                   : pilot.run
@@ -967,17 +1013,42 @@ function Menu() {
                     : "Expédition"}
               </Row>
               {!pilot.run?.path.at(-1)?.mandate && (
-                <Row icon={<Waypoints />} go={sector}>
+                <Row
+                  hint={
+                    pilot.sector
+                      ? craftOf(pilot.sector.craft).name +
+                        " · Carte et missions"
+                      : "Exploration · Missions · Commerce"
+                  }
+                  icon={<Waypoints />}
+                  go={sector}
+                >
                   {pilot.sector ? "Reprendre le secteur" : "Secteur libre"}
                 </Row>
               )}
-              <Row icon={<Crosshair />} go={() => launch(true)}>
+              <Row
+                hint={
+                  pilot.combatBest
+                    ? "Record · " + clock(pilot.combatBest)
+                    : "Entraînement au combat"
+                }
+                icon={<Crosshair />}
+                go={() => launch(true)}
+              >
                 Défense de Khepri
               </Row>
-              <Row icon={<Play size={19} />} go={() => launch()}>
+              <Row
+                hint={
+                  pilot.best
+                    ? "Record · " + clock(pilot.best)
+                    : "Apprendre à piloter"
+                }
+                icon={<Play size={19} />}
+                go={() => launch()}
+              >
                 Premier vol
               </Row>
-              {options()}
+              <div className="shortcuts">{options()}</div>
             </>
           ) : error ? (
             <div className="failure">
@@ -1004,71 +1075,8 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.5.0-alpha.1</span>
+        <span>V {version}</span>
       </footer>
-    </div>
-  );
-}
-function Settings() {
-  const s = pilot.settings;
-  return (
-    <div className="settings">
-      <label>Qualité graphique</label>
-      <div className="switch">
-        {(["Auto", "Éco", "Standard", "Ultra"] as const).map((v) => (
-          <button
-            key={v}
-            aria-pressed={s.quality === v}
-            onClick={() => update({ quality: v })}
-          >
-            {v}
-          </button>
-        ))}
-      </div>
-      <label>
-        Volume général <output>{s.muted ? 0 : s.volume} %</output>
-      </label>
-      <input
-        aria-label="Volume général"
-        type="range"
-        min="0"
-        max="100"
-        value={s.muted ? 0 : s.volume}
-        onChange={(e) => update({ volume: +e.target.value, muted: false })}
-        onPointerUp={sound}
-      />
-      <label>
-        Sensibilité souris <output>{Math.round(s.sensitivity * 100)} %</output>
-      </label>
-      <input
-        aria-label="Sensibilité souris"
-        type="range"
-        min=".25"
-        max="2"
-        step=".05"
-        value={s.sensitivity}
-        onChange={(e) => update({ sensitivity: +e.target.value })}
-      />
-      <label>Pilotage</label>
-      <div className="switch">
-        {(["Souple", "Direct"] as const).map((v) => (
-          <button
-            key={v}
-            aria-pressed={s.handling === v}
-            onClick={() => update({ handling: v })}
-          >
-            {v}
-          </button>
-        ))}
-      </div>
-      <label>
-        Afficher les FPS{" "}
-        <input
-          type="checkbox"
-          checked={s.fps}
-          onChange={() => update({ fps: !s.fps })}
-        />
-      </label>
     </div>
   );
 }
@@ -1089,31 +1097,37 @@ function Controls() {
           </button>
         ))}
       </div>
-      <p>
-        Éloigne le curseur du centre pour virer. Maintiens le guidage pour
-        rejoindre l’objectif. Clique sur une touche pour la modifier.
-      </p>
-      <p>
-        En combat, maintiens le clic gauche pour tirer. Le clic droit lance un
-        missile après verrouillage. Le guidage poursuit la cible sans tirer.
-        Après épuisement, attends la fin du refroidissement puis réactive la
-        poussée à partir de 25 %.
-      </p>
-      <p>
-        En secteur libre, la touche d’amarrage accepte le contrat ou livre la
-        cargaison. La touche de changement de cible permet de voyager à vide.
-      </p>
-      <p>
-        À gauche du viseur, l’arc bleu indique la poussée disponible. À droite,
-        l’arc orange suit la chauffe. Suis la flèche vers la cible. Le centre
-        devient vert quand les canons sont alignés. L’angle se mesure depuis le
-        nez du vaisseau.
-      </p>
+      <details>
+        <summary>Aide au vol · souris, combat et navigation</summary>
+        <p>
+          Éloigne le curseur du centre pour virer.{" "}
+          {pilot.settings.toggleGuide
+            ? "Appuie une fois pour suivre la cible, puis une seconde pour reprendre la main."
+            : "Maintiens le guidage pour rejoindre l’objectif."}
+        </p>
+        <p>
+          En combat, maintiens le clic gauche pour tirer. Le clic droit lance un
+          missile après verrouillage. Le guidage poursuit la cible sans tirer.
+          Après épuisement, attends la fin du refroidissement puis réactive la
+          poussée à partir de 25 %.
+        </p>
+        <p>
+          En secteur libre, la touche d’amarrage accepte le contrat ou livre la
+          cargaison. La touche de changement de cible permet de voyager à vide.
+        </p>
+        <p>
+          À gauche du viseur, l’arc bleu indique la poussée disponible. À
+          droite, l’arc orange suit la chauffe. Suis la flèche vers la cible. Le
+          centre devient vert quand les canons sont alignés. L’angle se mesure
+          depuis le nez du vaisseau.
+        </p>
+      </details>
       <div className="keylist">
         {actions.map((a) => (
           <label key={a}>
             {labels[a]}
             <button
+              className={capture === a ? "listening" : ""}
               onClick={() => {
                 capture = a;
                 refresh();
@@ -1143,7 +1157,13 @@ function Overlay() {
   const mission = ship.fight?.sector && pilot.run;
   return (
     <div className="veil">
-      <section role="dialog" aria-label={panel || "Mission"}>
+      <section
+        key={panel}
+        className={panel ? "preferences" : undefined}
+        aria-modal="true"
+        role="dialog"
+        aria-label={panel || "Mission"}
+      >
         <h2>
           {panel ||
             (mode === "pause"
@@ -1157,7 +1177,11 @@ function Overlay() {
         </h2>
         {panel ? (
           <>
-            {panel === "Commandes" ? <Controls /> : <Settings />}
+            {panel === "Commandes" ? (
+              <Controls />
+            ) : (
+              <Settings s={pilot.settings} update={update} sound={sound} />
+            )}
             <Row
               primary
               icon={<ArrowLeft />}
@@ -1370,8 +1394,16 @@ function Overlay() {
   );
 }
 function HUD() {
-  const rel = (p: V) =>
-    p.subtract(ship.pos).applyRotationQuaternion(ship.q.conjugate());
+  const inverse = ship.q.conjugate();
+  const rel = (p: V) => p.subtract(ship.pos).applyRotationQuaternion(inverse);
+  // One radar path instead of reconciling hundreds of SVG elements per frame.
+  let contacts = "";
+  for (const body of ship.debris) {
+    if (V.DistanceSquared(body.pos, ship.pos) > 250000) continue;
+    const p = rel(body.pos);
+    contacts +=
+      "M" + Math.round(p.x * 0.2) + " " + Math.round(-p.z * 0.2) + "h.01";
+  }
   const r = rel(ship.target.pos);
   const traffic = ship.nav?.system === "oris" && pilot.legacy?.network;
   const ally =
@@ -1413,6 +1445,7 @@ function HUD() {
       className={
         "hud " +
         (ship.fight ? "battle " : ship.freight ? "freight " : "") +
+        (pilot.settings.contrast ? "contrast " : "") +
         (ship.hit > 2.2 ? "hit" : "")
       }
     >
@@ -1478,6 +1511,7 @@ function HUD() {
           board={key("market")}
           signal={key("ability")}
           open={toggleMarket}
+          toggleGuide={pilot.settings.toggleGuide}
           divert={followSignal}
           nextBeacon={cycleBeacon}
           sellArchive={() => dockAction(undefined, true)}
@@ -1565,7 +1599,13 @@ function HUD() {
           ) : (
             <>
               <kbd>{key("assist")}</kbd>{" "}
-              {guide ? "Guidage actif" : "Maintenir pour le guidage"}
+              {pilot.settings.toggleGuide
+                ? guide
+                  ? "Couper le guidage"
+                  : "Activer le guidage"
+                : guide
+                  ? "Guidage actif"
+                  : "Maintenir pour le guidage"}
             </>
           )}
         </div>
@@ -1614,22 +1654,27 @@ function HUD() {
         <circle r="102" />
         <circle r="55" />
         <path d="M-102 0H102M0 -102V102M-55 -85L0 0 55 -85" />
-        {ship.debris.map(({ pos }, idx) => {
-          if (V.DistanceSquared(pos, ship.pos) > 250000) return null;
-          const p = rel(pos);
-          return (
-            <circle
-              key={idx}
-              cx={p.x * 0.2}
-              cy={-p.z * 0.2}
-              r={3}
-              fill="#b5cada"
-            />
-          );
-        })}
+        <path
+          d={contacts}
+          stroke="#b5cada"
+          strokeWidth="6"
+          strokeLinecap="round"
+          fill="none"
+        />
         {ship.fight?.enemies.map((e) => {
           const p = rel(e.pos),
             m = 99 / Math.max(500, Math.hypot(p.x, p.z));
+          if (e.elite)
+            return (
+              <path
+                key={e.id}
+                d="M0 -9L8 0L0 9L-8 0Z"
+                transform={`translate(${p.x * m} ${-p.z * m})`}
+                stroke="#fff"
+                strokeWidth="2"
+                fill="#ff6dc7"
+              />
+            );
           return (
             <circle
               key={e.id}
@@ -1848,6 +1893,8 @@ async function init() {
       dt = Math.max(0, Math.min(1, (now - last) / 1000));
     last = now;
     if (mode === "flight") {
+      ship.stable = !!pilot.settings.stable;
+      input.toggleGuide = pilot.settings.toggleGuide;
       input.direct = pilot.settings.handling === "Direct";
       acc += dt;
       while (acc >= step && mode === "flight") {
@@ -2058,10 +2105,10 @@ async function init() {
       ready = true;
       refresh();
     }
-    if (now - display > (mode === "flight" ? 33 : 450)) {
+    if (pilot.settings.fps && now - display > 450) {
       fps = Math.round(world.eng.getFps());
       display = now;
-      if (mode !== "flight" && pilot.settings.fps) refresh();
+      if (mode !== "flight") refresh();
     }
     // Commit projected brackets in the same animation frame as their meshes.
     if (mode === "flight") flushSync(refresh);

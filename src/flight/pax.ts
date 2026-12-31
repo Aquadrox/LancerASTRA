@@ -4,6 +4,7 @@ import type { ShipState } from "./model";
 export type Passage = 1 | 2;
 export type Parcel = Passage | "saisi";
 export const fee = (stage: Passage) => stage * 90;
+export const stormDamage = 132;
 export const scanSeconds = 3.6;
 export const boundary = (stage: Passage) => (stage === 1 ? 42 : 62);
 export function offer(run: Run, bank: Legacy): Passage | undefined {
@@ -29,6 +30,7 @@ export function premium(run: Run, bank: Legacy) {
     : 0;
 }
 export type Scan = {
+  storm?: boolean;
   stage: Passage;
   center: number;
   remaining: number;
@@ -49,6 +51,11 @@ export function tickScan(s: ShipState, dt: number) {
   if (scan.remaining > 0) return;
   scan.cleared = clearOfScan(s, scan);
   fight.events.push(scan.cleared ? "loot" : "warning");
+  if (scan.storm) {
+    if (!scan.cleared) s.damage(stormDamage);
+    fight.note(scan.cleared ? "Onde évitée" : "Onde ionique · Impact", 2);
+    return;
+  }
   fight.note(
     scan.cleared ? "Pax · Contrôle évité" : "Colis saisi · Combat maintenu",
     3,

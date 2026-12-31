@@ -1,0 +1,235 @@
+.veil section.preferences {
+  width: min(820px, 95vw);
+  padding: clamp(14px, 3vh, 32px) clamp(18px, 3vw, 34px);
+}
+.preferences h2 {
+  margin-bottom: 2vh;
+  font-size: clamp(18px, 3vh, 26px);
+}
+.preferences h3 {
+  display: flex;
+  gap: 0.65em;
+  align-items: center;
+  color: var(--ice);
+  font: 500 13px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.preferences h3 svg {
+  width: 18px;
+  height: 18px;
+}
+.preferences .settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.4vh 4vw;
+  margin-bottom: 0;
+}
+.preferences .settings label {
+  margin: 1.55vh 0 0.85vh;
+  font-size: 14px;
+}
+.preferences .settings p {
+  font-size: 13px;
+  color: #acc3d8;
+  line-height: 1.25;
+  margin: 0.9vh 0;
+}
+.preferences .settings output {
+  color: var(--ice);
+  font: 13px var(--mono);
+}
+.preferences .switch button {
+  padding: clamp(6px, 1.1vh, 11px) 2px;
+}
+.preferences .switch [aria-pressed="true"] {
+  background: #21435c;
+  color: #adf3ff;
+  box-shadow: inset 0 -2px var(--ice);
+}
+.preferences .settings .meter-option {
+  min-height: 35px;
+  margin-top: 3vh;
+}
+.comfort {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1.4fr;
+  align-items: center;
+  border-top: var(--line);
+  gap: 10px;
+  padding-top: 1.8vh;
+}
+.comfort button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  background: #1a293c;
+  border: var(--line);
+  padding: 0.65em 1em;
+  text-align: left;
+}
+.comfort button::after {
+  content: "";
+  width: 26px;
+  height: 14px;
+  border: 1px solid #7990a4;
+  border-radius: 20px;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 7px, #acbecf 4px, transparent 5px);
+}
+.comfort [aria-pressed="true"]::after {
+  background: radial-gradient(circle at 19px, #092239 4px, transparent 5px)
+    var(--ice);
+  border-color: var(--ice);
+}
+.preferences .row {
+  margin-top: 2vh;
+  height: clamp(36px, 6.6vh, 52px);
+}
+.preferences .keylist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 3vw;
+}
+.preferences .keylist label {
+  gap: 10px;
+}
+.preferences .keylist button {
+  min-width: 50px;
+}
+.preferences .keylist button.listening {
+  background: #ff803d;
+  color: black;
+}
+.preferences details {
+  margin: 1.5vh 0;
+  color: #cbdbef;
+  font-size: 14px;
+}
+.preferences summary {
+  cursor: pointer;
+  color: var(--ice);
+  padding: 4px 0;
+}
+.preferences .reset {
+  margin: 1.5vh 0;
+}
+.hud.contrast
+  :is(
+    .objective,
+    .bearing,
+    .assist,
+    .id-tag,
+    .arc-stat,
+    .weapons,
+    .drop span,
+    .notice
+  ) {
+  background: #020812f5;
+  color: #fff;
+  box-shadow: 0 0 0 3px #020812f5;
+}
+.hud.contrast :is(.bearing, .arc-stat, .id-tag b, .drop span) {
+  font-size: clamp(12px, 1.62vh, 18px);
+}
+.hud.contrast .sight {
+  filter: drop-shadow(0 0 2px black) drop-shadow(0 0 3px black);
+}
+.hud.contrast .enemy.selected {
+  filter: drop-shadow(0 1px 2px black);
+}
+@media (max-width: 670px) {
+  .preferences .settings,
+  .preferences .keylist,
+  .comfort {
+    grid-template-columns: 1fr;
+  }
+  .preferences .settings .meter-option {
+    margin-top: 1vh;
+  }
+}
+@media (min-width: 671px) and (max-height: 580px) {
+  .preferences .settings p,
+  .preferences .switch button,
+  .preferences .keylist label,
+  .comfort button {
+    font-size: 12px;
+  }
+  .preferences .keylist label {
+    padding: 2px 0;
+  }
+  .preferences .keylist button {
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+}
+.menu .row small {
+  display: block;
+  margin-top: 0.32em;
+  font:
+    600 clamp(12px, 0.96vw, 16px) "Space Grotesk",
+    sans-serif;
+  color: #c2d7ee;
+  letter-spacing: 0.015em;
+  text-transform: none;
+}
+.menu .row.primary small {
+  color: #40200f;
+}
+.menu nav {
+  width: 100%;
+  max-width: 530px;
+}
+.menu nav .row:has(small) {
+  height: clamp(56px, 8.5vh, 92px);
+  background-color: #07111d85;
+}
+.menu .shortcuts {
+  display: flex;
+  gap: 10px;
+  margin-top: 1.6vh;
+}
+.menu nav .shortcuts .row {
+  margin: 0;
+  justify-content: center;
+  gap: 0.7em;
+  padding: 0 0.6em;
+  font-size: clamp(11px, 0.9vw, 16px);
+}
+.menu .shortcuts .row svg:last-child {
+  display: none;
+}
+.menu .shortcuts .row span {
+  flex: none;
+}
+@media (min-aspect-ratio: 113/100) {
+  .menu main {
+    width: clamp(312px, 34vw, 670px);
+  }
+}
+@media (max-height: 600px) {
+  .menu nav .row:has(small) {
+    height: clamp(43px, 9.3vh, 56px);
+  }
+  .menu .row small {
+    font-size: 11px;
+    margin-top: 1px;
+  }
+  .menu main .logo {
+    margin-bottom: 3vh;
+    max-width: 56vh;
+  }
+}
+@media (max-height: 455px),
+  (max-aspect-ratio: 112/100) and (max-height: 695px) {
+  .menu .row small {
+    display: none;
+  }
+  .menu nav .row:has(small) {
+    height: 36px;
+  }
+}
