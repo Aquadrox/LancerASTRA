@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.7
+# LancerASTRA · La Fracture 0.9.0-beta.8
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,14 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Retour de chasse · 0.9.0-beta.8
+
+À Khepri, prends **Le courtier des brumes** dans **J → Station**. Garde la soute vide et rejoins le signal du Voile. Avec **F**, ouvre le contrat puis choisis **Intercepter Nadir**. Le bilan indique le chemin du retour. Tu peux repartir vers le quai ou ouvrir **T** pour choisir un détour. Le noyau reste acquis. La prime dépend du destinataire choisi au quai.
+
+![Retour depuis le Voile par Oris avec trois objectifs disponibles](docs/retour.jpg)
+
+Le cockpit affiche les tirs imminents avant les messages de combat. Une barre indique le temps restant avant un laser ou une collision probable. En secteur libre, le guidage activé d’un clic peut couper les gaz devant un obstacle. Contourne-le en vol manuel avant de relancer le guidage. En pilotage manuel, le freinage et l’esquive restent à ta main.
 
 ## Changer d’objectif · 0.9.0-beta.7
 

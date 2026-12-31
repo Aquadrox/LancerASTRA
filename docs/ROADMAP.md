@@ -144,7 +144,14 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Reprise** — Retrouver le cap et sa fiche dans **J**, y compris après un saut ou une suspension avec du fret. Garder les relevés et les capsules lors des détours. Donner la priorité au relevé suivi avec **F** si deux activités partagent une anomalie.
 - [x] **Commandes** — Permettre le choix au clavier et la réaffectation de **T**. Préserver le guidage automatique à l’annulation et les ordres du convoi pendant une escorte. Vérifier la présentation en français et en anglais à 800 × 500.
 - [ ] **Essais pilote** — Valider le repérage du cap actif, les avertissements, la lecture du cockpit et la reprise d’une ancienne partie dans Brave. Voir [β7A à β7E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Vérifier les transitions entre secteur libre, interception et retour de combat avec plusieurs missions. Hiérarchiser les alertes de proximité, de combat et de navigation sur petit écran. Poursuivre les essais de son, de pilotage et d’équilibrage en attente.
+
+## Vers la 1.0 · Retour de chasse · 0.9 bêta 8
+
+- [x] **Interception** — Afficher le quai avant l’engagement et les étapes de retour au bilan. Ouvrir le sélecteur avec **T** dès le bilan pour reprendre une autre mission. Préserver le noyau jusqu’au choix du destinataire et retirer le cap du mandat en cas d’échec.
+- [x] **Couronne de Solis** — Après la victoire sur le Zénith, préparer le retour à Hélios si la chasse est suivie. Séparer la récompense de combat du paiement du relevé.
+- [x] **Alertes** — Donner priorité au laser et aux salves, puis aux collisions, à la coque critique et aux messages de vol. Afficher les commandes configurées et le temps restant. Suspendre le guidage automatique en secteur libre si l’obstacle menace le trajet immédiat. Préserver les approches normales des quais et le contrôle manuel.
+- [ ] **Essais pilote** — Vérifier la lecture en 800 × 500, le retour de prime, les détours, le freinage et les alertes sans son. Voir [β8A à β8E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Faciliter le contournement après une interruption du guidage en champ dense, vérifier les trajectoires de l’escouade et mesurer le coût du rendu dans les ceintures d’Oris et de Lyr. Garder ouverts les essais de pilotage, de mixage, d’équilibrage et de traduction dans Brave.
 
 ## Validation de la 0.3
 
