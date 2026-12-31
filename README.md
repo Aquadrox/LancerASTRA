@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.8
+# LancerASTRA · La Fracture 0.9.0-beta.9
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,14 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Passage en ceinture · 0.9.0-beta.9
+
+À Oris et Lyr, si le guidage d’un clic freine devant une roche, attends l’arrêt. Clique sur **Contourner** ou appuie sur **R** pour suivre les repères verts. Le nom de ta destination reste visible. Les ailiers passent en file pendant la manœuvre et reprennent ensuite la formation choisie. Un clic dans l’espace ou une commande de pilotage te rend la main.
+
+Si le passage est bloqué, décale-toi avec **Q / D** sur AZERTY, puis relance le guidage. Le calcul cherche jusqu’à trois étapes autour des obstacles fixes. Les routes entre deux balises sont généralement dégagées.
+
+![Proposition de détour à Lyr avec trois ailiers et la commande réaffectée à H](docs/detour.jpg)
 
 ## Retour de chasse · 0.9.0-beta.8
 

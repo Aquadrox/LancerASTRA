@@ -151,7 +151,14 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Couronne de Solis** — Après la victoire sur le Zénith, préparer le retour à Hélios si la chasse est suivie. Séparer la récompense de combat du paiement du relevé.
 - [x] **Alertes** — Donner priorité au laser et aux salves, puis aux collisions, à la coque critique et aux messages de vol. Afficher les commandes configurées et le temps restant. Suspendre le guidage automatique en secteur libre si l’obstacle menace le trajet immédiat. Préserver les approches normales des quais et le contrôle manuel.
 - [ ] **Essais pilote** — Vérifier la lecture en 800 × 500, le retour de prime, les détours, le freinage et les alertes sans son. Voir [β8A à β8E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Faciliter le contournement après une interruption du guidage en champ dense, vérifier les trajectoires de l’escouade et mesurer le coût du rendu dans les ceintures d’Oris et de Lyr. Garder ouverts les essais de pilotage, de mixage, d’équilibrage et de traduction dans Brave.
+
+## Vers la 1.0 · Passage en ceinture · 0.9 bêta 9
+
+- [x] **Détour à la demande** — Après un freinage du guidage à Oris ou Lyr, chercher un passage en trois étapes au maximum. Afficher le prochain repère, laisser le pilote décider et retrouver le cap initial. Recalculer après reprise sans démarrer les moteurs.
+- [x] **Vol groupé** — Passer en file pendant le détour et retrouver la formation choisie. Vérifier les écarts entre le pilote, trois ailiers et les roches pour les quatre formations sur deux approches.
+- [x] **Rendu des ceintures** — Mesurer et réduire les mises à jour des matrices d’astéroïdes à détail constant. [Protocole et résultats](EQUILIBRAGE.md).
+- [ ] **Essais pilote** — Juger la lisibilité du passage, la reprise manuelle, le comportement des ailiers et la fluidité réelle dans Brave. Voir [D1 à D5](REVUE.md).
+- [ ] **Suite vers la 1.0** — Améliorer les arrivées en escouade aux quais et portails, signaler un ailier en retard et faciliter le regroupement sans ouvrir la carte. Conserver les essais de pilotage, de mixage, d’équilibrage et de traduction dans Brave.
 
 ## Validation de la 0.3
 

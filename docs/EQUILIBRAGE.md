@@ -2,6 +2,17 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+## Traversée des ceintures · 0.9 bêta 9
+
+`npm run belts` rejoue 1 800 positions avec des virages, en qualité Éco, graine 81. Le [script](../tools/belts.ts) appelle le code de visibilité et de préparation des matrices utilisé en vol. Un compteur remplace les appels à la carte graphique. Le calcul de référence compte un envoi de toutes les matrices visibles par lot actif à chaque réévaluation, comme en bêta 8. La bêta 9 conserve les mêmes seuils de détail et envoie au plus une plage modifiée par lot. Un saut invalide les indices de la ceinture précédente.
+
+| Système | Roches | Réévaluations | Envois avant → après | Octets avant → après | Réduction du volume |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Oris | 1 157 | 68 | 505 → 412 | 1 939 648 → 1 765 824 | 9,0 % |
+| Lyr | 705 | 68 | 437 → 354 | 1 230 080 → 1 066 496 | 13,3 % |
+
+Le champ `ms` donne le temps CPU médian des 1 800 mises à jour sur 15 passages après préchauffage. Le volume exclut la création des tampons. Ces compteurs ne mesurent ni le temps GPU, ni les FPS, ni le coût des autres éléments de la scène. Pour les essais en vol, voir [D5 du carnet](REVUE.md).
+
 ## Janus · Finale de la campagne
 
 `npm run balance:janus` rejoue [128 interceptions](../tools/janus.ts). Pour chaque ligne, les huit coques de série affrontent quatre variantes de l’anomalie (graines 1 à 4) en poursuite assistée, tir principal continu, sans talent, équipier, missile ni compétence. La limite est de 100 s par combat. Les moyennes portent sur les victoires.
