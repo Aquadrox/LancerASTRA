@@ -1,3 +1,4 @@
+import type { Craft } from "./fleet";
 import { equipment, workshopOf, standard } from "./equipment";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { ShipState } from "./model";
@@ -52,6 +53,30 @@ export function enterSector(bank: Legacy, saved?: SectorSave) {
   if (bank.aurore)
     ship.freight = { ...ship.freight, detour: false, salvaged: true };
   return ship;
+}
+// A sector swap leaves the expedition and its preferred hull alone.
+export function switchAtPort(ship: ShipState, bank: Legacy, craft: Craft) {
+  const f = ship.freight;
+  if (
+    !f ||
+    f.phase !== "offer" ||
+    f.detour ||
+    !ship.dockable ||
+    ship.hull <= 0 ||
+    ship.craft === craft
+  )
+    return ship;
+  const saved = sectorSave(ship);
+  const next = enterSector({ ...bank, craft });
+  saved.flight.kit = next.kit;
+  saved.flight.shield = (ship.shield / ship.specs.shield) * next.specs.shield;
+  saved.drive.charge = (ship.energy / 100) * next.drive.spec.capacity;
+  restoreFlight(next, saved);
+  next.freight = saved.freight;
+  next.vel.setAll(0);
+  next.spin.setAll(0);
+  next.throttle = next.bank = 0;
+  return next;
 }
 export function snapshot(ship: ShipState) {
   const { enemies, shots, bursts, pickups, events, mods, sector, ...combat } =

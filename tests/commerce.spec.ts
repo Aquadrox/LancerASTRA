@@ -27,6 +27,16 @@ test("découvrir le signal, commercer, déléguer et retrouver Mira après repri
   await button("Menu principal").click();
   await button("Secteur libre").click();
   await press("KeyB");
+  await button("Sillage · Soute 8").click();
+  await expect(button("Sillage · Soute 8")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await button("Cormoran · Soute 24").click();
+  await expect(button("Cormoran · Soute 24")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(button("Achat indisponible")).toBeDisabled();
   await expect(page.locator(".courier-row")).toHaveCount(0);
   await button("Accepter et charger").click();

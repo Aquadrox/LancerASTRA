@@ -1,6 +1,10 @@
 import { it, expect } from "vitest";
 import { freshLegacy, type Legacy } from "../src/flight/expedition";
-import { enterSector, sectorSave } from "../src/flight/checkpoint";
+import {
+  enterSector,
+  sectorSave,
+  switchAtPort,
+} from "../src/flight/checkpoint";
 import { newInput, type ShipState } from "../src/flight/model";
 import { craftIds } from "../src/flight/fleet";
 import {
@@ -120,3 +124,35 @@ for (const craft of craftIds)
       }
     },
   );
+
+it("change de coque au quai sans effacer les dégâts, la pénurie de poussée ou le convoi", () => {
+  const pilot = install(rich, "cormoran", "forge");
+  const s = enterSector(pilot);
+  s.shield = 60;
+  s.hull = 42;
+  s.drive.tick(true, true, 4);
+  s.courier = {
+    from: "khepri",
+    elapsed: 7,
+    paused: true,
+    units: 5,
+    fee: 35,
+    offset: 34,
+  };
+  const t = switchAtPort(s, pilot, "cormoran");
+  expect(t.kit!.reactor).toBe("forge");
+  expect(t.drive.spec.capacity).toBe(137);
+  expect(t.shield).toBe(87);
+  expect(t.hull).toBe(42);
+  expect(t.energy).toBe(0);
+  expect(t.drive.exhausted).toBe(true);
+  expect(t.courier).toEqual(s.courier);
+  expect(quote(t, pilot).max).toBe(24);
+  const resumed = enterSector(pilot, structuredClone(sectorSave(t)));
+  expect(resumed.craft).toBe("cormoran");
+  resumed.vel.z = 45;
+  expect(switchAtPort(resumed, pilot, "sillage")).toBe(resumed);
+  resumed.vel.z = 0;
+  purchase(resumed, pilot, 14);
+  expect(switchAtPort(resumed, pilot, "sillage")).toBe(resumed);
+});

@@ -1,3 +1,4 @@
+import { fleet, craftIds, type Craft } from "../flight/fleet";
 import { contract, eta, routePosition, duration } from "../flight/convoy";
 import { useState } from "react";
 import {
@@ -140,8 +141,18 @@ type Props = {
   buy: (n: number) => void;
   signal: () => void;
   order: () => void;
+  board: (craft: Craft) => void;
 };
-export function Market({ ship, bank, close, act, buy, signal, order }: Props) {
+export function Market({
+  ship,
+  bank,
+  close,
+  act,
+  buy,
+  signal,
+  order,
+  board,
+}: Props) {
   const f = ship.freight!,
     origin = ports[f.from],
     dest = ports[origin.to];
@@ -164,10 +175,36 @@ export function Market({ ship, bank, close, act, buy, signal, order }: Props) {
             <ArrowLeft size={17} />
             Retour au vol
           </button>
-          <small>
-            <Box size={17} />
-            {ship.specs.name} · Soute {count}/{ship.specs.hold}
-          </small>
+          {ready && f.phase === "offer" ? (
+            <div
+              className="dock-fleet"
+              role="group"
+              aria-label="Changer de vaisseau dans ce secteur"
+            >
+              {craftIds.map((id) => (
+                <button
+                  key={id}
+                  aria-pressed={id === ship.craft}
+                  aria-label={fleet[id].name + " · Soute " + fleet[id].hold}
+                  title={
+                    fleet[id].role +
+                    " · " +
+                    fleet[id].speed +
+                    " m/s · Soute " +
+                    fleet[id].hold
+                  }
+                  onClick={() => board(id)}
+                >
+                  {fleet[id].name} <Box size={14} /> {fleet[id].hold}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span className="board-manifest">
+              <Box size={17} /> {ship.specs.name} · Soute {count}/
+              {ship.specs.hold}
+            </span>
+          )}
           <small>
             <Coins size={18} />
             {bank.credits} CR

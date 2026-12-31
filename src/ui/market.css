@@ -279,3 +279,48 @@
     width: 100%;
   }
 }
+
+.board .expbar small:last-child {
+  position: static;
+  transform: none;
+}
+.dock-fleet,
+.board-manifest {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.board-manifest {
+  font: 500 0.86em var(--mono);
+  text-transform: uppercase;
+}
+.board .dock-fleet button {
+  gap: 0.45em;
+  letter-spacing: 0.035em;
+  background: #0a1628;
+  border: var(--line);
+  padding: 0.6em 0.9em;
+  color: #c3d6ea;
+}
+.board .dock-fleet button:hover,
+.board .dock-fleet button[aria-pressed="true"] {
+  border-color: var(--ice);
+  color: var(--ice);
+  background: #13334a;
+}
+@media (max-width: 740px) {
+  .board .expbar {
+    flex-wrap: wrap;
+  }
+  .dock-fleet,
+  .board-manifest {
+    order: 1;
+    width: 100%;
+    justify-content: center;
+  }
+  .board .dock-fleet button {
+    padding: 0.6em 0.35em;
+    gap: 0.3em;
+    font-size: 11px;
+  }
+}

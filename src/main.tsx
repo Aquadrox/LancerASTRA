@@ -10,7 +10,7 @@ import {
   market,
 } from "./flight/freight";
 import { FreightHUD } from "./ui/Freight";
-import { craftOf } from "./flight/fleet";
+import { craftOf, type Craft } from "./flight/fleet";
 import { insurance, skills } from "./flight/talents";
 import { flushSync } from "react-dom";
 import { pointerAim } from "./flight/aim";
@@ -29,6 +29,7 @@ import {
   enterCombat,
   finishSector,
   sectorSave,
+  switchAtPort,
   enterSector,
 } from "./flight/checkpoint";
 import { Battle, Reactor, project } from "./ui/Battle";
@@ -244,6 +245,15 @@ function toggleMarket() {
     sound();
     change(mode === "market" ? "flight" : "market");
   }
+}
+function boardCraft(craft: Craft) {
+  if (mode !== "market") return;
+  const next = switchAtPort(ship, bank(), craft);
+  if (next === ship) return;
+  ship = next;
+  sound();
+  checkpoint();
+  refresh();
 }
 function orderCourier() {
   if (mode !== "market") return;
@@ -1133,6 +1143,7 @@ function App() {
           close={toggleMarket}
           act={() => dockAction()}
           buy={dockAction}
+          board={boardCraft}
           order={orderCourier}
           signal={followSignal}
         />
