@@ -293,13 +293,10 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   edge.diffuse = new C(0.45, 0.7, 1);
   edge.intensity = 0.26;
   const rock = basalt(s);
-  const { sky, moon, world } = space(s, rock),
-    fighters = {
-      orage: orage(s),
-      cormoran: cormoran(s),
-      vanguard: vanguard(s),
-      sillage: sillage(s),
-    };
+  const { sky, moon, world } = space(s, rock);
+  const factories = { vanguard, sillage, cormoran, orage };
+  const hangar = new Map<Craft, ReturnType<typeof vanguard>>();
+  let visible: ReturnType<typeof vanguard> | undefined;
   const combat = combatScene(s);
   const active = new TransformNode("Mission", s);
   const { field, update } = belt(s, rock),
@@ -389,7 +386,11 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   shadow.filteringQuality = ShadowGenerator.QUALITY_LOW;
   shadow.bias = 0.00045;
   shadow.normalBias = 0.018;
-  for (const { root } of Object.values(fighters))
+  function fighterFor(id: Craft) {
+    const cached = hangar.get(id);
+    if (cached) return cached;
+    const fighter = factories[id](s);
+    const { root } = fighter;
     for (const piece of root.getChildMeshes()) {
       if (
         piece.billboardMode ||
@@ -400,6 +401,9 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       piece.receiveShadows = true;
       shadow.addShadowCaster(piece);
     }
+    hangar.set(id, fighter);
+    return fighter;
+  }
   function render(
     ship: ShipState,
     menu: boolean,
@@ -411,11 +415,13 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   ) {
     inspectionChanged = false;
     const id = menu ? (inspection ?? selected) : ship.craft;
-    const fighter = fighters[id],
+    const fighter = fighterFor(id),
       craft = fighter.root;
-    for (const f of Object.values(fighters))
-      if (f.root.isEnabled() !== (f === fighter))
-        f.root.setEnabled(f === fighter);
+    if (visible !== fighter) {
+      visible?.root.setEnabled(false);
+      craft.setEnabled(true);
+      visible = fighter;
+    }
     if (quality !== settings.quality) {
       quality = settings.quality;
       adaptive = new AdaptiveResolution();

@@ -455,11 +455,10 @@ export function vanguard(s: Scene) {
 
 // Crossed billboards aligned to the nozzle axis give the exhaust volume from the side.
 // Axial stretching follows the requested thrust without changing the engine aperture.
-export function exhaust(
-  s: Scene,
-  parent: TransformNode,
-  offsets = [-1.98, 1.98],
-) {
+const plasma = new WeakMap<Scene, DynamicTexture>();
+function exhaustTexture(s: Scene) {
+  const cached = plasma.get(s);
+  if (cached) return cached;
   const texture = new DynamicTexture(
     "Plasma",
     { width: 128, height: 256 },
@@ -485,8 +484,16 @@ export function exhaust(
     }
   ctx.putImageData(pixels, 0, 0);
   texture.update();
+  plasma.set(s, texture);
+  return texture;
+}
+export function exhaust(
+  s: Scene,
+  parent: TransformNode,
+  offsets = [-1.98, 1.98],
+) {
   const m = paint(s, "#ffffff", 0, 0);
-  m.emissiveTexture = texture;
+  m.emissiveTexture = exhaustTexture(s);
   m.disableLighting = true;
   m.alphaMode = 1;
   m.alpha = 0.87;
