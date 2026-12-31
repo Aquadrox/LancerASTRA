@@ -1,3 +1,4 @@
+import { roster } from "./flight/crew";
 import { orders, pirate, type Order } from "./flight/escort";
 import { EscortHUD } from "./ui/Escort";
 import { collect, command, routePosition, escort } from "./flight/convoy";
@@ -642,7 +643,7 @@ function Menu() {
           {ready ? "Systèmes en ligne" : error ? "Hors ligne" : "Connexion"}
         </span>
         <div className="rule" />
-        <span>V 0.4.0-alpha.6</span>
+        <span>V 0.4.0-alpha.7</span>
       </footer>
     </div>
   );
@@ -830,6 +831,13 @@ function Overlay() {
                     {ship.fight!.sector!.name} · {mission.cargo} CR en soute
                     <br />
                     {mission.cards.map((c) => modules[c.id].name).join(" · ")}
+                    {mission.crew && (
+                      <>
+                        <br />
+                        {roster[mission.crew].name} ·{" "}
+                        {roster[mission.crew].effect}
+                      </>
+                    )}
                     {pilot.legacy?.equipped && (
                       <>
                         <br />

@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.4.0-alpha.6
+# LancerASTRA · La Fracture 0.4.0-alpha.7
 
 Jeu solo en 3D pour navigateur sur ordinateur. Pilote le chasseur Vanguard, l’intercepteur Sillage, le cargo Cormoran ou le bombardier Orage. Explore la liaison Khepri–Nacre, finance tes équipements par le commerce ou pars en expédition dans la Fracture. Le premier vol et la défense de Khepri restent accessibles pour t’entraîner.
 
@@ -7,6 +7,20 @@ Jeu solo en 3D pour navigateur sur ordinateur. Pilote le chasseur Vanguard, l’
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Équipage · 0.4.0-alpha.7
+
+Dans **Expédition → Équipage**, embarque gratuitement un spécialiste ou pars seul. Le choix reste en mémoire. La pause rappelle son effet en combat. Le siège est réservé à la Fracture et laisse le vol libre inchangé.
+
+| Spécialiste | Rencontre | Effet en expédition |
+| --- | --- | --- |
+| Noor · ingénieure | Disponible à Khepri | Répare 8 points de coque par victoire, dans la limite de 100. |
+| Yuna · navigatrice | Termine une livraison personnelle | Raccourcit le refroidissement de la postcombustion de 0,5 s au maximum. |
+| Sol · mercenaire | Réussis une escorte de Mira | Accélère le verrouillage des missiles de 35 %. |
+| Lio · scientifique | Fouille l’Aurore | Accélère la dissipation de chaleur des armes de 25 %. |
+| Pax · contrebandier | Termine une extraction | Ajoute 25 CR par secteur dangereux remporté. La prime est incluse dans l’offre et reste en soute jusqu’au retour. |
+
+En escorte, le viseur indique maintenant le côté et l’angle du pirate quand il passe tout près ou sort de l’écran. Si Mira ou Iris coupe la ligne de tir, son nom s’affiche.
 
 ## Escorte de Mira · 0.4.0-alpha.6
 

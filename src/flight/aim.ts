@@ -4,7 +4,7 @@ import type { Enemy } from "./combat";
 
 // The camera is behind and above the pilot. Use the actual nose, even for
 // targets which have passed the ship but are still visible to the camera.
-export function bearing(ship: ShipState, enemy: Enemy) {
+export function bearing(ship: ShipState, enemy: Pick<Enemy, "pos">) {
   const delta = enemy.pos.subtract(ship.pos);
   const local = delta.applyRotationQuaternion(ship.q.conjugate());
   const distance = local.length();

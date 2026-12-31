@@ -1,0 +1,96 @@
+import {
+  ArrowLeft,
+  Check,
+  LockKeyhole,
+  Users,
+  Wrench,
+  Compass,
+  Target,
+  Orbit,
+  Dice5,
+} from "lucide-react";
+import { aboard, assign, contacts, roster } from "../flight/crew";
+import type { Legacy } from "../flight/expedition";
+import "./crew.css";
+
+const insignia = {
+  noor: Wrench,
+  yuna: Compass,
+  sol: Target,
+  lio: Orbit,
+  pax: Dice5,
+};
+type Props = { bank: Legacy; invest: (b: Legacy) => void; close: () => void };
+export function Crew({ bank, invest, close }: Props) {
+  const seat = aboard(bank);
+  return (
+    <div className="expedition crew">
+      <div className="deck">
+        <div className="expbar">
+          <button onClick={close}>
+            <ArrowLeft size={17} />
+            Retour au hangar
+          </button>
+          <small>
+            <Users size={18} /> Station Khepri
+          </small>
+          <small aria-live="polite">
+            {seat ? roster[seat].name + " à bord" : "Siège libre"}
+          </small>
+        </div>
+        <div>
+          <h1>Équipage</h1>
+          <p>
+            Choisis un spécialiste pour la prochaine expédition. Tu peux changer
+            gratuitement avant le départ.
+          </p>
+        </div>
+        <div className="roster">
+          {contacts.map((id) => {
+            const person = roster[id],
+              Icon = insignia[id],
+              active = seat === id,
+              ready = person.available(bank);
+            return (
+              <div
+                key={id}
+                className={active ? "assigned" : ready ? "ready" : "unmet"}
+              >
+                <div className="badge">
+                  <Icon size={24} />
+                </div>
+                <div>
+                  <small>{person.role}</small>
+                  <strong>{person.name}</strong>
+                </div>
+                <span>{person.effect}</span>
+                {ready ? (
+                  <button
+                    className={active ? "" : "engage"}
+                    onClick={() =>
+                      invest(assign(bank, active ? undefined : id))
+                    }
+                  >
+                    {active ? (
+                      <>
+                        <Check size={16} />
+                        Débarquer {person.name}
+                      </>
+                    ) : (
+                      "Embarquer " + person.name
+                    )}
+                  </button>
+                ) : (
+                  <div className="crew-goal">
+                    <LockKeyhole size={15} />
+                    {person.goal}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

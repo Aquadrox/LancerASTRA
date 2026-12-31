@@ -6,7 +6,7 @@ import { newInput } from "../src/flight/model";
 import { escort, collect, command, routePosition } from "../src/flight/convoy";
 import { interact, market, ports, divert } from "../src/flight/freight";
 import { craftIds } from "../src/flight/fleet";
-import { canShoot } from "../src/flight/escort";
+import { blockedShot, canShoot } from "../src/flight/escort";
 const pilot = { ...freshLegacy(), deliveries: 1 };
 it("réserve la mission au quai de Mira après une première livraison", () => {
   const s = enterSector(pilot);
@@ -70,6 +70,8 @@ it("coupe le tir à travers Mira et ne récompense pas une escorte perdue", () =
     b = escort(s, pilot),
     job = s.courier!;
   expect(canShoot(s, new V(0, 0, 40), new V(0, 0, 110))).toBe(false);
+  expect(blockedShot(s, new V(0, 0, 40), new V(0, 0, 110))).toContain("Mira");
+  expect(blockedShot(s, new V(0, 0, 40), new V(0, 0, -10))).toContain("Vire");
   job.escort!.order = "Regrouper";
   const input = newInput();
   for (let i = 0; i < 1650; i++) s.tick(input);

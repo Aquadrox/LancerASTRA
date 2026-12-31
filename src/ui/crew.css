@@ -1,0 +1,98 @@
+.crew .deck {
+  width: min(92vw, 1140px);
+  padding: 3vh 0;
+  gap: clamp(10px, 2.4vh, 24px);
+}
+.crew p {
+  margin: 0.5em 0 0;
+  color: #d6e5f7;
+}
+.roster {
+  display: grid;
+  gap: clamp(5px, 1vh, 14px);
+}
+.roster > div {
+  display: grid;
+  grid-template-columns: 3em 18% 1fr 26%;
+  align-items: center;
+  gap: 1.35em;
+  padding: clamp(8px, 2vh, 28px) 1.6em;
+  background: linear-gradient(112deg, #18314aea, #05101ef5);
+  border: var(--line);
+}
+.roster .assigned {
+  border-color: var(--ice);
+  background: linear-gradient(110deg, #124963ef, #071626);
+}
+.roster .badge {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #0b1c2a;
+  border: var(--line);
+  border-radius: 50%;
+  color: var(--ice);
+}
+.roster small {
+  color: var(--ice);
+  margin-bottom: 0.3em;
+  font-size: 0.73em;
+}
+.roster strong {
+  font-size: 1.4em;
+}
+.roster .unmet {
+  color: #c1d5e9;
+  background: #061224e8;
+}
+.roster .unmet :is(small, .badge) {
+  color: #b4cbe0;
+}
+.crew-goal,
+.roster button {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.crew-goal {
+  color: #b4cbe0;
+  font-size: 0.94em;
+}
+.crew-goal svg {
+  flex: none;
+}
+.roster .assigned button {
+  justify-content: center;
+  min-height: 44px;
+  background: #0b2738;
+  border: 1px solid var(--ice);
+  color: var(--ice);
+}
+.roster .assigned button:hover {
+  color: white;
+}
+@media (max-width: 950px), (max-height: 620px) {
+  .roster > div {
+    padding: 0.52em 1em;
+    gap: 0.8em;
+    font-size: 13px;
+  }
+  .crew .engage,
+  .roster .assigned button {
+    padding: 0 0.45em;
+    min-height: 36px;
+  }
+  .roster strong {
+    font-size: 1.15em;
+  }
+}
+@media (max-width: 710px) {
+  .roster > div {
+    grid-template-columns: auto 1fr;
+  }
+  .roster > div > span,
+  .roster button,
+  .crew-goal {
+    grid-column: span 2;
+  }
+}

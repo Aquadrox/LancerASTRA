@@ -1,10 +1,10 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { ShieldCheck, Crosshair, Users, Navigation } from "lucide-react";
-import { type Pose } from "../flight/aim";
+import { bearing, type Pose } from "../flight/aim";
 import { routePosition, eta } from "../flight/convoy";
 import {
   equipped,
-  canShoot,
+  blockedShot,
   orders,
   pirate,
   waves,
@@ -40,11 +40,12 @@ export function EscortHUD({
     r = job.escort!;
   const cargo = routePosition(job),
     target = r.hp > 0 ? pirate(job, cargo) : undefined;
-  const locked = target && canShoot(ship, cargo, target);
+  const reason = target && blockedShot(ship, cargo, target);
+  const locked = target && !reason;
   const aim = target && project(ship, target, pose);
   const station = ports[ports[job.from].to];
   const next = waves[r.wave];
-  const ahead = target ? V.Distance(ship.pos, target) : 0;
+  const rel = target && bearing(ship, { pos: target });
   const allies = [
     { name: "Mira", point: cargo },
     { name: "Iris", point: V.FromArray(r.wing) },
@@ -80,7 +81,7 @@ export function EscortHUD({
             : target
               ? locked
                 ? "Clic gauche · Tir"
-                : "Rapproche-toi"
+                : reason
               : "Pirates abattus · " + r.kills + "/3"}
         </b>
       </div>
@@ -124,7 +125,7 @@ export function EscortHUD({
           </span>
         );
       })}
-      {aim && (
+      {aim && rel && (
         <div
           className={"raid-lock" + (locked ? " clear-shot" : "")}
           style={aim.style}
@@ -138,7 +139,12 @@ export function EscortHUD({
             <i />
           )}
           <span>
-            Pirate · {Math.round(ahead)} m
+            Pirate · {Math.round(rel.distance)} m
+            {(rel.distance < 180 || aim.off) && (
+              <div>
+                {rel.label} · {rel.degrees}°
+              </div>
+            )}
             <progress
               max={90 + 25 * r.wave}
               value={r.hp}

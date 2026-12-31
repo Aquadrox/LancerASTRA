@@ -1,3 +1,4 @@
+import { aboard, type Specialist } from "./crew";
 import type { Economy, Port } from "./freight";
 import {
   trees,
@@ -130,6 +131,7 @@ export const relic = (tier: number) =>
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
 export type Legacy = {
+  crew?: Specialist;
   workshop?: Workshop;
   presets?: Partial<Record<Craft, Partial<Record<"A" | "B", Kit>>>>;
   aurore?: boolean;
@@ -154,6 +156,7 @@ export const freshLegacy = (): Legacy => ({
   wins: 0,
 });
 export type Run = {
+  crew?: Specialist;
   kit?: Kit;
   craft?: Craft;
   seed: number;
@@ -174,7 +177,9 @@ export function createRun(
 ): Run {
   return {
     craft,
-    ...(bank ? { kit: { ...workshopOf(bank).kits[craft] } } : {}),
+    ...(bank
+      ? { crew: aboard(bank), kit: { ...workshopOf(bank).kits[craft] } }
+      : {}),
     seed,
     path: [],
     phase: "choice",
@@ -219,12 +224,13 @@ export function destinations(run: Run, bank: Legacy = freshLegacy()): Sector[] {
     elite: danger && !final,
     archive: !final && i === wreck ? archive : undefined,
     anomaly: (anomaly + i * (1 + Math.floor(rng() * 3))) % anomalies.length,
-    credits: bounty(
-      Math.round(
-        [100, 150, 200, 300, 500][level] * (danger && !final ? 1.65 : 1),
-      ),
-      bank,
-    ),
+    credits:
+      bounty(
+        Math.round(
+          [100, 150, 200, 300, 500][level] * (danger && !final ? 1.65 : 1),
+        ),
+        bank,
+      ) + (danger && run.crew === "pax" ? 25 : 0),
     count: Math.min(3, 2 + i + Math.floor(level / 2)),
     boss: final || danger || level === 3,
     formation: Math.floor(rng() * 1000000),
@@ -266,26 +272,29 @@ export function tune(
   bank: Legacy,
   { drive, laser, cannon }: ReturnType<typeof equipment>,
 ) {
+  const crew = aboard(bank);
   const val = (id: number) => {
     const card = cards.find((c) => c.id === id);
     return card ? strength(card) : 0;
   };
   const pair = (a: number) => !!val(a) && !!val(a + 1);
+  const cooldown =
+    (drive.cooldownSeconds - bank.ranks[2] * 0.4) * (pair(4) ? 0.5 : 1);
   const ancient = cards.filter((c) => c.tier === 5).length;
   return {
     guns: [laser, cannon],
     ability:
       bank.equipped && learned(bank, bank.equipped) ? bank.equipped : undefined,
-    lockSpeed: 1 + 0.1 * rankOf(bank, 3),
+    lockSpeed: (1 + 0.1 * rankOf(bank, 3)) * (crew === "sol" ? 1.35 : 1),
 
     lure: has(bank, "magnet") ? 255 : 155,
     delay: has(bank, "screen") ? 1.5 : 0,
     strafe: has(bank, "strafe") ? 1.25 : 1,
     damage: 1 + val(0) / 100 + bank.ranks[0] * 0.05 + ancient * 0.3,
     rate: 1 + val(1) / 100 + (has(bank, "breech") ? 0.1 : 0),
-    repair: val(2) + (has(bank, "weld") ? 8 : 0),
+    repair: val(2) + (crew === "noor" ? 8 : 0) + (has(bank, "weld") ? 8 : 0),
     regen: 1 + val(3) / 100 + (has(bank, "flux") ? 0.25 : 0),
-    cooling: 1 + val(4) / 100,
+    cooling: (1 + val(4) / 100) * (crew === "lio" ? 1.25 : 1),
     missile: 1 + val(6) / 100 + (has(bank, "payload") ? 0.2 : 0),
     heat: 1 + ancient * 0.4,
     resistance: 1 - val(7) / 100 - bank.ranks[1] * 0.04,
@@ -297,7 +306,9 @@ export function tune(
       capacity:
         drive.capacity * (1 + val(5) / 100 + (has(bank, "tank") ? 0.2 : 0)),
       cooldownSeconds:
-        (drive.cooldownSeconds - bank.ranks[2] * 0.4) * (pair(4) ? 0.5 : 1),
+        crew === "yuna"
+          ? Math.max(Math.min(cooldown, 0.25), cooldown - 0.5)
+          : cooldown,
     },
   };
 }

@@ -1,3 +1,5 @@
+import { Crew } from "./Crew";
+import { aboard, roster } from "../flight/crew";
 import { Workshop } from "./Workshop";
 import { craftOf, type Craft } from "../flight/fleet";
 import { Dock } from "./Dock";
@@ -5,6 +7,7 @@ import { TalentStrip, Talents } from "./Talents";
 import { skills, insurance } from "../flight/talents";
 import { useState, useEffect, type CSSProperties } from "react";
 import {
+  Users,
   Wrench,
   ArrowLeft,
   ArrowRight,
@@ -213,6 +216,7 @@ function Chart({
   );
 }
 function Hangar({
+  team,
   atelier,
   dock,
   bank,
@@ -221,6 +225,7 @@ function Hangar({
   setSeed,
   store,
 }: {
+  team: () => void;
   atelier: () => void;
   dock: () => void;
   bank: Legacy;
@@ -229,6 +234,7 @@ function Hangar({
   setSeed: (v: string) => void;
   store: Props["store"];
 }) {
+  const seat = aboard(bank);
   return (
     <>
       <div className="bay">
@@ -283,6 +289,10 @@ function Hangar({
             Atelier
             <ArrowRight size={17} />
           </button>
+          <button className="open-workshop" onClick={team}>
+            <Users size={17} /> Équipage{seat && " · " + roster[seat].name}
+            <ArrowRight size={17} />
+          </button>
         </div>
       </div>
       <div className="legacy">
@@ -314,10 +324,11 @@ export function Expedition({
   const [confirm, setConfirm] = useState(false);
   const [seed, setSeed] = useState(roll);
   const [editing, edit] = useState<Craft>();
+  const [crew, team] = useState(false);
   const [docked, dock] = useState(false);
   const [school, open] = useState<number | null>(null);
   useEffect(() => {
-    if (school === null && !docked && !editing) return;
+    if (school === null && !docked && !editing && !crew) return;
     const back = (event: KeyboardEvent) => {
       if (event.code !== "Escape") return;
       event.stopPropagation();
@@ -325,12 +336,15 @@ export function Expedition({
         edit(undefined);
         return;
       }
+      team(false);
       dock(false);
       open(null);
     };
     document.addEventListener("keydown", back);
     return () => document.removeEventListener("keydown", back);
-  }, [school, docked, editing]);
+  }, [school, docked, editing, crew]);
+  if (crew)
+    return <Crew bank={bank} invest={invest} close={() => team(false)} />;
   if (editing)
     return (
       <Workshop
@@ -440,7 +454,10 @@ export function Expedition({
                 <h1>{chooseCard ? "Choisis un module" : "Choisis ta route"}</h1>
               </div>
               <div className="cargo">
-                <small>{craftOf(run.craft).name} · En soute</small>
+                <small>
+                  {craftOf(run.craft).name}
+                  {run.crew && " · " + roster[run.crew].name} · En soute
+                </small>
                 <strong>{run.cargo} CR</strong>
                 <span>
                   Coque {Math.ceil(run.hull)} %　·　Missiles × {run.missiles}
@@ -521,6 +538,7 @@ export function Expedition({
           </>
         ) : (
           <Hangar
+            team={() => team(true)}
             atelier={() => edit(bank.craft ?? "vanguard")}
             dock={() => dock(true)}
             bank={bank}

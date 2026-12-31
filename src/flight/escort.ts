@@ -85,14 +85,17 @@ function nearLine(a: V, b: V, p: V, radius: number) {
     t > 0 && t < 1 && V.DistanceSquared(a.add(d.scale(t)), p) < radius ** 2
   );
 }
-export function canShoot(s: ShipState, cargo: V, target: V) {
+export function blockedShot(s: ShipState, cargo: V, target: V) {
   const delta = target.subtract(s.pos);
-  return (
-    delta.lengthSquared() < 640 ** 2 &&
-    V.Dot(s.forward, delta.normalize()) > 0.57 &&
-    !nearLine(s.pos, target, cargo, 8) &&
-    !nearLine(s.pos, target, V.FromArray(s.courier!.escort!.wing), 6)
-  );
+  if (delta.lengthSquared() >= 640 ** 2) return "Hors de portée";
+  if (V.Dot(s.forward, delta.normalize()) <= 0.57) return "Vire vers la cible";
+  if (nearLine(s.pos, target, cargo, 8)) return "Mira dans l’axe";
+  if (nearLine(s.pos, target, V.FromArray(s.courier!.escort!.wing), 6))
+    return "Iris dans l’axe";
+  return "";
+}
+export function canShoot(s: ShipState, cargo: V, target: V) {
+  return !blockedShot(s, cargo, target);
 }
 // Stay in the swept lane, even when the pilot breaks away into the belt.
 function flyWing(

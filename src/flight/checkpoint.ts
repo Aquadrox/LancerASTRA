@@ -102,7 +102,7 @@ export type Snapshot = ReturnType<typeof snapshot>;
 export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
   const mods = build(
     run.cards,
-    bank,
+    { ...bank, crew: run.crew },
     run.craft,
     run.kit ?? standard(run.craft ?? "vanguard"),
   );

@@ -82,7 +82,7 @@ Les réacteurs exigent 25 % de réserve et un nouvel appui après épuisement. L
 
 ## Marché et élite · v0.4.0-alpha.5
 
-Le [marché de la liaison](MONDE_OUVERT.md#liaison-jouable-en-alpha-5) offre trois moyens de financer le hangar. La livraison personnelle ouvre la délégation à Mira. Le pilote reste libre de prendre des contrats et de chercher l’épave avec les quatre vaisseaux.
+Le [marché de la liaison](MONDE_OUVERT.md#liaison-jouable-en-alpha-5) offre quatre moyens de financer le hangar. La livraison personnelle ouvre la délégation à Mira. Le pilote reste libre de prendre des contrats et de chercher l’épave avec les quatre vaisseaux.
 
 Sur une route dangereuse de la Fracture, le Lynx fige le point visé 1,35 s avant un tir continu de 0,68 s. Un déplacement latéral évite la zone. Le brouillage ou la destruction du Lynx coupe le faisceau. L’état de charge et le point visé survivent à la reprise. Au tirage suivant, une des trois cartes au moins atteint la rareté Rare. Le choix de route reste facultatif.
 
@@ -133,7 +133,11 @@ Une extraction sécurise le butin. Après destruction, perdre les bonus temporai
 
 Le [plan de l’atelier et du vol en escouade](ESCADRE_ET_EQUIPEMENT.md) détaille les contraintes de montage et le comportement des alliés. Le hangar permet de manipuler la coque en 3D, de comparer les statistiques et de sauvegarder les configurations. Les emplacements accueillent armes, réacteur, moteurs, bouclier et modules. L'intercepteur esquive, le chasseur reste polyvalent, le bombardier vise les cibles lourdes, la frégate encaisse, le porte-drones coordonne et le cargo transporte. Chaque modèle a son aptitude propre.
 
-Recruter ingénieur, navigatrice, mercenaire, scientifique ou contrebandier ouvre des choix liés à leurs compétences et à leur histoire. La station évolue visuellement par l'ajout de laboratoires, chantiers, défenses, raffineries et centres de recrutement.
+L’alpha 7 ouvre un siège facultatif au départ de la Fracture. Les [cinq spécialistes](../README.md) se débloquent par les actions du pilote, sans nouvelle monnaie. Les rencontres sont permanentes. Le choix au départ est sauvegardé avec la coque et les pièces. Les anciens vols restent en solo. Les choix narratifs liés à leur histoire restent à développer.
+
+La réduction de Yuna intervient après les talents et la synergie de refroidissement. Elle ne descend pas sous 0,25 s et ne rallonge jamais un délai déjà plus court. Le seuil de 25 % de réserve et le nouvel appui restent obligatoires. Les bonus de Sol et de Lio multiplient la vitesse de verrouillage et la dissipation après les autres effets. Pax ajoute sa prime après les bonus de prospection. Noor intervient après la récupération du noyau et ne répare pas une coque détruite.
+
+La station évolue visuellement par l'ajout de laboratoires, chantiers, défenses, raffineries et centres de recrutement.
 
 ## Monde vivant
 

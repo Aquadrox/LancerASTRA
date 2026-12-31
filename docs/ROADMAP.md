@@ -29,7 +29,9 @@ Les cases cochées correspondent aux jalons réalisés. Chaque version doit rest
 - [x] **BM-04 Orage** — Piloter une quatrième coque et lancer jusqu’à trois missiles par salve en expédition.
 - [x] **Montages rapides** — Enregistrer deux configurations par coque et revenir à la série. Préserver le stock, le solde et les vols suspendus.
 - [x] **Rendu adaptatif** — Éclairer les quais, simplifier les anneaux, charger les coques à la demande et adapter la résolution 3D au temps par image.
-- [ ] **Équipage** — Recruter et affecter un spécialiste au hangar, visualiser l’effet avant le départ et conserver l’affectation en vol.
+- [x] **0.4.0-alpha.7 · Équipage** — Choisir un spécialiste parmi cinq contacts dans le hangar. Montrer comment les rencontrer, conserver le choix en vol et rappeler le bonus en pause.
+- [x] **Tir en escorte** — Afficher le relèvement du pirate à courte distance, distinguer la portée, l’orientation et une obstruction par un allié.
+- [ ] **Équilibrage de l’équipage** — Comparer les bénéfices de chaque contact sur les quatre coques. Relier les prochaines rencontres à des missions personnelles.
 - [ ] **Hangar** — Compléter les six familles avec la frégate et le porte-drones.
 
 ## Vers la 0.5 · Monde ouvert
