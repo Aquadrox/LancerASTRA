@@ -137,7 +137,14 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Suivi d’exploration** — Montrer les relevés acquis et le prochain système. Tracer depuis le journal jusqu’au signal, au quai ou à la crypte. Après une analyse suivie, cibler l’étape suivante. Garder la possibilité de choisir un détour et de reprendre après suspension.
 - [x] **Fret et rapports** — Reprendre la livraison depuis un autre système, payer au quai de destination et consulter séparément les huit derniers rapports de contrat, avec prime et réputation.
 - [ ] **Essais pilote** — Vérifier la lecture des étapes, la reprise des contrats dans les deux langues et la livraison après détour. Voir [β6A à β6E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Vérifier les enchaînements d’objectifs entre campagne, missions et fret sur un même profil. Faciliter la reprise quand plusieurs tâches sont actives et contrôler la lisibilité des alertes et des commandes sur petit écran. Conserver les essais de son, de pilotage et d’équilibrage en attente.
+
+## Vers la 1.0 · Changer d’objectif · 0.9 bêta 7
+
+- [x] **Objectifs en vol** — Réunir campagne, contrats, missions de station et cargaison du pilote dans un panneau accessible par **T** ou d’un clic. Classer les destinations à portée puis par nombre de sauts et distance. Signaler les restrictions de combat avant le départ.
+- [x] **Reprise** — Retrouver le cap et sa fiche dans **J**, y compris après un saut ou une suspension avec du fret. Garder les relevés et les capsules lors des détours. Donner la priorité au relevé suivi avec **F** si deux activités partagent une anomalie.
+- [x] **Commandes** — Permettre le choix au clavier et la réaffectation de **T**. Préserver le guidage automatique à l’annulation et les ordres du convoi pendant une escorte. Vérifier la présentation en français et en anglais à 800 × 500.
+- [ ] **Essais pilote** — Valider le repérage du cap actif, les avertissements, la lecture du cockpit et la reprise d’une ancienne partie dans Brave. Voir [β7A à β7E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Vérifier les transitions entre secteur libre, interception et retour de combat avec plusieurs missions. Hiérarchiser les alertes de proximité, de combat et de navigation sur petit écran. Poursuivre les essais de son, de pilotage et d’équilibrage en attente.
 
 ## Validation de la 0.3
 

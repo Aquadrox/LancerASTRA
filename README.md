@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.6
+# LancerASTRA · La Fracture 0.9.0-beta.7
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,14 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Changer d’objectif · 0.9.0-beta.7
+
+En **Secteur libre**, accepte une mission avec **J** ou charge du fret. Le nombre à côté de **T** indique combien d’objectifs tu peux suivre. Appuie sur **T** pour mettre le vol en pause. Choisis une ligne avec **↑ ↓** puis **Entrée**, ou clique dessus. Le panneau donne la distance locale, le nombre de sauts et les conditions à remplir avant un combat.
+
+![Deux relevés, un chargement de cellules et une prime en attente à Khepri](docs/objectifs.jpg)
+
+**Échap** conserve ton cap et le guidage automatique s’il était actif. Après un changement d’objectif, tu peux piloter ou réactiver le guidage. **J** ouvre la fiche de l’objectif suivi. Pendant une escorte, le convoi garde la priorité. Tu peux modifier la touche dans **Commandes**.
 
 ## Les six voix · 0.9.0-beta.6
 
@@ -281,6 +289,9 @@ Pour une première visite guidée, maintenez **Espace** dès le départ jusqu'à
 | Compétence en expédition, signal ou envoi et rappel d’Iris | C | C |
 | Voie rapide ou ordre suivant pour Iris en escorte | V | V |
 | Marché et contrats du secteur libre | B | B |
+| Journal et panneau de station | J | J |
+| Carte stellaire | N | N |
+| Changer d’objectif en secteur libre | T | T |
 | Pause | Échap | Échap |
 
 **Postcombustion** — Le Vanguard atteint 205 m/s pendant environ 3,2 secondes à pleine charge. À 0 %, la poussée se coupe. Attendez 3 secondes de refroidissement puis une recharge d'au moins 25 %. Relâchez Maj et appuyez de nouveau lorsque le HUD affiche « Relancer ». Relâcher avant épuisement évite le verrouillage. Le guidage automatique et la dérive désactivent la poussée.
