@@ -1,10 +1,10 @@
 # LancerASTRA · Carnet de revue du pilote
 
-**En développement · 0.4.0-alpha.11**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
+**En développement · 0.4.0-alpha.12**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
 
 Les cases suivent tes essais. Elles restent ouvertes tant que tu n’as pas donné ton avis. Lors d’une demande de test, la fiche et le HTML seront fournis ensemble pour la même révision.
 
-**Pour revoir les nouveautés**, commence par l’appel de Sol pendant l’escorte de Mira. Les parcours de Yuna et Noor et la comparaison des deux coques restent ouverts. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
+**Pour revoir les nouveautés**, commence par les archives de Lio. Les parcours de Sol, Yuna et Noor et la comparaison des coques restent ouverts. Pour un tour plus général en dix minutes, suis les étapes 1 à 4. Le premier trajet débloque Mira, l’escorte débloque Sol et le retour au hangar permet d’essayer son bonus sur le bombardier. Les autres vérifications sont indépendantes.
 
 ## Avant de décoller
 
@@ -12,7 +12,20 @@ Extrais le ZIP portable et ouvre son fichier HTML dans Brave sur ordinateur. Le 
 
 Les touches ci-dessous correspondent au clavier AZERTY par défaut. Si tu as modifié les commandes, les indications du cockpit font foi. Si une expédition est déjà en cours, termine-la à ta convenance pour accéder au hangar. La suspension conserve le vol. L’abandon fait perdre du butin.
 
-## Priorité · Une place à bord · Alpha 11
+## Priorité · Échos de l’Aurore · Alpha 12
+
+Prévois quelques minutes dans **Secteur libre**, hors escorte. Si tu as déjà fouillé l’Aurore, passe directement à 12B. Lio peut te contacter sans occuper le siège d’expédition. Le choix final est unique par profil. Un seul des deux résultats suffit pour la revue.
+
+- [ ] **12A · Trouver l’épave** — À Khepri, accepte le contrat avec **F**, puis maintiens **Espace**. Quand « Suivre le signal » apparaît, appuie sur **C**. Garde le guidage jusqu’à « Fouiller l’épave » puis appuie sur **F**. Le canon ionique et Lio se débloquent. Les huit cellules restent en soute.
+- [ ] **12B · Choisir un cap** — Utilise **C** ou **Suivre les balises**. Avant le premier relevé, **Tab** alterne entre Ambre et Azur. Vise celle que tu préfères. Avec ou sans guidage, appuie sur **F** à 135 m ou moins. Le compteur passe à **1/2** et l’autre balise devient la cible. Essaie en passant à pleine vitesse si tu veux.
+- [ ] **12C · Interrompre et reprendre** — Appuie sur **C** pour retrouver ta destination initiale. Reviens avec **C** puis fais **Échap → Suspendre le secteur**. Rouvre le même fichier et choisis **Reprendre le secteur**. Le premier relevé reste acquis. Rejoins la seconde balise avec **Espace**, valide avec **F**, puis ouvre **B**. Les deux tracés doivent rejoindre la cache. Ferme la carte avec **B**.
+- [ ] **12D · Décider** — À 95 m ou moins de la cache, ralentis sous 35 m/s. **F** confie les archives à Lio et place un laser Rubis en stock, ou verse **115 CR** si tu en possèdes déjà un. **R** vend les archives pour **90 CR**. Les deux boutons sont cliquables. **C** permet de reporter le choix.
+- [ ] **12E · Vérifier les conséquences** — Termine la livraison avec **Espace** puis **F**. Pour le premier contrat, attends **70 CR** en plus de la récompense choisie. Suspends le secteur. Vérifie **Expédition → Équipage → Embarquer Lio** et, si tu lui as confié les archives, le stock de l’**Atelier**. Le dialogue doit refléter ton choix et la mission ne doit plus revenir. Sur un Vanguard de série, le Rubis reçu doit afficher à la fois « Stock × 1 » et « Incompatible ». Sélectionne-le pour vérifier la suggestion d’un Horizon M. Aucun achat n’est nécessaire.
+- [ ] **12F · Ressenti** — Le premier détour t’a-t-il donné envie d’explorer ? Le changement de cible après un relevé se comprend-il en vol ? Les repères, la carte et les récompenses sont-ils faciles à lire en petite fenêtre ? Le choix te fait-il hésiter ?
+
+**Limites** — Les deux balises et la cache ont des positions fixes. Lio calcule l’intersection automatiquement. La vente change le dialogue et la récompense, sans effet sur les factions. Le guidage direct ne contourne pas les astéroïdes si tu arrives d’une trajectoire libre.
+
+## Une place à bord · Alpha 11
 
 Le SOS n’apparaît que sur une **nouvelle escorte** entre Khepri et Nacre. Si tu avais déjà suspendu une escorte avant cette mise à jour, termine-la d’abord. Inutile d’avoir embarqué Sol. Le sauvetage paie une seule fois par profil. Pour essayer les deux choix, commence par le rappel.
 
@@ -104,7 +117,8 @@ Dans **Expédition → Changer de vaisseau**, prends les coques à tour de rôle
 | [Alpha 8 · 21f8484](https://github.com/Aquadrox/LancerASTRA/commit/21f8484) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52906523636), 107 tests, [72 expéditions simulées](EQUILIBRAGE.md), six coques en livraison et en escorte. Sous Chromium hors ligne, interception frontale, reprise avec l’Alcyon et premier secteur terminé avec chaque nouvelle coque. Hangar, atelier et marché vérifiés à 800 × 500. | Sensation de poids du Rempart, visibilité des drones et difficulté sans guidage. Rendu et fluidité dans Brave sur ton PC. |
 | [Alpha 9 · ec5d09b](https://github.com/Aquadrox/LancerASTRA/commit/ec5d09b) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52907200265). 110 tests. Dans Chromium hors connexion, récupération du journal, extraction avec 165 CR et un Horizon M, puis dialogue après rechargement. Reprise, détour ignoré, perte et compensation du doublon vérifiés en simulation. | Justesse du risque, lisibilité du choix et intérêt du dialogue. Noor est la première spécialiste avec une mission. |
 | [Alpha 10 · e40ca65](https://github.com/Aquadrox/LancerASTRA/commit/e40ca65) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52915443752). 129 tests. Freinage lors de 60 sorties, six coques, deux directions, prime unique, reprise et mesures facultatives. Dans Chromium, aller-retour, détour, paiement et rechargement. | Tester le confort des impulsions, la fluidité et les contrastes dans Brave. La voie relie uniquement Khepri à Nacre et reste indisponible en escorte. |
-| [Alpha 11 · e685468](https://github.com/Aquadrox/LancerASTRA/commit/e685468) | 147 tests, dont 18 pour le secours. Six coques dans les deux sens, rappel, expiration, perte, paiement unique et reprise. Dans Chromium à 800 × 500, appel au clavier et à la souris, suspension, retour au hangar et reçu de 235 CR depuis Nacre. | Fenêtre de réponse, intérêt du rappel et lisibilité des alliés au combat. Fluidité dans Brave sur ton PC. |
+| [Alpha 11 · e685468](https://github.com/Aquadrox/LancerASTRA/commit/e685468) | [Contrôles GitHub](https://github.com/Aquadrox/LancerASTRA/actions/runs/52924199219). 147 tests, dont 18 pour le secours. Six coques dans les deux sens, rappel, expiration, perte, paiement unique et reprise. Dans Chromium à 800 × 500, appel au clavier et à la souris, suspension, retour au hangar et reçu de 235 CR depuis Nacre. | Fenêtre de réponse, intérêt du rappel et lisibilité des alliés au combat. Fluidité dans Brave sur ton PC. |
+| [Alpha 12 · 26a4142](https://github.com/Aquadrox/LancerASTRA/commit/26a4142) | 171 tests, dont 24 sur la recherche de Lio. Six coques, deux sens, deux ordres de relevé, passage en vitesse, fret et récompense unique. Sous Chromium à 800 × 500, suspension puis reprise, carte et Rubis en stock avec montage bloqué. Dans les HTML hors ligne sur la même origine, reprise d’une sauvegarde de l’alpha 11 puis vente et livraison pour 160 CR au total. | Maniabilité du détour, lisibilité de la carte, intérêt du choix et fluidité sous Brave. Le partage du stockage entre fichiers locaux dépend du navigateur et de leur emplacement. |
 
 Les essais hors ligne automatisés utilisent le HTML autonome servi en mémoire dans Chromium. Sur la défense de Khepri à 960 × 540 en Standard, le relevé logiciel indicatif passe d’environ 135 000 triangles par image en alpha 5 à 70 000 en alpha 7. Le temps par image varie fortement sur ce banc. Aucun gain de FPS sur ton PC n’est établi.
 

@@ -40,7 +40,8 @@ Le [carnet de revue du pilote](REVUE.md) regroupe les parcours de test et les re
 - [x] **0.4.0-alpha.9 · Dernier relais** — Récupérer le journal de l’équipe de Noor sur la première route dangereuse. Permettre le détour, le report et la perte. Attribuer une récompense unique à l’extraction.
 - [x] **0.4.0-alpha.10 · Ligne de lumière** — Yuna demande trois mesures dans les deux sens possibles de la liaison. Proposer des impulsions facultatives et régler la prime à quai, même lors d’un trajet à vide.
 - [x] **0.4.0-alpha.11 · Une place à bord** — Répondre à Sol pendant l’escorte, détacher ou rappeler Iris et défendre Mira pour toucher la prime de sauvetage.
-- [ ] **Missions personnelles** — Relier Lio et Pax à des décisions différentes dans le secteur libre et dans la Fracture.
+- [x] **0.4.0-alpha.12 · Échos de l’Aurore** — Relever deux signaux en vol dans l’ordre choisi, retrouver la cache et décider du sort des archives de Lio.
+- [ ] **Mission personnelle de Pax** — Proposer au contrebandier une décision à prendre dans la Fracture.
 
 ## Vers la 0.5 · Monde ouvert
 
@@ -50,7 +51,8 @@ Le [plan de l’orbite de Khepri](MONDE_OUVERT.md) détaille les interactions, l
 - [x] **Premier appel de détresse** — Accepter une mission en vol sur la liaison Khepri–Nacre sans ouvrir de menu.
 - [ ] **Navigation libre** — Étendre le réseau à d’autres stations et les missions en vol aux cargos et aux balises. Rejoindre la Fracture par une faille et retrouver le monde habité après la sortie.
 - [ ] **Routes commerciales et économie** — Relier extraction, production et consommation. Faire transporter le fret par des convois. Montrer les effets des livraisons, pénuries, interceptions et blocus sur les prix et les contrats.
-- [ ] **Secrets** — Sortir des voies balisées, trianguler un signal, explorer une épave et ramener une coque cachée au hangar. Conserver indices, découvertes et plans dans la sauvegarde.
+- [x] **Première triangulation** — Quitter la liaison, fouiller l’épave de l’Aurore et retrouver les archives à partir de deux relevés persistants.
+- [ ] **Secrets** — Étendre la recherche à des sites variables et ramener une coque cachée au hangar. Conserver les indices et les plans dans la sauvegarde.
 - [ ] **Factions et dissidences** — Donner à chaque groupe des technologies, des intérêts et des alliés propres. Rendre visibles les effets de la réputation sur les prix, les autorisations, les patrouilles et les contrats. Permettre de regagner la confiance perdue.
 - [ ] **Vol en escouade** — Étendre les trois ordres d’Iris à trois ailiers. Laisser le pilote choisir entre formation automatique, file, V et escorte. [Scénario et critères de vol](ESCADRE_ET_EQUIPEMENT.md#premier-essai-en-escouade).
 - [ ] **Sécurité des alliés** — Anticiper les collisions entre coques, éviter les astéroïdes et les stations, dégager la ligne de tir et échelonner les amarrages. Donner priorité à l’évitement puis reformer automatiquement le groupe. Vérifier les freinages d’urgence, les écarts de vitesse et la reprise.

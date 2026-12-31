@@ -33,6 +33,16 @@ Sur la liaison Khepri–Nacre dans les deux sens, une [escorte de Mira](ESCADRE_
 
 La prime unique de 100 CR s’ajoute au paiement de l’escorte à l’arrivée de Mira si la pilote est à bord. Le rappel, l’expiration, la perte du cargo ou la sortie d’escorte laissent la mission disponible pour une nouvelle escorte. Les escortes suspendues avant l’alpha 11 gardent leur déroulement initial.
 
+## Échos de l’Aurore · Alpha 12
+
+Après la fouille de l’épave, Lio demande de retrouver les archives de son laboratoire. Ses deux balises sont accessibles hors escorte, même sur un ancien profil qui a déjà récupéré le canon ionique. Le pilote peut poursuivre son contrat, partir à vide ou faire le détour avant de charger.
+
+**C** engage ou quitte la recherche. Avant le premier relevé, **Tab** alterne entre Ambre et Azur. **F** enregistre la balise ciblée à 135 m ou moins sans limite de vitesse. Les deux relevés sont nécessaires. La carte **B** montre leur intersection. Le profil garde chaque relevé, même si le vaisseau est perdu. Une suspension garde également la cible du vol.
+
+À 95 m ou moins de la cache et sous 35 m/s, le pilote peut confier les archives à Lio avec **F** ou les vendre avec **R**. Lio remet un laser Rubis en stock, ou 115 CR si un exemplaire est déjà acquis. La vente rapporte 90 CR sans pièce. Les boutons du cockpit proposent les mêmes choix. Le résultat est unique par profil et modifie le dialogue de Lio au hangar. Le fret, le montage et le recrutement de Lio restent inchangés.
+
+Les emplacements sont fixes. La localisation se fait automatiquement au second relevé. Le guidage vise directement l’objectif et ne contourne pas les obstacles en vol libre.
+
 ## Évolutions envisagées
 
 Les sections suivantes décrivent les essais à venir. La [première escorte](ESCADRE_ET_EQUIPEMENT.md) emprunte déjà cette liaison.

@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.4.0-alpha.11
+# LancerASTRA · La Fracture 0.4.0-alpha.12
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Pilote le chasseur Vanguard, l’
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Échos de l’Aurore · 0.4.0-alpha.12
+
+Après la fouille de l’Aurore, **C** te permet de chercher les archives de Lio pendant un trajet en **Secteur libre**. Ton fret reste en soute. **Tab** change la première balise. Passe à 135 m ou moins de chaque signal et relève-le avec **F**, même à pleine vitesse. Ouvre la carte avec **B** pour voir les relevés se croiser.
+
+Ralentis près de la cache. **F** confie les archives à Lio en échange d’un **laser Rubis** ou de **115 CR** si tu en possèdes déjà un. **R** les vend pour **90 CR**. Ce choix est définitif. Tu peux le reporter avec **C** et reprendre le détour plus tard. Le Rubis arrive en stock. Sur le Vanguard de série, le montage avec le canon lourd nécessite un réacteur plus puissant, par exemple l’Horizon M.
 
 ## Une place à bord · 0.4.0-alpha.11
 
@@ -166,9 +172,9 @@ Pour une première visite guidée, maintenez **Espace** dès le départ jusqu'à
 | Translation | Q / D | A / D |
 | Roulis | A / E | Q / E |
 | Postcombustion / dérive | Maj / Ctrl | Maj / Ctrl |
-| Guidage / amarrage | Espace / F | Espace / F |
-| Changer de cible ou viser le noyau | Tab | Tab |
-| Changer d’arme ou envoyer une impulsion à Yuna | R | R |
+| Guidage / amarrage, relevé ou remise des archives | Espace / F | Espace / F |
+| Changer de cible, viser le noyau ou choisir la première balise | Tab | Tab |
+| Changer d’arme, envoyer une impulsion ou vendre les archives | R | R |
 | Compétence en expédition, signal ou envoi et rappel d’Iris | C | C |
 | Voie rapide ou ordre suivant pour Iris en escorte | V | V |
 | Marché et contrats du secteur libre | B | B |
