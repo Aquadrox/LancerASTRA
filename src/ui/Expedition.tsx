@@ -27,6 +27,7 @@ import {
   BatteryCharging,
   Rocket,
   Shell,
+  RadioTower,
   HeartPulse,
   Zap,
   Activity,
@@ -82,6 +83,7 @@ const tints = [
 const glyphs = [
   Zap,
   Activity,
+  RadioTower,
   HeartPulse,
   Shield,
   Snowflake,
@@ -494,6 +496,14 @@ function Hangar({
         </span>
         <div className="trial-links">
           <button
+            className="range-link jam-link"
+            title={t("Brouillage de Manta")}
+            onClick={() => train("jam")}
+          >
+            <RadioTower size={16} />
+            {t("Brouillage")}
+          </button>
+          <button
             className="range-link repair-link"
             title={t("Réparation sous le feu")}
             onClick={() => train("repair")}
@@ -501,7 +511,10 @@ function Hangar({
             <HeartPulse size={16} />
             {t("Réparation")}
           </button>
-          <button className="range-link" onClick={() => train("phase")}>
+          <button
+            className="range-link phase-link"
+            onClick={() => train("phase")}
+          >
             <Shield size={16} />
             {t("Esquive laser")}
           </button>

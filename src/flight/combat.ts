@@ -16,6 +16,7 @@ import {
   skillInfo,
   phaseModes,
   repairModes,
+  jamModes,
   ruptureModes,
   type Skill,
 } from "./talents";
@@ -280,6 +281,21 @@ export class Encounter {
   get abilityInfo() {
     return this.mods?.ability && skillInfo(this.mods.ability, this.mods);
   }
+  get activeJam() {
+    return this.mods?.ability === "jam" && this.skillTime > 0
+      ? jamModes[this.mods.jammer]
+      : undefined;
+  }
+  intercepted = 0;
+  private purgeShots() {
+    // Keep our missiles, drone rounds and player shots in flight.
+    let kept = 0;
+    for (const shot of this.shots) {
+      if (shot.kind === "plasma" || shot.kind === "hostile") this.intercepted++;
+      else this.shots[kept++] = shot;
+    }
+    this.shots.length = kept;
+  }
   get activeRepair() {
     return this.mods?.ability === "repair" && this.skillTime > 0
       ? repairModes[this.mods.nano]
@@ -338,14 +354,18 @@ export class Encounter {
         if (!spec.seconds) this.restore(s, spec.hull, spec.shield);
         break;
       }
-      case "jam":
-        this.volley = undefined;
-        this.beam = undefined;
-        this.shots = this.shots.filter(
-          (p) => p.kind !== "plasma" && p.kind !== "hostile",
-        );
-        for (const e of this.enemies) e.shot += 4;
+      case "jam": {
+        const spec = jamModes[this.mods!.jammer];
+        this.skillTime = spec.seconds;
+        if (spec.clear) this.purgeShots();
+        if (spec.delay) {
+          this.volley = undefined;
+          this.beam = undefined;
+          for (const e of this.enemies)
+            e.shot = Math.max(0, e.shot) + spec.delay;
+        }
         break;
+      }
       case "salvage":
         s.shield = Math.min(s.specs.shield, s.shield + 45);
         this.missiles = Math.min(
@@ -358,9 +378,13 @@ export class Encounter {
     this.note(
       id === "rupture" && this.mods?.rupture === "sustain"
         ? "Tir soutenu · Activé"
-        : id === "phase" && this.mods?.phaseShift === "phase"
-          ? "Déphasage · Activé"
-          : this.abilityInfo!.name + " · Activée",
+        : id === "jam" && this.mods?.jammer === "silence"
+          ? "Silence radio · Activé"
+          : id === "jam" && this.mods?.jammer === "jam"
+            ? "Brouillage · Activé"
+            : id === "phase" && this.mods?.phaseShift === "phase"
+              ? "Déphasage · Activé"
+              : this.abilityInfo!.name + " · Activée",
     );
     return true;
   }
@@ -702,9 +726,15 @@ export class Encounter {
     this.enemies.push(e);
     this.selectNext();
   }
-  private attackManta(s: ShipState, e: Enemy, range: number) {
-    if (!this.volley && e.shot <= volleyDelay && range >= 120 && range < 850) {
-      this.volley = prepareVolley(s, this.time, this.sector!.formation);
+  // The trainer uses the same lock, cues, projectiles and collision checks as Manta.
+  attackManta(s: ShipState, e: Enemy, range: number) {
+    const training = this.evasion?.jamming;
+    if (
+      !this.volley &&
+      e.shot <= volleyDelay &&
+      (training || (range >= 120 && range < 850))
+    ) {
+      this.volley = prepareVolley(s, this.time, this.sector?.formation ?? 0);
       this.events.push("warning");
     }
     if (!this.volley || this.time < this.volley.fireAt) return;
@@ -713,14 +743,21 @@ export class Encounter {
         pos: e.pos.clone(),
         vel: ray.scale(310),
         life: 3,
-        damage: 26 + this.sector!.level * 3,
+        damage: 26 + (this.sector?.level ?? 0) * 3,
         kind: "plasma",
         tint: "manta",
       });
     }
     this.events.push("salvo");
     this.volley = undefined;
-    e.shot = 3.8;
+    if (training) {
+      this.evasion!.launches.push(this.evasion!.ticks * dt);
+      this.note(
+        this.activeJam?.delay === 0 ? "Salve dissipée" : "Salve en vol",
+        1,
+      );
+    }
+    e.shot = training ? 3 : 3.8;
   }
   private fly(s: ShipState, e: Enemy) {
     const t = this.time * (e.boss ? 0.45 : 0.76) + e.id * 2.15;
@@ -893,6 +930,8 @@ export class Encounter {
           repair.hull / repair.seconds,
           repair.shield / repair.seconds,
         );
+    } else if (this.activeJam) {
+      this.skillTime = Math.max(0, (Math.round(this.skillTime / dt) - 1) * dt);
     } else this.skillTime = Math.max(0, this.skillTime - dt);
     this.duration = Math.max(0, this.duration - dt);
     this.hitConfirm = Math.max(0, this.hitConfirm - dt);
@@ -905,6 +944,7 @@ export class Encounter {
     if (this.evasion) this.evasion.prepare(this, s, i);
     else if (this.drill) this.drill.prepare(this, s, i);
     else for (const enemy of this.enemies) this.fly(s, enemy);
+    if (this.activeJam?.delay === 0) this.purgeShots();
     this.discharge(s, blocked);
     if (!s.hull) return "lost";
     if (this.enemies.length || this.arrival) this.coolWeapons();

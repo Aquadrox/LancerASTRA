@@ -1,12 +1,22 @@
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Encounter, patrol, beamCharge } from "./combat";
 import { build, freshLegacy } from "./expedition";
 import { ShipState, step, type FlightInput } from "./model";
-import { isRepair, type RepairMode, type PhaseMode } from "./talents";
+import { mantaId, volleyDelay } from "./manta";
+import {
+  isJam,
+  type JamMode,
+  isRepair,
+  type RepairMode,
+  type PhaseMode,
+} from "./talents";
 
 // Each pulse uses the same locked aim, warning, sound and collision as elite beams.
-export type DefenseMode = PhaseMode | RepairMode;
+export type DefenseMode = PhaseMode | RepairMode | JamMode;
 export const initialShield = 60;
 export const damaged = { hull: 40, shield: 15 } as const;
+export const jamSeconds = 15;
+const initialRange = 325;
 const period = 135; // 2.25 s at 60 Hz
 export const pulses = 4;
 export type Outcome = "Esquivé" | "Traversé" | "Touché";
@@ -21,15 +31,26 @@ export class EvasionTrial {
   rebuilt = 0;
   hullLeft = 0;
   shieldLeft = 0;
+  launches: number[] = [];
+  get salvos() {
+    return this.launches.length;
+  }
+  cleared = 0;
+  get jamming() {
+    return isJam(this.mode);
+  }
+  get duration() {
+    return this.jamming ? jamSeconds / step : period * pulses;
+  }
   get repairing() {
     return isRepair(this.mode);
   }
   constructor(readonly mode: DefenseMode) {}
   get remaining() {
-    return (period * pulses - this.ticks) * step;
+    return (this.duration - this.ticks) * step;
   }
   get closed() {
-    return this.ticks >= period * pulses;
+    return this.ticks >= this.duration;
   }
   get avoided() {
     return this.outcomes.filter((x) => x !== "Touché").length;
@@ -46,6 +67,15 @@ export class EvasionTrial {
   prepare(f: Encounter, s: ShipState, i: FlightInput) {
     if (!this.started && !(i.fire || i.tap)) return;
     this.started = true;
+    if (this.jamming) {
+      const source = f.enemies[0];
+      source.shot -= step;
+      // Leave time for the last salvo to reach the initial position.
+      if (f.volley || this.remaining >= volleyDelay + initialRange / 310)
+        f.attackManta(s, source, Vector3.Distance(source.pos, s.pos));
+      this.ticks++;
+      return;
+    }
     if (this.ticks % period === 0) {
       const source = f.enemies[0];
       this.current = "Esquivé";
@@ -59,6 +89,10 @@ export class EvasionTrial {
     this.ticks++;
   }
   finishPulse(f: Encounter) {
+    if (this.jamming) {
+      this.cleared = f.intercepted;
+      return;
+    }
     if (
       this.started &&
       !f.beam &&
@@ -70,12 +104,16 @@ export class EvasionTrial {
   }
 }
 function simulator(mode: DefenseMode) {
-  const skill = isRepair(mode) ? "repair" : "phase";
+  const skill = isJam(mode) ? "jam" : isRepair(mode) ? "repair" : "phase";
   const mods = build([], {
     ...freshLegacy(),
     archives: [skill],
     equipped: skill,
-    ...(isRepair(mode) ? { nano: mode } : { phaseShift: mode }),
+    ...(isJam(mode)
+      ? { jammer: mode }
+      : isRepair(mode)
+        ? { nano: mode }
+        : { phaseShift: mode }),
   });
   const s = new ShipState(false, mods.drive);
   const f = (s.fight = new Encounter(undefined, mods));
@@ -86,7 +124,12 @@ function simulator(mode: DefenseMode) {
   f.enemies.length = 1;
   const turret = f.enemies[0];
   turret.name = "Tourelle";
-  turret.pos.copyFromFloats(patrol.x, patrol.y, patrol.z + 325);
+  if (isJam(mode)) {
+    turret.name = "Manta";
+    turret.shot = volleyDelay;
+    turret.id = f.selected = mantaId;
+  }
+  turret.pos.copyFromFloats(patrol.x, patrol.y, patrol.z + initialRange);
   f.missiles = 0;
   return s;
 }

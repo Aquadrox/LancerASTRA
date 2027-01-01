@@ -6,7 +6,7 @@ import { equipment, workshopOf, standard } from "./equipment";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { ShipState } from "./model";
 import { Encounter, patrol } from "./combat";
-import { ruptureMode, phaseMode, repairMode } from "./talents";
+import { ruptureMode, phaseMode, jamMode, repairMode } from "./talents";
 import { freshLegacy, build, type Run, type Legacy } from "./expedition";
 
 // IndexedDB does not retain Babylon prototypes. Persist coordinates and target ids.
@@ -133,6 +133,7 @@ export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
     !run.day && run.abilityKit ? ruptureMode(run.abilityKit) : "base";
   mods.phaseShift =
     !run.day && run.abilityKit ? phaseMode(run.abilityKit) : "phase";
+  mods.jammer = !run.day && run.abilityKit ? jamMode(run.abilityKit) : "jam";
   mods.nano =
     !run.day && run.abilityKit ? repairMode(run.abilityKit) : "repair";
   if (run.tech === "ember") mods.damage *= 1.5;

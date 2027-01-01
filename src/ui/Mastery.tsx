@@ -1,5 +1,8 @@
 import { useContext, useState, type CSSProperties } from "react";
 import {
+  RadioTower,
+  Waves,
+  WifiOff,
   ArrowLeft,
   Check,
   Crosshair,
@@ -18,6 +21,7 @@ import {
 import type { Legacy } from "../flight/expedition";
 import {
   ruptureModes,
+  jamModes,
   repairModes,
   masteries,
   type MasterySkill,
@@ -38,6 +42,9 @@ const icons = {
   phase: Shield,
   refract: Sparkles,
   veil: Ghost,
+  jam: RadioTower,
+  purge: Waves,
+  silence: WifiOff,
   repair: HeartPulse,
   patch: Wrench,
   weave: Activity,
@@ -155,7 +162,12 @@ export function Mastery({
     known = learned(bank, skill);
   const options = masteries[skill].options;
   const standard = options[0];
-  const variants = { ...ruptureModes, ...phaseModes, ...repairModes };
+  const variants = {
+    ...ruptureModes,
+    ...phaseModes,
+    ...repairModes,
+    ...jamModes,
+  };
   const [choice, preview] = useState<Variant>(current);
   const cost = choice !== standard && !paid ? masteryCost : 0;
   const selected = bank.equipped === skill && choice === current;
@@ -208,7 +220,73 @@ export function Mastery({
                   <Check size={18} aria-label={t("Choix actuel")} />
                 )}
               </span>
-              {"hull" in spec ? (
+              {"delay" in spec ? (
+                <>
+                  <svg
+                    className="window-chart"
+                    viewBox="0 0 196 66"
+                    aria-hidden="true"
+                  >
+                    {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                      <path
+                        key={i}
+                        d={`M${i * 23 + 6} 5v44`}
+                        stroke="#94afce44"
+                      />
+                    ))}
+                    <path
+                      d="M6 15h184 M6 38h184"
+                      stroke="#293c52"
+                      strokeWidth="8"
+                    />
+                    {spec.clear &&
+                      (spec.delay ? (
+                        <circle cx="6" cy="15" r="5" fill="#ff9dce" />
+                      ) : (
+                        <path
+                          d={`M6 15h${23 * spec.seconds}`}
+                          stroke="#ff9dce"
+                          strokeWidth="8"
+                        />
+                      ))}
+                    <path
+                      d={`M6 38h${23 * spec.delay}`}
+                      stroke="#ffd077"
+                      strokeWidth="8"
+                    />
+                    <text x="4" y="64">
+                      0
+                    </text>
+                    <text x="95" y="64">
+                      4
+                    </text>
+                    <text x="194" y="64" textAnchor="end">
+                      8 s
+                    </text>
+                  </svg>
+                  <span>
+                    <Waves color="#ff9dce" />
+                    {t("Purge")}
+                    <strong>
+                      {!spec.clear
+                        ? t("Aucune")
+                        : spec.delay
+                          ? t("Immédiate")
+                          : spec.seconds + " s"}
+                    </strong>
+                  </span>
+                  <span>
+                    <Hourglass color="#ffd077" />
+                    {t("Tirs retardés")}
+                    <strong>+{spec.delay} s</strong>
+                  </span>
+                  <span>
+                    <Zap />
+                    {t("Lasers")}
+                    <strong>{t(spec.delay ? "Coupés" : "Actifs")}</strong>
+                  </span>
+                </>
+              ) : "hull" in spec ? (
                 <>
                   <RecoveryChart
                     hull={spec.hull}
@@ -296,11 +374,13 @@ export function Mastery({
           <div>
             {!known
               ? t(
-                  skill === "repair"
-                    ? "Débloque Nanoréparation dans l’arbre ou par une archive."
-                    : phase
-                      ? "Débloque Déphasage dans l’arbre ou par une archive."
-                      : "Débloque Rupture dans l’arbre ou par une archive.",
+                  skill === "jam"
+                    ? "Débloque Brouillage dans l’arbre ou par une archive."
+                    : skill === "repair"
+                      ? "Débloque Nanoréparation dans l’arbre ou par une archive."
+                      : phase
+                        ? "Débloque Déphasage dans l’arbre ou par une archive."
+                        : "Débloque Rupture dans l’arbre ou par une archive.",
                 )
               : cost > bank.credits
                 ? t("Il manque") + " " + (cost - bank.credits) + " CR"

@@ -109,7 +109,37 @@ export const repairModes = {
   },
 } as const;
 export type RepairMode = keyof typeof repairModes;
-export type Variant = RuptureMode | PhaseMode | RepairMode;
+export const jamModes = {
+  jam: { ...skills.jam, seconds: 4, delay: 4, clear: true, color: "#85ddff" },
+  purge: {
+    name: "Onde de purge",
+    effect:
+      "Dissipe les projectiles hostiles pendant 6 s. Les lasers restent actifs.",
+    seconds: 6,
+    delay: 0,
+    clear: true,
+    color: "#ff9dce",
+  },
+  silence: {
+    name: "Silence radio",
+    effect:
+      "Coupe les lasers et retarde les tirs de 8 s. Les projectiles en vol restent dangereux.",
+    seconds: 8,
+    delay: 8,
+    clear: false,
+    color: "#ffd077",
+  },
+} as const;
+export type JamMode = keyof typeof jamModes;
+export type Variant = RuptureMode | PhaseMode | RepairMode | JamMode;
+export function isJam(mode: Variant): mode is JamMode {
+  return Object.hasOwn(jamModes, mode);
+}
+export function jamMode(bank: Pick<Legacy, "jammer">): JamMode {
+  return bank.jammer === "purge" || bank.jammer === "silence"
+    ? bank.jammer
+    : "jam";
+}
 export function isRepair(mode: Variant): mode is RepairMode {
   return Object.hasOwn(repairModes, mode);
 }
@@ -117,6 +147,11 @@ export function repairMode(bank: Pick<Legacy, "nano">): RepairMode {
   return bank.nano === "patch" || bank.nano === "weave" ? bank.nano : "repair";
 }
 export const masteries = {
+  jam: {
+    key: "jammer",
+    current: jamMode,
+    options: ["jam", "purge", "silence"],
+  },
   rupture: {
     key: "rupture",
     current: ruptureMode,
@@ -151,7 +186,13 @@ export function ownsMastery(bank: Legacy, skill: MasterySkill = "rupture") {
   return bank[key] === current(bank);
 }
 export function assignVariant(bank: Legacy, mode: Variant): Legacy {
-  const skill = isRepair(mode) ? "repair" : isPhase(mode) ? "phase" : "rupture";
+  const skill = isJam(mode)
+    ? "jam"
+    : isRepair(mode)
+      ? "repair"
+      : isPhase(mode)
+        ? "phase"
+        : "rupture";
   const { key, current, options } = masteries[skill];
   if (!options.some((option) => option === mode) || !learned(bank, skill))
     return bank;
@@ -176,8 +217,9 @@ export function activeSkill(bank: Legacy) {
 }
 export function skillInfo(
   skill: Skill,
-  bank: Pick<Legacy, "rupture" | "phaseShift" | "nano">,
+  bank: Pick<Legacy, "rupture" | "phaseShift" | "nano" | "jammer">,
 ) {
+  if (skill === "jam") return jamModes[jamMode(bank)];
   if (skill === "repair") return repairModes[repairMode(bank)];
   if (skill === "phase") return phaseModes[phaseMode(bank)];
   return skill === "rupture" ? ruptureModes[ruptureMode(bank)] : skills[skill];

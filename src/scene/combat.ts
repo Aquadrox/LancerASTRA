@@ -305,7 +305,7 @@ export function combatScene(s: Scene) {
     gate?.(f, ship.pos);
     if (f?.nadir) nadir ??= nadirCrown(s, opponents[3].root);
     nadir?.(f);
-    if (f?.sector?.manta) manta ??= mantaScene(s);
+    if (f?.sector?.manta || f?.evasion?.jamming) manta ??= mantaScene(s);
     manta?.(f, ship.pos);
     const elite = f?.enemies.some((e) => e.id === 0 && e.elite);
     const shadow = !!(elite && f?.sector?.shadow);
@@ -315,8 +315,9 @@ export function combatScene(s: Scene) {
       scythes.rotation.z = f!.time * (beam ? 0.25 : 0.08);
     }
     scythes?.setEnabled(shadow);
-    if (f?.drill || f?.evasion) target ??= rangeTarget(s);
-    target?.(f?.drill || f?.evasion ? f.focus : undefined, ship.pos, ship.time);
+    const dummy = f?.drill || (f?.evasion && !f.evasion.jamming);
+    if (dummy) target ??= rangeTarget(s);
+    target?.(dummy ? f.focus : undefined, ship.pos, ship.time);
     opponents.forEach(({ root, shield, flash }, id) => {
       const e = f?.enemies.find((v) => v.id === id);
       root.setEnabled(!!e && !f?.drill && !f?.evasion);

@@ -62,6 +62,8 @@ function barrier(s: Scene, phase = false) {
 }
 // Instantiate these effects only when a pilot takes the relevant hull to combat.
 export function supportScene(s: Scene) {
+  let wave: ReturnType<typeof ringMesh> | undefined;
+  let waveColor = "";
   let repairRing: ReturnType<typeof ringMesh> | undefined;
   let veil: ReturnType<typeof barrier> | undefined;
   let color = "";
@@ -106,6 +108,38 @@ export function supportScene(s: Scene) {
       repairRing.scaling.set(1, 1, 0.4);
       repairRing.material!.alpha = Math.sin(progress * Math.PI) * 0.72;
     } else repairRing?.setEnabled(false);
+    // One expanding radio wave, reused on each pulse and across retries.
+    const jam = f?.activeJam;
+    if (jam) {
+      if (!wave) {
+        wave = ringMesh(
+          "Brouillage",
+          { diameter: 20, thickness: 0.19, tessellation: 72 },
+          s,
+        );
+        const mat = paint(s, jam.color, 1.5);
+        mat.disableLighting = true;
+        mat.disableDepthWrite = true;
+        mat.alphaMode = 1;
+        wave.material = mat;
+        wave.isPickable = false;
+      }
+      const elapsed = jam.seconds - f.skillTime,
+        u = elapsed % 1;
+      if (waveColor !== jam.color) {
+        waveColor = jam.color;
+        (wave.material as ReturnType<typeof paint>).emissiveColor
+          .copyFrom(Color3.FromHexString(jam.color))
+          .scaleInPlace(1.5);
+      }
+      wave.setEnabled(true);
+      wave.position
+        .copyFrom(ship.pos)
+        .addInPlace(ship.forward.scale(6 + u * 42));
+      wave.rotationQuaternion = ship.q.multiply(tilt);
+      wave.scaling.set(0.7 + 2 * u, 1, 0.32 + 0.9 * u);
+      wave.material!.alpha = 0.74 * Math.sin(u * Math.PI);
+    } else wave?.setEnabled(false);
     const phase = f?.activePhase;
     if (phase) {
       veil ??= barrier(s, true);

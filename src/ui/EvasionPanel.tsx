@@ -1,13 +1,26 @@
-import { ArrowLeft, Play, RotateCcw, Shield, HeartPulse } from "lucide-react";
+import {
+  RadioTower,
+  ArrowLeft,
+  Play,
+  RotateCcw,
+  Shield,
+  HeartPulse,
+} from "lucide-react";
 import { useContext } from "react";
 import {
   type EvasionSession,
   type DefenseMode,
+  jamSeconds,
   pulses,
   initialShield,
   damaged,
 } from "../flight/evasion";
-import { masteries, repairModes, phaseModes } from "../flight/talents";
+import {
+  masteries,
+  jamModes,
+  repairModes,
+  phaseModes,
+} from "../flight/talents";
 import { LanguageContext, useText } from "./language";
 
 export function EvasionPanel({
@@ -30,10 +43,21 @@ export function EvasionPanel({
   const t = useText(),
     lang = useContext(LanguageContext);
   const { trial, finished, interrupted, scores } = session;
-  const repair = trial.repairing;
-  const title = t(repair ? "Réparation sous le feu" : "Esquive laser");
-  const variants = { ...phaseModes, ...repairModes };
-  const options = repair ? masteries.repair.options : masteries.phase.options;
+  const repair = trial.repairing,
+    jam = trial.jamming;
+  const title = t(
+    jam
+      ? "Brouillage de Manta"
+      : repair
+        ? "Réparation sous le feu"
+        : "Esquive laser",
+  );
+  const variants = { ...phaseModes, ...repairModes, ...jamModes };
+  const options = jam
+    ? masteries.jam.options
+    : repair
+      ? masteries.repair.options
+      : masteries.phase.options;
   return (
     <div className="veil">
       <section
@@ -44,7 +68,13 @@ export function EvasionPanel({
       >
         <div className="range-bar">
           <small>
-            {repair ? <HeartPulse size={17} /> : <Shield size={17} />}
+            {jam ? (
+              <RadioTower size={17} />
+            ) : repair ? (
+              <HeartPulse size={17} />
+            ) : (
+              <Shield size={17} />
+            )}
             {title} · Vanguard
           </small>
           <button onClick={leave}>
@@ -59,9 +89,11 @@ export function EvasionPanel({
                 ? "Essai en pause"
                 : interrupted
                   ? "Essai interrompu"
-                  : repair
-                    ? "Bilan de réparation"
-                    : "Bilan d’esquive",
+                  : jam
+                    ? "Bilan de brouillage"
+                    : repair
+                      ? "Bilan de réparation"
+                      : "Bilan d’esquive",
             )}
           </h2>
           <small>
@@ -91,7 +123,13 @@ export function EvasionPanel({
               >
                 <strong>{t(spec.name)}</strong>
                 <span>
-                  {"hull" in spec ? (
+                  {"delay" in spec ? (
+                    spec.delay ? (
+                      t("Tirs retardés") + " · " + spec.delay + " s"
+                    ) : (
+                      t("Purge") + " · " + spec.seconds + " s"
+                    )
+                  ) : "hull" in spec ? (
                     spec.seconds ? (
                       t("Sur six secondes")
                     ) : (
@@ -110,7 +148,31 @@ export function EvasionPanel({
                     </>
                   )}
                 </span>
-                {score ? (
+                {jam && score ? (
+                  <>
+                    <b>
+                      {t("Dégâts reçus")} · {Math.round(score.damage)}
+                    </b>
+                    <div className="salvo-timeline" aria-hidden="true">
+                      {score.launches.map((time) => (
+                        <i
+                          key={time}
+                          style={{ left: (100 * time) / jamSeconds + "%" }}
+                        />
+                      ))}
+                    </div>
+                    <span>
+                      {t("Salves tirées")} · {score.salvos}
+                    </span>
+                    <span>
+                      {t("Tirs dissipés")} · {score.cleared}
+                    </span>
+                    <span>
+                      {t("Coque")} {Math.ceil(score.hullLeft)} · {t("Bouclier")}{" "}
+                      {Math.ceil(score.shieldLeft)}
+                    </span>
+                  </>
+                ) : score ? (
                   <>
                     {repair ? (
                       <b>
@@ -167,13 +229,21 @@ export function EvasionPanel({
             ? t("Coque détruite. Le dernier essai complet est conservé.")
             : finished
               ? t(
-                  repair
-                    ? "Les gains indiquent les points réellement restaurés."
-                    : "Traversé signifie que le Déphasage a annulé le tir.",
+                  jam
+                    ? "Un trait par salve. Chaque salve contient cinq tirs."
+                    : repair
+                      ? "Les gains indiquent les points réellement restaurés."
+                      : "Traversé signifie que le Déphasage a annulé le tir.",
                 )
               : t("Relancer un essai annulera la manche en cours.")}{" "}
           {strafe} · {t("Esquive")} · {ability} ·{" "}
-          {t(repair ? "Réparer une fois" : "Protection unique")}
+          {t(
+            jam
+              ? "Brouiller une fois"
+              : repair
+                ? "Réparer une fois"
+                : "Protection unique",
+          )}
         </p>
         {!finished ? (
           <button className="engage" onClick={resume}>

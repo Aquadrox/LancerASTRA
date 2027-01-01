@@ -95,7 +95,32 @@ export function Battle({
 
   return (
     <>
-      {f.evasion ? (
+      {f.evasion?.jamming ? (
+        <div className="objective range-hud evasion-hud jam-hud">
+          <small>{t("Brouillage de Manta")}</small>
+          <strong>
+            {f.evasion.started
+              ? t("Salves tirées") +
+                " " +
+                f.evasion.salvos +
+                " · " +
+                f.evasion.remaining.toFixed(1) +
+                " s"
+              : t("Clic gauche · Départ")}
+          </strong>
+          <span>
+            {f.evasion.started
+              ? t("Tirs dissipés") + " · " + f.intercepted
+              : t("Évite les salves")}
+          </span>
+          <br />
+          {f.skillUsed
+            ? t("Dégâts reçus") + " · " + Math.round(f.evasion.damage)
+            : ability + " · " + t("Brouiller une fois")}
+          <br />
+          {strafe} · {t("Esquive")}
+        </div>
+      ) : f.evasion ? (
         <div className="objective range-hud evasion-hud">
           <small>
             {t(
@@ -397,7 +422,8 @@ export function Battle({
                   color:
                     f.activeRupture?.color ??
                     f.activePhase?.color ??
-                    f.activeRepair?.color,
+                    f.activeRepair?.color ??
+                    f.activeJam?.color,
                 }}
               >
                 {t(active.name)}

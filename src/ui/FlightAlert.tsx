@@ -120,6 +120,12 @@ export function FlightAlert({
       break;
     case "message":
       text = combatText(f!.message, t);
+      if (
+        f!.evasion?.jamming &&
+        f!.message === "Salve en vol" &&
+        (f!.skillUsed || f!.mods?.jammer === "silence")
+      )
+        text += " · " + left + " / " + right;
       break;
   }
   if (f?.scan && f.scan.cleared === undefined)
