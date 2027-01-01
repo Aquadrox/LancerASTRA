@@ -110,3 +110,63 @@
     font-size: 1.2em;
   }
 }
+
+.berth[data-port="nacre"] {
+  --ice: #ffce86;
+  background: linear-gradient(
+    180deg,
+    #0c0712f7,
+    transparent 27%,
+    transparent 57%,
+    #040612ef
+  );
+}
+.bay-freight {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-bottom: 0.62em;
+  background: linear-gradient(100deg, #111f31fa, #071323f5);
+  border: 1px solid #8cc3e254;
+  border-left: 3px solid var(--ice);
+  padding: 0.55em 0.6em 0.55em 1em;
+  color: var(--ice);
+}
+.bay-freight div {
+  display: grid;
+  gap: 0.18em;
+}
+.bay-freight strong {
+  color: #f7faff;
+  font-size: 1.08em;
+}
+.bay-console .bay-freight button {
+  min-height: 2.8em;
+  margin-left: auto;
+  background: #14384a;
+  color: #bcfaff;
+  border: 1px solid #64cbda;
+}
+.berth[data-port="nacre"] .bay-freight button {
+  background: #4c2b17;
+  border-color: #e8994c;
+  color: #ffe3ae;
+}
+.bay-console .bay-freight button:is(:hover, :focus-visible) {
+  background: white;
+  color: #061326;
+}
+.bay-paid {
+  color: #8bffc0;
+  border-left-color: currentColor;
+}
+@media (max-width: 740px), (max-height: 460px) {
+  .bay-freight {
+    font-size: 0.94em;
+    gap: 0.5em;
+    padding: 0.48em;
+  }
+  .bay-console .bay-freight button {
+    padding: 0.42em 0.65em;
+  }
+}

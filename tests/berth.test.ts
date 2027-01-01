@@ -7,7 +7,7 @@ import { dockServices } from "../src/flight/services";
 import { berthSeconds, berthPose, requestBerth } from "../src/flight/berth";
 import { ShipState } from "../src/flight/model";
 import { arrival } from "./dockArrival";
-it("le sas n’intercepte ni l’entraînement, ni Nacre, ni un passage à pleine vitesse", () => {
+it("le sas accepte Nacre et refuse l’entraînement, Oris et les passages rapides", () => {
   expect(requestBerth(new ShipState())).toBe(false);
   const s = enterSector(freshLegacy());
   s.vel.z = 35;
@@ -17,7 +17,7 @@ it("le sas n’intercepte ni l’entraînement, ni Nacre, ni un passage à plein
   s.freight = { phase: "offer", from: "nacre" };
   s.pos.copyFrom(s.target.pos);
   expect(station(s)).toBe("forge");
-  expect(requestBerth(s)).toBe(false);
+  expect(requestBerth(s)).toBe(true);
   s.nav = { system: "oris", seed: 1, index: 2 };
   s.pos.copyFrom(s.target.pos);
   expect(requestBerth(s)).toBe(false);

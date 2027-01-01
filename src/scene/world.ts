@@ -1,4 +1,5 @@
-import { berthPose } from "../flight/berth";
+import { nacreDeck } from "./nacreDeck";
+import { berthPose, nacreDeckZ } from "../flight/berth";
 import { khepriBay } from "./berth";
 import { heading } from "./heading";
 import { beltUpdate } from "./belt";
@@ -276,6 +277,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   const { field, update, stone } = belt(s, rock),
     { stationMesh, cap } = base(s);
   let bay: ReturnType<typeof khepriBay> | undefined;
+  let deck: ReturnType<typeof nacreDeck> | undefined;
   field.parent = stationMesh.parent = active;
   let trade: ReturnType<typeof commerce> | undefined;
   const gateSteel = paint(s, "#536479", 0, 0.42),
@@ -429,9 +431,13 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     );
     stationMesh.setEnabled(!far);
     const docking = berthTime !== undefined;
-    if (docking && !bay) bay = khepriBay(s, stationMesh);
-    cap.setEnabled(!docking);
-    bay?.root.setEnabled(docking);
+    const approach =
+      berthTime === undefined ? undefined : berthPose(ship, berthTime);
+    if (approach?.nacre) deck ??= nacreDeck(s, active);
+    else if (approach) bay ??= khepriBay(s, stationMesh);
+    cap.setEnabled(!approach || approach.nacre);
+    bay?.root.setEnabled(!!approach && !approach.nacre);
+    deck?.root.setEnabled(!!approach?.nacre);
     stars.rotation.x =
       region === "oris"
         ? 1.5
@@ -540,21 +546,24 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       );
     }
     let thrust = 1;
-    if (berthTime !== undefined && bay) {
-      const p = berthPose(ship, berthTime);
-      bay.update(p);
-      // The dock rotates with the station. Start behind the ship, then
-      // swing around the landing pad once the camera has cleared the doors.
-      const roll = Q.RotationAxis(V.Forward(), stationMesh.rotation.z);
-      // Preserve the exterior position as the camera adopts the station roll.
-      craft.position.set(p.x, p.y, p.z);
-      if (p.settle > 0)
-        craft.position.applyRotationQuaternionToRef(roll, craft.position);
-      craft.position.addInPlace(station);
+    if (berthTime !== undefined && approach) {
+      const p = approach;
+      (p.nacre ? deck : bay)?.update(p);
+      // Nacre faces back down the lane, Khepri rolls with the station.
+      const frame = p.nacre
+        ? Q.RotationYawPitchRoll(Math.PI, 0, 0)
+        : Q.RotationAxis(V.Forward(), stationMesh.rotation.z);
+      if (p.nacre) craft.position.set(p.x, p.y, nacreDeckZ - p.z);
+      else {
+        craft.position.set(p.x, p.y, p.z);
+        if (p.settle > 0)
+          craft.position.applyRotationQuaternionToRef(frame, craft.position);
+        craft.position.addInPlace(station);
+      }
       const yaw = Q.RotationYawPitchRoll(Math.PI, 0, 0);
       craft.rotationQuaternion = Q.Slerp(
         ship.q,
-        roll.multiply(yaw),
+        frame.multiply(yaw),
         Math.min(1, berthTime / 1.45),
       );
       const orbit = settings.stable
@@ -569,10 +578,10 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         Math.cos(arc) * radius,
       );
       camera.position.copyFrom(
-        craft.position.add(boom.applyRotationQuaternion(roll)),
+        craft.position.add(boom.applyRotationQuaternion(frame)),
       );
       camera.rotationQuaternion!.copyFrom(
-        roll.multiply(heading(boom.negate())),
+        frame.multiply(heading(boom.negate())),
       );
       camera.fov = Math.max(0.94, Math.min(1.47, 1.1 / aspect));
       thrust = 1 - 0.94 * p.settle;

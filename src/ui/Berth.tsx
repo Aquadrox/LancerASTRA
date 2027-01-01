@@ -1,10 +1,13 @@
 import {
   ArrowUpRight,
+  PackageOpen,
+  CircleCheck,
   BookOpen,
   Warehouse,
   Anchor,
   SkipForward,
 } from "lucide-react";
+import type { Consignment } from "../flight/berthCargo";
 import { berthPose, berthSeconds, phases } from "../flight/berth";
 import type { ShipState } from "../flight/model";
 import { useText } from "./language";
@@ -13,6 +16,11 @@ import "./berth.css";
 export function Berth({
   ship,
   time,
+  cargo,
+  transfer,
+  payment,
+  balance,
+  showReturn,
   shortcut,
   journal,
   advance,
@@ -21,6 +29,11 @@ export function Berth({
 }: {
   ship: ShipState;
   time: number;
+  cargo?: Consignment;
+  payment?: number;
+  balance: number;
+  transfer: (cargo: Consignment) => void;
+  showReturn: () => void;
   shortcut: string;
   journal: string;
   advance: () => void;
@@ -28,17 +41,28 @@ export function Berth({
   close: () => void;
 }) {
   const t = useText(),
-    phase = berthPose(ship, time).phase;
+    { nacre, phase } = berthPose(ship, time);
+  const message =
+    nacre && phase === 1
+      ? "Portique en mouvement"
+      : nacre && phase === 2
+        ? "Approche du pont"
+        : phases[phase];
+  const loading = cargo?.action === "load";
   const ready = time === berthSeconds;
   const wing = ship.group?.members.length ?? 0;
   return (
-    <div className="berth" data-phase={phase}>
+    <div
+      className="berth"
+      data-phase={phase}
+      data-port={nacre ? "nacre" : "khepri"}
+    >
       <div className="bay-banner">
         <div>
           <small>
-            <Anchor size={16} /> KHEPRI　/　01
+            <Anchor size={16} /> {nacre ? "NACRE　/　02" : "KHEPRI　/　01"}
           </small>
-          <strong aria-live="polite">{t(phases[phase])}</strong>
+          <strong aria-live="polite">{t(message)}</strong>
         </div>
         <div>
           <small>
@@ -49,10 +73,57 @@ export function Berth({
               {t("Ailiers à l’extérieur")} · {wing}
             </span>
           )}
-          <span>{t("Vol en pause")}</span>
+          <span>
+            {t("Vol en pause")} · {balance} CR
+          </span>
         </div>
       </div>
       <div className="bay-console">
+        {payment !== undefined ? (
+          <section className="bay-freight bay-paid" role="status">
+            <CircleCheck size={20} />
+            <strong>
+              {t("Paiement reçu")} · +{payment} CR
+            </strong>
+            {loading && (
+              <button onClick={showReturn}>{t("Voir le fret retour")}</button>
+            )}
+          </section>
+        ) : (
+          cargo && (
+            <section className="bay-freight">
+              <PackageOpen size={21} />
+              <div>
+                <strong>
+                  {t(cargo.cargo)}
+                  {cargo.count > 0 && " × " + cargo.count} → {cargo.destination}
+                </strong>
+                <span>
+                  {t(loading ? "À l’arrivée" : "À encaisser")} · +
+                  {cargo.fee + cargo.bonus} CR
+                  {cargo.bonus > 0 &&
+                    cargo.fee > 0 &&
+                    " · Yuna +" + cargo.bonus + " CR " + t("inclus")}
+                </span>
+              </div>
+              <button
+                onClick={(e) => {
+                  if (e.detail < 2) transfer(cargo);
+                }}
+              >
+                {t(
+                  loading
+                    ? "Charger et décoller"
+                    : cargo.action === "sell"
+                      ? "Vendre le lot"
+                      : cargo.action === "calibrate"
+                        ? "Encaisser la prime"
+                        : "Livrer la cargaison",
+                )}
+              </button>
+            </section>
+          )
+        )}
         {!ready && (
           <progress
             aria-label={t("Amarrage")}

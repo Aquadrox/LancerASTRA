@@ -1,3 +1,8 @@
+import {
+  confirmConsignment,
+  consignment,
+  type Consignment,
+} from "./flight/berthCargo";
 import { requestBerth, berthSeconds } from "./flight/berth";
 import { Berth } from "./ui/Berth";
 import { sign, mediate } from "./flight/diplomacy";
@@ -269,6 +274,7 @@ let ship = new ShipState(),
   input = newInput(),
   mode: GameState = "menu";
 let berthTime: number | undefined;
+let bayPayment: number | undefined;
 let pose = { pos: ship.pos, q: ship.q };
 let prev = ship.pos.clone(),
   orientation = ship.q.clone();
@@ -582,6 +588,7 @@ function followStory(id: Specialist) {
 function berth() {
   if (mode === "flight") {
     if (!requestBerth(ship)) return;
+    bayPayment = undefined;
     prev.copyFrom(ship.pos);
     orientation.copyFrom(ship.q);
     berthTime = pilot.settings.stable ? berthSeconds : 0;
@@ -594,6 +601,30 @@ function berth() {
       audio.play("lock");
       refresh();
     }
+  }
+}
+function transferCargo(shown: Consignment) {
+  if (
+    mode !== "berth" ||
+    berthTime !== berthSeconds ||
+    bayPayment !== undefined
+  )
+    return;
+  const before = bank();
+  const next = confirmConsignment(ship, before, shown);
+  if (!next) return;
+  pilot = { ...pilot, legacy: next };
+  orientation.copyFrom(ship.q);
+  checkpoint();
+  if (shown.action === "load") {
+    receipt = { text: "", until: 0 };
+    audio.play("loot");
+    change("flight");
+  } else {
+    bayPayment = next.credits - before.credits;
+    receipt = { text: "+" + bayPayment + " CR", until: ship.time + 5 };
+    audio.play("success");
+    refresh();
   }
 }
 function bayService(page: "hangar" | "board") {
@@ -1663,7 +1694,7 @@ function Controls() {
         </p>
         <p>
           {t(
-            "À Khepri, utilise la touche du sas pour entrer, passer l’animation puis décoller. Échap permet de repartir à tout moment.",
+            "À Khepri et Nacre, utilise la touche du sas pour entrer, passer l’approche puis décoller. À quai, clique pour livrer ou charger. Échap rend les commandes.",
           )}
         </p>
         <p>
@@ -2666,6 +2697,16 @@ function App() {
         <Berth
           ship={ship}
           time={berthTime}
+          cargo={
+            berthTime === berthSeconds ? consignment(ship, bank()) : undefined
+          }
+          transfer={transferCargo}
+          payment={bayPayment}
+          balance={bank().credits}
+          showReturn={() => {
+            bayPayment = undefined;
+            refresh();
+          }}
           shortcut={key("berth")}
           journal={key("journal")}
           advance={berth}

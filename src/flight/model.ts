@@ -82,7 +82,7 @@ export const labels: Record<Action, string> = {
   priorities: "Changer d’objectif",
   rally: "Rappeler l’escouade",
   spacing: "Espacement des ailiers",
-  berth: "Sas de Khepri",
+  berth: "Sas de Khepri et Nacre",
 };
 export type GameSettings = {
   language?: "fr" | "en";

@@ -223,6 +223,11 @@ export type Result = {
   calibrated?: number;
   found?: string;
 };
+export function calibrationBonus(bank: Legacy, f: Freight) {
+  return bank.deliveries && !bank.laneMapped && f.scans === gates.length
+    ? reward(f)
+    : 0;
+}
 export function interact(
   ship: ShipState,
   bank: Legacy,
@@ -277,14 +282,15 @@ export function interact(
   ship.freight = { ...rest, from: ports[f.from].to, phase: "offer" };
   stop(ship);
   const next = payout ? settleFreight(bank, f) : bank;
-  if (bank.deliveries && !bank.laneMapped && scans === gates.length)
+  const bonus = calibrationBonus(bank, f);
+  if (bonus)
     return {
       payout,
-      calibrated: reward(f),
+      calibrated: bonus,
       bank: {
         ...next,
         laneMapped: true,
-        credits: next.credits + reward(f),
+        credits: next.credits + bonus,
       },
     };
   return { payout, bank: next };
