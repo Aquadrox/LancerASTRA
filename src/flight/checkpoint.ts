@@ -100,6 +100,8 @@ export function snapshot(ship: ShipState) {
     combat: {
       ...combat,
       scan: combat.scan && { ...combat.scan },
+      ...(combat.arrival && { arrival: structuredClone(combat.arrival) }),
+      ...(combat.volley && { volley: structuredClone(combat.volley) }),
       beam: combat.beam && { ...combat.beam, aim: [...combat.beam.aim] },
     },
     enemies: enemies.map(({ pos, vel, ...e }) => ({
@@ -137,6 +139,8 @@ export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
   if (!saved) return ship;
   restoreFlight(ship, saved);
   Object.assign(f, saved.combat);
+  if (saved.combat.arrival) f.arrival = structuredClone(saved.combat.arrival);
+  if (saved.combat.volley) f.volley = structuredClone(saved.combat.volley);
   if (saved.combat.scan) f.scan = { ...saved.combat.scan };
   if (saved.combat.beam)
     f.beam = { ...saved.combat.beam, aim: [...saved.combat.beam.aim] };

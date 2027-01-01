@@ -1,4 +1,5 @@
 import { useText, combatText } from "./language";
+import { mantaId } from "../flight/manta";
 import { fee } from "../flight/pax";
 import { skills } from "../flight/talents";
 import { Navigation } from "lucide-react";
@@ -110,25 +111,31 @@ export function Battle({
           {f.total}
         </small>
         <strong>
-          {!target
-            ? f.searching
-              ? f.archive?.salvage
-                ? t("Rejoins ton épave")
-                : f.archive?.relay
-                  ? t("Rejoins le relais")
-                  : t("Rejoins l’archive")
-              : t("Récupère le noyau")
-            : target.boss
-              ? t("Détruis") +
-                " " +
-                t(f.bossName).replace(/^Le /, "le ").replace(/^The /, "the ")
-              : target.elite && f.sector?.shadow
-                ? t("Détruis le Spectre")
-                : target.elite && f.sector?.ace
-                  ? t("Neutralise") + " " + f.sector.ace
-                  : f.sector?.janus
-                    ? t("Détruis la garde")
-                    : t("Intercepte les pirates")}
+          {f.arrival
+            ? t("Renfort en approche")
+            : target?.id === mantaId
+              ? t("Intercepte Manta")
+              : !target
+                ? f.searching
+                  ? f.archive?.salvage
+                    ? t("Rejoins ton épave")
+                    : f.archive?.relay
+                      ? t("Rejoins le relais")
+                      : t("Rejoins l’archive")
+                  : t("Récupère le noyau")
+                : target.boss
+                  ? t("Détruis") +
+                    " " +
+                    t(f.bossName)
+                      .replace(/^Le /, "le ")
+                      .replace(/^The /, "the ")
+                  : target.elite && f.sector?.shadow
+                    ? t("Détruis le Spectre")
+                    : target.elite && f.sector?.ace
+                      ? t("Neutralise") + " " + f.sector.ace
+                      : f.sector?.janus
+                        ? t("Détruis la garde")
+                        : t("Intercepte les pirates")}
         </strong>
         <span>
           {input.toggleGuide
@@ -164,6 +171,16 @@ export function Battle({
                   : f.archive.relay
                     ? t("Viser le relais")
                     : t("Viser l’archive")}
+            </>
+          )}
+          {f.sector?.manta && (
+            <>
+              <br />
+              <span className="manta-label">
+                {f.kills > f.sector.count
+                  ? t("Manta vaincue")
+                  : t("Défi Manta")}
+              </span>
             </>
           )}
           {f.sector && (
@@ -252,6 +269,14 @@ export function Battle({
           )}
         </div>
       )}
+      {f.arrival && (
+        <div
+          className="manta-beacon"
+          style={project(s, f.goal.pos, pose).style}
+        >
+          MANTA
+        </div>
+      )}
       {f.enemies.map((e) => {
         const selected = target === e;
         const { off, angle, style, depth, y } = project(s, e.pos, pose);
@@ -268,6 +293,7 @@ export function Battle({
             className={
               "enemy " +
               (e.elite ? "elite " : "") +
+              (e.id === mantaId ? "manta " : "") +
               (selected ? "selected " : "") +
               (selected && f.lock === 1 ? "locked" : "")
             }

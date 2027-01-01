@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { alertKind, horizon } from "../flight/alerts";
 import type { ShipState } from "../flight/model";
+import { arrivalDelay, volleyDelay } from "../flight/manta";
 import { beamCharge } from "../flight/combat";
 import { stars } from "../flight/atlas";
 import { Customs } from "./Customs";
@@ -37,6 +38,21 @@ export function FlightAlert({
   let text = "",
     fraction: number | undefined;
   switch (kind) {
+    case "arrival":
+      fraction = (f!.arrival!.at - f!.time) / arrivalDelay;
+      text = t("Manta dans") + " " + seconds(f!.arrival!.at - f!.time);
+      break;
+    case "manta":
+      fraction = (f!.volley!.fireAt - f!.time) / volleyDelay;
+      text =
+        t("Salve dans") +
+        " " +
+        seconds(f!.volley!.fireAt - f!.time) +
+        " · " +
+        left +
+        " / " +
+        right;
+      break;
     case "charge":
       fraction = f!.beam!.charge / beamCharge;
       text =
@@ -120,7 +136,11 @@ export function FlightAlert({
       ? ShieldAlert
       : kind === "near"
         ? CircleAlert
-        : kind === "charge" || kind === "beam" || kind === "volley"
+        : kind === "manta" ||
+            kind === "arrival" ||
+            kind === "charge" ||
+            kind === "beam" ||
+            kind === "volley"
           ? Crosshair
           : TriangleAlert;
   return (

@@ -1,3 +1,4 @@
+import { mantaScene } from "./manta";
 import { iris } from "./janus";
 import { customsField } from "./customs";
 import { supportScene } from "./support";
@@ -96,6 +97,7 @@ export function combatScene(s: Scene) {
   crest.root.parent = opponents[0].root;
   const colors = {
     drone: "#43ffd4",
+    manta: "#ffb637",
     laser: "#55e9ff",
     prism: "#ad80ff",
     ruby: "#ff4873",
@@ -161,9 +163,24 @@ export function combatScene(s: Scene) {
   }
   const shots: ReturnType<typeof projectile>[] = [];
   const wakes: ReturnType<typeof projectile>[] = [];
+  const bolts: TransformNode[] = [];
+  function mantaBolt() {
+    const root = new TransformNode("Plasma de Manta", s);
+    const shot = CreateSphere(
+      "Cœur de plasma",
+      { diameter: 1.95, segments: 6 },
+      s,
+    );
+    shot.parent = root;
+    shot.material = mats.manta;
+    shot.scaling.z = 3.5;
+    flare(s, "#ff8814", 13, root);
+    return root;
+  }
   const plasma = paint(s, "#ffa229", 2.4);
   plasma.alpha = 0.55;
   plasma.disableDepthWrite = true;
+  let manta: ReturnType<typeof mantaScene> | undefined;
   let armor: ReturnType<typeof iris> | undefined;
   let crown: TransformNode | undefined;
   let scythes: TransformNode | undefined;
@@ -277,7 +294,9 @@ export function combatScene(s: Scene) {
         mesh.scaling.set(w, w, delta.length());
       }
     }
-    const elite = f?.enemies.some((e) => e.elite);
+    if (f?.sector?.manta) manta ??= mantaScene(s);
+    manta?.(f, ship.pos);
+    const elite = f?.enemies.some((e) => e.id === 0 && e.elite);
     const shadow = !!(elite && f?.sector?.shadow);
     crest.root.setEnabled(!!elite && !shadow);
     if (shadow) {
@@ -306,11 +325,18 @@ export function combatScene(s: Scene) {
       }
     });
     // Allocate on peak demand only. Inactive meshes stay disabled for reuse.
-    for (let i = f?.shots.length ?? 0; i < shots.length; i++)
-      shots[i].setEnabled(false);
-    let missiles = 0;
-    f?.shots.forEach((v, i) => {
-      const p = (shots[i] ??= projectile());
+    let missiles = 0,
+      boltsUsed = 0,
+      shotsUsed = 0;
+    f?.shots.forEach((v) => {
+      if (v.tint === "manta") {
+        const bolt = (bolts[boltsUsed++] ??= mantaBolt());
+        bolt.setEnabled(true);
+        bolt.position.copyFrom(v.pos);
+        bolt.rotationQuaternion = heading(v.vel);
+        return;
+      }
+      const p = (shots[shotsUsed++] ??= projectile());
       p.setEnabled(true);
       p.material = mats[v.tint ?? v.kind];
       p.position.copyFrom(v.pos);
@@ -347,6 +373,8 @@ export function combatScene(s: Scene) {
         trail.rotationQuaternion = p.rotationQuaternion;
       }
     });
+    for (let i = shotsUsed; i < shots.length; i++) shots[i].setEnabled(false);
+    for (let i = boltsUsed; i < bolts.length; i++) bolts[i].setEnabled(false);
     for (let i = missiles; i < wakes.length; i++) wakes[i].setEnabled(false);
     for (let i = f?.bursts.length ?? 0; i < bursts.length; i++)
       bursts[i].root.setEnabled(false);

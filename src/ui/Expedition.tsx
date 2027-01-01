@@ -36,6 +36,8 @@ import {
 } from "lucide-react";
 import {
   anomalies,
+  mantaAvailable,
+  mantaBonus,
   dailyRun,
   utcDay,
   dailyPrize,
@@ -158,6 +160,9 @@ function Chart({
 }) {
   const t = useText();
   const routes = destinations(run, bank);
+  const available = mantaAvailable(run);
+  const [challenge, toggleManta] = useState(false);
+  const accepted = available && challenge;
   const charge = exposure(run);
   const hunted = charge >= threshold;
   return (
@@ -225,77 +230,106 @@ function Chart({
             },
             index,
           ) => (
-            <button
-              key={name}
-              className="routecard"
-              style={tint(danger ? "#ff9861" : "#7ae4ff")}
-              onClick={() => store(depart(run, index, bank))}
-            >
-              <div
-                className="planet"
-                style={{ transform: "rotate(" + angle + "rad)" }}
-              />
-              <div className="routebody">
-                <small>
-                  {danger ? t("Danger élevé") : t("Patrouille")}　/　+{credits}{" "}
-                  {run.day ? "pts" : "CR"}
-                </small>
-                <strong>{name}</strong>
-                <div>
-                  {elite
-                    ? (count === 2
-                        ? t("1 intercepteur")
-                        : count - 1 + " " + t("intercepteurs")) +
-                      (shadow ? " " + t("+ Spectre") : " " + t("+ Lynx élite"))
-                    : count + " " + t("intercepteurs")}
-                  {boss
-                    ? run.path.length === 4
-                      ? " " + t("+ Gardien")
-                      : " " + t("+ Ravageur")
-                    : ""}
-                </div>
-                {wreck && (
-                  <div className="found">
-                    {t("Épave ·") + " "}
-                    {craftOf(wreck.craft).name}
-                    {" " + t("de") + " "}
-                    {wreck.name} · {wreck.credits} CR
-                  </div>
-                )}
-                {relay && (
-                  <div className="found">
-                    {t("Noor · Journal du relais ·") + " "}
-                    {relayReward(bank)}
-                  </div>
-                )}
-                {archive && (
-                  <div className="found">
-                    ⬡ Archive · {t(skills[archive].name)}
-                  </div>
-                )}
-                {storm && (
-                  <div className="found">
-                    {t("Onde ionique · Esquive +")}
-                    {dodgeBonus} pts
-                  </div>
-                )}
-                {elite && (
-                  <div className="unique">
-                    {shadow ? t("Laser accéléré") : t("Laser continu")}
-                    {run.path.length + 1 < flightLength(run)
-                      ? " " + t("· 1 choix rare ou mieux")
+            <div className="route-option" key={name}>
+              <button
+                className="routecard"
+                style={tint(danger ? "#ff9861" : "#7ae4ff")}
+                onClick={() =>
+                  store(
+                    depart(
+                      run,
+                      index,
+                      bank,
+                      danger && accepted ? "manta" : undefined,
+                    ),
+                  )
+                }
+              >
+                <div
+                  className="planet"
+                  style={{ transform: "rotate(" + angle + "rad)" }}
+                />
+                <div className="routebody">
+                  <small>
+                    {danger ? t("Danger élevé") : t("Patrouille")}　/　+
+                    {credits + (danger && accepted ? mantaBonus : 0)}{" "}
+                    {run.day ? "pts" : "CR"}
+                  </small>
+                  <strong>{name}</strong>
+                  <div>
+                    {elite
+                      ? (count === 2
+                          ? t("1 intercepteur")
+                          : count - 1 + " " + t("intercepteurs")) +
+                        (shadow
+                          ? " " + t("+ Spectre")
+                          : " " + t("+ Lynx élite"))
+                      : count + " " + t("intercepteurs")}
+                    {danger && accepted && " + Manta"}
+                    {boss
+                      ? run.path.length === 4
+                        ? " " + t("+ Gardien")
+                        : " " + t("+ Ravageur")
                       : ""}
                   </div>
-                )}
-                <div className="link">
-                  {t(anomalies[anomaly])} · {t(effects[anomaly])}
+                  {wreck && (
+                    <div className="found">
+                      {t("Épave ·") + " "}
+                      {craftOf(wreck.craft).name}
+                      {" " + t("de") + " "}
+                      {wreck.name} · {wreck.credits} CR
+                    </div>
+                  )}
+                  {relay && (
+                    <div className="found">
+                      {t("Noor · Journal du relais ·") + " "}
+                      {relayReward(bank)}
+                    </div>
+                  )}
+                  {archive && (
+                    <div className="found">
+                      ⬡ Archive · {t(skills[archive].name)}
+                    </div>
+                  )}
+                  {storm && (
+                    <div className="found">
+                      {t("Onde ionique · Esquive +")}
+                      {dodgeBonus} pts
+                    </div>
+                  )}
+                  {elite && (
+                    <div className="unique">
+                      {shadow ? t("Laser accéléré") : t("Laser continu")}
+                      {run.path.length + 1 < flightLength(run)
+                        ? " " + t("· 1 choix rare ou mieux")
+                        : ""}
+                    </div>
+                  )}
+                  <div className="link">
+                    {t(anomalies[anomaly])} · {t(effects[anomaly])}
+                  </div>
+                  <b>
+                    {t("Engager le saut") + " "}
+                    <ArrowUpRight size={18} />
+                  </b>
                 </div>
-                <b>
-                  {t("Engager le saut") + " "}
-                  <ArrowUpRight size={18} />
-                </b>
-              </div>
-            </button>
+              </button>
+              {danger && available && (
+                <button
+                  className="manta-option"
+                  aria-pressed={challenge}
+                  onClick={() => toggleManta(!challenge)}
+                >
+                  <span aria-hidden="true">{challenge ? "✓" : "+"}</span>
+                  <span>
+                    <strong>
+                      {t("Défier Manta")} · +{mantaBonus} CR
+                    </strong>
+                    <span>{t("Salve verticale avant le Ravageur")}</span>
+                  </span>
+                </button>
+              )}
+            </div>
           ),
         )}
       </div>
@@ -801,6 +835,11 @@ export function Expedition({
                 {run.recoveredSkills
                   .map((id) => t(skills[id].name))
                   .join(" · ")}
+              </div>
+            )}
+            {chooseCard && run.path.at(-1)?.manta && (
+              <div className="found">
+                {t("Manta vaincue · Prime incluse")} +{mantaBonus} CR
               </div>
             )}
             {chooseCard ? (

@@ -599,6 +599,7 @@ export class ShipState {
       this.throttle = aligned
         ? Math.min(78, V.Distance(this.pos, waypoint) * 1.5)
         : 0;
+    if (assist && this.fight?.arrival) this.throttle = 0;
     if (departure) this.throttle = Math.min(58, this.throttle);
     // Brake on approach using the same damped velocity control as normal guidance.
     if (lane && aligned)

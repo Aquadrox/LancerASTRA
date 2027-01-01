@@ -62,6 +62,7 @@ export const effects = [
 ];
 export type Wreck = { name: string; craft: Craft; credits: number };
 export type Sector = {
+  manta?: true;
   wreck?: Wreck;
   daily?: boolean;
   storm?: boolean;
@@ -268,6 +269,16 @@ function stream(seed: number, index: number) {
   n = Math.imul(n ^ (n >>> 16), 0x7feb352d);
   return random(n ^ (n >>> 15));
 }
+export const mantaBonus = 90;
+export function mantaAvailable(run: Run) {
+  const level = run.path.length;
+  return (
+    run.phase === "map" &&
+    !run.day &&
+    level < zones.length - 1 &&
+    stream(run.seed, 80 + level)() < 0.35 + level * 0.15
+  );
+}
 export function destinations(run: Run, bank: Legacy = freshLegacy()): Sector[] {
   const level = run.path.length;
   if (level >= flightLength(run)) return [];
@@ -408,9 +419,15 @@ export function depart(
   run: Run,
   index: number,
   bank: Legacy = freshLegacy(),
+  challenge?: "manta",
 ): Run {
   const sector = destinations(run, bank)[index];
   if (run.phase !== "map" || !sector) return run;
+  if (challenge === "manta") {
+    if (!sector.danger || !mantaAvailable(run)) return run;
+    sector.manta = true;
+    sector.credits += mantaBonus;
+  }
   const { passage, ...rest } = run;
   if (passage && passage === offer(run, bank)) sector.passage = passage;
   return {

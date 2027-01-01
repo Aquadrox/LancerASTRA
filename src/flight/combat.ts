@@ -1,3 +1,13 @@
+import {
+  arrivalDelay,
+  entryPoint,
+  mantaId,
+  prepareVolley,
+  safeEntry,
+  volleyRays,
+  volleyDelay,
+  type Volley,
+} from "./manta";
 import { scanSeconds, tickScan, type Scan } from "./pax";
 import { magazine } from "./fleet";
 import { catalogue, type Weapon } from "./equipment";
@@ -34,7 +44,7 @@ function opponent(id: number, x: number, y: number, z: number) {
 }
 export type Enemy = ReturnType<typeof opponent>;
 export type Shot = {
-  tint?: Weapon["tint"] | "drone";
+  tint?: Weapon["tint"] | "drone" | "manta";
   pos: V;
   vel: V;
   kind: "laser" | "shell" | "missile" | "hostile" | "plasma";
@@ -143,8 +153,14 @@ export class Encounter {
   // Coordinates stored as plain numbers for IndexedDB. The aim point stops
   // tracking the pilot as soon as the telegraph starts.
   beam?: { source: number; aim: number[]; charge: number; burn: number };
+  arrival?: { point: number[]; at: number };
+  volley?: Volley;
   get total() {
-    return this.sector ? this.sector.count + Number(this.sector.boss) : 4;
+    return this.sector
+      ? this.sector.count +
+          Number(this.sector.boss) +
+          Number(!!this.sector.manta)
+      : 4;
   }
   get bossName() {
     if (this.sector?.janus) return "Janus";
@@ -253,6 +269,7 @@ export class Encounter {
         s.shield = Math.min(s.specs.shield, s.shield + 25);
         break;
       case "jam":
+        this.volley = undefined;
         this.beam = undefined;
         this.shots = this.shots.filter(
           (p) => p.kind !== "plasma" && p.kind !== "hostile",
@@ -309,6 +326,8 @@ export class Encounter {
     return this.enemies.find((e) => e.id === this.selected);
   }
   get goal() {
+    if (this.arrival)
+      return { pos: V.FromArray(this.arrival.point), radius: 0, name: "Manta" };
     return (
       this.focus ??
       (this.searching ? this.archive! : this.pickups.find((p) => p.core)!)
@@ -376,7 +395,20 @@ export class Encounter {
       radius: core ? 55 : (this.mods?.lure ?? 155),
     });
     this.enemies = this.enemies.filter((e) => e !== enemy);
-    if (!this.enemies.length && !core) {
+    if (enemy.id === mantaId) this.volley = undefined;
+    if (
+      !this.enemies.length &&
+      !core &&
+      this.sector?.manta &&
+      this.kills === this.sector.count
+    ) {
+      this.arrival = {
+        point: entryPoint(s, patrol, this.sector.formation).asArray(),
+        at: this.time + arrivalDelay,
+      };
+      this.lock = 0;
+      this.events.push("warning");
+    } else if (!this.enemies.length && !core) {
       const boss = opponent(3, -30, 45, 635);
       boss.name = this.bossName;
       if (this.sector)
@@ -429,6 +461,15 @@ export class Encounter {
     } else this.note(enemy.name + " détruit");
     if (this.enemies.length && !this.focus) this.selectNext();
   }
+  private coolWeapons() {
+    this.cooldown = Math.max(0, this.cooldown - dt);
+    this.reload = Math.max(0, this.reload - dt);
+    this.heat = Math.max(
+      0,
+      this.heat - (this.hot ? 37 : 16) * dt * (this.mods?.cooling ?? 1),
+    );
+    if (this.heat < 20) this.hot = false;
+  }
   private fire(s: ShipState, i: FlightInput) {
     const target = this.focus,
       forward = s.forward;
@@ -448,13 +489,6 @@ export class Encounter {
         )
       : 0;
     if (old < 1 && this.lock === 1) this.events.push("lock");
-    this.cooldown = Math.max(0, this.cooldown - dt);
-    this.reload = Math.max(0, this.reload - dt);
-    this.heat = Math.max(
-      0,
-      this.heat - (this.hot ? 37 : 16) * dt * (this.mods?.cooling ?? 1),
-    );
-    if (this.heat < 20) this.hot = false;
     if (i.missile) {
       i.missile = false;
       if (!this.missiles) this.note("Réserve de missiles vide");
@@ -520,6 +554,49 @@ export class Encounter {
   private get janusDelay() {
     return this.sector?.janus === "jam" ? 1.35 : 1;
   }
+  private reinforce(s: ShipState) {
+    const wave = this.arrival!;
+    if (this.time < wave.at) return;
+    const point = V.FromArray(wave.point);
+    if (!safeEntry(s, point)) {
+      this.arrival = {
+        point: entryPoint(s, patrol, this.sector!.formation).asArray(),
+        at: this.time + arrivalDelay,
+      };
+      this.events.push("warning");
+      return;
+    }
+    const e = opponent(mantaId, 0, 0, 0);
+    e.name = "Manta · Élite";
+    e.elite = true;
+    e.radius = 19;
+    e.hp = e.max = 415 + this.sector!.level * 50;
+    e.pos.copyFrom(point);
+    e.shot = volleyDelay + 0.25 + (this.mods?.delay ?? 0);
+    this.arrival = undefined;
+    this.enemies.push(e);
+    this.selectNext();
+  }
+  private attackManta(s: ShipState, e: Enemy, range: number) {
+    if (!this.volley && e.shot <= volleyDelay && range >= 120 && range < 850) {
+      this.volley = prepareVolley(s, this.time, this.sector!.formation);
+      this.events.push("warning");
+    }
+    if (!this.volley || this.time < this.volley.fireAt) return;
+    for (const ray of volleyRays(e, this.volley)) {
+      this.shots.push({
+        pos: e.pos.clone(),
+        vel: ray.scale(310),
+        life: 3,
+        damage: 26 + this.sector!.level * 3,
+        kind: "plasma",
+        tint: "manta",
+      });
+    }
+    this.events.push("salvo");
+    this.volley = undefined;
+    e.shot = 3.8;
+  }
   private fly(s: ShipState, e: Enemy) {
     const t = this.time * (e.boss ? 0.45 : 0.76) + e.id * 2.15;
     const delta = s.pos.subtract(e.pos),
@@ -538,11 +615,13 @@ export class Encounter {
     // Return to the patrol area when the pilot tries to lure a ship far away.
     const home = patrol.subtract(e.pos);
     if (home.length() > 850) desired.copyFrom(home.normalize().scale(speed));
+    if (e.id === mantaId && this.volley) desired.setAll(0);
     V.LerpToRef(e.vel, desired, dt * 2, e.vel);
     e.pos.addInPlace(e.vel.scale(dt));
     e.bank = lateral * 0.007;
     e.flash = Math.max(0, e.flash - dt);
     e.shot -= dt;
+    if (e.id === mantaId) return this.attackManta(s, e, range);
     if (e.elite || (e.boss && this.janusBeam)) {
       if (!this.beam && e.shot <= beamCharge && range < 850) {
         this.beam = {
@@ -675,11 +754,14 @@ export class Encounter {
     );
     if (this.scan) tickScan(s, dt);
     if (!s.hull) return "lost";
+    if (this.arrival) this.reinforce(s);
     for (const enemy of this.enemies) this.fly(s, enemy);
     this.discharge(s, blocked);
     if (!s.hull) return "lost";
     if (s.craft === "alcyon") this.support(s, i, blocked);
+    if (this.enemies.length || this.arrival) this.coolWeapons();
     if (this.enemies.length) this.fire(s, i);
+    else if (this.arrival) i.tap = i.missile = false;
     for (const shot of this.shots) {
       if (shot.seek?.hp) {
         const toward = shot.seek.pos.subtract(shot.pos).normalize();

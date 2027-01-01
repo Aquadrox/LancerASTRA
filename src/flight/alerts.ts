@@ -28,12 +28,14 @@ export function contactTime(
 export function alertKind(s: ShipState) {
   const f = s.fight;
   if (f?.beam) return f.beam.charge > 0 ? "charge" : "beam";
+  if (f?.volley) return "manta";
   if (f?.warning) return "volley";
   if (s.contact <= horizon) return "collision";
   if (s.collisionAt !== undefined && s.time - s.collisionAt < 0.7)
     return "impact";
   if (f?.impact?.hull && f.time - f.impact.at < 1 && s.hull <= 30)
     return "hull";
+  if (f?.arrival) return "arrival";
   if (f?.scan && f.scan.cleared === undefined) return;
   if (
     s.guidanceStop !== undefined &&

@@ -77,6 +77,7 @@ import { canRead } from "./flight/echo";
 import { toggleLane, pulse, leaveLane } from "./flight/lane";
 import { busy, dispatch, capsule, rescuePay } from "./flight/rescue";
 import { roster } from "./flight/crew";
+import { mantaId } from "./flight/manta";
 import { inspection, approaching, skirtPatrol } from "./flight/inspection";
 import { ambushWarning } from "./flight/ambush";
 import { orders, pirate, type Order } from "./flight/escort";
@@ -2096,6 +2097,17 @@ function HUD() {
           strokeLinecap="round"
           fill="none"
         />
+        {ship.fight?.arrival && (
+          <circle
+            cx={(r.x * 94) / Math.max(500, Math.hypot(r.x, r.z))}
+            cy={(-r.z * 94) / Math.max(500, Math.hypot(r.x, r.z))}
+            r={10}
+            stroke="#ffce58"
+            strokeWidth={3}
+            strokeDasharray="5 3"
+            fill="none"
+          />
+        )}
         {ship.fight?.enemies.map((e) => {
           const p = rel(e.pos),
             m = 99 / Math.max(500, Math.hypot(p.x, p.z));
@@ -2103,11 +2115,15 @@ function HUD() {
             return (
               <path
                 key={e.id}
-                d="M0 -9L8 0L0 9L-8 0Z"
+                d={
+                  e.id === mantaId
+                    ? "M0 -9L13 5L0 1L-13 5Z"
+                    : "M0 -9L8 0L0 9L-8 0Z"
+                }
                 transform={`translate(${p.x * m} ${-p.z * m})`}
                 stroke="#fff"
                 strokeWidth="2"
-                fill="#ff6dc7"
+                fill={e.id === mantaId ? "#ffca55" : "#ff6dc7"}
               />
             );
           return (
@@ -2424,6 +2440,10 @@ async function init() {
           lastHit = raid?.hit,
           kills = raid?.kills,
           wave = raid?.wave;
+        const encounter = ship.fight;
+        const arrival = encounter?.arrival,
+          volley = encounter?.volley,
+          mantaKills = encounter?.kills;
         const nearby = approaching(ship);
         const trace = ship.haul?.kind === "sealed" && ship.haul.trace;
         const clockBefore = Math.floor(ship.time);
@@ -2480,8 +2500,11 @@ async function init() {
             );
           }
           if (
-            scanning &&
-            ship.fight.scan?.remaining === 0 &&
+            ((scanning && ship.fight.scan?.remaining === 0) ||
+              (ship.fight.sector?.manta &&
+                (arrival !== ship.fight.arrival ||
+                  volley !== ship.fight.volley ||
+                  mantaKills !== ship.fight.kills))) &&
             result === "flight"
           )
             checkpoint();

@@ -56,3 +56,27 @@
     padding-left: 9px;
   }
 }
+.hud .flight-alert:is([data-kind="manta"], [data-kind="arrival"]) {
+  background: linear-gradient(110deg, #48290dfa, #1c1424fa);
+  color: #ffe9b3;
+  border-color: #ffbe4c;
+}
+.hud .flight-alert:is([data-kind="manta"], [data-kind="arrival"]) i,
+.hud .enemy.manta .hp i {
+  background: #ffc448;
+}
+.hud .enemy.manta,
+.hud .enemy.manta .id-tag b,
+.hud .objective .manta-label {
+  color: #ffcf70;
+}
+.manta-beacon {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font: 600 11px var(--mono);
+  letter-spacing: 0.13em;
+  color: #ffdb86;
+  background: #1d1010ce;
+  padding: 0.28em 0.52em;
+  border-inline: 2px solid #ffaa43;
+}
