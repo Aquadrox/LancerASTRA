@@ -59,11 +59,13 @@ function WindowChart({ mode }: { mode: RuptureMode }) {
   );
 }
 export function Rupture({
+  train,
   bank,
   invest,
   back,
   abilityKey,
 }: {
+  train: (mode: RuptureMode) => void;
   bank: Legacy;
   invest: (b: Legacy) => void;
   back: () => void;
@@ -95,9 +97,10 @@ export function Rupture({
           <ArrowLeft size={17} />
           {t("Retour à l’arbre")}
         </button>
-        <strong>
-          {t("Rupture")} · {t("Armes principales")}
-        </strong>
+        <button className="range-link" onClick={() => train(choice)}>
+          <Crosshair size={16} />
+          {t("Essayer gratuitement")}
+        </button>
         <span>
           {paid
             ? current === "base"

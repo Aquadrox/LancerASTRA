@@ -64,7 +64,12 @@ const colors = ["#ff9859", "#64ded5", "#73c5ff", "#c6a1ff", "#f6cb70"];
 const tone = (id: number) => ({ "--tree": colors[id] }) as CSSProperties;
 const indexOfEquipped = (bank: Legacy) =>
   trees.findIndex((treeItem) => treeItem.skill === bank.equipped);
-type Props = { bank: Legacy; abilityKey: string; invest: (b: Legacy) => void };
+type Props = {
+  train: (mode: import("../flight/talents").RuptureMode) => void;
+  bank: Legacy;
+  abilityKey: string;
+  invest: (b: Legacy) => void;
+};
 export function TalentStrip({
   bank,
   open,
@@ -102,6 +107,7 @@ export function TalentStrip({
 }
 
 export function Talents({
+  train,
   bank,
   abilityKey,
   invest,
@@ -208,6 +214,7 @@ export function Talents({
         </div>
         {variants ? (
           <Rupture
+            train={train}
             bank={bank}
             abilityKey={abilityKey}
             invest={invest}

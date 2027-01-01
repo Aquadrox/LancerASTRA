@@ -1,0 +1,155 @@
+.legacy .range-link,
+.variant-heading .range-link,
+.range-bar button,
+.range-bar small,
+.range-card em {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+}
+.legacy .range-link,
+.variant-heading .range-link,
+.range-bar button {
+  border: 1px solid #78e4ff66;
+  background: #0c2b3b;
+  color: var(--ice);
+  padding: 0.53em 0.95em;
+  border-radius: 3px;
+}
+.range-link:hover,
+.range-bar button:hover,
+.range-bar button[aria-pressed="true"] {
+  background: #13536a;
+  color: white;
+}
+.range-panel {
+  width: min(94vw, 880px);
+  padding: clamp(16px, 2.4vw, 32px);
+  display: grid;
+  gap: 1.25em;
+  font-size: clamp(14px, 1.1vw, 18px);
+}
+.range-bar,
+.range-guns,
+.range-cards {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+}
+.range-bar {
+  justify-content: space-between;
+}
+.range-panel small,
+.range-panel p {
+  color: #b1cadc;
+  margin: 0;
+  line-height: 1.45;
+}
+.range-panel small {
+  font: 500 0.88em var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.range-panel h2 {
+  font-size: 1.55em;
+  letter-spacing: 0;
+  text-transform: none;
+  margin: 0;
+}
+.range-card {
+  background: linear-gradient(150deg, #17273d, #06111e);
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5em;
+  text-align: left;
+  padding: 1em;
+  border: 1px solid #38516e;
+  border-top: 2px solid currentColor;
+}
+.range-card:hover,
+.range-card:focus-visible {
+  border-color: currentColor;
+  background: #142d43;
+}
+.range-card strong {
+  font-size: 1.25em;
+}
+.range-card b {
+  font-size: 1.3em;
+  color: white;
+}
+.range-card span,
+.range-card .no-score {
+  font: 500 0.9em var(--mono);
+  color: #b5cfe4;
+}
+.range-card .no-score {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 4em;
+}
+.range-card em {
+  font-style: normal;
+  border-top: var(--line);
+  padding-top: 0.65em;
+  margin-top: 0.3em;
+}
+.range-cards {
+  align-items: stretch;
+}
+.heat-plot {
+  width: 100%;
+  height: clamp(32px, 7vh, 68px);
+  background: repeating-linear-gradient(
+    90deg,
+    #729bbe33 0 1px,
+    transparent 1px 10%
+  );
+}
+.range-hud span {
+  color: #95e6ff;
+}
+@media (max-height: 650px) {
+  .range-panel {
+    gap: 0.72em;
+    padding: 14px;
+  }
+  .range-panel p {
+    font-size: 13px;
+  }
+  .range-card {
+    padding: 0.7em;
+    gap: 0.35em;
+  }
+  .variant-heading .range-link {
+    padding: 0.3em 0.7em;
+  }
+}
+@media (max-width: 720px) {
+  .range-bar,
+  .legacy {
+    flex-wrap: wrap;
+  }
+  .range-card {
+    padding: 7px;
+  }
+  .range-card span,
+  .range-card .no-score {
+    font-size: 11px;
+  }
+  .range-card strong,
+  .range-card b {
+    font-size: 1em;
+  }
+  .range-panel {
+    padding: 10px;
+  }
+  .range-cards {
+    gap: 4px;
+  }
+}

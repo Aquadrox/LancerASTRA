@@ -1,3 +1,4 @@
+import { rangeTarget } from "./range";
 import { nadirCrown } from "./nadir";
 import { arrivalGate, mantaScene } from "./manta";
 import { iris } from "./janus";
@@ -241,6 +242,7 @@ export function combatScene(s: Scene) {
   }
   const bursts: ReturnType<typeof burst>[] = [];
   const cells: ReturnType<typeof cell>[] = [];
+  let target: ReturnType<typeof rangeTarget> | undefined;
   let field: ReturnType<typeof customsField> | undefined;
   return (ship: ShipState, menu: boolean) => {
     support(ship, menu);
@@ -313,9 +315,11 @@ export function combatScene(s: Scene) {
       scythes.rotation.z = f!.time * (beam ? 0.25 : 0.08);
     }
     scythes?.setEnabled(shadow);
+    if (f?.drill) target ??= rangeTarget(s);
+    target?.(f?.drill ? f.focus : undefined, ship.pos, ship.time);
     opponents.forEach(({ root, shield, flash }, id) => {
       const e = f?.enemies.find((v) => v.id === id);
-      root.setEnabled(!!e);
+      root.setEnabled(!!e && !f?.drill);
       if (e) {
         root.position.copyFrom(e.pos);
         root.rotationQuaternion = heading(

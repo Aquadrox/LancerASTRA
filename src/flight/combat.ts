@@ -100,6 +100,7 @@ export function dronePosition(ship: ShipState, time: number, side: number) {
   );
 }
 export class Encounter {
+  drill?: import("./range").Trial;
   scan?: Scan;
   enemies = [
     opponent(0, 0, 6, 275),
@@ -391,7 +392,8 @@ export class Encounter {
   }
   private strike(s: ShipState, enemy: Enemy, damage: number, where: V) {
     const split = this.sector?.janus && enemy.boss && enemy.hp > enemy.max / 2;
-    enemy.hp = Math.max(0, enemy.hp - damage);
+    if (this.drill) this.drill.recordHit(damage);
+    else enemy.hp = Math.max(0, enemy.hp - damage);
     if (this.nadir === "salvo" && enemy.boss && enemy.hp <= enemy.max / 2) {
       // Retreat is not a kill. The second phase always starts at half hull.
       enemy.hp = 0;
@@ -527,6 +529,7 @@ export class Encounter {
       forward = s.forward;
     const distance = target ? V.Distance(s.pos, target.pos) : Infinity;
     const canLock =
+      !this.drill &&
       target &&
       distance < 920 &&
       dot(forward, target.pos.subtract(s.pos).normalize()) > 0.9;
@@ -569,6 +572,7 @@ export class Encounter {
     const shooting = i.fire || i.tap;
     i.tap = false;
     if (!shooting || this.hot || this.cooldown) return;
+    if (this.drill) this.drill.score.fired += this.gun ? 1 : 2;
     const gun = this.weapon,
       rupture = this.activeRupture;
     this.heat = Math.min(
@@ -838,13 +842,15 @@ export class Encounter {
     if (this.scan) tickScan(s, dt);
     if (!s.hull) return "lost";
     if (this.arrival) this.reinforce(s);
-    for (const enemy of this.enemies) this.fly(s, enemy);
+    if (this.drill) this.drill.prepare(this, s, i);
+    else for (const enemy of this.enemies) this.fly(s, enemy);
     this.discharge(s, blocked);
     if (!s.hull) return "lost";
     if (s.craft === "alcyon") this.support(s, i, blocked);
     if (this.enemies.length || this.arrival) this.coolWeapons();
     if (this.enemies.length) this.fire(s, i);
     else if (this.arrival) i.tap = i.missile = false;
+    this.drill?.measure(this);
     for (const shot of this.shots) {
       if (shot.seek?.hp) {
         const toward = shot.seek.pos.subtract(shot.pos).normalize();

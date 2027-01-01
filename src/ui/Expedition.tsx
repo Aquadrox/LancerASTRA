@@ -12,6 +12,7 @@ import { TalentStrip, Talents } from "./Talents";
 import { skills, insurance } from "../flight/talents";
 import { useState, useEffect, type CSSProperties } from "react";
 import {
+  Crosshair,
   CalendarDays,
   Users,
   Wrench,
@@ -91,6 +92,8 @@ const glyphs = [
 const tint = (color: string) => ({ "--tone": color }) as CSSProperties;
 const roll = () => String(100000 + Math.floor(Math.random() * 900000));
 type Props = {
+  training: boolean;
+  train: (mode: import("../flight/talents").RuptureMode) => void;
   inspect: (id?: Craft, dx?: number, dy?: number) => void;
   abilityKey: string;
   assist: string;
@@ -365,6 +368,7 @@ function Chart({
   );
 }
 function Hangar({
+  train,
   team,
   atelier,
   dock,
@@ -374,6 +378,7 @@ function Hangar({
   setSeed,
   store,
 }: {
+  train: Props["train"];
   team: () => void;
   atelier: () => void;
   dock: () => void;
@@ -487,12 +492,18 @@ function Hangar({
           {" " + t("victoire")}
           {bank.wins === 1 ? "" : "s"}
         </span>
+        <button className="range-link" onClick={() => train("base")}>
+          <Crosshair size={16} />
+          {t("Stand de tir")}
+        </button>
       </div>
       <TalentStrip bank={bank} open={open} />
     </>
   );
 }
 export function Expedition({
+  train,
+  training,
   strafe,
   inspect,
   abilityKey,
@@ -517,6 +528,7 @@ export function Expedition({
   const [docked, dock] = useState(false);
   const [school, open] = useState<number | null>(null);
   useEffect(() => {
+    if (training) return;
     if (school === null && !docked && !editing && !crew) return;
     const back = (event: KeyboardEvent) => {
       if (event.code !== "Escape") return;
@@ -531,7 +543,7 @@ export function Expedition({
     };
     document.addEventListener("keydown", back);
     return () => document.removeEventListener("keydown", back);
-  }, [school, docked, editing, crew]);
+  }, [school, docked, editing, crew, training]);
   if (crew)
     return <Crew bank={bank} invest={invest} close={() => team(false)} />;
   if (editing)
@@ -564,6 +576,7 @@ export function Expedition({
   if (school !== null)
     return (
       <Talents
+        train={train}
         abilityKey={abilityKey}
         bank={bank}
         invest={invest}
@@ -974,6 +987,7 @@ export function Expedition({
           </>
         ) : (
           <Hangar
+            train={train}
             team={() => team(true)}
             atelier={() => edit(bank.craft ?? "vanguard")}
             dock={() => dock(true)}

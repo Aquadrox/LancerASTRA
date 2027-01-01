@@ -117,12 +117,15 @@ import {
   enterSector,
 } from "./flight/checkpoint";
 import { finishFlight, type FlightReturn } from "./flight/return";
+import { RangeSession } from "./flight/range";
+import { RangePanel } from "./ui/RangePanel";
+import type { RuptureMode } from "./flight/talents";
 import { FlightAlert } from "./ui/FlightAlert";
 import { Battle, Reactor, project } from "./ui/Battle";
 import { Settings, Mixer } from "./ui/Settings";
 import { version } from "../package.json";
 import { createRoot } from "react-dom/client";
-import { useEffect, useState, type ReactNode } from "react";
+import { memo, useEffect, useState, type ReactNode } from "react";
 import {
   Languages,
   Waypoints,
@@ -192,6 +195,7 @@ function sector() {
   checkpoint();
 }
 function checkpoint() {
+  if (range) return;
   if (ship.freight) {
     const raid = ship.courier?.escort;
     if (mode === "flight" && raid?.route) raid.manual = !input.cruise;
@@ -311,6 +315,28 @@ function change(next: GameState) {
   if (next !== "flight") audio.update(pilot.settings);
   refresh();
 }
+// Keep the hangar mounted so the chosen variant and seed survive a trial.
+// Training is outside the expedition state machine and never settles a run.
+let range: RangeSession | undefined;
+let rangeOrigin: "expedition" | "menu" = "expedition";
+function train(variant: RuptureMode, gun = 0) {
+  sound();
+  if (!range) {
+    rangeOrigin = mode === "menu" ? "menu" : "expedition";
+    range = new RangeSession(variant);
+  } else range.restart(variant, gun);
+  ship = range.ship;
+  prev = ship.pos.clone();
+  orientation = ship.q.clone();
+  change("flight");
+}
+function leaveRange() {
+  range = undefined;
+  ship = new ShipState();
+  prev = ship.pos.clone();
+  orientation = ship.q.clone();
+  change(rangeOrigin);
+}
 function launch(combat = false) {
   ship = new ShipState(combat);
   prev = ship.pos.clone();
@@ -318,6 +344,10 @@ function launch(combat = false) {
   change("flight");
 }
 function back() {
+  if (range?.finished) {
+    leaveRange();
+    return;
+  }
   if (capture) capture = null;
   else if (panel === "Mixage audio") {
     audio.stopPreview();
@@ -974,6 +1004,14 @@ window.addEventListener("keydown", (e) => {
     if (!e.repeat) toggleMarket();
   } else if (mode === "flight" && match) {
     e.preventDefault();
+    if (
+      range &&
+      (match === "ability" ||
+        match === "cycle" ||
+        match === "dock" ||
+        (match === "weapon" && ship.fight?.skillUsed))
+    )
+      return;
     if (match === "rally") {
       if (!e.repeat) recallSquad();
       return;
@@ -1265,6 +1303,15 @@ function Menu() {
           {t("Orbite haute")}
         </div>
         <div className="tools">
+          {ready && pilot.run && (
+            <button
+              aria-label={t("Stand de tir")}
+              title={t("Stand de tir")}
+              onClick={() => train("base")}
+            >
+              <Crosshair />
+            </button>
+          )}
           <LanguageSwitch />
           <button
             aria-label={
@@ -2224,6 +2271,9 @@ function HUD() {
     </div>
   );
 }
+// Preserve local selections without rendering the hidden hangar on every frame.
+const Hangar = memo(Expedition, (prev, next) => prev.training && next.training);
+
 function App() {
   const [, draw] = useState(0);
   const language = pilot.settings.language === "en" ? "en" : "fr";
@@ -2252,37 +2302,41 @@ function App() {
   return (
     <LanguageContext.Provider value={language}>
       {mode === "menu" && !panel && <Menu />}
-      {mode === "expedition" && (
-        <Expedition
-          strafe={
-            key("left") + (language === "en" ? " or " : " ou ") + key("right")
-          }
-          assist={key("assist")}
-          inspect={world.inspect}
-          abilityKey={key("ability")}
-          key={report ? "bilan" : (pilot.run?.phase ?? "hangar")}
-          run={pilot.run}
-          bank={bank()}
-          report={report}
-          flightReturn={flightReturn}
-          prioritiesKey={key("priorities")}
-          chooseReturn={chooseReturn}
-          store={(run) => {
-            sound();
-            storeRun(run);
-          }}
-          invest={(legacy) => {
-            sound();
-            pilot = { ...pilot, legacy };
-            persist();
-            refresh();
-          }}
-          exit={() => change("menu")}
-          settle={(lost) => conclude(pilot.run!, lost)}
-          again={() =>
-            report?.run.fromRift && pilot.sector ? sector() : expedition()
-          }
-        />
+      {(mode === "expedition" || (range && rangeOrigin === "expedition")) && (
+        <div hidden={!!range}>
+          <Hangar
+            train={train}
+            training={!!range}
+            strafe={
+              key("left") + (language === "en" ? " or " : " ou ") + key("right")
+            }
+            assist={key("assist")}
+            inspect={world.inspect}
+            abilityKey={key("ability")}
+            key={report ? "bilan" : (pilot.run?.phase ?? "hangar")}
+            run={pilot.run}
+            bank={bank()}
+            report={report}
+            flightReturn={flightReturn}
+            prioritiesKey={key("priorities")}
+            chooseReturn={chooseReturn}
+            store={(run) => {
+              sound();
+              storeRun(run);
+            }}
+            invest={(legacy) => {
+              sound();
+              pilot = { ...pilot, legacy };
+              persist();
+              refresh();
+            }}
+            exit={() => change("menu")}
+            settle={(lost) => conclude(pilot.run!, lost)}
+            again={() =>
+              report?.run.fromRift && pilot.sector ? sector() : expedition()
+            }
+          />
+        </div>
       )}
       {mode === "priorities" && (
         <Priorities
@@ -2377,7 +2431,20 @@ function App() {
         />
       )}
       {mode === "flight" && <HUD />}
-      {overlay && <Overlay />}
+      {overlay &&
+        (range ? (
+          <RangePanel
+            session={range}
+            retry={train}
+            resume={back}
+            leave={leaveRange}
+            menu={rangeOrigin === "menu"}
+            assist={key("assist")}
+            weapon={key("weapon")}
+          />
+        ) : (
+          <Overlay />
+        ))}
       {noStorage && (
         <div className="warning">{t("Sauvegarde locale indisponible")}</div>
       )}
@@ -2464,7 +2531,15 @@ async function init() {
           scanning = ship.fight?.scan?.remaining,
           wasHot = ship.fight?.hot,
           wasReady = ship.drive.ready,
-          result = ship.tick(input, pilot.legacy?.network);
+          result = range ? "flight" : ship.tick(input, pilot.legacy?.network);
+        if (range) {
+          range.tick(input);
+          if (range.finished) {
+            change("pause");
+            audio.play(range.interrupted ? "lost" : "ready");
+            break;
+          }
+        }
         if (ship.freight && result === "flight") {
           if (!nearby && approaching(ship)) audio.play("warning");
           if (ship.guidanceStop !== undefined && ship.guidanceStop !== stop)

@@ -1,4 +1,5 @@
 import { useText, combatText } from "./language";
+import { trialSeconds } from "../flight/range";
 import { mantaId } from "../flight/manta";
 import { fee } from "../flight/pax";
 import { Navigation } from "lucide-react";
@@ -91,144 +92,173 @@ export function Battle({
 
   return (
     <>
-      <div className="objective" data-nadir={f.nadir}>
-        <small>
-          {f.sector
-            ? f.sector.ace
-              ? f.sector.name + " " + t("· Prime")
-              : f.sector.sentinel
-                ? t("Solis · La Couronne")
-                : (f.sector.daily ? t("Défi ·") + " " : "") +
-                  f.sector.name +
-                  " · " +
-                  (f.sector.level + 1) +
-                  (f.sector.daily ? "/" + dailyLength : "/5")
-            : t("Défense de Khepri")}
-          {"　/　"}
-          {f.kills}
-          {" " + t("sur") + " "}
-          {f.total}
-        </small>
-        <strong>
-          {f.arrival
-            ? t("Renfort en approche")
-            : target?.id === mantaId
-              ? t("Intercepte Manta")
-              : !target
-                ? f.searching
-                  ? f.archive?.salvage
-                    ? t("Rejoins ton épave")
-                    : f.archive?.relay
-                      ? t("Rejoins le relais")
-                      : t("Rejoins l’archive")
-                  : f.beacon
-                    ? t("Active la balise de Nadir")
-                    : t("Récupère le noyau")
-                : f.nadir === "escort"
-                  ? t("Détruis le drone de Nadir")
-                  : target.boss
-                    ? t("Détruis") +
-                      " " +
-                      t(f.bossName)
-                        .replace(/^Le /, "le ")
-                        .replace(/^The /, "the ")
-                    : target.elite && f.sector?.shadow
-                      ? t("Détruis le Spectre")
-                      : target.elite && f.sector?.ace
-                        ? t("Neutralise") + " " + f.sector.ace
-                        : f.sector?.janus
-                          ? t("Détruis la garde")
-                          : t("Intercepte les pirates")}
-        </strong>
-        <span>
-          {input.toggleGuide
-            ? assist +
-              (tracking
-                ? " " + t("· Couper la poursuite")
-                : " " + t("· Suivre la cible"))
-            : tracking
-              ? t("Poursuite active")
-              : assist + " " + t("· Maintenir pour suivre")}
-          {scan && !scanning && (
-            <>
-              <br />
-              <span className="found">
-                {scan.storm
-                  ? scan.cleared
-                    ? t("Esquive · +") + dodgeBonus + " pts"
-                    : t("Onde subie")
-                  : scan.cleared
-                    ? "Pax · +" + fee(scan.stage) + " " + t("CR à extraire")
-                    : t("Pax · Colis saisi")}
-              </span>
-            </>
+      {f.drill ? (
+        <div className="objective range-hud">
+          <small>
+            {t("Stand de tir")} · {t(active!.name)}
+          </small>
+          <strong>
+            {!f.skillUsed
+              ? t("Tire pour commencer")
+              : f.drill.closed
+                ? t("Derniers impacts")
+                : f.drill.remaining.toFixed(1) + " s"}
+          </strong>
+          {f.skillUsed ? (
+            <span>
+              {t("Dégâts")} {Math.round(f.drill.score.damage)} · {t("Pic")}{" "}
+              {Math.round(f.drill.score.peak)} %
+            </span>
+          ) : (
+            <span>
+              {t("Clic gauche · Tir")} · {trialSeconds} s
+            </span>
           )}
-          {f.archive && (
-            <>
-              <br />
-              {cycle} ·{" "}
-              {f.searching
-                ? f.beacon
-                  ? t("Viser la balise")
-                  : t("Passer au noyau")
-                : f.archive.salvage
-                  ? t("Viser l’épave")
-                  : f.archive.relay
-                    ? t("Viser le relais")
-                    : t("Viser l’archive")}
-            </>
-          )}
-          {f.sector?.nadir && (
-            <>
-              <br />
-              <span className="found">
-                {f.nadir === "cleared"
-                  ? t("Nadir vaincu")
+          <br />
+          {assist} · {t("Poursuite")}
+        </div>
+      ) : (
+        <div className="objective" data-nadir={f.nadir}>
+          <small>
+            {f.sector
+              ? f.sector.ace
+                ? f.sector.name + " " + t("· Prime")
+                : f.sector.sentinel
+                  ? t("Solis · La Couronne")
+                  : (f.sector.daily ? t("Défi ·") + " " : "") +
+                    f.sector.name +
+                    " · " +
+                    (f.sector.level + 1) +
+                    (f.sector.daily ? "/" + dailyLength : "/5")
+              : t("Défense de Khepri")}
+            {"　/　"}
+            {f.kills}
+            {" " + t("sur") + " "}
+            {f.total}
+          </small>
+          <strong>
+            {f.arrival
+              ? t("Renfort en approche")
+              : target?.id === mantaId
+                ? t("Intercepte Manta")
+                : !target
+                  ? f.searching
+                    ? f.archive?.salvage
+                      ? t("Rejoins ton épave")
+                      : f.archive?.relay
+                        ? t("Rejoins le relais")
+                        : t("Rejoins l’archive")
+                    : f.beacon
+                      ? t("Active la balise de Nadir")
+                      : t("Récupère le noyau")
                   : f.nadir === "escort"
-                    ? t("Nadir en retrait · Drone")
-                    : f.nadir === "laser"
-                      ? t("Phase 2 · Laser")
-                      : f.nadir
-                        ? t("Phase 1 · Salves")
-                        : t("Balise → Nadir")}
-              </span>
-            </>
-          )}
-          {f.sector?.manta && (
-            <>
-              <br />
-              <span className="manta-label">
-                {f.kills > f.sector.count
-                  ? t("Manta vaincue")
-                  : t("Défi Manta")}
-              </span>
-            </>
-          )}
-          {f.sector && (
-            <>
-              <br />
-              {f.sector.janus && target
-                ? f.janusBeam
-                  ? t("Phase 2 · Laser")
-                  : f.focus?.boss
-                    ? t("Phase 1 · Salves")
-                    : t("Janus en approche")
-                : t(anomalies[f.sector.anomaly])}{" "}
-              ·{" "}
-              {f.sector.janus && target
-                ? t(anomalies[f.sector.anomaly])
-                : f.sector.ace
-                  ? t("Noyau requis")
-                  : "+" + f.sector.credits + (f.sector.daily ? " pts" : " CR")}
-            </>
-          )}
-        </span>
-      </div>
+                    ? t("Détruis le drone de Nadir")
+                    : target.boss
+                      ? t("Détruis") +
+                        " " +
+                        t(f.bossName)
+                          .replace(/^Le /, "le ")
+                          .replace(/^The /, "the ")
+                      : target.elite && f.sector?.shadow
+                        ? t("Détruis le Spectre")
+                        : target.elite && f.sector?.ace
+                          ? t("Neutralise") + " " + f.sector.ace
+                          : f.sector?.janus
+                            ? t("Détruis la garde")
+                            : t("Intercepte les pirates")}
+          </strong>
+          <span>
+            {input.toggleGuide
+              ? assist +
+                (tracking
+                  ? " " + t("· Couper la poursuite")
+                  : " " + t("· Suivre la cible"))
+              : tracking
+                ? t("Poursuite active")
+                : assist + " " + t("· Maintenir pour suivre")}
+            {scan && !scanning && (
+              <>
+                <br />
+                <span className="found">
+                  {scan.storm
+                    ? scan.cleared
+                      ? t("Esquive · +") + dodgeBonus + " pts"
+                      : t("Onde subie")
+                    : scan.cleared
+                      ? "Pax · +" + fee(scan.stage) + " " + t("CR à extraire")
+                      : t("Pax · Colis saisi")}
+                </span>
+              </>
+            )}
+            {f.archive && (
+              <>
+                <br />
+                {cycle} ·{" "}
+                {f.searching
+                  ? f.beacon
+                    ? t("Viser la balise")
+                    : t("Passer au noyau")
+                  : f.archive.salvage
+                    ? t("Viser l’épave")
+                    : f.archive.relay
+                      ? t("Viser le relais")
+                      : t("Viser l’archive")}
+              </>
+            )}
+            {f.sector?.nadir && (
+              <>
+                <br />
+                <span className="found">
+                  {f.nadir === "cleared"
+                    ? t("Nadir vaincu")
+                    : f.nadir === "escort"
+                      ? t("Nadir en retrait · Drone")
+                      : f.nadir === "laser"
+                        ? t("Phase 2 · Laser")
+                        : f.nadir
+                          ? t("Phase 1 · Salves")
+                          : t("Balise → Nadir")}
+                </span>
+              </>
+            )}
+            {f.sector?.manta && (
+              <>
+                <br />
+                <span className="manta-label">
+                  {f.kills > f.sector.count
+                    ? t("Manta vaincue")
+                    : t("Défi Manta")}
+                </span>
+              </>
+            )}
+            {f.sector && (
+              <>
+                <br />
+                {f.sector.janus && target
+                  ? f.janusBeam
+                    ? t("Phase 2 · Laser")
+                    : f.focus?.boss
+                      ? t("Phase 1 · Salves")
+                      : t("Janus en approche")
+                  : t(anomalies[f.sector.anomaly])}{" "}
+                ·{" "}
+                {f.sector.janus && target
+                  ? t(anomalies[f.sector.anomaly])
+                  : f.sector.ace
+                    ? t("Noyau requis")
+                    : "+" +
+                      f.sector.credits +
+                      (f.sector.daily ? " pts" : " CR")}
+              </>
+            )}
+          </span>
+        </div>
+      )}
       {target && (
         <div className="weapons">
           <div>
             <b>{t(f.weapon.name)}</b>
-            <kbd>{weapon}</kbd>
+            {(!f.drill || !f.skillUsed) && <kbd>{weapon}</kbd>}
           </div>
           <div className="heat">
             <i
@@ -242,22 +272,26 @@ export function Battle({
             {f.hot ? t("Surchauffe") : t("Clic gauche · Tir")}{" "}
             <span>{Math.round(f.heat)} %</span>
           </div>
-          <div className={f.lock === 1 ? "locked" : ""}>
-            Missiles × {f.missiles}
-            <span>
-              {f.reload
-                ? f.reload.toFixed(1) + " s"
-                : f.lock === 1
-                  ? s.craft === "orage" && f.missiles
-                    ? t("Clic droit ×") + Math.min(f.missiles, 3)
-                    : t("Clic droit")
-                  : Math.floor(f.lock * 100) + " %"}
-            </span>
-          </div>
-          <div>
-            {t("Cible suivante") + " "}
-            <kbd>{cycle}</kbd>
-          </div>
+          {!f.drill && (
+            <>
+              <div className={f.lock === 1 ? "locked" : ""}>
+                Missiles × {f.missiles}
+                <span>
+                  {f.reload
+                    ? f.reload.toFixed(1) + " s"
+                    : f.lock === 1
+                      ? s.craft === "orage" && f.missiles
+                        ? t("Clic droit ×") + Math.min(f.missiles, 3)
+                        : t("Clic droit")
+                      : Math.floor(f.lock * 100) + " %"}
+                </span>
+              </div>
+              <div>
+                {t("Cible suivante") + " "}
+                <kbd>{cycle}</kbd>
+              </div>
+            </>
+          )}
           {s.craft === "alcyon" && (
             <div className={f.droneState === "En appui" ? "locked" : ""}>
               Drones ×2 <span>{t(f.droneState)}</span>
@@ -284,7 +318,7 @@ export function Battle({
               ) : f.skillUsed ? (
                 <span>{t("Utilisée")}</span>
               ) : (
-                <kbd>{ability}</kbd>
+                <kbd>{f.drill ? t("Auto") : ability}</kbd>
               )}
             </div>
           )}
@@ -337,7 +371,7 @@ export function Battle({
                 <i />
               </div>
             )}
-            {selected && (
+            {selected && (!f.drill || !f.skillUsed || off) && (
               <div
                 className={
                   "id-tag " +
@@ -348,9 +382,11 @@ export function Battle({
                 }
               >
                 <b>{combatText(e.name, t)}</b>
-                <div className="hp">
-                  <i style={{ width: (e.hp / e.max) * 100 + "%" }} />
-                </div>
+                {!f.drill && (
+                  <div className="hp">
+                    <i style={{ width: (e.hp / e.max) * 100 + "%" }} />
+                  </div>
+                )}
                 {f.lock === 1 && <small>{t("Verrouillé")}</small>}
               </div>
             )}
