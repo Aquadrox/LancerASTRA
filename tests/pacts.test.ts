@@ -1,3 +1,5 @@
+import { inspection } from "../src/flight/inspection";
+import { heading } from "../src/scene/heading";
 import { it, expect } from "vitest";
 import {
   accept,
@@ -252,12 +254,12 @@ it("un détour ne masque pas la signature douanière et le brouillage ralentit l
       "masks",
     );
     s.perks = technology(b);
-    const gate = s.target.pos;
-    s.pos.copyFrom(gate);
-    s.pos.z -= 345;
+    const { end, axis } = inspection(s)!.route;
+    s.pos.copyFrom(end.subtract(axis.scale(345)));
+    s.q.copyFrom(heading(axis));
     expect(plot(s, b, 2)).toBe(true);
     s.throttle = 102;
-    s.vel.z = 102;
+    s.vel.copyFrom(axis.scale(102));
     for (let i = 0; i < 60; i++) s.tick(newInput());
     expect(s.customs).toBe(true);
     if (s.haul?.kind !== "sealed") throw Error();

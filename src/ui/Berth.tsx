@@ -1,3 +1,4 @@
+import { station, portName } from "../flight/missions";
 import {
   ArrowUpRight,
   PackageOpen,
@@ -42,6 +43,7 @@ export function Berth({
 }) {
   const t = useText(),
     { nacre, phase } = berthPose(ship, time);
+  const here = station(ship)!;
   const message =
     nacre && phase === 1
       ? "Portique en mouvement"
@@ -55,12 +57,23 @@ export function Berth({
     <div
       className="berth"
       data-phase={phase}
-      data-port={nacre ? "nacre" : "khepri"}
+      data-port={
+        here !== "forge" && here !== "outpost"
+          ? here
+          : nacre
+            ? "nacre"
+            : "khepri"
+      }
     >
       <div className="bay-banner">
         <div>
           <small>
-            <Anchor size={16} /> {nacre ? "NACRE　/　02" : "KHEPRI　/　01"}
+            <Anchor size={16} />{" "}
+            {here !== "forge" && here !== "outpost"
+              ? t(portName(here))
+              : nacre
+                ? "NACRE　/　02"
+                : "KHEPRI　/　01"}
           </small>
           <strong aria-live="polite">{t(message)}</strong>
         </div>

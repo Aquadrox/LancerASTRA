@@ -61,7 +61,7 @@ test("les voix jumelles · reprise, signal au clavier personnalisé et retour à
     }
   }
   await expect(dial).toHaveCount(0);
-  await expect(page.locator(".objective")).toContainText("Trou de ver · Umbra");
+  await expect(page.locator(".objective")).toContainText("Portail · Umbra");
   await page.keyboard.press("KeyJ");
   await expect(page.locator(".contract-detail")).toContainText(
     "Refuge des Déliés",

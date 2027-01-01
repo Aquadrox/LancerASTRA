@@ -834,20 +834,30 @@ export class Encounter {
       range = delta.length(),
       dir = delta.normalize();
     const side = V.Cross(dir, V.Up()).normalize();
-    const preferred = e.boss ? 260 : e.elite ? 320 : 155;
-    const speed = e.boss ? 45 : e.elite ? 92 : 81;
+    // Stagger runs so one fighter presses while another peels away.
+    // Reconstruct from the encounter clock, including after a checkpoint.
+    const fighter = !e.boss && !e.elite && e.id !== mantaId;
+    const pass = (this.time + 2.7 * e.id) % 8;
+    const evade = fighter && e.flash > 0 && range < 500;
+    const preferred = e.boss ? 260 : e.elite ? 320 : pass < 4.8 ? 94 : 248;
+    const speed = e.boss ? 45 : e.elite ? 92 : 119;
     const chase = dir.scale(
-      Math.max(-speed, Math.min(speed, (range - preferred) * 0.55)),
+      Math.max(
+        -speed,
+        Math.min(speed, (range - preferred) * (fighter ? 0.92 : 0.55)),
+      ),
     );
-    const lateral = Math.sin(t) * (e.boss ? 24 : 48);
+    const lateral = fighter
+      ? (e.id % 2 ? -1 : 1) * (pass < 4.8 ? 34 : -71) * (evade ? 1.55 : 1)
+      : Math.sin(t) * (e.boss ? 24 : 48);
     const desired = chase
       .add(side.scale(lateral))
-      .add(new V(0, Math.cos(t * 1.7) * 19, 0));
+      .add(new V(0, Math.cos(t * 1.7) * (evade ? 62 : fighter ? 30 : 19), 0));
     // Return to the patrol area when the pilot tries to lure a ship far away.
     const home = patrol.subtract(e.pos);
     if (home.length() > 850) desired.copyFrom(home.normalize().scale(speed));
     if (e.id === mantaId && this.volley) desired.setAll(0);
-    V.LerpToRef(e.vel, desired, dt * 2, e.vel);
+    V.LerpToRef(e.vel, desired, dt * (evade ? 6 : fighter ? 3 : 2), e.vel);
     e.pos.addInPlace(e.vel.scale(dt));
     e.bank = lateral * 0.007;
     e.flash = Math.max(0, e.flash - dt);
@@ -868,9 +878,9 @@ export class Encounter {
     if (e.boss && e.shot <= 1.2 && e.shot > 1.2 - dt)
       this.events.push("warning");
     if (e.shot > 0 || range > 850) return;
-    const bolt = e.boss ? 218 : 178;
+    const bolt = e.boss ? 218 : 204;
     const aim = s.pos
-      .add(s.vel.scale((0.65 * range) / bolt))
+      .add(s.vel.scale(((fighter ? 0.82 : 0.65) * range) / bolt))
       .subtract(e.pos)
       .normalize();
     // The Guardian switches from a fan to a cross below half hull.
@@ -945,7 +955,7 @@ export class Encounter {
             ? 2.15
             : e.boss
               ? 2.65
-              : 2.8 + e.id * 0.2) *
+              : 2.1 + (e.id % 3) * 0.17) *
       (this.sector?.danger && this.sector.level < 4 ? 0.87 : 1);
   }
   beamLine() {

@@ -433,8 +433,14 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     const docking = berthTime !== undefined;
     const approach =
       berthTime === undefined ? undefined : berthPose(ship, berthTime);
-    if (approach?.nacre) deck ??= nacreDeck(s, active);
-    else if (approach) bay ??= khepriBay(s, stationMesh);
+    if (approach?.nacre) {
+      deck ??= nacreDeck(s, active);
+      if (approach.origin) deck.root.position.copyFrom(approach.origin);
+      else deck.root.position.set(0, 0, nacreDeckZ);
+      deck.root.rotationQuaternion = approach.axis
+        ? heading(approach.axis)
+        : Q.RotationYawPitchRoll(Math.PI, 0, 0);
+    } else if (approach) bay ??= khepriBay(s, stationMesh);
     cap.setEnabled(!approach || approach.nacre);
     bay?.root.setEnabled(!!approach && !approach.nacre);
     deck?.root.setEnabled(!!approach?.nacre);
@@ -551,9 +557,13 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       (p.nacre ? deck : bay)?.update(p);
       // Nacre faces back down the lane, Khepri rolls with the station.
       const frame = p.nacre
-        ? Q.RotationYawPitchRoll(Math.PI, 0, 0)
+        ? deck!.root.rotationQuaternion!
         : Q.RotationAxis(V.Forward(), stationMesh.rotation.z);
-      if (p.nacre) craft.position.set(p.x, p.y, nacreDeckZ - p.z);
+      if (p.origin)
+        craft.position.copyFrom(
+          p.origin.add(vec(p.x, p.y, p.z).applyRotationQuaternion(frame)),
+        );
+      else if (p.nacre) craft.position.set(p.x, p.y, nacreDeckZ - p.z);
       else {
         craft.position.set(p.x, p.y, p.z);
         if (p.settle > 0)
@@ -586,7 +596,11 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       camera.fov = Math.max(0.94, Math.min(1.47, 1.1 / aspect));
       thrust = 1 - 0.94 * p.settle;
     }
-    const streak = !docking && !menu && ship.boosting && !settings.stable;
+    const streak =
+      !docking &&
+      !menu &&
+      (ship.boosting || ship.speed > 500) &&
+      !settings.stable;
     if (streak) ribbon ??= wake(s);
     ribbon?.(
       ship,
@@ -604,12 +618,16 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
           : 5.7
         : ship.boosting
           ? 10
-          : 1.15 + ship.speed * 0.038) *
+          : 1.15 + Math.min(400, ship.speed) * 0.038) *
       (1 + 0.045 * Math.sin(timer * 26));
     for (const p of fighter.plumes)
       p.scaling.setAll(
         thrust *
-          (menu ? 1 : ship.boosting ? 2 : 1.04 + ship.speed * 0.005) *
+          (menu
+            ? 1
+            : ship.boosting
+              ? 2
+              : 1.04 + Math.min(400, ship.speed) * 0.005) *
           (1 + 0.03 * Math.sin(timer * 42)),
       );
     key.position.copyFrom(craft.position.subtract(key.direction.scale(16)));

@@ -1,3 +1,7 @@
+import {
+  Vector3 as V,
+  Quaternion as Q,
+} from "@babylonjs/core/Maths/math.vector";
 import { station as port } from "./missions";
 import { station, type ShipState } from "./model";
 import { refinery } from "./freight";
@@ -19,12 +23,37 @@ function ease(t: number, start: number, end: number) {
   return u * u * (3 - 2 * u);
 }
 
-// Render-only coordinates in the station frame. The checkpoint always
-// references the safe exterior position, even halfway through the doors.
+// A radial pier faces the arriving ship. Approach from any direction
+// without flying through the opposite side of the hull. The two historic
+// trade docks keep their fixed axes and their exterior launch markers.
+function radial(ship: ShipState) {
+  const offset = ship.pos.subtract(ship.target.pos);
+  return offset.lengthSquared() > 0 ? offset.normalize() : V.Backward();
+}
+export function lockBerth(ship: ShipState) {
+  const here = port(ship);
+  if (!here || ship.moored) return;
+  if (here !== "outpost" && here !== "forge") {
+    const axis = radial(ship);
+    ship.pos.copyFrom(ship.target.pos.add(axis.scale(72)));
+    ship.q.copyFrom(
+      Q.RotationYawPitchRoll(Math.atan2(axis.x, axis.z), -Math.asin(axis.y), 0),
+    );
+  }
+  ship.moored = true;
+}
 export function berthPose(ship: ShipState, seconds: number) {
   const t = Math.min(berthSeconds, Math.max(0, seconds));
-  const nacre = port(ship) === "forge";
-  const start = nacre ? nacreDeckZ - ship.pos.z : ship.pos.z - station.z;
+  const here = port(ship);
+  const remote = !!here && here !== "forge" && here !== "outpost";
+  const nacre = here === "forge" || remote;
+  const axis = remote ? radial(ship) : undefined;
+  const origin = axis ? ship.target.pos.add(axis.scale(58)) : undefined;
+  const start = remote
+    ? ship.distance - 58
+    : nacre
+      ? nacreDeckZ - ship.pos.z
+      : ship.pos.z - station.z;
   const approach = nacre ? 78 : 116;
   const aligned = ease(t, 0, 1.65);
   // Clear the station rim before crossing laterally from an oblique approach.
@@ -35,8 +64,10 @@ export function berthPose(ship: ShipState, seconds: number) {
   const lift = ease(t, 4.85, berthSeconds);
   return {
     nacre,
-    x: ship.pos.x * (1 - aligned),
-    y: ship.pos.y * (1 - aligned) - settle * 1.1,
+    axis,
+    origin,
+    x: remote ? 0 : ship.pos.x * (1 - aligned),
+    y: (remote ? 0 : ship.pos.y) * (1 - aligned) - settle * 1.1,
     z: start * (1 - axial) + axial * approach - (approach - 14) * travel,
     open,
     lift,
@@ -48,7 +79,7 @@ export function berthPose(ship: ShipState, seconds: number) {
 
 export function requestBerth(ship: ShipState) {
   const here = port(ship);
-  if (here !== "outpost" && here !== "forge") return false;
+  if (!here) return false;
   leaveLane(ship);
   ship.throttle = ship.bank = 0;
   ship.vel.setAll(0);

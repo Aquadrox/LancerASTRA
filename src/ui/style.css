@@ -805,3 +805,37 @@ kbd {
 .sight {
   pointer-events: none;
 }
+
+.travel-status {
+  position: absolute;
+  top: 19%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 14px;
+  padding: 7px 12px;
+  background: #061624eb;
+  color: #b6f7ff;
+  font:
+    500 12px "IBM Plex Mono",
+    monospace;
+  text-align: center;
+  border-inline: 2px solid #45dcff;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.travel-status progress {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 5px;
+  accent-color: #54e7ff;
+}
+.echo-bearing {
+  grid-column: 1/-1;
+  color: #efbdff;
+}
+.echo-bearing i {
+  display: inline-block;
+  font: bold 18px sans-serif;
+}

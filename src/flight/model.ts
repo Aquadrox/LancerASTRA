@@ -1,6 +1,6 @@
 import { yieldToTraffic } from "./traffic";
 import { inspection } from "./inspection";
-import { planBypass, type Bypass } from "./bypass";
+import { obstacle, planBypass, type Bypass } from "./bypass";
 import { contactTime, horizon, minApproachSpeed } from "./alerts";
 import { rallyLimit, cruiseLimit, wings, type Group } from "./formation";
 import {
@@ -37,6 +37,8 @@ import {
   Quaternion as Q,
 } from "@babylonjs/core/Maths/math.vector";
 export const step = 1 / 60;
+export const travelFrames = 600,
+  travelSpeed = 2200;
 export const bindings = {
   forward: "KeyW",
   brake: "KeyS",
@@ -59,6 +61,7 @@ export const bindings = {
   rally: "KeyY",
   spacing: "KeyX",
   berth: "KeyK",
+  travel: "KeyL",
 };
 export type Action = keyof typeof bindings;
 export const labels: Record<Action, string> = {
@@ -82,7 +85,8 @@ export const labels: Record<Action, string> = {
   priorities: "Changer d’objectif",
   rally: "Rappeler l’escouade",
   spacing: "Espacement des ailiers",
-  berth: "Sas de Khepri et Nacre",
+  berth: "Sas de station",
+  travel: "Moteur de voyage",
 };
 export type GameSettings = {
   language?: "fr" | "en";
@@ -137,6 +141,7 @@ export type GameState =
 export type FlightInput = {
   toggleGuide?: boolean;
   cruise: boolean;
+  travel?: { manual: boolean; frames: number; axis?: V; target?: V };
   bypass?: Bypass;
   keys: Set<Action>;
   x: number;
@@ -235,6 +240,9 @@ export const sectorRocks = rocks.filter((o) => !onLane(o.pos, o.radius));
 const sectorObstacles = [
   { pos: station, radius: 105 },
   refinery,
+  ...sites.khepri
+    .filter((p) => stationRadius(p))
+    .map((p) => ({ pos: p.pos, radius: stationRadius(p) })),
   { pos: wreck.pos, radius: 34 },
   ...sectorRocks,
 ];
@@ -280,6 +288,7 @@ export function turnResponse(current: number, goal: number, guided: boolean) {
 }
 export class ShipState {
   stable = false;
+  moored?: boolean;
   fight?: Encounter;
   freight?: Freight;
   perks?: ReturnType<typeof import("./atlas").technology>;
@@ -325,10 +334,14 @@ export class ShipState {
   bank = 0;
 
   get fov() {
-    return this.stable ? 1.08 : 1.03 + this.speed * 0.00092;
+    return this.stable ? 1.08 : 1.03 + Math.min(400, this.speed) * 0.00092;
   }
   get chase() {
-    return new V(0, 4.4, this.stable ? -22 : -20.5 - this.speed * 0.019);
+    return new V(
+      0,
+      4.4,
+      this.stable ? -22 : -20.5 - Math.min(400, this.speed) * 0.019,
+    );
   }
   view(q = this.q) {
     if (this.stable) return q;
@@ -426,17 +439,24 @@ export class ShipState {
   // until the outgoing leg clears it. Only inspect nearby station sites, not
   // the whole asteroid belt, and never override manual control.
   private departureHeading(target: V) {
-    if (!this.nav || !this.abroad) return;
-    for (const site of sites[this.nav.system]) {
-      const radius = stationRadius(site);
-      if (!radius || site.pos === target) continue;
-      if (V.DistanceSquared(this.pos, site.pos) > 155 ** 2) continue;
-      const outward = this.pos.subtract(site.pos).normalize();
+    if (!this.freight) return;
+    for (const site of sites[this.nav?.system ?? "khepri"]) {
+      const body =
+        site.action === "outpost"
+          ? sectorObstacles[0]
+          : site.action === "forge"
+            ? refinery
+            : undefined;
+      const radius = body?.radius ?? stationRadius(site);
+      const center = body?.pos ?? site.pos;
+      if (!radius || site.pos.equals(target)) continue;
+      if (V.DistanceSquared(this.pos, center) > (radius + 120) ** 2) continue;
+      const outward = this.pos.subtract(center).normalize();
       const direction = target.subtract(this.pos).normalize();
       const dot = V.Dot(direction, outward);
       if (
         dot >= 0 ||
-        segmentGap(site.pos, this.pos, target) > radius + collisionRadius + 24
+        segmentGap(center, this.pos, target) > radius + collisionRadius + 24
       )
         continue;
       let tangent = direction.subtract(outward.scale(dot));
@@ -532,7 +552,69 @@ export class ShipState {
       routePosition(convoy).add(new V(-convoy.offset, -10, -sign(convoy) * 86));
     const dock = !!this.freight || isDock(this.stage);
     const departure =
-      assist && this.nav && !waypoint ? this.departureHeading(aim) : undefined;
+      assist && !lane && !convoy ? this.departureHeading(aim) : undefined;
+    // A long guided leg spools up while steering. Manual travel locks the
+    // current nose only after the full countdown, with no waypoint required.
+    const distance = this.freight ? V.Distance(this.pos, aim) : 0;
+    const manual = !!input.travel?.manual && !assist;
+    const running = !!input.travel?.axis;
+    if (
+      !this.freight ||
+      lane ||
+      convoy ||
+      this.hit ||
+      this.group?.rallyUntil ||
+      this.courier?.escort ||
+      keys.has("brake") ||
+      keys.has("boost") ||
+      keys.has("drift") ||
+      this.contact <= 0.6 ||
+      !(
+        manual ||
+        (assist &&
+          !departure &&
+          distance > (running ? 860 : input.travel ? 1450 : 3000))
+      )
+    ) {
+      input.travel = undefined;
+    } else {
+      if (
+        !input.travel ||
+        input.travel.manual !== manual ||
+        (!manual && !input.travel.target?.equals(aim))
+      )
+        input.travel = {
+          manual,
+          frames: 0,
+          target: manual ? undefined : aim.clone(),
+        };
+      const drive = input.travel;
+      if (drive.frames < travelFrames) drive.frames++;
+      if (
+        !drive.axis &&
+        drive.frames === travelFrames &&
+        (manual ||
+          V.Dot(this.forward, aim.subtract(this.pos).normalize()) > 0.99999)
+      ) {
+        const direction = manual
+          ? this.forward
+          : aim.subtract(this.pos).normalize();
+        // A stationary pilot has no predicted contact yet. Check the first
+        // high-speed segment before leaving normal flight.
+        if (
+          obstacle(
+            this.pos,
+            this.pos.add(direction.scale(400)),
+            this.bodies,
+            manual ? this.pos : aim,
+          )
+        )
+          input.travel = undefined;
+        else drive.axis = direction;
+      }
+    }
+    const axis = input.travel?.axis;
+    if (running && !axis) this.vel.normalize().scaleInPlace(this.specs.speed);
     if (assist) {
       const goal =
         slot && convoy
@@ -560,6 +642,7 @@ export class ShipState {
       blend(this.spin.y, turn.y),
       blend(this.spin.z, turn.z),
     );
+    if (axis) this.spin.setAll(0);
     this.q
       .multiplyInPlace(
         Q.RotationYawPitchRoll(
@@ -569,8 +652,9 @@ export class ShipState {
         ),
       )
       .normalize();
-    const tilt =
-      -this.spin.x * 0.28 + (pressed("left") - pressed("right")) * 0.23;
+    const tilt = axis
+      ? 0
+      : -this.spin.x * 0.28 + (pressed("left") - pressed("right")) * 0.23;
     this.bank +=
       ((input.direct ? 0 : tilt) - this.bank) * (1 - Math.exp(-step * 6));
     const forward = this.forward;
@@ -714,6 +798,7 @@ export class ShipState {
         this.vel,
       );
     }
+    if (axis) this.vel.copyFrom(axis).scaleInPlace(travelSpeed);
     const previousZ = this.pos.z;
     this.pos.addInPlace(this.vel.scale(step));
     if (lane) crossGate(this, previousZ);
@@ -776,7 +861,15 @@ export class ShipState {
         this.damage(10 + impact * 0.42);
       }
     }
-    if (this.group) wings(this, step, network, !!waypoint);
+    if (this.group) {
+      if (axis) {
+        for (const member of this.group.members) {
+          member.p[0] += this.vel.x * step;
+          member.p[1] += this.vel.y * step;
+          member.p[2] += this.vel.z * step;
+        }
+      } else wings(this, step, network, !!waypoint);
+    }
     if (this.nav && !this.hit && this.hull > 0 && this.hull < 100) {
       const repair =
         (anomaly === "oris" ? 2 : 0) + Number(!!this.perks?.repair);

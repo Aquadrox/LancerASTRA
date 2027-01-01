@@ -189,9 +189,34 @@ export function Journal({
           <span>{b.credits} CR</span>
         </div>
         <div className="log-head">
-          <h1>{t(port ? "Panneau des missions" : "Journal de bord")}</h1>
+          <h1>
+            {t(
+              tab === 4
+                ? "Hangar"
+                : port
+                  ? "Panneau des missions"
+                  : "Journal de bord",
+            )}
+          </h1>
           <span>
-            {b.scans?.length ?? 0} / 6 {t("fréquences")}
+            {port && tab === 4
+              ? stock[port].length +
+                " " +
+                t(
+                  stock[port].length === 1
+                    ? "modèle en vente"
+                    : "modèles en vente",
+                )
+              : port && tab === 0
+                ? available.length +
+                  local.length +
+                  " " +
+                  t(
+                    available.length + local.length === 1
+                      ? "offre locale"
+                      : "offres locales",
+                  )
+                : (b.scans?.length ?? 0) + " / 6 " + t("fréquences")}
           </span>
         </div>
         <nav>

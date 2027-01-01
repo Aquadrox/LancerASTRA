@@ -53,7 +53,7 @@ it.each(contracts)(
     for (const craft of allCraft)
       for (const mode of ["skirt", "quiet", "direct"]) {
         const { s, m } = start(id, craft);
-        const legs = id === "ice" || id === "passage" ? 2 : 1;
+        const legs = id === "passage" ? 3 : id === "ice" ? 2 : 1;
         for (let leg = 0; leg < legs; leg++) {
           if (s.haul?.kind !== "sealed") throw Error(id);
           expect(inspection(s)).toBeDefined();

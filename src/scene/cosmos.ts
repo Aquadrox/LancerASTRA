@@ -160,6 +160,24 @@ function clouds(scene: Scene, parent: TransformNode) {
     layer.scaling.setAll(0.65 + rng() * 0.75);
     layers.push(layer);
   }
+  // Share the central texture with the distant banks. Edge-on views
+  // alternate with open sections so the pilot can still read the gates.
+  for (const end of [
+    sites.voile[0],
+    sites.voile[1],
+    sites.voile[4],
+    sites.voile[5],
+  ]) {
+    for (let i = 0; i < 3; i++) {
+      const veil = plane.clone("Voile extérieur", parent);
+      veil.position.copyFrom(
+        V.Lerp(signals.voile.pos, end.pos, 0.38 + i * 0.095),
+      );
+      veil.rotation.y = Math.atan2(end.pos.x, end.pos.z);
+      veil.scaling.setAll(2.2 + i * 0.4);
+      layers.push(veil);
+    }
+  }
   for (const v of [1, -1]) {
     const halo = flare(scene, "#17b1ce", 2300, parent);
     halo.position.set(510 * v, -175, 1000 + v * 420);
@@ -234,12 +252,22 @@ function outpost(scene: Scene, site: Site) {
   const a = workshop(scene, site.name);
   const dark = paint(scene, "#203044"),
     silver = paint(scene, "#9fabb2"),
-    lamp = paint(scene, site.action === "refuge" ? "#ff6633" : "#7affef", 1.9);
+    lamp = paint(
+      scene,
+      site.action === "refuge"
+        ? "#ff6633"
+        : site.pos.lengthSquared() > 4000 ** 2
+          ? "#ffb253"
+          : "#7affef",
+      1.9,
+    );
   const scan = site.action === "scan";
+  const arms =
+    site.pos.lengthSquared() > 4000 ** 2 ? 3 + (site.name.length % 3) : 6;
   a.tube(dark, 0, 0, 0, 26, 99);
   a.tube(silver, 0, 0, 0, 32, 28);
-  for (let i = 0; i < 6; i++) {
-    const t = (i * Math.PI) / 3;
+  for (let i = 0; i < arms; i++) {
+    const t = (i * 2 * Math.PI) / arms;
     for (const [r, w, h, z, d, m] of [
       [30, 54, 5, 0, 5, silver],
       [50, 14, 23, 0, 54, dark],
@@ -492,7 +520,14 @@ export function cosmos(scene: Scene) {
       return a;
     });
     const stations = sites[id].map((p) => {
-      if (id === "khepri" || p.to || p.action === "rift" || p.action === "hunt")
+      if (
+        p.action === "outpost" ||
+        p.action === "forge" ||
+        p.action === "wreck" ||
+        p.to ||
+        p.action === "rift" ||
+        p.action === "hunt"
+      )
         return;
       const base = outpost(scene, p);
       base.position.copyFrom(p.pos);
@@ -636,8 +671,9 @@ export function cosmos(scene: Scene) {
           freighter?.root.setEnabled(false);
         }
         sky.position.copyFrom(eye);
-        gates.forEach((g) => {
+        gates.forEach((g, i) => {
           if (g) {
+            if (sites[id][i].worm) g.root.setEnabled(!!n?.passage);
             g.spin.rotation.z = s.time * 0.45;
           }
         });

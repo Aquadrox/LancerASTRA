@@ -43,7 +43,7 @@ function guide(s: ShipState) {
 for (const craft of allCraft)
   it(
     craft +
-      " · boucle complète, fret assuré au tarif initial, retour par le trou de ver",
+      " · boucle complète, fret assuré au tarif initial, retour par Umbra",
     () => {
       const s = enterSector({ ...bank, craft });
       const b = purchase(s, bank, 5)!.bank;
@@ -110,7 +110,7 @@ it("relevé, site variable et reconstruction du Spectre avec migration et montag
   let b = transact(s, bank, "scan");
   visit(s, b, 0);
   jump(s);
-  expect(targets(s.nav!, true)).toHaveLength(4);
+  expect(targets(s.nav!, true)).toHaveLength(5);
   expect(cache(7).pos.equals(cache(8).pos)).toBe(false);
   expect(plot(s, b, 3)).toBe(true);
   guide(s);
@@ -162,7 +162,7 @@ for (const layout of layouts)
     plot(s, bank, 0);
     const input = newInput();
     input.cruise = true;
-    for (let i = 0; i < 600; i++) {
+    for (let i = 0; i < 2200; i++) {
       if (i === 210) input.keys.add("brake");
       if (i === 255) {
         input.keys.clear();
@@ -209,7 +209,7 @@ import {
   technology,
   war,
 } from "../src/flight/atlas";
-it("ne saute en pilotage manuel qu’à la traversée du disque ciblé", () => {
+it("ne saute en pilotage manuel qu’à la traversée du disque", () => {
   const s = enterSector(bank);
   visit(s, bank, 0);
   const p = objective(s.nav!),
@@ -220,6 +220,7 @@ it("ne saute en pilotage manuel qu’à la traversée du disque ciblé", () => {
   expect(crossing(s, before)).toBe(true);
   expect(crossing(s, s.pos.add(axis))).toBe(false);
   s.pos.y += 83;
+  before.y += 83;
   expect(crossing(s, before)).toBe(false);
 });
 it("sauve Tessa, négocie une trêve et rétablit l’accès après avoir aidé les Déliés", () => {
@@ -417,7 +418,7 @@ it("trois coques de vitesses différentes, demi-tour en poussée, freinage et vi
   plot(s, bank, 1);
   const input = newInput();
   input.keys.add("forward");
-  for (let i = 0; i < 600; i++) {
+  for (let i = 0; i < 2200; i++) {
     if (i === 150) {
       expect(s.speed).toBeCloseTo(94, 0);
       input.keys.add("boost");

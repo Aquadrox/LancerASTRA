@@ -6,6 +6,7 @@ import type { ShipState } from "./model";
 import { xyz, sign, pirate, type Order } from "./escort";
 import {
   sites,
+  isOutpost,
   patrolPosition,
   hostilePatrol,
   tessaPosition,
@@ -102,7 +103,9 @@ export function gateExit(s: ShipState) {
 // Khepri and Nacre use offset dock markers with the hull behind them.
 function berthPlaces(s: ShipState) {
   const center = s.target.pos;
-  const axis = s.abroad
+  const remote =
+    s.abroad || (s.nav && isOutpost(sites[s.nav.system][s.nav.index]));
+  const axis = remote
     ? s.pos.subtract(center).normalize()
     : new V(0, 0, center.z < 0 ? 1 : -1);
   const right = V.Cross(
@@ -110,10 +113,10 @@ function berthPlaces(s: ShipState) {
     axis,
   ).normalize();
   // For an offset dock, rotate the row so the pilot never occupies a slot.
-  if (!s.abroad && Math.hypot(s.pos.x, s.pos.y) > 1)
+  if (!remote && Math.hypot(s.pos.x, s.pos.y) > 1)
     right.copyFrom(V.Cross(axis, s.pos.subtract(center)).normalize());
   const up = V.Cross(axis, right);
-  const base = center.add(axis.scale(s.abroad ? 68 : 12));
+  const base = center.add(axis.scale(remote ? 68 : 12));
   return [right.scale(-50), right.scale(50), up.scale(52)].map((d) =>
     xyz(base.add(d)),
   );
@@ -122,9 +125,9 @@ function berthPlaces(s: ShipState) {
 function dockingSite(s: ShipState) {
   if (!s.dockable) return;
   if (!s.nav) return s.freight?.detour ? undefined : s.target.name;
-  return ["outpost", "mine", "forge", "refuge", "ice", "solar"].includes(
-    sites[s.nav.system][s.nav.index]?.action ?? "",
-  )
+  const site = sites[s.nav.system][s.nav.index];
+  return site &&
+    (site.action === "outpost" || site.action === "forge" || isOutpost(site))
     ? s.target.name
     : undefined;
 }

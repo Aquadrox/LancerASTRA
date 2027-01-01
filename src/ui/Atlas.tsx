@@ -22,6 +22,7 @@ import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { useState, type CSSProperties } from "react";
 import {
   stars,
+  hiddenGate,
   route,
   sites,
   courseIndex,
@@ -98,11 +99,13 @@ const edges = systems.flatMap((from) =>
 );
 
 function StarChart({
+  passage,
   here,
   destination,
   locked,
   plotRoute,
 }: {
+  passage?: boolean;
   here: System;
   destination?: System;
   locked: boolean;
@@ -111,7 +114,7 @@ function StarChart({
   const t = useText();
   const [preview, setPreview] = useState<System>();
   const chosen = locked ? undefined : (preview ?? destination);
-  const path = chosen ? route(here, chosen) : [];
+  const path = chosen ? route(here, chosen, passage) : [];
   const legs = path
     .slice(1)
     .map((to, i) => sites[path[i]].find((site) => site.to === to)!);
@@ -126,6 +129,7 @@ function StarChart({
           aria-hidden="true"
         >
           {edges.map(({ from, to, worm, path: d }) => {
+            if (worm && !passage) return null;
             const active = path.some(
               (id, i) =>
                 (id === from && path[i + 1] === to) ||
@@ -163,7 +167,9 @@ function StarChart({
               }
               aria-label={t(st.name)}
               aria-description={
-                id === here ? t("Position actuelle") : describe(route(here, id))
+                id === here
+                  ? t("Position actuelle")
+                  : describe(route(here, id, passage))
               }
               aria-current={id === here ? "location" : undefined}
               disabled={id === here || locked}
@@ -173,7 +179,7 @@ function StarChart({
               onMouseLeave={() => setPreview(undefined)}
               onFocus={() => setPreview(id)}
               onBlur={() => setPreview(undefined)}
-              onClick={() => plotRoute(courseIndex(here, id), id)}
+              onClick={() => plotRoute(courseIndex(here, id, passage), id)}
             >
               <i />
               <strong>{t(st.name)}</strong>
@@ -213,7 +219,115 @@ function StarChart({
   );
 }
 
+// X/Z plan in metres. Only plot contacts already known to the pilot.
+// The list remains available to select neighbouring or overlapping sites.
+function LocalChart({
+  ship,
+  contacts,
+  select,
+}: {
+  ship: ShipState;
+  contacts: ReturnType<typeof targets>;
+  select: (i: number) => void;
+}) {
+  const t = useText();
+  const [hover, setHover] = useState<number>();
+  const focus = contacts.find(
+    ({ index }) => index === (hover ?? ship.nav?.index),
+  );
+  const [zoom, setZoom] = useState(false);
+  const x = (p: V) => 50 + (p.x - (zoom ? ship.pos.x : 0)) / (zoom ? 43 : 430);
+  const y = (p: V) => 50 - (p.z - (zoom ? ship.pos.z : 0)) / (zoom ? 43 : 430);
+  const place = (p: V) => ({ left: x(p) + "%", top: y(p) + "%" });
+  return (
+    <div className="chart-panel">
+      <div className="local-chart">
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {focus && (
+            <line
+              x1={x(ship.pos)}
+              y1={y(ship.pos)}
+              x2={x(focus.site.pos)}
+              y2={y(focus.site.pos)}
+              stroke="#7cf9ff"
+              strokeDasharray="4 5"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+        </svg>
+        {contacts
+          .filter(({ site }) =>
+            [x(site.pos), y(site.pos)].every((c) => c >= 0 && c <= 100),
+          )
+          .map(({ site, index }) => (
+            <button
+              type="button"
+              className={site.worm ? "fold" : site.to ? "gateway" : "local-pin"}
+              key={index}
+              style={place(site.pos)}
+              aria-label={
+                t("Changer de cap") + " · " + sectorText(site.name, t)
+              }
+              title={sectorText(site.name, t)}
+              aria-pressed={index === ship.nav?.index}
+              onFocus={() => setHover(index)}
+              onBlur={() => setHover(undefined)}
+              onMouseEnter={() => setHover(index)}
+              onMouseLeave={() => setHover(undefined)}
+              onClick={() => select(index)}
+            >
+              {site.to ? <Orbit size={17} /> : <Radio size={16} />}
+            </button>
+          ))}
+        <button
+          className="zoom-map"
+          onClick={() => setZoom(!zoom)}
+          aria-pressed={zoom}
+        >
+          ×10
+        </button>
+        <Navigation
+          size={17}
+          aria-label={t("Mon vaisseau")}
+          style={{
+            ...place(ship.pos),
+            transform:
+              "translate(-50%,-50%) rotate(" +
+              (Math.atan2(ship.forward.x, ship.forward.z) - Math.PI / 4) +
+              "rad)",
+          }}
+        />
+      </div>
+      <div className="chart-itinerary">
+        <Navigation size={15} />
+        <div>
+          <strong>
+            {focus
+              ? sectorText(focus.site.name, t) +
+                " · " +
+                (V.Distance(ship.pos, focus.site.pos) / 1000).toFixed(1) +
+                " km"
+              : t("Mon vaisseau")}
+          </strong>
+          <span>
+            {t(
+              zoom
+                ? "Vue du dessus · 500 m par carreau"
+                : "Vue du dessus · 5 km par carreau",
+            )}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Atlas({
+  driveKey,
   ship: s,
   bank: b,
   select,
@@ -226,6 +340,7 @@ export function Atlas({
   mira,
   tessa,
 }: Props & {
+  driveKey: string;
   plotRoute: (index: number, destination: System) => void;
   sync: () => void;
   spread: (value: Spacing) => void;
@@ -239,9 +354,11 @@ export function Atlas({
     here = s.nav?.system ?? "khepri",
     star = stars[here],
     raid = s.courier?.escort;
+  const [local, setLocal] = useState(false);
   const list = targets(
     s.nav ?? { system: here, index: 0, seed: n.seed },
     !!n.clue,
+    n.passage,
   );
   const tech = technology(b);
   const size = s.group?.members.length ?? 0,
@@ -261,18 +378,66 @@ export function Atlas({
           <span>{b.credits} CR</span>
         </div>
         <div className="atlas-grid">
-          <StarChart
-            here={here}
-            destination={s.nav?.destination}
-            locked={!!raid}
-            plotRoute={plotRoute}
-          />
+          <section className="chart-switch">
+            {!raid && (
+              <div role="group" aria-label={t("Carte stellaire")}>
+                <button aria-pressed={!local} onClick={() => setLocal(false)}>
+                  {t("Réseau")}
+                </button>
+                <button aria-pressed={local} onClick={() => setLocal(true)}>
+                  {t("Radar local")}
+                </button>
+              </div>
+            )}
+            {local && !raid ? (
+              <LocalChart
+                ship={s}
+                contacts={[
+                  ...list,
+                  {
+                    site: b.scans?.includes(here)
+                      ? signals[here]
+                      : { ...signals[here], name: "Fréquence inconnue" },
+                    index: surveyIndex,
+                  },
+                ]}
+                select={select}
+              />
+            ) : (
+              <StarChart
+                passage={n.passage}
+                here={here}
+                destination={s.nav?.destination}
+                locked={!!raid}
+                plotRoute={plotRoute}
+              />
+            )}
+          </section>
           <div className="atlas-local">
             <small style={{ color: star.color }}>{t(star.landscape)}</small>
             <h1>{t(star.name)}</h1>
             <p>{t(star.info)}</p>
+            {!raid && (
+              <p>
+                <kbd>{driveKey}</kbd> {t("Moteur de voyage")} ·{" "}
+                {t(
+                  "Voyage guidé au-delà de 3 km · Charge de 10 s puis cap fixe.",
+                )}
+              </p>
+            )}
+            {!raid && hiddenGate(here) && !n.passage && (
+              <p style={{ color: "#efbdff" }}>
+                {t(
+                  !b.scans?.includes(here)
+                    ? "Parasites gravitationnels · Analyse la fréquence locale."
+                    : here === "voile"
+                      ? "Écho instable à 4 km du Prisme. Suis la direction du signal."
+                      : "Écho instable à 4 km du port de l’Aube. Suis la direction du signal.",
+                )}
+              </p>
+            )}
             {!raid &&
-              list.map((p, i) => (
+              list.map(({ site: p, index: i }) => (
                 <button
                   className="waypoint"
                   key={p.name}
@@ -281,7 +446,11 @@ export function Atlas({
                 >
                   {p.to ? <Route size={16} /> : <Radio size={16} />}{" "}
                   {sectorText(p.name, t)}
-                  <span>{Math.round(V.Distance(s.pos, p.pos))} m</span>
+                  <span>
+                    {V.Distance(s.pos, p.pos) > 1000
+                      ? (V.Distance(s.pos, p.pos) / 1000).toFixed(1) + " km"
+                      : Math.round(V.Distance(s.pos, p.pos)) + " m"}
+                  </span>
                   <Navigation size={15} />
                 </button>
               ))}

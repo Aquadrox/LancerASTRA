@@ -18,7 +18,7 @@ export const stars = {
     name: "Khepri",
     landscape: "Orbites habitées",
     color: "#62dfff",
-    info: "Deux quais, un marché et une voie rapide.",
+    info: "Trois quais, un marché et une voie rapide.",
   },
   oris: {
     name: "Oris",
@@ -59,6 +59,13 @@ export type Site = {
   to?: System;
   worm?: boolean;
   action?:
+    | "haven"
+    | "anvil"
+    | "prism"
+    | "echo"
+    | "fjord"
+    | "dawn"
+    | "night"
     | "ice"
     | "solar"
     | "hunt"
@@ -94,39 +101,47 @@ const point = (
 ): Site => ({ name, action, pos: new V(x, y, z), radius: 95 });
 export const sites: Record<System, Site[]> = {
   khepri: [
-    gate("oris", 339, 56, 522),
-    gate("umbra", 470, -95, 1340, true),
+    gate("oris", 9200, 1800, 11200),
+    gate("umbra", 16400, -7200, 2350),
     point("outpost", "Station Khepri", 0, 0, -94),
     point("forge", "Raffinerie de Nacre", 0, 0, 1870),
-    gate("lyr", -520, 145, 740),
+    gate("lyr", -13200, 3800, 5800),
+    point("haven", "Docks du Levant", -17200, -4800, 3700),
   ],
   oris: [
     gate("khepri", 0, 0, -150),
-    gate("voile", 0, 35, 2060),
+    gate("voile", 3200, 3100, 18900),
     point("mine", "Mines d’Oris", 395, 85, 914),
+    cache(1), // Slot 3 is reserved by existing saves. Resolve it with the pilot seed.
+    point("anvil", "Fonderie de l’Enclume", -11500, -2400, 8200),
   ],
   voile: [
-    gate("oris", 0, 0, -150),
-    gate("umbra", 0, -60, 1880, true),
+    gate("oris", -3300, 2500, -10500),
+    gate("umbra", -3600, -2300, 15900),
     point("scan", "Balise des brumes", -480, 155, 935),
-    gate("solis", 560, -55, 1140, true),
+    gate("solis", 11900, 3200, 11900, true),
+    point("prism", "Laboratoire du Prisme", 10200, 2200, 8000),
+    point("echo", "Relais des Échos", -12500, -1800, 4100),
   ],
   lyr: [
-    gate("khepri", 0, 0, -150),
-    gate("solis", 0, 130, 2130),
+    gate("khepri", -4100, -2100, -11000),
+    gate("solis", 3800, 2400, 17600),
     point("ice", "Observatoire de Lyr", 430, 65, 1120),
+    point("fjord", "Chantier du Fjord", -13800, 2650, 9800),
   ],
   solis: [
-    gate("lyr", 0, 0, -150),
-    gate("voile", 0, 35, 2060, true),
+    gate("lyr", -3700, 2600, -11900),
+    gate("voile", 12600, -3050, 11400, true),
     point("solar", "Station Hélios", -440, 40, 1200),
     point("hunt", "La Couronne", 530, -50, 1250),
+    point("dawn", "Port de l’Aube", 10600, -2100, 7800),
   ],
   umbra: [
-    gate("voile", 0, 0, -150, true),
-    gate("khepri", 0, 0, 2050, true),
+    gate("voile", -2600, 2000, -9800),
+    gate("khepri", 4200, -3100, 15800),
     point("refuge", "Refuge des Déliés", 460, -120, 1090),
     point("rift", "Faille de la Fracture", -510, 120, 1360),
+    point("night", "Comptoir de Minuit", -14200, -2250, 9700),
   ],
 };
 export type Navigation = {
@@ -140,6 +155,7 @@ export type Navigation = {
   mandate?: number;
   destination?: System;
   endpoint?: number;
+  shortcut?: boolean;
 };
 export type Haul =
   | { kind: "sealed"; fee: 0; trace: number; quiet: boolean; watch?: Watch }
@@ -151,6 +167,7 @@ export type Network = {
   relief?: number;
   front?: number;
   clue?: boolean;
+  passage?: boolean;
   plans?: boolean;
   prototype?: boolean;
   supply: number;
@@ -183,9 +200,14 @@ export function cache(seed: number): Site {
     580 + rng() * 720,
   );
 }
-export function targets(nav: Navigation, clue: boolean) {
+export function targets(nav: Navigation, clue: boolean, passage = false) {
   const list = sites[nav.system];
-  return nav.system === "oris" && clue ? [...list, cache(nav.seed)] : list;
+  // Keep the index stored in saves even when a hidden contact is omitted.
+  return list.flatMap((site, index) => {
+    if ((site.action === "wreck" && !clue) || (site.worm && !passage))
+      return [];
+    return [{ site: site.action === "wreck" ? cache(nav.seed) : site, index }];
+  });
 }
 export const surveyIndex = 90,
   secretIndex = 91;
@@ -214,7 +236,9 @@ export function nearbySignal(s: ShipState) {
     : undefined;
 }
 export function nextTarget(nav: Navigation, b: Legacy) {
-  const ids = targets(nav, !!b.network?.clue).map((_, i) => i);
+  const ids = targets(nav, !!b.network?.clue, b.network?.passage).map(
+    ({ index }) => index,
+  );
   ids.push(surveyIndex);
   if (
     nav.system === "lyr" &&
@@ -238,16 +262,17 @@ export function secret(seed: number) {
 export function objective(nav: Navigation) {
   if (nav.index === surveyIndex) return signals[nav.system];
   if (nav.index === secretIndex) return secret(nav.seed);
-  return sites[nav.system][nav.index] ?? cache(nav.seed);
+  const site = sites[nav.system][nav.index];
+  return !site || site.action === "wreck" ? cache(nav.seed) : site;
 }
-export function route(here: System, dest: System) {
+export function route(here: System, dest: System, passage = false) {
   const queue: System[][] = [[here]],
     seen = new Set<System>([here]);
   for (const path of queue) {
     const current = path.at(-1)!;
     if (current === dest) return path;
     for (const site of sites[current])
-      if (site.to && !seen.has(site.to)) {
+      if (site.to && (passage || !site.worm) && !seen.has(site.to)) {
         seen.add(site.to);
         queue.push([...path, site.to]);
       }
@@ -256,10 +281,14 @@ export function route(here: System, dest: System) {
 }
 // Pin only the destination. Each crossing recomputes the next hop. A manual
 // waypoint replaces the pin, without touching the journal or the hold.
-export function courseIndex(here: System, destination: System) {
+export function courseIndex(
+  here: System,
+  destination: System,
+  passage = false,
+) {
   if (here === destination)
     return sites[here].findIndex((site) => site.action !== undefined);
-  const next = route(here, destination)[1];
+  const next = route(here, destination, passage)[1];
   return next ? sites[here].findIndex((site) => site.to === next) : -1;
 }
 export function plot(
@@ -275,7 +304,8 @@ export function plot(
     destination &&
     (destination === system ||
       index < 0 ||
-      index !== courseIndex(system, destination))
+      (index !== courseIndex(system, destination) &&
+        index !== courseIndex(system, destination, n.passage)))
   )
     return false;
   if (index === -1 && system === "khepri" && !s.haul) {
@@ -287,6 +317,10 @@ export function plot(
     index,
     seed: n.seed,
     reverse: s.nav?.reverse,
+    shortcut:
+      destination && index === courseIndex(system, destination, true)
+        ? n.passage
+        : undefined,
     destination,
   };
   if (index === secretIndex) {
@@ -297,7 +331,10 @@ export function plot(
       b.ships?.includes("astre")
     )
       return false;
-  } else if (index !== surveyIndex && !targets(next, !!n.clue)[index])
+  } else if (
+    index !== surveyIndex &&
+    !targets(next, !!n.clue, n.passage).some((x) => x.index === index)
+  )
     return false;
   leaveLane(s);
   s.guidanceStop = undefined;
@@ -307,20 +344,46 @@ export function plot(
   return true;
 }
 export function gateAxis(p: Site) {
-  return sites.khepri.includes(p)
+  return p.to && p.pos.lengthSquared() > 1000 ** 2
     ? p.pos.normalizeToNew()
     : p.action === "rift" || p.action === "hunt"
       ? new V(-1, 0, 1).normalize()
       : V.Forward();
 }
-export function crossing(s: ShipState, prev: V) {
-  if (!s.nav || s.speed < 36 || s.distance > 78) return false;
-  const p = objective(s.nav);
-  if (!p.to) return false;
-  const axis = gateAxis(p);
-  const before = V.Dot(axis, prev.subtract(p.pos)),
-    after = V.Dot(axis, s.pos.subtract(p.pos));
-  return before * after <= 0 && before !== after;
+export function hiddenGate(system: System) {
+  return sites[system].find((p) => p.worm);
+}
+export function discoverPassage(s: ShipState, b: Legacy) {
+  if (!s.nav || !s.freight || b.network?.passage) return b;
+  const gate = hiddenGate(s.nav.system);
+  if (!gate || V.DistanceSquared(s.pos, gate.pos) > 900 ** 2) return b;
+  return { ...b, network: { ...network(b), passage: true } };
+}
+// Intersect the actual segment with the aperture. A selected objective is
+// unnecessary and the end of a fast step can already be beyond the ring.
+export function crossing(s: ShipState, prev: V, seed = 1) {
+  if (!s.freight || !s.hull || s.courier?.escort || s.speed < 36) return false;
+  const system = s.nav?.system ?? "khepri";
+  const list = sites[system];
+  for (let index = 0; index < list.length; index++) {
+    const p = list[index];
+    if (
+      !p.to ||
+      V.DistanceSquared(s.pos, p.pos) > (90 + V.Distance(s.pos, prev)) ** 2
+    )
+      continue;
+    const axis = gateAxis(p),
+      before = V.Dot(axis, prev.subtract(p.pos)),
+      after = V.Dot(axis, s.pos.subtract(p.pos));
+    if (before * after > 0 || before === after) continue;
+    const at = V.Lerp(prev, s.pos, before / (before - after));
+    if (V.DistanceSquared(at, p.pos) > 78 ** 2) continue;
+    leaveLane(s);
+    s.nav = { seed, ...s.nav, system, index };
+    if (V.DistanceSquared(s.pos, p.pos) > p.radius ** 2) s.pos.copyFrom(at);
+    return true;
+  }
+  return false;
 }
 export function jump(s: ShipState, tracked?: { star: System; index: number }) {
   if (
@@ -347,9 +410,12 @@ export function jump(s: ShipState, tracked?: { star: System; index: number }) {
             s.haul?.kind === "ore"
           ? sites[dest].findIndex((site) => site.action === "forge")
           : destination
-            ? courseIndex(dest, destination)
+            ? courseIndex(dest, destination, s.nav.shortcut)
             : -1,
-    index = planned >= 0 ? planned : entry === 0 ? 1 : 0,
+    index =
+      planned >= 0
+        ? planned
+        : sites[dest].findIndex((p, i) => i !== entry && !p.worm),
     underway = planned >= 0 && dest !== destination;
   s.nav = {
     system: dest,
@@ -357,6 +423,7 @@ export function jump(s: ShipState, tracked?: { star: System; index: number }) {
     index,
     destination: underway ? destination : undefined,
     endpoint: underway ? endpoint : undefined,
+    shortcut: underway ? s.nav.shortcut : undefined,
     tracking: tracked ? s.nav.tracking : undefined,
     delivery: s.nav.delivery,
     mandate: tracked ? s.nav.mandate : undefined,
@@ -421,7 +488,7 @@ export function field(nav: Navigation) {
               : 508,
     );
   const points = [
-    ...targets(nav, true),
+    ...targets(nav, true, true).map((x) => x.site),
     signals[nav.system],
     ...(nav.system === "lyr" ? [secret(nav.seed)] : []),
   ];
@@ -441,6 +508,29 @@ export function field(nav: Navigation) {
     )
       continue;
     bodies.push({ pos, radius });
+  }
+  // Secondary ridges along the outer freight corridors. Generate them
+  // after the central belt so seed order and saved local bearings survive.
+  if (oris || nav.system === "lyr") {
+    const hub = sites[nav.system][2].pos;
+    for (const end of [sites[nav.system][1], sites[nav.system].at(-1)!]) {
+      const along = end.pos.subtract(hub).normalize();
+      const flank = V.Cross(along, V.Up()).normalize();
+      const up = V.Cross(flank, along);
+      for (let i = 0; i < 100; i++) {
+        const pos = V.Lerp(hub, end.pos, 0.28 + 0.57 * rng())
+          .addInPlace(flank.scale((i % 2 ? 1 : -1) * (240 + 750 * rng())))
+          .addInPlace(up.scale((rng() - 0.5) * 590));
+        const radius = 18 + rng() ** 3 * 108;
+        if (
+          !nearRoute(pos, radius, points) &&
+          !bodies.some(
+            (b) => V.DistanceSquared(b.pos, pos) < (radius + b.radius) ** 2,
+          )
+        )
+          bodies.push({ pos, radius });
+      }
+    }
   }
   belts.set(id, bodies);
   return bodies;
@@ -516,18 +606,26 @@ export function coverTessa(s: ShipState, b: Legacy) {
   if (!job || !canAnswer(s, n) || !plot(s, b, 0)) return b;
   return { ...b, network: { ...n, convoy: { ...job, cover: 0 } } };
 }
-export function stationRadius(site: Site) {
+export function isOutpost(site: Site) {
   switch (site.action) {
+    case "haven":
+    case "anvil":
+    case "prism":
+    case "echo":
+    case "fjord":
+    case "dawn":
+    case "night":
     case "mine":
     case "refuge":
     case "ice":
     case "solar":
-      return 46;
-    case "scan":
-      return 13;
+      return true;
     default:
-      return 0;
+      return false;
   }
+}
+export function stationRadius(site: Site) {
+  return isOutpost(site) ? 46 : site.action === "scan" ? 13 : 0;
 }
 export function localBodies(nav: Navigation) {
   const id = nav.system + nav.seed;
@@ -604,7 +702,8 @@ export function options(s: ShipState, b: Legacy): Option[] {
     offer("hunt", "Défier le Zénith · 240 CR");
   if (at === "ice" && s.haul?.kind === "delegation" && n.accord)
     offer("deliver", "Réconcilier les factions · Trêve de 90 s");
-  if (at === "ice" || at === "solar") offer("board", "Panneau des missions");
+  if (isOutpost(site) && at !== "mine" && at !== "refuge")
+    offer("board", "Panneau des missions");
   if (at === "outpost" || at === "forge") {
     if (
       !s.haul &&

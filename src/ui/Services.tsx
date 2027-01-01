@@ -85,7 +85,7 @@ export function DockLinks({ panel }: { panel: DockPanel }) {
           </button>
         );
       })}
-      {(panel.port === "outpost" || panel.port === "forge") && (
+      {panel.port && (
         <button className="berth-link" onClick={panel.berth}>
           <kbd aria-hidden="true">{panel.berthKey}</kbd>
           {t(panel.port === "forge" ? "Accoster à Nacre" : "Entrer au sas")}

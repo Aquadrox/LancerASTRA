@@ -1,5 +1,5 @@
 import { station } from "./missions";
-import { technology } from "./atlas";
+import { technology, objective, courseIndex } from "./atlas";
 import { finished } from "./echo";
 import { hangar, magazine, type Craft } from "./fleet";
 import { equipment, workshopOf, standard } from "./equipment";
@@ -40,6 +40,8 @@ function restoreFlight(ship: ShipState, saved: ReturnType<typeof flightData>) {
   ship.pos.copyFrom(V.FromArray(saved.pos));
   ship.spin.copyFrom(V.FromArray(saved.spin));
   ship.vel.copyFrom(V.FromArray(saved.vel));
+  if (ship.freight && ship.speed > 500)
+    ship.vel.normalize().scaleInPlace(ship.specs.speed);
   ship.q.fromArray(saved.q);
   ship.drive.restore(saved.drive);
 }
@@ -63,6 +65,15 @@ export function enterSector(bank: Legacy, saved?: SectorSave) {
     ? { ...saved.freight }
     : { from: "khepri", phase: "offer" };
   if (saved) restoreFlight(ship, saved);
+  // Older saves could target the now concealed Voile–Solis connection.
+  if (ship.nav && objective(ship.nav).worm && !bank.network?.passage) {
+    const dest = ship.nav.destination ?? objective(ship.nav).to!;
+    ship.nav = {
+      ...ship.nav,
+      index: courseIndex(ship.nav.system, dest),
+      destination: dest,
+    };
+  }
   ship.perks = technology(bank);
   if (bank.aurore) {
     const f = ship.freight;

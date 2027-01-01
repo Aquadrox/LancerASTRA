@@ -21,7 +21,7 @@ test("sas de Khepri · approche facultative, services, retour et reprise extéri
   await button("Commandes").click();
   await page
     .locator(".keylist label")
-    .filter({ hasText: "Sas de Khepri" })
+    .filter({ hasText: "Sas de station" })
     .getByRole("button")
     .click();
   await key("KeyP");

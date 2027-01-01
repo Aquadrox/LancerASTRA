@@ -3,7 +3,7 @@ import {
   consignment,
   type Consignment,
 } from "./flight/berthCargo";
-import { requestBerth, berthSeconds } from "./flight/berth";
+import { requestBerth, lockBerth, berthSeconds } from "./flight/berth";
 import { Berth } from "./ui/Berth";
 import { sign, mediate } from "./flight/diplomacy";
 import { localTraffic } from "./flight/traffic";
@@ -77,6 +77,8 @@ import {
   jump,
   technology,
   crossing,
+  hiddenGate,
+  discoverPassage,
   objective,
   network,
   options as siteOptions,
@@ -187,6 +189,8 @@ import {
 import { makeWorld } from "./scene/world";
 import {
   ShipState,
+  travelFrames,
+  travelSpeed,
   steering,
   step,
   newInput,
@@ -222,7 +226,11 @@ function sector() {
   prev = ship.pos.clone();
   orientation = ship.q.clone();
   receipt = { text: "", until: 0 };
-  change("flight");
+  if (ship.moored && station(ship)) {
+    berthTime = berthSeconds;
+    bayPayment = undefined;
+    change("berth");
+  } else change("flight");
   if (ship.courier?.escort) input.cruise = !ship.courier.escort.manual;
   checkpoint();
 }
@@ -302,11 +310,29 @@ function sound() {
   audio.play("button");
 }
 function clear() {
+  if (ship.freight && ship.speed > 500)
+    ship.vel.normalize().scaleInPlace(ship.specs.speed);
   input = newInput();
   panel = "";
   capture = null;
 }
 function change(next: GameState) {
+  if (next === "flight" && ship.moored) {
+    ship.moored = undefined;
+    prev.copyFrom(ship.pos);
+    orientation.copyFrom(ship.q);
+    checkpoint();
+  }
+  if (next === "berth" && berthTime === berthSeconds) lockBerth(ship);
+  // A station shortcut is an express docking request. Closing the journal
+  // launches immediately unless the pilot entered via the animated bay.
+  if (
+    next === "journal" &&
+    mode === "flight" &&
+    station(ship) &&
+    requestBerth(ship)
+  )
+    lockBerth(ship);
   if (
     next === "berth" ||
     next === "tessa" ||
@@ -598,6 +624,8 @@ function berth() {
     if (berthTime === berthSeconds) change("flight");
     else {
       berthTime = berthSeconds;
+      lockBerth(ship);
+      checkpoint();
       audio.play("lock");
       refresh();
     }
@@ -630,6 +658,7 @@ function transferCargo(shown: Consignment) {
 function bayService(page: "hangar" | "board") {
   if (mode !== "berth") return;
   berthTime = berthSeconds;
+  lockBerth(ship);
   journalEntry = page;
   sound();
   change("journal");
@@ -1176,6 +1205,21 @@ window.addEventListener("keydown", (e) => {
             ship.fight?.skillUsed)))
     )
       return;
+    if (match === "travel") {
+      if (
+        !e.repeat &&
+        ship.freight &&
+        !ship.courier?.escort &&
+        !ship.freight.lane
+      ) {
+        const cancel = !!input.travel;
+        clear();
+        input.travel = cancel ? undefined : { manual: true, frames: 0 };
+        audio.play("select");
+        refresh();
+      }
+      return;
+    }
     if (match === "spacing") {
       if (!e.repeat) spread();
       return;
@@ -1694,7 +1738,7 @@ function Controls() {
         </p>
         <p>
           {t(
-            "À Khepri et Nacre, utilise la touche du sas pour entrer, passer l’approche puis décoller. À quai, clique pour livrer ou charger. Échap rend les commandes.",
+            "À moins de 95 m et sous 35 m/s, demande le sas. Réappuie pour passer l’approche puis décoller. Le moteur de voyage charge 10 s puis verrouille le cap. Freine pour couper.",
           )}
         </p>
         <p>
@@ -2095,6 +2139,15 @@ function HUD() {
   const dock = isDock(ship.stage);
   const guide = input.keys.has("assist") || input.cruise;
   const b = bank();
+  const echo =
+    ship.nav &&
+    !b.network?.passage &&
+    b.scans?.includes(ship.nav.system) &&
+    hiddenGate(ship.nav.system);
+  const bearing =
+    echo &&
+    V.Distance(ship.pos, echo.pos) < 5300 &&
+    project(ship, echo.pos, pose);
   const squad = ship.group && !raid && (
     <Squad
       ship={ship}
@@ -2140,6 +2193,43 @@ function HUD() {
         (ship.hit > 2.2 ? "hit" : "")
       }
     >
+      {(input.travel || bearing) && (
+        <div className="travel-status">
+          {input.travel && (
+            <>
+              <b>
+                {key("travel")} ·{" "}
+                {t(input.travel.axis ? "Cap verrouillé" : "Moteur de voyage")}
+              </b>
+              <span>
+                {input.travel.axis
+                  ? travelSpeed + " m/s"
+                  : ((travelFrames - input.travel.frames) * step).toFixed(1) +
+                    " s"}{" "}
+                · {t("Couper")} {key("travel")}
+              </span>
+              <progress value={input.travel.frames} max={travelFrames} />
+            </>
+          )}
+          {bearing && (
+            <span className="echo-bearing">
+              {t("Écho instable")} ·{" "}
+              {Math.hypot(bearing.x, bearing.y) < 0.12 && !bearing.off ? (
+                "◎"
+              ) : (
+                <i
+                  style={{
+                    transform:
+                      "rotate(" + (bearing.angle - Math.PI / 4) + "rad)",
+                  }}
+                >
+                  →
+                </i>
+              )}
+            </span>
+          )}
+        </div>
+      )}
       {raid ? (
         <EscortHUD
           ship={ship}
@@ -2647,6 +2737,7 @@ function App() {
       )}
       {mode === "atlas" && (
         <Atlas
+          driveKey={key("travel")}
           plotRoute={(index, destination) =>
             navigate(index, undefined, destination)
           }
@@ -2775,7 +2866,13 @@ async function init() {
     const keys = pilot.settings.keys;
     // Keep existing custom bindings when upgrading the 0.1 pilot.
     for (const action of actions)
-      if (!keys[action]) {
+      if (
+        !keys[action] ||
+        (action === "travel" &&
+          actions.some(
+            (other) => other !== action && keys[other] === keys.travel,
+          ))
+      ) {
         keys[action] = [
           bindings[action],
           "KeyT",
@@ -2807,7 +2904,11 @@ async function init() {
       const before = berthTime;
       berthTime = Math.min(berthSeconds, berthTime + Math.min(0.12, dt));
       if (before < 1 && berthTime >= 1) audio.play("resonance");
-      if (berthTime === berthSeconds) audio.play("lock");
+      if (berthTime === berthSeconds) {
+        lockBerth(ship);
+        checkpoint();
+        audio.play("lock");
+      }
       refresh();
     }
     if (mode === "flight") {
@@ -2875,7 +2976,25 @@ async function init() {
             audio.play("warning");
             checkpoint();
           }
-          if (crossing(ship, prev)) travel();
+          const previous = pilot.legacy;
+          const discovery = previous && discoverPassage(ship, previous);
+          if (discovery && discovery !== previous) {
+            pilot = { ...pilot, legacy: discovery };
+            receipt = {
+              text: "Trou de ver cartographié · Carte mise à jour",
+              until: ship.time + 6,
+            };
+            audio.play("resonance");
+            checkpoint();
+          }
+          if (crossing(ship, prev, pilot.legacy?.network?.seed)) {
+            if (!bank().network)
+              pilot = {
+                ...pilot,
+                legacy: { ...bank(), network: network(bank()) },
+              };
+            travel();
+          }
           if (bank().network && Math.floor(ship.time) > clockBefore) {
             const job = bank().network?.convoy,
               next = simulate(bank(), ship);

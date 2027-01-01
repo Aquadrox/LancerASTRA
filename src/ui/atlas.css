@@ -427,3 +427,80 @@
     margin-top: 3px;
   }
 }
+.chart-switch {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 6px;
+  min-width: 0;
+}
+.chart-switch > [role="group"] {
+  display: flex;
+  gap: 6px;
+}
+.chart-switch > [role="group"] button {
+  flex: 1;
+  background: #091627;
+  border: var(--line);
+  padding: 0.5em;
+}
+.local-chart {
+  position: relative;
+  min-height: 260px;
+  overflow: hidden;
+  border: var(--line);
+  background:
+    linear-gradient(#89ceff1a 1px, transparent 1px) center / 100% 11.628%,
+    linear-gradient(90deg, #89ceff1a 1px, transparent 1px) center / 11.628% 100%,
+    radial-gradient(ellipse at 60% 40%, #11446b, #070c20);
+}
+.local-chart > svg:first-child {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.local-chart > svg:last-child,
+.local-chart button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.local-chart > svg:last-child {
+  color: white;
+  fill: #0c213e;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px #54f3ff);
+}
+.local-chart button {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 4px;
+  background: #10293f;
+  color: #ffd898;
+  border: 1px solid currentColor;
+}
+.local-chart button.gateway {
+  color: #58edff;
+}
+.local-chart button.fold {
+  color: #e199ff;
+}
+.local-chart button:is(:hover, :focus-visible) {
+  z-index: 2;
+  box-shadow: 0 0 16px currentColor;
+}
+
+.local-chart button.zoom-map {
+  inset: auto 8px 8px auto;
+  transform: none;
+  font: 500 13px var(--mono);
+  color: var(--ice);
+  border-radius: 4px;
+  padding: 5px 9px;
+}
+.chart-switch > [role="group"] button[aria-pressed="true"] {
+  background: #113c53;
+  color: #90f4ff;
+  border-color: #4bc8e3;
+}

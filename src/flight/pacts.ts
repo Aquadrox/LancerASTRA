@@ -405,7 +405,7 @@ export function briefs(b: Legacy): Record<PactID, Brief> {
       employer: "rebels",
       premium: true,
       story:
-        "Six capsules de survie à passer par les trous de ver. Les familles comptent sur ton silence.",
+        "Six capsules de survie à passer à travers les contrôles. Les familles comptent sur ton silence.",
       choices: [
         vote(
           "Exfiltrer les familles",

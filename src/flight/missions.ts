@@ -20,6 +20,13 @@ export const docks = {
   mine: ["oris", 2],
   refuge: ["umbra", 2],
   ice: ["lyr", 2],
+  haven: ["khepri", 5],
+  anvil: ["oris", 4],
+  prism: ["voile", 4],
+  echo: ["voile", 5],
+  fjord: ["lyr", 3],
+  dawn: ["solis", 4],
+  night: ["umbra", 4],
   solar: ["solis", 2],
 } as const;
 export type Port = keyof typeof docks;
@@ -29,6 +36,13 @@ export const stock: Record<Port, Craft[]> = {
   mine: ["rempart", "cormoran"],
   refuge: ["orage"],
   ice: ["sillage"],
+  haven: ["sillage"],
+  anvil: ["rempart"],
+  prism: ["orage"],
+  echo: ["sillage"],
+  fjord: ["cormoran"],
+  dawn: ["rempart"],
+  night: ["orage"],
   solar: ["rempart", "orage"],
 };
 type Dispatch = {
@@ -135,6 +149,110 @@ export const jobs: Dispatch[] = [
     brief: "Calibre l’observatoire avec les relevés d’Umbra et de Khepri.",
     fee: 175,
     readings: ["umbra", "khepri"],
+  },
+  {
+    port: "haven",
+    title: "Les feux du Levant",
+    brief:
+      "Repère les marées qui décalent les balises des Docks. Analyse Khepri.",
+    fee: 95,
+    readings: ["khepri"],
+  },
+  {
+    port: "haven",
+    title: "Tempête en approche",
+    brief:
+      "Vérifie si les parasites du Voile annoncent une tempête avant le prochain départ.",
+    fee: 155,
+    readings: ["voile"],
+  },
+  {
+    port: "anvil",
+    title: "Fer stellaire",
+    brief:
+      "Les fours vibrent à la fréquence de la magnétite. Relève le signal d’Oris.",
+    fee: 95,
+    readings: ["oris"],
+  },
+  {
+    port: "anvil",
+    title: "Glace industrielle",
+    brief:
+      "Nos condensateurs gèlent. Compare les relevés de Lyr à nos alliages.",
+    fee: 155,
+    readings: ["lyr"],
+  },
+  {
+    port: "prism",
+    title: "Diffraction",
+    brief: "Cherche la seconde harmonique dans la brume du Voile.",
+    fee: 95,
+    readings: ["voile"],
+  },
+  {
+    port: "prism",
+    title: "Le spectre des glaces",
+    brief: "Mesure la dispersion de la lumière dans les cristaux de Lyr.",
+    fee: 155,
+    readings: ["lyr"],
+  },
+  {
+    port: "echo",
+    title: "Le dernier relais",
+    brief: "Nos pilotes perdent le contact au-dessus des mines. Écoute Oris.",
+    fee: 155,
+    readings: ["oris"],
+  },
+  {
+    port: "echo",
+    title: "Courants profonds",
+    brief: "Mesure la dérive des ondes radio près du trou noir d’Umbra.",
+    fee: 155,
+    readings: ["umbra"],
+  },
+  {
+    port: "fjord",
+    title: "Dérive des anneaux",
+    brief: "Cartographie la dérive de la glace autour du chantier de Lyr.",
+    fee: 95,
+    readings: ["lyr"],
+  },
+  {
+    port: "fjord",
+    title: "Blindage thermique",
+    brief: "Expose les capteurs de coque au jet de plasma de Solis.",
+    fee: 155,
+    readings: ["solis"],
+  },
+  {
+    port: "dawn",
+    title: "Au lever des soleils",
+    brief: "Étalonne le filtre solaire du port au passage du jet de Solis.",
+    fee: 95,
+    readings: ["solis"],
+  },
+  {
+    port: "dawn",
+    title: "Orbites lointaines",
+    brief:
+      "Nos éphémérides sont périmées. Rétablis la référence orbitale de Khepri.",
+    fee: 155,
+    readings: ["khepri"],
+  },
+  {
+    port: "night",
+    title: "Horizon sombre",
+    brief: "Repère le mirage qui fait dévier les convois d’Umbra.",
+    fee: 95,
+    readings: ["umbra"],
+  },
+  {
+    port: "night",
+    title: "Sur les traces du minerai",
+    brief:
+      "Retrouve la signature des cargaisons perdues dans la ceinture d’Oris.",
+    fee: 155,
+    readings: ["oris"],
   },
 ];
 // IDs are stable save keys. Append new entries without reordering this list.

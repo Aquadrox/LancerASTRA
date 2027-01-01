@@ -130,7 +130,7 @@ it("un contrat est local au départ et au retour, abandon sans perte de relevé"
   expect(b.credits).toBe(140);
   expect(updateJob(s, b, 0, "claim")).toBe(b);
 });
-it("les 12 missions sont accessibles, y compris si les relevés précèdent le contrat", () => {
+it("les 26 missions sont accessibles, y compris si les relevés précèdent le contrat", () => {
   let b: Legacy = base;
   const s = enterSector(b);
   for (const star of Object.keys(sites) as System[]) {
@@ -154,7 +154,7 @@ it("les 12 missions sont accessibles, y compris si les relevés précèdent le c
     expect(b.credits).toBe(before + m.fee);
     expect(updateJob(s, b, id, "claim")).toBe(b);
   }
-  expect(b.missions?.done).toHaveLength(12);
+  expect(b.missions?.done).toHaveLength(26);
   expect(hangar(b)).toContain("alcyon");
   const w = workshopOf(b);
   expect(validWorkshop(w)).toBe(true);
