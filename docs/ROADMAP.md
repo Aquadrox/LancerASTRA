@@ -244,7 +244,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Stratège** — Conserver Brouillage et ajouter Onde de purge et Silence radio. Comparer les délais et les interceptions au hangar. Afficher la durée au viseur et reprendre le vol en cours. [Règles](GAME_DESIGN.md#brouillage).
 - [x] **Simulation gratuite** — Retrouver les salves de Manta, déclencher la compétence pendant la visée ou après le tir et comparer les bilans. [Douze simulations](EQUILIBRAGE.md#brouillage).
 - [ ] **Essais pilote** — Vérifier la lecture du départ des salves, l’intérêt de l’esquive, le choix en combat et la reprise. Voir [β23A à β23E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Étendre la maîtrise au Siphon. Comparer la récupération de bouclier et le réapprovisionnement en missiles dans un exercice gratuit. Conserver le choix classique et poursuivre le mixage et l’équilibrage.
+
+## Vers la 1.0 · Siphon sous le feu · 0.9 bêta 24
+
+- [x] **Explorateur** — Garder le Siphon classique et ajouter Condensateur et Réarmement. Plafonner les gains selon le vaisseau, les montrer au viseur et conserver la charge si les réserves concernées sont pleines. [Règles](GAME_DESIGN.md#siphon).
+- [x] **Exercice gratuit** — Proposer une riposte au missile pendant la visée de quatre lasers et un signal de recharge réglable avec les alertes. Comparer la survie avec et sans esquive. [Douze simulations](EQUILIBRAGE.md#siphon).
+- [ ] **Essais pilote** — Vérifier la fenêtre de riposte, le confort sonore, les gains au viseur, le retour au hangar et la reprise. Voir [β24A à β24E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Comparer le tir manuel et la poursuite sur une même patrouille avec Braise, Égide et sans technologie. Mesurer la précision et les dégâts reçus, puis ajuster la difficulté et le mixage selon les résultats et les retours.
 
 ## Validation de la 0.3
 
@@ -281,7 +287,7 @@ Les pistes suivantes gardent une date ouverte.
 - [x] **Déphasage · bêta 21** — Deux spécialisations et un exercice au hangar, sans achat préalable.
 - [x] **Nanoréparation · bêta 22** — Deux spécialisations et un exercice sur vaisseau endommagé.
 - [x] **Brouillage · bêta 23** — Deux spécialisations et un exercice face à Manta.
-- [ ] **Étendre la maîtrise** — Proposer des choix propres au Siphon. Garder la version classique accessible.
+- [x] **Siphon · bêta 24** — Deux spécialisations et un exercice de riposte au missile. Les cinq maîtrises conservent leurs choix classiques.
 - [x] **Compétences à découvrir dans les mondes** — Les anomalies de cinq systèmes donnent une compétence, ou 60 CR si elle est déjà connue. Étendre plus tard les découvertes aux sanctuaires.
 
 ### Apparitions d’élites et de boss

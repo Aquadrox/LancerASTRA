@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.23
+# LancerASTRA · La Fracture 0.9.0-beta.24
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Siphon sous le feu · 0.9.0-beta.24
+
+Dans **Expédition → Siphon**, fais un **clic gauche** puis appuie sur **C**. Lorsque l’alerte laser indique **Clic droit**, lance un missile pour interrompre la tourelle. Tu peux aussi esquiver avec **Q** ou **D**. Depuis le [bilan](docs/siphon-bilan.jpg), compare le bouclier du Condensateur aux quatre missiles du Réarmement.
+
+L’exercice est gratuit, même avant le déblocage. Ouvre **Explorateur → dernier talent → [Comparer les variantes](docs/siphon-choix.jpg)** pour choisir ta spécialisation. Si tu as un vol suspendu, l’aimant du menu principal ouvre l’exercice sans toucher à ton expédition.
 
 ## Brouillage de Manta · 0.9.0-beta.23
 

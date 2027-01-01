@@ -2,6 +2,22 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="siphon"></a>
+
+## Siphon sous le feu · 0.9 bêta 24
+
+La commande `npm run balance:siphon` reproduit [douze exercices](../tools/siphon.ts). Les nombres indiquent **la coque / le bouclier** à dix secondes. Les quatre rayons complets infligent 102 dégâts au Vanguard de série. Il commence avec 100 de coque et 15 de bouclier.
+
+| Variante | Sans activation | Recharge seule | Recharge et riposte | Recharge et une esquive |
+| --- | --- | --- | --- | --- |
+| Siphon | 13 / 0 | 58 / 0 | 100 / 9 | 83,5 / 0 |
+| Condensateur | 13 / 0 | 98 / 0 | 98 / 0 | 100 / 23,5 |
+| Réarmement | 13 / 0 | 13 / 0 | 100 / 15 | 38,5 / 0 |
+
+Chaque activation intervient un pas après le départ. En riposte, le pilote reste immobile et tire un missile dès la visée si le verrouillage et la réserve le permettent. Le Siphon interrompt deux tirs, Réarmement en interrompt quatre. Le Condensateur ne fournit aucun missile. Pour l’esquive, le pilote se décale vers la droite du pas 70 au pas 115 inclus, sans tirer. Une esquive retire 25,5 dégâts. Le bilan arrondit les jauges finales à l’entier supérieur.
+
+Ces résultats supposent une réaction immédiate. Ils comparent les gestes du simulateur. En expédition, l’efficacité des missiles dépend aussi de la cible et des obstacles. Les plafonds sont vérifiés séparément sur les huit coques avec Arsenal.
+
 <a id="brouillage"></a>
 
 ## Brouillage de Manta · 0.9 bêta 23

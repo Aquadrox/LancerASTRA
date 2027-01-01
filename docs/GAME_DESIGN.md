@@ -57,6 +57,26 @@ Tant qu’il reste des compétences inconnues, la première patrouille puis une 
 
 L’extraction ou la victoire débloque définitivement les compétences rapportées, même sans les prérequis de l’arbre. Une défaite ou un abandon fait perdre les archives en soute et laisse 20 % des crédits, ou 35 % avec Assurance. Le pilote choisit à quai une compétence utilisable une fois par secteur en combat. La sauvegarde conserve la charge dépensée et la durée restante des effets.
 
+<a id="siphon"></a>
+
+## Siphon sous le feu · 0.9 bêta 24
+
+Le Siphon de l’Explorateur recharge les réserves immédiatement avec **C**, une fois par secteur. L’[affichage au viseur](siphon-viseur.jpg) indique les gains réels. Le son de recharge suit le volume des alertes.
+
+| Choix | Bouclier | Missiles | Quand le choisir |
+| --- | ---: | ---: | --- |
+| Siphon | +45 | +2 | Quand les deux réserves baissent |
+| Condensateur | +85 | 0 | Pour encaisser une attaque sans devoir viser |
+| Réarmement | 0 | +4 | Pour prolonger le tir de missiles |
+
+Le bouclier respecte la capacité de la coque. La réserve de missiles tient compte du chargeur, d’Arsenal et de Double charge. L’activation conserve le délai de tir. Si aucune des réserves visées ne peut augmenter, la charge reste disponible. Une recharge même partielle consomme la charge entière.
+
+Une archive extraite ou **Prospection au rang 2** avec **Aimant** ou **Assurance** débloque le Siphon. Un point de 150 CR permet ensuite d’alterner gratuitement entre les trois choix au hangar. Les quatre autres branches conservent leurs points. La variante choisie au départ reste la même entre deux secteurs et après suspension. Les anciens vols utilisent le Siphon classique. Le défi quotidien reste sans maîtrise.
+
+**Exercice de dix secondes** — Le Vanguard démarre à 220 m, avec 100 de coque, 15 de bouclier et aucun missile. Le clic gauche lance le chronomètre. Les canons et la recharge passive sont coupés. Après une seconde, la tourelle commence à viser. Elle tente quatre tirs. Un clic droit lance un missile après verrouillage. L’alerte tient compte de la distance et du délai restant pour signaler quand riposter. Si le missile atteint la tourelle pendant la visée, le rayon est annulé. Un impact tardif peut écourter le rayon sans effacer les dégâts déjà reçus.
+
+Cette interruption est propre à la tourelle d’exercice. Les missiles gardent leurs dégâts habituels en expédition. Le bilan distingue les rayons coupés, esquivés et encaissés. Les résultats disparaissent à la sortie.
+
 <a id="brouillage"></a>
 
 ## Brouillage de Manta · 0.9 bêta 23
