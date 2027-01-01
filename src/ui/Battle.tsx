@@ -124,7 +124,11 @@ export function Battle({
         <div className="objective range-hud evasion-hud">
           <small>
             {t(
-              f.evasion.repairing ? "Réparation sous le feu" : "Esquive laser",
+              f.evasion.supplying
+                ? "Siphon sous le feu"
+                : f.evasion.repairing
+                  ? "Réparation sous le feu"
+                  : "Esquive laser",
             )}
           </small>
           <strong>
@@ -145,19 +149,25 @@ export function Battle({
               : t("Évite les quatre rayons")}
           </span>
           <br />
-          {f.evasion.repairing
+          {f.evasion.supplying
             ? f.skillUsed
-              ? t("Coque") +
-                " +" +
-                Math.round(f.evasion.rebuilt) +
-                " · " +
-                t("Bouclier") +
-                " +" +
-                Math.round(f.evasion.restored)
-              : ability + " · " + t("Réparer une fois")
-            : f.skillUsed
-              ? t("Protection utilisée")
-              : ability + " · " + t("Protection unique")}
+              ? f.missiles
+                ? t("Tire pendant la visée")
+                : strafe + " · " + t("Esquive")
+              : ability + " · " + t("Activer le Siphon")
+            : f.evasion.repairing
+              ? f.skillUsed
+                ? t("Coque") +
+                  " +" +
+                  Math.round(f.evasion.rebuilt) +
+                  " · " +
+                  t("Bouclier") +
+                  " +" +
+                  Math.round(f.evasion.restored)
+                : ability + " · " + t("Réparer une fois")
+              : f.skillUsed
+                ? t("Protection utilisée")
+                : ability + " · " + t("Protection unique")}
           {!f.evasion.started && (
             <>
               <br />
@@ -175,11 +185,13 @@ export function Battle({
                 >
                   {outcome === "Touché"
                     ? "×"
-                    : outcome === "Traversé"
-                      ? "◇"
-                      : outcome
-                        ? "✓"
-                        : n + 1}
+                    : outcome === "Interrompu"
+                      ? "◆"
+                      : outcome === "Traversé"
+                        ? "◇"
+                        : outcome
+                          ? "✓"
+                          : n + 1}
                 </span>
               );
             })}
@@ -349,7 +361,26 @@ export function Battle({
       )}
       {target && (
         <div className="weapons">
-          {!f.evasion && !f.activePhase?.disarmed ? (
+          {f.evasion?.supplying ? (
+            <div
+              className={
+                f.lock === 1 && f.missiles && !f.reload ? "locked" : ""
+              }
+            >
+              Missiles × {f.missiles}
+              <span>
+                {!f.evasion.started
+                  ? "—"
+                  : f.reload
+                    ? f.reload.toFixed(1) + " s"
+                    : !f.missiles
+                      ? t("Vide")
+                      : f.lock === 1
+                        ? t(f.canInterrupt(s) ? "Clic droit" : "Verrouillé")
+                        : Math.floor(f.lock * 100) + " %"}
+              </span>
+            </div>
+          ) : !f.evasion && !f.activePhase?.disarmed ? (
             <>
               <div>
                 <b>{t(f.weapon.name)}</b>

@@ -131,7 +131,34 @@ export const jamModes = {
   },
 } as const;
 export type JamMode = keyof typeof jamModes;
-export type Variant = RuptureMode | PhaseMode | RepairMode | JamMode;
+export const siphonModes = {
+  salvage: { ...skills.salvage, shield: 45, missiles: 2, color: "#68efce" },
+  capacitor: {
+    name: "Condensateur",
+    effect: "Récupère 85 points de bouclier sans ajouter de missile.",
+    shield: 85,
+    missiles: 0,
+    color: "#77cbff",
+  },
+  stock: {
+    name: "Réarmement",
+    effect: "Récupère 4 missiles sans recharger le bouclier.",
+    shield: 0,
+    missiles: 4,
+    color: "#ffad64",
+  },
+} as const;
+export type SiphonMode = keyof typeof siphonModes;
+export type Variant =
+  RuptureMode | PhaseMode | RepairMode | JamMode | SiphonMode;
+export function isSiphon(mode: Variant): mode is SiphonMode {
+  return Object.hasOwn(siphonModes, mode);
+}
+export function siphonMode(bank: Pick<Legacy, "siphon">): SiphonMode {
+  return bank.siphon === "capacitor" || bank.siphon === "stock"
+    ? bank.siphon
+    : "salvage";
+}
 export function isJam(mode: Variant): mode is JamMode {
   return Object.hasOwn(jamModes, mode);
 }
@@ -147,6 +174,11 @@ export function repairMode(bank: Pick<Legacy, "nano">): RepairMode {
   return bank.nano === "patch" || bank.nano === "weave" ? bank.nano : "repair";
 }
 export const masteries = {
+  salvage: {
+    key: "siphon",
+    current: siphonMode,
+    options: ["salvage", "capacitor", "stock"],
+  },
   jam: {
     key: "jammer",
     current: jamMode,
@@ -185,14 +217,19 @@ export function ownsMastery(bank: Legacy, skill: MasterySkill = "rupture") {
   const { key, current } = masteries[skill];
   return bank[key] === current(bank);
 }
+export function masteryOf(mode: Variant) {
+  return isSiphon(mode)
+    ? "salvage"
+    : isJam(mode)
+      ? "jam"
+      : isRepair(mode)
+        ? "repair"
+        : isPhase(mode)
+          ? "phase"
+          : "rupture";
+}
 export function assignVariant(bank: Legacy, mode: Variant): Legacy {
-  const skill = isJam(mode)
-    ? "jam"
-    : isRepair(mode)
-      ? "repair"
-      : isPhase(mode)
-        ? "phase"
-        : "rupture";
+  const skill = masteryOf(mode);
   const { key, current, options } = masteries[skill];
   if (!options.some((option) => option === mode) || !learned(bank, skill))
     return bank;
@@ -217,12 +254,13 @@ export function activeSkill(bank: Legacy) {
 }
 export function skillInfo(
   skill: Skill,
-  bank: Pick<Legacy, "rupture" | "phaseShift" | "nano" | "jammer">,
+  bank: Pick<Legacy, "rupture" | "phaseShift" | "nano" | "jammer" | "siphon">,
 ) {
+  if (skill === "salvage") return siphonModes[siphonMode(bank)];
   if (skill === "jam") return jamModes[jamMode(bank)];
   if (skill === "repair") return repairModes[repairMode(bank)];
   if (skill === "phase") return phaseModes[phaseMode(bank)];
-  return skill === "rupture" ? ruptureModes[ruptureMode(bank)] : skills[skill];
+  return ruptureModes[ruptureMode(bank)];
 }
 
 // The first three slots are the original pilot's Optique, Plaques and Radiateur.

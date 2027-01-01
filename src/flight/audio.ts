@@ -60,6 +60,12 @@ const layers: Record<Effect, Layer[]> = {
   explosion: [["burst", 0.58, 1]],
   boost: [["boost", 0.205, 1.14]],
   salvo: [["missile", 0.51, 1]],
+  // A short intake and mechanical latch leave the beam and lock tones audible.
+  siphon: [
+    ["boost", 0.105, 2.15],
+    ["button", 0.32, 0.74, 0.09],
+    ["impact", 0.12, 1.85, 0.13],
+  ],
   loot: [
     ["button", 0.34, 1.3],
     ["impact", 0.16, 1.7, 0.05],

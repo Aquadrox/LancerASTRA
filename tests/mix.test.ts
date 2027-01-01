@@ -27,6 +27,7 @@ it("conserve une voie pour les alertes sans moteur ni armes et borne les niveaux
     "warning",
     "empty",
     "lock",
+    "siphon",
   ] as const)
     expect(routeSound[effect]).toBe("alerts");
   expect([-1, 0, 45, 100, 219, NaN].map(level)).toEqual([0, 0, 0.45, 1, 1, 0]);

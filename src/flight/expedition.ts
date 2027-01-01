@@ -12,6 +12,8 @@ import {
   activeSkill,
   ruptureMode,
   phaseMode,
+  siphonMode,
+  type SiphonMode,
   jamMode,
   type JamMode,
   repairMode,
@@ -192,6 +194,7 @@ export type Legacy = {
   equipped?: Skill;
   rupture?: RuptureMode;
   phaseShift?: PhaseMode;
+  siphon?: SiphonMode;
   jammer?: JamMode;
   nano?: RepairMode;
   extracts: number;
@@ -210,6 +213,7 @@ export type Run = {
     skill?: Skill;
     rupture: RuptureMode;
     phaseShift?: PhaseMode;
+    siphon?: SiphonMode;
     jammer?: JamMode;
     nano?: RepairMode;
   };
@@ -252,6 +256,7 @@ export function createRun(
             skill: activeSkill(bank),
             rupture: ruptureMode(bank),
             phaseShift: phaseMode(bank),
+            siphon: siphonMode(bank),
             jammer: jamMode(bank),
             nano: repairMode(bank),
           },
@@ -424,6 +429,7 @@ export function tune(
     ability: activeSkill(bank),
     rupture: ruptureMode(bank),
     phaseShift: phaseMode(bank),
+    siphon: siphonMode(bank),
     jammer: jamMode(bank),
     nano: repairMode(bank),
     lockSpeed: (1 + 0.1 * rankOf(bank, 3)) * (crew === "sol" ? 1.35 : 1),

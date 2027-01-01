@@ -16,6 +16,7 @@ import {
   skillInfo,
   phaseModes,
   repairModes,
+  siphonModes,
   jamModes,
   ruptureModes,
   type Skill,
@@ -32,6 +33,7 @@ const dt = 1 / 60;
 export const guns: readonly Weapon[] = [catalogue.twin, catalogue.heavy];
 export const shotLife = 1.75;
 export const beamCharge = 1.35;
+export const missileSpeed = 380;
 function opponent(id: number, x: number, y: number, z: number) {
   const boss = id === 3,
     max = boss ? 560 : 108;
@@ -82,6 +84,7 @@ export type Cue =
   | "salvo"
   | "explosion"
   | "loot"
+  | "siphon"
   | "lock"
   | "warning"
   | "cannon";
@@ -323,6 +326,52 @@ export class Encounter {
       ? ruptureModes[this.mods.rupture]
       : undefined;
   }
+  siphonFlash = 0;
+  shieldGain = 0;
+  missileGain = 0;
+  // Fixed turret in the exercise. Allow one step for the input to reach the launcher.
+  canInterrupt(s: ShipState) {
+    const target = this.focus;
+    if (
+      !this.evasion?.supplying ||
+      !this.beam ||
+      !target ||
+      !this.missiles ||
+      this.lock !== 1 ||
+      this.reload
+    )
+      return false;
+    return (
+      (this.beam.charge - dt) * missileSpeed >
+      V.Distance(target.pos, s.pos) - target.radius
+    );
+  }
+  private siphon(s: ShipState) {
+    const spec = siphonModes[this.mods!.siphon];
+    this.shieldGain = Math.max(
+      0,
+      Math.min(spec.shield, s.specs.shield - s.shield),
+    );
+    this.missileGain = Math.max(
+      0,
+      Math.min(
+        spec.missiles,
+        magazine(s.craft) + this.mods!.extra - this.missiles,
+      ),
+    );
+    if (!this.shieldGain && !this.missileGain) {
+      this.note("Réserve pleine · Siphon disponible", 1.25);
+      return false;
+    }
+    s.shield += this.shieldGain;
+    this.missiles += this.missileGain;
+    if (this.evasion) {
+      this.evasion.restored = this.shieldGain;
+      this.evasion.supplied = this.missileGain;
+    }
+    this.siphonFlash = 1.6;
+    return true;
+  }
   activate(s: ShipState) {
     const id = this.mods?.ability;
     if (
@@ -333,6 +382,7 @@ export class Encounter {
       (this.evasion && !this.evasion.started)
     )
       return false;
+    if (id === "salvage" && !this.siphon(s)) return false;
     this.skillUsed = true;
     switch (id) {
       case "rupture":
@@ -366,15 +416,9 @@ export class Encounter {
         }
         break;
       }
-      case "salvage":
-        s.shield = Math.min(s.specs.shield, s.shield + 45);
-        this.missiles = Math.min(
-          magazine(s.craft) + (this.mods?.extra ?? 0),
-          this.missiles + 2,
-        );
-        break;
     }
-    this.events.push("loot");
+    this.events.push(id === "salvage" ? "siphon" : "loot");
+    if (id === "salvage") return true;
     this.note(
       id === "rupture" && this.mods?.rupture === "sustain"
         ? "Tir soutenu · Activé"
@@ -464,7 +508,8 @@ export class Encounter {
   }
   private strike(s: ShipState, enemy: Enemy, damage: number, where: V) {
     const split = this.sector?.janus && enemy.boss && enemy.hp > enemy.max / 2;
-    if (this.drill) this.drill.recordHit(damage);
+    if (this.evasion?.supplying) this.evasion.interrupt(this);
+    else if (this.drill) this.drill.recordHit(damage);
     else enemy.hp = Math.max(0, enemy.hp - damage);
     if (this.nadir === "salvo" && enemy.boss && enemy.hp <= enemy.max / 2) {
       // Retreat is not a kill. The second phase always starts at half hull.
@@ -638,12 +683,13 @@ export class Encounter {
         }
         this.reload = bomber ? 2.45 : 1.6;
         this.missiles -= count;
+        if (this.evasion) this.evasion.launched += count;
         this.events.push("salvo");
       }
     }
     const shooting = i.fire || i.tap;
     i.tap = false;
-    if (!shooting || this.hot || this.cooldown) return;
+    if (this.evasion || !shooting || this.hot || this.cooldown) return;
     if (this.drill) this.drill.score.fired += this.gun ? 1 : 2;
     const gun = this.weapon,
       rupture = this.activeRupture;
@@ -918,6 +964,7 @@ export class Encounter {
   tick(s: ShipState, i: FlightInput, blocked: (a: V, b: V) => boolean) {
     this.time += dt;
     this.barrierFlash = Math.max(0, this.barrierFlash - dt);
+    this.siphonFlash = Math.max(0, this.siphonFlash - dt);
     this.repairFlash = Math.max(0, this.repairFlash - dt);
     const repair = this.activeRepair;
     // Whole-second pulses keep hull and shield integral and survive a mid-cycle snapshot.
@@ -948,7 +995,10 @@ export class Encounter {
     this.discharge(s, blocked);
     if (!s.hull) return "lost";
     if (this.enemies.length || this.arrival) this.coolWeapons();
-    if (this.evasion || this.activePhase?.disarmed) {
+    if (
+      (this.evasion && !(this.evasion.supplying && this.evasion.started)) ||
+      this.activePhase?.disarmed
+    ) {
       i.tap = i.missile = false;
       this.lock = 0;
       this.droneState = "En attente";
@@ -963,7 +1013,7 @@ export class Encounter {
         const toward = shot.seek.pos.subtract(shot.pos).normalize();
         shot.vel = V.Lerp(shot.vel.normalize(), toward, 0.18)
           .normalize()
-          .scale(380);
+          .scale(missileSpeed);
       }
       const a = shot.pos,
         b = (shot.pos = a.add(shot.vel.scale(dt)));

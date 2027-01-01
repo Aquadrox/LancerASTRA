@@ -1,5 +1,8 @@
 import { useContext, useState, type CSSProperties } from "react";
 import {
+  Magnet,
+  Rocket,
+  ShieldPlus,
   RadioTower,
   Waves,
   WifiOff,
@@ -21,6 +24,7 @@ import {
 import type { Legacy } from "../flight/expedition";
 import {
   ruptureModes,
+  siphonModes,
   jamModes,
   repairModes,
   masteries,
@@ -42,6 +46,9 @@ const icons = {
   phase: Shield,
   refract: Sparkles,
   veil: Ghost,
+  salvage: Magnet,
+  capacitor: ShieldPlus,
+  stock: Rocket,
   jam: RadioTower,
   purge: Waves,
   silence: WifiOff,
@@ -156,10 +163,16 @@ export function Mastery({
 }) {
   const lang = useContext(LanguageContext);
   const t = useText(),
-    phase = skill === "phase",
     current = masteries[skill].current(bank),
     paid = ownsMastery(bank, skill),
     known = learned(bank, skill);
+  const unlock = {
+    salvage: "Débloque Siphon dans l’arbre ou par une archive.",
+    jam: "Débloque Brouillage dans l’arbre ou par une archive.",
+    repair: "Débloque Nanoréparation dans l’arbre ou par une archive.",
+    phase: "Débloque Déphasage dans l’arbre ou par une archive.",
+    rupture: "Débloque Rupture dans l’arbre ou par une archive.",
+  }[skill];
   const options = masteries[skill].options;
   const standard = options[0];
   const variants = {
@@ -167,6 +180,7 @@ export function Mastery({
     ...phaseModes,
     ...repairModes,
     ...jamModes,
+    ...siphonModes,
   };
   const [choice, preview] = useState<Variant>(current);
   const cost = choice !== standard && !paid ? masteryCost : 0;
@@ -220,7 +234,57 @@ export function Mastery({
                   <Check size={18} aria-label={t("Choix actuel")} />
                 )}
               </span>
-              {"delay" in spec ? (
+              {"missiles" in spec ? (
+                <>
+                  <svg
+                    className="window-chart"
+                    viewBox="0 0 196 66"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="4"
+                      y="9"
+                      width="188"
+                      height="16"
+                      rx="3"
+                      fill="#233d53"
+                    />
+                    <rect
+                      x="4"
+                      y="9"
+                      width={(188 * spec.shield) / 100}
+                      height="16"
+                      rx="3"
+                      fill="#77cbff"
+                    />
+                    {Array.from({ length: 6 }, (_, i) => (
+                      <rect
+                        key={i}
+                        x={4 + 32 * i}
+                        y="37"
+                        width="28"
+                        height="16"
+                        rx="3"
+                        fill={i < spec.missiles ? "#ffad64" : "#3d3340"}
+                      />
+                    ))}
+                  </svg>
+                  <span>
+                    <Shield color="#77cbff" />
+                    {t("Bouclier")}
+                    <strong>+{spec.shield}</strong>
+                  </span>
+                  <span>
+                    <Rocket color="#ffad64" />
+                    Missiles<strong>+{spec.missiles}</strong>
+                  </span>
+                  <span>
+                    <Hourglass />
+                    {t("Recharge")}
+                    <strong>{t("Immédiate")}</strong>
+                  </span>
+                </>
+              ) : "delay" in spec ? (
                 <>
                   <svg
                     className="window-chart"
@@ -373,15 +437,7 @@ export function Mastery({
           </strong>
           <div>
             {!known
-              ? t(
-                  skill === "jam"
-                    ? "Débloque Brouillage dans l’arbre ou par une archive."
-                    : skill === "repair"
-                      ? "Débloque Nanoréparation dans l’arbre ou par une archive."
-                      : phase
-                        ? "Débloque Déphasage dans l’arbre ou par une archive."
-                        : "Débloque Rupture dans l’arbre ou par une archive.",
-                )
+              ? t(unlock)
               : cost > bank.credits
                 ? t("Il manque") + " " + (cost - bank.credits) + " CR"
                 : paid

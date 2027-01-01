@@ -121,7 +121,13 @@ import { RangeSession } from "./flight/range";
 import { RangePanel } from "./ui/RangePanel";
 import { EvasionSession } from "./flight/evasion";
 import { EvasionPanel } from "./ui/EvasionPanel";
-import { isPhase, isRepair, isJam, type Variant } from "./flight/talents";
+import {
+  isPhase,
+  isRepair,
+  isSiphon,
+  isJam,
+  type Variant,
+} from "./flight/talents";
 import { FlightAlert } from "./ui/FlightAlert";
 import { Battle, Reactor, project } from "./ui/Battle";
 import { Settings, Mixer } from "./ui/Settings";
@@ -130,6 +136,7 @@ import { createRoot } from "react-dom/client";
 import { memo, useEffect, useState, type ReactNode } from "react";
 import {
   Languages,
+  Magnet,
   RadioTower,
   HeartPulse,
   Waypoints,
@@ -326,7 +333,12 @@ let rangeOrigin: "expedition" | "menu" = "expedition";
 function train(variant: Variant, gun = 0) {
   sound();
   if (!range) rangeOrigin = mode === "menu" ? "menu" : "expedition";
-  if (isPhase(variant) || isRepair(variant) || isJam(variant)) {
+  if (
+    isSiphon(variant) ||
+    isPhase(variant) ||
+    isRepair(variant) ||
+    isJam(variant)
+  ) {
     if (range instanceof EvasionSession) range.restart(variant);
     else range = new EvasionSession(variant);
   } else if (range instanceof RangeSession) range.restart(variant, gun);
@@ -1311,6 +1323,13 @@ function Menu() {
         <div className="tools">
           {ready && pilot.run && (
             <>
+              <button
+                aria-label={t("Siphon sous le feu")}
+                title={t("Siphon sous le feu")}
+                onClick={() => train("salvage")}
+              >
+                <Magnet />
+              </button>
               <button
                 aria-label={t("Brouillage de Manta")}
                 title={t("Brouillage de Manta")}

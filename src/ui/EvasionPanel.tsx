@@ -1,4 +1,5 @@
 import {
+  Magnet,
   RadioTower,
   ArrowLeft,
   Play,
@@ -10,12 +11,14 @@ import { useContext } from "react";
 import {
   type EvasionSession,
   type DefenseMode,
+  siphonStart,
   jamSeconds,
   pulses,
   initialShield,
   damaged,
 } from "../flight/evasion";
 import {
+  siphonModes,
   masteries,
   jamModes,
   repairModes,
@@ -43,21 +46,31 @@ export function EvasionPanel({
   const t = useText(),
     lang = useContext(LanguageContext);
   const { trial, finished, interrupted, scores } = session;
-  const repair = trial.repairing,
+  const supply = trial.supplying,
+    repair = trial.repairing,
     jam = trial.jamming;
   const title = t(
-    jam
-      ? "Brouillage de Manta"
-      : repair
-        ? "Réparation sous le feu"
-        : "Esquive laser",
+    supply
+      ? "Siphon sous le feu"
+      : jam
+        ? "Brouillage de Manta"
+        : repair
+          ? "Réparation sous le feu"
+          : "Esquive laser",
   );
-  const variants = { ...phaseModes, ...repairModes, ...jamModes };
-  const options = jam
-    ? masteries.jam.options
-    : repair
-      ? masteries.repair.options
-      : masteries.phase.options;
+  const variants = {
+    ...phaseModes,
+    ...repairModes,
+    ...jamModes,
+    ...siphonModes,
+  };
+  const options = supply
+    ? masteries.salvage.options
+    : jam
+      ? masteries.jam.options
+      : repair
+        ? masteries.repair.options
+        : masteries.phase.options;
   return (
     <div className="veil">
       <section
@@ -68,7 +81,9 @@ export function EvasionPanel({
       >
         <div className="range-bar">
           <small>
-            {jam ? (
+            {supply ? (
+              <Magnet size={17} />
+            ) : jam ? (
               <RadioTower size={17} />
             ) : repair ? (
               <HeartPulse size={17} />
@@ -89,25 +104,35 @@ export function EvasionPanel({
                 ? "Essai en pause"
                 : interrupted
                   ? "Essai interrompu"
-                  : jam
-                    ? "Bilan de brouillage"
-                    : repair
-                      ? "Bilan de réparation"
-                      : "Bilan d’esquive",
+                  : supply
+                    ? "Bilan du Siphon"
+                    : jam
+                      ? "Bilan de brouillage"
+                      : repair
+                        ? "Bilan de réparation"
+                        : "Bilan d’esquive",
             )}
           </h2>
           <small>
-            {repair
+            {supply
               ? t("Départ") +
-                " · " +
-                t("Coque") +
-                " " +
-                damaged.hull +
                 " · " +
                 t("Bouclier") +
                 " " +
-                damaged.shield
-              : t("Bouclier initial") + " · " + initialShield}
+                siphonStart.shield +
+                " · Missiles " +
+                siphonStart.missiles
+              : repair
+                ? t("Départ") +
+                  " · " +
+                  t("Coque") +
+                  " " +
+                  damaged.hull +
+                  " · " +
+                  t("Bouclier") +
+                  " " +
+                  damaged.shield
+                : t("Bouclier initial") + " · " + initialShield}
           </small>
         </div>
         <div className="range-cards">
@@ -123,7 +148,13 @@ export function EvasionPanel({
               >
                 <strong>{t(spec.name)}</strong>
                 <span>
-                  {"delay" in spec ? (
+                  {"missiles" in spec ? (
+                    t("Bouclier") +
+                    " +" +
+                    spec.shield +
+                    " · Missiles +" +
+                    spec.missiles
+                  ) : "delay" in spec ? (
                     spec.delay ? (
                       t("Tirs retardés") + " · " + spec.delay + " s"
                     ) : (
@@ -174,7 +205,11 @@ export function EvasionPanel({
                   </>
                 ) : score ? (
                   <>
-                    {repair ? (
+                    {supply ? (
+                      <b>
+                        {t("Dégâts reçus")} · {Math.round(score.damage)}
+                      </b>
+                    ) : repair ? (
                       <b>
                         {t("Coque finale")} · {Math.ceil(score.hullLeft)} %
                       </b>
@@ -186,11 +221,29 @@ export function EvasionPanel({
                     <div className="pulse-list">
                       {score.outcomes.map((outcome, n) => (
                         <span key={n} data-outcome={outcome}>
-                          {n + 1} · {t(outcome)}
+                          {n + 1} ·{" "}
+                          {t(outcome === "Interrompu" ? "Coupé" : outcome)}
                         </span>
                       ))}
                     </div>
-                    {repair ? (
+                    {supply ? (
+                      <>
+                        <span>
+                          {t("Coque")} {Math.ceil(score.hullLeft)} ·{" "}
+                          {t("Bouclier")} {Math.ceil(score.shieldLeft)}
+                        </span>
+                        <span>
+                          {t("Missiles tirés")} ·{" "}
+                          {score.supplied
+                            ? score.launched + "/" + score.supplied
+                            : "—"}
+                        </span>
+                        <span>
+                          {t("Bouclier récupéré")} · +
+                          {Math.round(score.restored)}
+                        </span>
+                      </>
+                    ) : repair ? (
                       <>
                         <span>
                           {t("Coque")} +{Math.round(score.rebuilt)} ·{" "}
@@ -229,20 +282,24 @@ export function EvasionPanel({
             ? t("Coque détruite. Le dernier essai complet est conservé.")
             : finished
               ? t(
-                  jam
-                    ? "Un trait par salve. Chaque salve contient cinq tirs."
-                    : repair
-                      ? "Les gains indiquent les points réellement restaurés."
-                      : "Traversé signifie que le Déphasage a annulé le tir.",
+                  supply
+                    ? "Un impact pendant la visée interrompt le laser."
+                    : jam
+                      ? "Un trait par salve. Chaque salve contient cinq tirs."
+                      : repair
+                        ? "Les gains indiquent les points réellement restaurés."
+                        : "Traversé signifie que le Déphasage a annulé le tir.",
                 )
               : t("Relancer un essai annulera la manche en cours.")}{" "}
           {strafe} · {t("Esquive")} · {ability} ·{" "}
           {t(
-            jam
-              ? "Brouiller une fois"
-              : repair
-                ? "Réparer une fois"
-                : "Protection unique",
+            supply
+              ? "Siphon"
+              : jam
+                ? "Brouiller une fois"
+                : repair
+                  ? "Réparer une fois"
+                  : "Protection unique",
           )}
         </p>
         {!finished ? (
@@ -252,7 +309,13 @@ export function EvasionPanel({
             {trial.remaining.toFixed(1)} s
           </button>
         ) : (
-          <small>{t("Armes désactivées pour cet exercice gratuit")}</small>
+          <small>
+            {t(
+              supply
+                ? "Clic droit · Missile après verrouillage"
+                : "Armes désactivées pour cet exercice gratuit",
+            )}
+          </small>
         )}
       </section>
     </div>

@@ -121,3 +121,30 @@
 .hud .enemy.elite .hp i {
   background: #ff61bf;
 }
+.siphon-pop {
+  display: flex;
+  position: absolute;
+  bottom: 104%;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.34em 0.58em;
+  background: #07172dec;
+  border: 1px solid #7ed3f86e;
+  border-radius: 4px;
+  font: 500 clamp(12px, 1.6vh, 16px) var(--mono);
+}
+.siphon-pop span {
+  display: flex;
+  align-items: center;
+  color: #88dbff;
+  gap: 0.22em;
+}
+.siphon-pop .ammo {
+  color: #ffbe72;
+}
+.siphon-pop svg {
+  height: 1.15em;
+  width: 1.15em;
+}

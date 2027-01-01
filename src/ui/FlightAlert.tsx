@@ -71,9 +71,7 @@ export function FlightAlert({
         " " +
         seconds(f!.beam!.charge) +
         " · " +
-        left +
-        " / " +
-        right;
+        (f?.canInterrupt(s) ? t("Clic droit") : left + " / " + right);
       break;
     case "beam":
       text = t(

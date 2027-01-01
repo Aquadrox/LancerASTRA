@@ -27,6 +27,7 @@ import {
   BatteryCharging,
   Rocket,
   Shell,
+  Magnet,
   RadioTower,
   HeartPulse,
   Zap,
@@ -495,6 +496,14 @@ function Hangar({
           {bank.wins === 1 ? "" : "s"}
         </span>
         <div className="trial-links">
+          <button
+            className="range-link siphon-link"
+            title={t("Siphon sous le feu")}
+            onClick={() => train("salvage")}
+          >
+            <Magnet size={16} />
+            {t("Siphon")}
+          </button>
           <button
             className="range-link jam-link"
             title={t("Brouillage de Manta")}

@@ -278,3 +278,24 @@
     font-size: 0.93em;
   }
 }
+.legacy .trial-links .siphon-link {
+  background: #35222a;
+  border-color: #ff9f9088;
+  color: #ffbaa4;
+}
+.legacy .trial-links .siphon-link:hover {
+  background: #633742;
+  color: white;
+}
+.pulse-list [data-outcome="Interrompu"] {
+  color: #ffce8d;
+  background: #3c2c21;
+  border-color: #ffac4b;
+}
+@media (min-width: 761px) and (max-width: 850px) {
+  .legacy .trial-links button {
+    font-size: 0.9em;
+    gap: 0.3em;
+    padding: 0.5em 0.4em;
+  }
+}

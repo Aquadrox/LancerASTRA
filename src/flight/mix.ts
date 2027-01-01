@@ -47,6 +47,7 @@ export const routeSound = {
   ready: "alerts",
   resonance: "alerts",
   miss: "alerts",
+  siphon: "alerts",
   loot: "alerts",
   success: "alerts",
   button: "ui",

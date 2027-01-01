@@ -4,6 +4,10 @@ import { build, freshLegacy } from "./expedition";
 import { ShipState, step, type FlightInput } from "./model";
 import { mantaId, volleyDelay } from "./manta";
 import {
+  masteryOf,
+  masteries,
+  isSiphon,
+  type SiphonMode,
   isJam,
   type JamMode,
   isRepair,
@@ -12,14 +16,16 @@ import {
 } from "./talents";
 
 // Each pulse uses the same locked aim, warning, sound and collision as elite beams.
-export type DefenseMode = PhaseMode | RepairMode | JamMode;
+export type DefenseMode = PhaseMode | RepairMode | JamMode | SiphonMode;
 export const initialShield = 60;
 export const damaged = { hull: 40, shield: 15 } as const;
+export const siphonStart = { shield: 15, missiles: 0, range: 220 } as const;
+const lockLead = 60;
 export const jamSeconds = 15;
 const initialRange = 325;
 const period = 135; // 2.25 s at 60 Hz
 export const pulses = 4;
-export type Outcome = "Esquivé" | "Traversé" | "Touché";
+export type Outcome = "Esquivé" | "Traversé" | "Touché" | "Interrompu";
 export class EvasionTrial {
   started = false;
   ticks = 0;
@@ -36,11 +42,24 @@ export class EvasionTrial {
     return this.launches.length;
   }
   cleared = 0;
+  supplied = 0;
+  launched = 0;
+  get supplying() {
+    return isSiphon(this.mode);
+  }
+  get lead() {
+    return this.supplying ? lockLead : 0;
+  }
+  interrupt(f: Encounter) {
+    if (!this.supplying || !f.beam) return;
+    if (this.current !== "Touché") this.current = "Interrompu";
+    f.beam = undefined;
+  }
   get jamming() {
     return isJam(this.mode);
   }
   get duration() {
-    return this.jamming ? jamSeconds / step : period * pulses;
+    return this.jamming ? jamSeconds / step : this.lead + period * pulses;
   }
   get repairing() {
     return isRepair(this.mode);
@@ -76,7 +95,8 @@ export class EvasionTrial {
       this.ticks++;
       return;
     }
-    if (this.ticks % period === 0) {
+    const elapsed = this.ticks - this.lead;
+    if (elapsed >= 0 && elapsed % period === 0) {
       const source = f.enemies[0];
       this.current = "Esquivé";
       f.beam = {
@@ -96,7 +116,7 @@ export class EvasionTrial {
     if (
       this.started &&
       !f.beam &&
-      this.outcomes.length < Math.ceil(this.ticks / period)
+      this.outcomes.length < Math.ceil((this.ticks - this.lead) / period)
     ) {
       this.outcomes.push(this.current);
       f.note(this.current, 0.32);
@@ -104,16 +124,12 @@ export class EvasionTrial {
   }
 }
 function simulator(mode: DefenseMode) {
-  const skill = isJam(mode) ? "jam" : isRepair(mode) ? "repair" : "phase";
+  const skill = masteryOf(mode);
   const mods = build([], {
     ...freshLegacy(),
     archives: [skill],
     equipped: skill,
-    ...(isJam(mode)
-      ? { jammer: mode }
-      : isRepair(mode)
-        ? { nano: mode }
-        : { phaseShift: mode }),
+    [masteries[skill].key]: mode,
   });
   const s = new ShipState(false, mods.drive);
   const f = (s.fight = new Encounter(undefined, mods));
@@ -131,6 +147,11 @@ function simulator(mode: DefenseMode) {
   }
   turret.pos.copyFromFloats(patrol.x, patrol.y, patrol.z + initialRange);
   f.missiles = 0;
+  if (isSiphon(mode)) {
+    s.shield = siphonStart.shield;
+    f.missiles = siphonStart.missiles;
+    turret.pos.z = patrol.z + siphonStart.range;
+  }
   return s;
 }
 export class EvasionSession {

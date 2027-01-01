@@ -1,5 +1,5 @@
 import { useText } from "./language";
-import { ChevronsUp, Flame } from "lucide-react";
+import { Rocket, Shield, ChevronsUp, Flame } from "lucide-react";
 import { type Pose, bearing, screenPoint, solution } from "../flight/aim";
 import { guns, shotLife } from "../flight/combat";
 import { blocked, type ShipState, type FlightInput } from "../flight/model";
@@ -157,6 +157,30 @@ export function Reticle({
         {(f || raid) && (
           <Arc right name={t("Chauffe des armes")} value={heat} color={fire} />
         )}
+        {f?.evasion?.supplying && f.evasion.started && (
+          <g
+            aria-label={t("Missiles disponibles")}
+            role="meter"
+            aria-valuemin={0}
+            aria-valuemax={6}
+            aria-valuenow={f.missiles}
+          >
+            {Array.from({ length: 6 }, (_, i) => (
+              <path
+                key={i}
+                d={`M${30 + 8 * i} 13h5`}
+                stroke={
+                  i < f.missiles
+                    ? f.lock === 1 && !f.reload
+                      ? "#ffbc65"
+                      : "#a47349"
+                    : "#39485f"
+                }
+                strokeWidth={5}
+              />
+            ))}
+          </g>
+        )}
         {windowSkill && f && (
           <g
             role="meter"
@@ -254,6 +278,20 @@ export function Reticle({
           />
         )}
       </svg>
+      {f && f.siphonFlash > 0 ? (
+        <div className="siphon-pop" role="status">
+          {f.shieldGain > 0 && (
+            <span>
+              <Shield aria-label={t("Bouclier")} />+{Math.round(f.shieldGain)}
+            </span>
+          )}
+          {f.missileGain > 0 && (
+            <span className="ammo">
+              <Rocket aria-label="Missiles" />+{f.missileGain}
+            </span>
+          )}
+        </div>
+      ) : null}
       <span className="arc-stat drive-stat" style={{ color: ice }}>
         <ChevronsUp />
         {boostText}
