@@ -81,7 +81,62 @@ export const phaseModes = {
   },
 } as const;
 export type PhaseMode = keyof typeof phaseModes;
-export type Variant = RuptureMode | PhaseMode;
+export const repairModes = {
+  repair: {
+    ...skills.repair,
+    hull: 30,
+    shield: 25,
+    seconds: 0,
+    color: "#82d7ff",
+  },
+  patch: {
+    name: "Soudure express",
+    hull: 60,
+    shield: 0,
+    seconds: 0,
+    color: "#ffb363",
+    effect:
+      "Restaure immédiatement 60 points de coque. Le bouclier reste inchangé.",
+  },
+  weave: {
+    name: "Régénération",
+    hull: 42,
+    shield: 30,
+    seconds: 6,
+    color: "#68ffbd",
+    effect:
+      "Pendant 6 s, restaure 7 points de coque et 5 de bouclier par seconde, même sous le feu.",
+  },
+} as const;
+export type RepairMode = keyof typeof repairModes;
+export type Variant = RuptureMode | PhaseMode | RepairMode;
+export function isRepair(mode: Variant): mode is RepairMode {
+  return Object.hasOwn(repairModes, mode);
+}
+export function repairMode(bank: Pick<Legacy, "nano">): RepairMode {
+  return bank.nano === "patch" || bank.nano === "weave" ? bank.nano : "repair";
+}
+export const masteries = {
+  rupture: {
+    key: "rupture",
+    current: ruptureMode,
+    options: ["base", "burst", "sustain"],
+  },
+  phase: {
+    key: "phaseShift",
+    current: phaseMode,
+    options: ["phase", "refract", "veil"],
+  },
+  repair: {
+    key: "nano",
+    current: repairMode,
+    options: ["repair", "patch", "weave"],
+  },
+} as const;
+export type MasterySkill = keyof typeof masteries;
+export function hasVariants(skill: Skill): skill is MasterySkill {
+  return Object.hasOwn(masteries, skill);
+}
 export function isPhase(mode: Variant): mode is PhaseMode {
   return Object.hasOwn(phaseModes, mode);
 }
@@ -91,26 +146,22 @@ export function phaseMode(bank: Pick<Legacy, "phaseShift">): PhaseMode {
     : "phase";
 }
 // Each mastery has an independent point. Its classic mode keeps that point in reserve.
-export function ownsMastery(
-  bank: Legacy,
-  skill: "rupture" | "phase" = "rupture",
-) {
-  return skill === "phase"
-    ? bank.phaseShift === "phase" || phaseMode(bank) !== "phase"
-    : bank.rupture === "base" || ruptureMode(bank) !== "base";
+export function ownsMastery(bank: Legacy, skill: MasterySkill = "rupture") {
+  const { key, current } = masteries[skill];
+  return bank[key] === current(bank);
 }
 export function assignVariant(bank: Legacy, mode: Variant): Legacy {
-  const phase = isPhase(mode);
-  const skill = phase ? "phase" : "rupture";
-  if ((!phase && !Object.hasOwn(ruptureModes, mode)) || !learned(bank, skill))
+  const skill = isRepair(mode) ? "repair" : isPhase(mode) ? "phase" : "rupture";
+  const { key, current, options } = masteries[skill];
+  if (!options.some((option) => option === mode) || !learned(bank, skill))
     return bank;
-  if (mode === (phase ? phaseMode(bank) : ruptureMode(bank)))
+  if (mode === current(bank))
     return bank.equipped === skill ? bank : equip(bank, skill);
   const cost = ownsMastery(bank, skill) ? 0 : masteryCost;
   if (bank.credits < cost) return bank;
   return {
     ...bank,
-    ...(phase ? { phaseShift: mode } : { rupture: mode }),
+    [key]: mode,
     equipped: skill,
     credits: bank.credits - cost,
   };
@@ -125,8 +176,9 @@ export function activeSkill(bank: Legacy) {
 }
 export function skillInfo(
   skill: Skill,
-  bank: Pick<Legacy, "rupture" | "phaseShift">,
+  bank: Pick<Legacy, "rupture" | "phaseShift" | "nano">,
 ) {
+  if (skill === "repair") return repairModes[repairMode(bank)];
   if (skill === "phase") return phaseModes[phaseMode(bank)];
   return skill === "rupture" ? ruptureModes[ruptureMode(bank)] : skills[skill];
 }

@@ -73,7 +73,7 @@ export function Reticle({
 }) {
   const t = useText();
   const f = s.fight,
-    windowSkill = f?.activeRupture ?? f?.activePhase,
+    windowSkill = f?.activeRupture ?? f?.activePhase ?? f?.activeRepair,
     impact = f?.recentImpact,
     d = s.drive,
     target = f?.focus;

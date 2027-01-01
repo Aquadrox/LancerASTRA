@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import {
   skillInfo,
+  hasVariants,
   trees,
   price,
   buy,
@@ -209,7 +210,7 @@ export function Talents({
             );
           })}
         </div>
-        {variants && (tree.skill === "rupture" || tree.skill === "phase") ? (
+        {variants && hasVariants(tree.skill) ? (
           <Mastery
             skill={tree.skill}
             train={train}
@@ -317,15 +318,11 @@ export function Talents({
                 )}
                 {state}
               </button>
-              {node === 3 &&
-                (tree.skill === "rupture" || tree.skill === "phase") && (
-                  <button
-                    className="variant-open"
-                    onClick={() => compare(true)}
-                  >
-                    {t("Comparer les variantes")} <ArrowRight size={17} />
-                  </button>
-                )}
+              {node === 3 && hasVariants(tree.skill) && (
+                <button className="variant-open" onClick={() => compare(true)}>
+                  {t("Comparer les variantes")} <ArrowRight size={17} />
+                </button>
+              )}
               {!done && !locked[node] && node !== 3 && cost > bank.credits && (
                 <div className="shortfall">
                   {t("Il manque") + " "}

@@ -4,6 +4,9 @@ import {
   Check,
   Crosshair,
   Flame,
+  HeartPulse,
+  Wrench,
+  Activity,
   Hourglass,
   LockKeyhole,
   Snowflake,
@@ -15,18 +18,79 @@ import {
 import type { Legacy } from "../flight/expedition";
 import {
   ruptureModes,
-  ruptureMode,
+  repairModes,
+  masteries,
+  type MasterySkill,
   masteryCost,
   ownsMastery,
   learned,
   assignVariant,
-  phaseMode,
   phaseModes,
   type Variant,
 } from "../flight/talents";
 import { useText, LanguageContext } from "./language";
 import "./rupture.css";
 
+const icons = {
+  base: Zap,
+  burst: Crosshair,
+  sustain: Snowflake,
+  phase: Shield,
+  refract: Sparkles,
+  veil: Ghost,
+  repair: HeartPulse,
+  patch: Wrench,
+  weave: Activity,
+};
+function RecoveryChart({
+  hull,
+  shield,
+  seconds,
+}: {
+  hull: number;
+  shield: number;
+  seconds: number;
+}) {
+  const t = useText();
+  return (
+    <svg
+      className="window-chart"
+      viewBox="0 0 196 66"
+      role="img"
+      aria-label={t("Coque et bouclier restaurés sur six secondes")}
+    >
+      {Array.from({ length: 7 }, (_, i) => {
+        const ratio = seconds ? i / seconds : 1;
+        return (
+          <g key={i} transform={`translate(${i * 28 + 3},52)`}>
+            <rect y="-48" width="21" height="48" fill="#90b0c11a" />
+            <rect
+              y={-hull * ratio * 0.65}
+              width="21"
+              height={hull * ratio * 0.65}
+              fill="#75efb8"
+            />
+            <rect
+              y={-(hull + shield) * ratio * 0.65}
+              width="21"
+              height={shield * ratio * 0.65}
+              fill="#63bcff"
+            />
+          </g>
+        );
+      })}
+      <text x="8" y="65">
+        0
+      </text>
+      <text x="96" y="65">
+        3
+      </text>
+      <text x="193" y="65" textAnchor="end">
+        6 s
+      </text>
+    </svg>
+  );
+}
 // Common time and power scales let the pilot compare the three firing windows.
 function WindowChart({
   seconds,
@@ -76,7 +140,7 @@ export function Mastery({
   back,
   abilityKey,
 }: {
-  skill: "rupture" | "phase";
+  skill: MasterySkill;
   train: (mode: Variant) => void;
   bank: Legacy;
   invest: (b: Legacy) => void;
@@ -86,14 +150,12 @@ export function Mastery({
   const lang = useContext(LanguageContext);
   const t = useText(),
     phase = skill === "phase",
-    current = phase ? phaseMode(bank) : ruptureMode(bank),
+    current = masteries[skill].current(bank),
     paid = ownsMastery(bank, skill),
     known = learned(bank, skill);
-  const standard = phase ? "phase" : "base";
-  const options = phase
-    ? (["phase", "refract", "veil"] as const)
-    : (["base", "burst", "sustain"] as const);
-  const variants = { ...ruptureModes, ...phaseModes };
+  const options = masteries[skill].options;
+  const standard = options[0];
+  const variants = { ...ruptureModes, ...phaseModes, ...repairModes };
   const [choice, preview] = useState<Variant>(current);
   const cost = choice !== standard && !paid ? masteryCost : 0;
   const selected = bank.equipped === skill && choice === current;
@@ -130,18 +192,7 @@ export function Mastery({
       <div className="variant-list">
         {options.map((mode) => {
           const spec = variants[mode];
-          const Icon =
-            mode === "phase"
-              ? Shield
-              : mode === "refract"
-                ? Sparkles
-                : mode === "veil"
-                  ? Ghost
-                  : mode === "base"
-                    ? Zap
-                    : mode === "burst"
-                      ? Crosshair
-                      : Snowflake;
+          const Icon = icons[mode];
           return (
             <button
               key={mode}
@@ -157,48 +208,79 @@ export function Mastery({
                   <Check size={18} aria-label={t("Choix actuel")} />
                 )}
               </span>
-              <WindowChart
-                seconds={spec.seconds}
-                bonus={"bonus" in spec ? spec.bonus : undefined}
-              />
-              {"shield" in spec ? (
+              {"hull" in spec ? (
                 <>
+                  <RecoveryChart
+                    hull={spec.hull}
+                    shield={spec.shield}
+                    seconds={spec.seconds}
+                  />
                   <span>
-                    <Hourglass />
-                    {t("Protection")}
-                    <strong>{spec.seconds.toLocaleString(lang)} s</strong>
+                    <Wrench color="#75efb8" />
+                    {t("Coque")}
+                    <strong>+{spec.hull}</strong>
                   </span>
                   <span>
-                    <Shield />
+                    <Shield color="#63bcff" />
                     {t("Bouclier")}
                     <strong>+{spec.shield}</strong>
                   </span>
                   <span>
-                    <Crosshair />
-                    {t("Armes")}
-                    <strong>{t(spec.disarmed ? "Coupées" : "Actives")}</strong>
+                    <Hourglass />
+                    {t("Durée")}
+                    <strong>
+                      {spec.seconds ? spec.seconds + " s" : t("Immédiate")}
+                    </strong>
                   </span>
                 </>
               ) : (
                 <>
-                  <span>
-                    <Crosshair />
-                    {t("Dégâts")}
-                    <strong>+{spec.bonus} %</strong>
-                  </span>
-                  <span>
-                    <Hourglass />
-                    {t("Durée")}
-                    <strong>{spec.seconds.toLocaleString(lang)} s</strong>
-                  </span>
-                  <span>
-                    <Flame />
-                    {t("Chauffe par tir")}
-                    <strong>
-                      {spec.heat > 0 ? "+" : ""}
-                      {spec.heat} %
-                    </strong>
-                  </span>
+                  <WindowChart
+                    seconds={spec.seconds}
+                    bonus={"bonus" in spec ? spec.bonus : undefined}
+                  />
+                  {"shield" in spec ? (
+                    <>
+                      <span>
+                        <Hourglass />
+                        {t("Protection")}
+                        <strong>{spec.seconds.toLocaleString(lang)} s</strong>
+                      </span>
+                      <span>
+                        <Shield />
+                        {t("Bouclier")}
+                        <strong>+{spec.shield}</strong>
+                      </span>
+                      <span>
+                        <Crosshair />
+                        {t("Armes")}
+                        <strong>
+                          {t(spec.disarmed ? "Coupées" : "Actives")}
+                        </strong>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span>
+                        <Crosshair />
+                        {t("Dégâts")}
+                        <strong>+{spec.bonus} %</strong>
+                      </span>
+                      <span>
+                        <Hourglass />
+                        {t("Durée")}
+                        <strong>{spec.seconds.toLocaleString(lang)} s</strong>
+                      </span>
+                      <span>
+                        <Flame />
+                        {t("Chauffe par tir")}
+                        <strong>
+                          {spec.heat > 0 ? "+" : ""}
+                          {spec.heat} %
+                        </strong>
+                      </span>
+                    </>
+                  )}
                 </>
               )}
             </button>
@@ -214,9 +296,11 @@ export function Mastery({
           <div>
             {!known
               ? t(
-                  phase
-                    ? "Débloque Déphasage dans l’arbre ou par une archive."
-                    : "Débloque Rupture dans l’arbre ou par une archive.",
+                  skill === "repair"
+                    ? "Débloque Nanoréparation dans l’arbre ou par une archive."
+                    : phase
+                      ? "Débloque Déphasage dans l’arbre ou par une archive."
+                      : "Débloque Rupture dans l’arbre ou par une archive.",
                 )
               : cost > bank.credits
                 ? t("Il manque") + " " + (cost - bank.credits) + " CR"

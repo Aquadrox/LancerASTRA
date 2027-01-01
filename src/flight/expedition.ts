@@ -12,6 +12,8 @@ import {
   activeSkill,
   ruptureMode,
   phaseMode,
+  repairMode,
+  type RepairMode,
   type PhaseMode,
   type RuptureMode,
   type Skill,
@@ -188,6 +190,7 @@ export type Legacy = {
   equipped?: Skill;
   rupture?: RuptureMode;
   phaseShift?: PhaseMode;
+  nano?: RepairMode;
   extracts: number;
   wins: number;
 };
@@ -200,7 +203,12 @@ export const freshLegacy = (): Legacy => ({
 });
 export type Run = {
   // New flights keep the launch choice across jumps, including "no ability".
-  abilityKit?: { skill?: Skill; rupture: RuptureMode; phaseShift?: PhaseMode };
+  abilityKit?: {
+    skill?: Skill;
+    rupture: RuptureMode;
+    phaseShift?: PhaseMode;
+    nano?: RepairMode;
+  };
   day?: string;
   storms?: boolean;
   dodges?: number;
@@ -240,6 +248,7 @@ export function createRun(
             skill: activeSkill(bank),
             rupture: ruptureMode(bank),
             phaseShift: phaseMode(bank),
+            nano: repairMode(bank),
           },
         }
       : {}),
@@ -410,6 +419,7 @@ export function tune(
     ability: activeSkill(bank),
     rupture: ruptureMode(bank),
     phaseShift: phaseMode(bank),
+    nano: repairMode(bank),
     lockSpeed: (1 + 0.1 * rankOf(bank, 3)) * (crew === "sol" ? 1.35 : 1),
 
     lure: has(bank, "magnet") ? 255 : 155,

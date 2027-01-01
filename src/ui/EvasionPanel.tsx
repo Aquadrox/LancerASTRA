@@ -1,7 +1,13 @@
-import { ArrowLeft, Play, RotateCcw, Shield } from "lucide-react";
+import { ArrowLeft, Play, RotateCcw, Shield, HeartPulse } from "lucide-react";
 import { useContext } from "react";
-import { type EvasionSession, pulses, initialShield } from "../flight/evasion";
-import { type PhaseMode, phaseModes } from "../flight/talents";
+import {
+  type EvasionSession,
+  type DefenseMode,
+  pulses,
+  initialShield,
+  damaged,
+} from "../flight/evasion";
+import { masteries, repairModes, phaseModes } from "../flight/talents";
 import { LanguageContext, useText } from "./language";
 
 export function EvasionPanel({
@@ -14,7 +20,7 @@ export function EvasionPanel({
   strafe,
 }: {
   session: EvasionSession;
-  retry: (mode: PhaseMode) => void;
+  retry: (mode: DefenseMode) => void;
   resume: () => void;
   leave: () => void;
   menu: boolean;
@@ -24,18 +30,22 @@ export function EvasionPanel({
   const t = useText(),
     lang = useContext(LanguageContext);
   const { trial, finished, interrupted, scores } = session;
+  const repair = trial.repairing;
+  const title = t(repair ? "Réparation sous le feu" : "Esquive laser");
+  const variants = { ...phaseModes, ...repairModes };
+  const options = repair ? masteries.repair.options : masteries.phase.options;
   return (
     <div className="veil">
       <section
         className="range-panel evasion-panel"
         role="dialog"
         aria-modal="true"
-        aria-label={t("Esquive laser")}
+        aria-label={title}
       >
         <div className="range-bar">
           <small>
-            <Shield size={17} />
-            {t("Esquive laser")} · Vanguard
+            {repair ? <HeartPulse size={17} /> : <Shield size={17} />}
+            {title} · Vanguard
           </small>
           <button onClick={leave}>
             <ArrowLeft size={16} />
@@ -49,16 +59,28 @@ export function EvasionPanel({
                 ? "Essai en pause"
                 : interrupted
                   ? "Essai interrompu"
-                  : "Bilan d’esquive",
+                  : repair
+                    ? "Bilan de réparation"
+                    : "Bilan d’esquive",
             )}
           </h2>
           <small>
-            {t("Bouclier initial")} · {initialShield}
+            {repair
+              ? t("Départ") +
+                " · " +
+                t("Coque") +
+                " " +
+                damaged.hull +
+                " · " +
+                t("Bouclier") +
+                " " +
+                damaged.shield
+              : t("Bouclier initial") + " · " + initialShield}
           </small>
         </div>
         <div className="range-cards">
-          {(["phase", "refract", "veil"] as const).map((mode) => {
-            const spec = phaseModes[mode],
+          {options.map((mode) => {
+            const spec = variants[mode],
               score = scores.get(mode);
             return (
               <button
@@ -69,16 +91,36 @@ export function EvasionPanel({
               >
                 <strong>{t(spec.name)}</strong>
                 <span>
-                  {spec.seconds.toLocaleString(lang)} s ·{" "}
-                  {spec.shield
-                    ? "+" + spec.shield + " " + t("Bouclier")
-                    : t(spec.disarmed ? "Armes suspendues" : "Armes actives")}
+                  {"hull" in spec ? (
+                    spec.seconds ? (
+                      t("Sur six secondes")
+                    ) : (
+                      t("Immédiate")
+                    )
+                  ) : (
+                    <>
+                      {spec.seconds.toLocaleString(lang)} s ·{" "}
+                      {spec.shield
+                        ? "+" + spec.shield + " " + t("Bouclier")
+                        : t(
+                            spec.disarmed
+                              ? "Armes suspendues"
+                              : "Armes actives",
+                          )}
+                    </>
+                  )}
                 </span>
                 {score ? (
                   <>
-                    <b>
-                      {score.avoided}/{pulses} {t("sans dégâts")}
-                    </b>
+                    {repair ? (
+                      <b>
+                        {t("Coque finale")} · {Math.ceil(score.hullLeft)} %
+                      </b>
+                    ) : (
+                      <b>
+                        {score.avoided}/{pulses} {t("sans dégâts")}
+                      </b>
+                    )}
                     <div className="pulse-list">
                       {score.outcomes.map((outcome, n) => (
                         <span key={n} data-outcome={outcome}>
@@ -86,13 +128,28 @@ export function EvasionPanel({
                         </span>
                       ))}
                     </div>
-                    <span>
-                      {t("Dégâts reçus")} · {Math.round(score.damage)}
-                    </span>
-                    <span>
-                      {t("Bouclier")} +{Math.round(score.restored)} ·{" "}
-                      {t("Annulés")} {Math.round(score.protectedDamage)}
-                    </span>
+                    {repair ? (
+                      <>
+                        <span>
+                          {t("Coque")} +{Math.round(score.rebuilt)} ·{" "}
+                          {t("Bouclier")} +{Math.round(score.restored)}
+                        </span>
+                        <span>
+                          {t("Bouclier final")} · {Math.ceil(score.shieldLeft)}{" "}
+                          %
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span>
+                          {t("Dégâts reçus")} · {Math.round(score.damage)}
+                        </span>
+                        <span>
+                          {t("Bouclier")} +{Math.round(score.restored)} ·{" "}
+                          {t("Annulés")} {Math.round(score.protectedDamage)}
+                        </span>
+                      </>
+                    )}
                   </>
                 ) : (
                   <div className="no-score">{t("Aucun essai")}</div>
@@ -106,15 +163,22 @@ export function EvasionPanel({
           })}
         </div>
         <p>
-          {finished
-            ? t("Traversé signifie que le Déphasage a annulé le tir.")
-            : t("Relancer un essai annulera la manche en cours.")}{" "}
-          {strafe} · {t("Esquive")} · {ability} · {t("Protection unique")}
+          {interrupted
+            ? t("Coque détruite. Le dernier essai complet est conservé.")
+            : finished
+              ? t(
+                  repair
+                    ? "Les gains indiquent les points réellement restaurés."
+                    : "Traversé signifie que le Déphasage a annulé le tir.",
+                )
+              : t("Relancer un essai annulera la manche en cours.")}{" "}
+          {strafe} · {t("Esquive")} · {ability} ·{" "}
+          {t(repair ? "Réparer une fois" : "Protection unique")}
         </p>
         {!finished ? (
           <button className="engage" onClick={resume}>
             <Play size={16} />
-            {t("Reprendre")} · {t(phaseModes[trial.mode].name)} ·{" "}
+            {t("Reprendre")} · {t(variants[trial.mode].name)} ·{" "}
             {trial.remaining.toFixed(1)} s
           </button>
         ) : (

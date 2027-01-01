@@ -1,4 +1,5 @@
 import { FresnelParameters } from "@babylonjs/core/Materials/fresnelParameters";
+import { ringMesh } from "./ring";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Quaternion } from "@babylonjs/core/Maths/math.vector";
 import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
@@ -61,6 +62,7 @@ function barrier(s: Scene, phase = false) {
 }
 // Instantiate these effects only when a pilot takes the relevant hull to combat.
 export function supportScene(s: Scene) {
+  let repairRing: ReturnType<typeof ringMesh> | undefined;
   let veil: ReturnType<typeof barrier> | undefined;
   let color = "";
   let wing: ReturnType<typeof drone>[] | undefined;
@@ -79,6 +81,31 @@ export function supportScene(s: Scene) {
         side * 0.24,
       );
     });
+    // A single translucent scan follows the hull on each actual repair pulse.
+    const flash = f?.repairFlash ?? 0;
+    if (flash) {
+      if (!repairRing) {
+        repairRing = ringMesh(
+          "Nanoréparation",
+          { diameter: 18, thickness: 0.18, tessellation: 56 },
+          s,
+        );
+        const mat = paint(s, "#5bffb2", 1.6);
+        mat.disableLighting = true;
+        mat.alphaMode = 1;
+        mat.disableDepthWrite = true;
+        repairRing.material = mat;
+        repairRing.isPickable = false;
+      }
+      repairRing.setEnabled(true);
+      repairRing.rotationQuaternion = ship.q.multiply(tilt);
+      const progress = 1 - flash / 0.6;
+      repairRing.position
+        .copyFrom(ship.pos)
+        .addInPlace(ship.forward.scale(7 - 14 * progress));
+      repairRing.scaling.set(1, 1, 0.4);
+      repairRing.material!.alpha = Math.sin(progress * Math.PI) * 0.72;
+    } else repairRing?.setEnabled(false);
     const phase = f?.activePhase;
     if (phase) {
       veil ??= barrier(s, true);

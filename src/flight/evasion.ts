@@ -1,10 +1,12 @@
 import { Encounter, patrol, beamCharge } from "./combat";
 import { build, freshLegacy } from "./expedition";
 import { ShipState, step, type FlightInput } from "./model";
-import type { PhaseMode } from "./talents";
+import { isRepair, type RepairMode, type PhaseMode } from "./talents";
 
 // Each pulse uses the same locked aim, warning, sound and collision as elite beams.
+export type DefenseMode = PhaseMode | RepairMode;
 export const initialShield = 60;
+export const damaged = { hull: 40, shield: 15 } as const;
 const period = 135; // 2.25 s at 60 Hz
 export const pulses = 4;
 export type Outcome = "Esquivé" | "Traversé" | "Touché";
@@ -16,7 +18,13 @@ export class EvasionTrial {
   damage = 0;
   protectedDamage = 0;
   restored = 0;
-  constructor(readonly mode: PhaseMode) {}
+  rebuilt = 0;
+  hullLeft = 0;
+  shieldLeft = 0;
+  get repairing() {
+    return isRepair(this.mode);
+  }
+  constructor(readonly mode: DefenseMode) {}
   get remaining() {
     return (period * pulses - this.ticks) * step;
   }
@@ -61,17 +69,19 @@ export class EvasionTrial {
     }
   }
 }
-function simulator(mode: PhaseMode) {
+function simulator(mode: DefenseMode) {
+  const skill = isRepair(mode) ? "repair" : "phase";
   const mods = build([], {
     ...freshLegacy(),
-    archives: ["phase"],
-    equipped: "phase",
-    phaseShift: mode,
+    archives: [skill],
+    equipped: skill,
+    ...(isRepair(mode) ? { nano: mode } : { phaseShift: mode }),
   });
   const s = new ShipState(false, mods.drive);
   const f = (s.fight = new Encounter(undefined, mods));
   s.pos.copyFrom(patrol);
-  s.shield = initialShield;
+  s.hull = isRepair(mode) ? damaged.hull : 100;
+  s.shield = isRepair(mode) ? damaged.shield : initialShield;
   f.evasion = new EvasionTrial(mode);
   f.enemies.length = 1;
   const turret = f.enemies[0];
@@ -81,17 +91,17 @@ function simulator(mode: PhaseMode) {
   return s;
 }
 export class EvasionSession {
-  scores = new Map<PhaseMode, EvasionTrial>();
+  scores = new Map<DefenseMode, EvasionTrial>();
   finished = false;
   interrupted = false;
   ship: ShipState;
-  constructor(mode: PhaseMode) {
+  constructor(mode: DefenseMode) {
     this.ship = simulator(mode);
   }
   get trial() {
     return this.ship.fight!.evasion!;
   }
-  restart(mode: PhaseMode) {
+  restart(mode: DefenseMode) {
     this.finished = this.interrupted = false;
     this.ship = simulator(mode);
   }
@@ -104,6 +114,8 @@ export class EvasionSession {
     this.trial.finishPulse(this.ship.fight!);
     if (this.trial.closed) {
       this.finished = true;
+      this.trial.hullLeft = this.ship.hull;
+      this.trial.shieldLeft = this.ship.shield;
       this.scores.set(this.trial.mode, this.trial);
     }
   }

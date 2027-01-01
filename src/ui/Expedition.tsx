@@ -493,6 +493,14 @@ function Hangar({
           {bank.wins === 1 ? "" : "s"}
         </span>
         <div className="trial-links">
+          <button
+            className="range-link repair-link"
+            title={t("Réparation sous le feu")}
+            onClick={() => train("repair")}
+          >
+            <HeartPulse size={16} />
+            {t("Réparation")}
+          </button>
           <button className="range-link" onClick={() => train("phase")}>
             <Shield size={16} />
             {t("Esquive laser")}

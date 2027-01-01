@@ -1386,5 +1386,22 @@
   "Évite les quatre rayons": "Dodge all four beams",
   "Laser · Protection active": "Beam · Protected",
   "Tourelle": "Turret",
-  "Déphasage · Activé": "Phase shift · Active"
+  "Déphasage · Activé": "Phase shift · Active",
+  "Soudure express": "Rapid weld",
+  "Régénération": "Regeneration",
+  "Restaure immédiatement 60 points de coque. Le bouclier reste inchangé.": "Instantly restores 60 hull. Shield stays unchanged.",
+  "Pendant 6 s, restaure 7 points de coque et 5 de bouclier par seconde, même sous le feu.": "For 6 s, restore 7 hull and 5 shield per second, even under fire.",
+  "Immédiate": "Instant",
+  "Débloque Nanoréparation dans l’arbre ou par une archive.": "Unlock Nanorepair in the tree or with an archive.",
+  "Coque et bouclier restaurés sur six secondes": "Hull and shield restored over six seconds",
+  "Réparation sous le feu": "Repair under fire",
+  "Réparation": "Repair",
+  "Réparer une fois": "Repair once",
+  "Bilan de réparation": "Repair report",
+  "Coque finale": "Final hull",
+  "Bouclier final": "Final shield",
+  "Sur six secondes": "Over six seconds",
+  "Les gains indiquent les points réellement restaurés.": "Gains show the points actually restored.",
+  "Coque détruite. Le dernier essai complet est conservé.": "Hull destroyed. Your last completed attempt is kept.",
+  "Départ": "Start"
 }

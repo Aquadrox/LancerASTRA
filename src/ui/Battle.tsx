@@ -97,7 +97,11 @@ export function Battle({
     <>
       {f.evasion ? (
         <div className="objective range-hud evasion-hud">
-          <small>{t("Esquive laser")}</small>
+          <small>
+            {t(
+              f.evasion.repairing ? "Réparation sous le feu" : "Esquive laser",
+            )}
+          </small>
           <strong>
             {f.evasion.started
               ? t("Rayon") +
@@ -116,9 +120,19 @@ export function Battle({
               : t("Évite les quatre rayons")}
           </span>
           <br />
-          {f.skillUsed
-            ? t("Protection utilisée")
-            : ability + " · " + t("Protection unique")}
+          {f.evasion.repairing
+            ? f.skillUsed
+              ? t("Coque") +
+                " +" +
+                Math.round(f.evasion.rebuilt) +
+                " · " +
+                t("Bouclier") +
+                " +" +
+                Math.round(f.evasion.restored)
+              : ability + " · " + t("Réparer une fois")
+            : f.skillUsed
+              ? t("Protection utilisée")
+              : ability + " · " + t("Protection unique")}
           {!f.evasion.started && (
             <>
               <br />
@@ -380,7 +394,10 @@ export function Battle({
             >
               <b
                 style={{
-                  color: f.activeRupture?.color ?? f.activePhase?.color,
+                  color:
+                    f.activeRupture?.color ??
+                    f.activePhase?.color ??
+                    f.activeRepair?.color,
                 }}
               >
                 {t(active.name)}

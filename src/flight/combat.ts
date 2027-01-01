@@ -15,6 +15,7 @@ import {
   skills,
   skillInfo,
   phaseModes,
+  repairModes,
   ruptureModes,
   type Skill,
 } from "./talents";
@@ -279,6 +280,23 @@ export class Encounter {
   get abilityInfo() {
     return this.mods?.ability && skillInfo(this.mods.ability, this.mods);
   }
+  get activeRepair() {
+    return this.mods?.ability === "repair" && this.skillTime > 0
+      ? repairModes[this.mods.nano]
+      : undefined;
+  }
+  repairFlash = 0;
+  private restore(s: ShipState, hull: number, shield: number) {
+    const beforeHull = s.hull,
+      beforeShield = s.shield;
+    s.hull = Math.min(100, s.hull + hull);
+    s.shield = Math.min(s.specs.shield, s.shield + shield);
+    if (this.evasion) {
+      this.evasion.rebuilt += s.hull - beforeHull;
+      this.evasion.restored += s.shield - beforeShield;
+    }
+    this.repairFlash = 0.6;
+  }
   get activePhase() {
     return this.mods?.ability === "phase" && this.skillTime > 0
       ? phaseModes[this.mods.phaseShift]
@@ -293,6 +311,7 @@ export class Encounter {
     const id = this.mods?.ability;
     if (
       !id ||
+      !s.hull ||
       !this.enemies.length ||
       this.skillUsed ||
       (this.evasion && !this.evasion.started)
@@ -313,10 +332,12 @@ export class Encounter {
         }
         break;
       }
-      case "repair":
-        s.hull = Math.min(100, s.hull + 30);
-        s.shield = Math.min(s.specs.shield, s.shield + 25);
+      case "repair": {
+        const spec = repairModes[this.mods!.nano];
+        this.skillTime = spec.seconds;
+        if (!spec.seconds) this.restore(s, spec.hull, spec.shield);
         break;
+      }
       case "jam":
         this.volley = undefined;
         this.beam = undefined;
@@ -860,7 +881,19 @@ export class Encounter {
   tick(s: ShipState, i: FlightInput, blocked: (a: V, b: V) => boolean) {
     this.time += dt;
     this.barrierFlash = Math.max(0, this.barrierFlash - dt);
-    this.skillTime = Math.max(0, this.skillTime - dt);
+    this.repairFlash = Math.max(0, this.repairFlash - dt);
+    const repair = this.activeRepair;
+    // Whole-second pulses keep hull and shield integral and survive a mid-cycle snapshot.
+    if (repair && s.hull > 0) {
+      const frames = Math.round(this.skillTime / dt) - 1;
+      this.skillTime = Math.max(0, frames * dt);
+      if (frames % 60 === 0 && repair.seconds)
+        this.restore(
+          s,
+          repair.hull / repair.seconds,
+          repair.shield / repair.seconds,
+        );
+    } else this.skillTime = Math.max(0, this.skillTime - dt);
     this.duration = Math.max(0, this.duration - dt);
     this.hitConfirm = Math.max(0, this.hitConfirm - dt);
     this.bursts = this.bursts.filter(
