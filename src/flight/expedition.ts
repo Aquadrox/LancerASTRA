@@ -11,6 +11,8 @@ import {
   bounty,
   activeSkill,
   ruptureMode,
+  phaseMode,
+  type PhaseMode,
   type RuptureMode,
   type Skill,
   type Path,
@@ -185,6 +187,7 @@ export type Legacy = {
   archives?: Skill[];
   equipped?: Skill;
   rupture?: RuptureMode;
+  phaseShift?: PhaseMode;
   extracts: number;
   wins: number;
 };
@@ -197,7 +200,7 @@ export const freshLegacy = (): Legacy => ({
 });
 export type Run = {
   // New flights keep the launch choice across jumps, including "no ability".
-  abilityKit?: { skill?: Skill; rupture: RuptureMode };
+  abilityKit?: { skill?: Skill; rupture: RuptureMode; phaseShift?: PhaseMode };
   day?: string;
   storms?: boolean;
   dodges?: number;
@@ -233,7 +236,11 @@ export function createRun(
       ? {
           crew: aboard(bank),
           kit: { ...workshopOf(bank).kits[craft] },
-          abilityKit: { skill: activeSkill(bank), rupture: ruptureMode(bank) },
+          abilityKit: {
+            skill: activeSkill(bank),
+            rupture: ruptureMode(bank),
+            phaseShift: phaseMode(bank),
+          },
         }
       : {}),
     seed,
@@ -402,6 +409,7 @@ export function tune(
     guns: [laser, cannon],
     ability: activeSkill(bank),
     rupture: ruptureMode(bank),
+    phaseShift: phaseMode(bank),
     lockSpeed: (1 + 0.1 * rankOf(bank, 3)) * (crew === "sol" ? 1.35 : 1),
 
     lure: has(bank, "magnet") ? 255 : 155,

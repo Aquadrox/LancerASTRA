@@ -7,6 +7,9 @@ import {
   Hourglass,
   LockKeyhole,
   Snowflake,
+  Shield,
+  Ghost,
+  Sparkles,
   Zap,
 } from "lucide-react";
 import type { Legacy } from "../flight/expedition";
@@ -16,15 +19,22 @@ import {
   masteryCost,
   ownsMastery,
   learned,
-  assignRupture,
-  type RuptureMode,
+  assignVariant,
+  phaseMode,
+  phaseModes,
+  type Variant,
 } from "../flight/talents";
 import { useText, LanguageContext } from "./language";
 import "./rupture.css";
 
 // Common time and power scales let the pilot compare the three firing windows.
-function WindowChart({ mode }: { mode: RuptureMode }) {
-  const { seconds, bonus } = ruptureModes[mode];
+function WindowChart({
+  seconds,
+  bonus = 75,
+}: {
+  seconds: number;
+  bonus?: number;
+}) {
   const width = seconds * 32,
     top = 52 - bonus * 0.35;
   return (
@@ -58,14 +68,16 @@ function WindowChart({ mode }: { mode: RuptureMode }) {
     </svg>
   );
 }
-export function Rupture({
+export function Mastery({
+  skill,
   train,
   bank,
   invest,
   back,
   abilityKey,
 }: {
-  train: (mode: RuptureMode) => void;
+  skill: "rupture" | "phase";
+  train: (mode: Variant) => void;
   bank: Legacy;
   invest: (b: Legacy) => void;
   back: () => void;
@@ -73,12 +85,18 @@ export function Rupture({
 }) {
   const lang = useContext(LanguageContext);
   const t = useText(),
-    current = ruptureMode(bank),
-    paid = ownsMastery(bank),
-    known = learned(bank, "rupture");
-  const [choice, preview] = useState(current);
-  const cost = choice !== "base" && !paid ? masteryCost : 0;
-  const selected = bank.equipped === "rupture" && choice === current;
+    phase = skill === "phase",
+    current = phase ? phaseMode(bank) : ruptureMode(bank),
+    paid = ownsMastery(bank, skill),
+    known = learned(bank, skill);
+  const standard = phase ? "phase" : "base";
+  const options = phase
+    ? (["phase", "refract", "veil"] as const)
+    : (["base", "burst", "sustain"] as const);
+  const variants = { ...ruptureModes, ...phaseModes };
+  const [choice, preview] = useState<Variant>(current);
+  const cost = choice !== standard && !paid ? masteryCost : 0;
+  const selected = bank.equipped === skill && choice === current;
   const action = !known
     ? t("Verrouillé")
     : selected
@@ -87,7 +105,7 @@ export function Rupture({
         ? t("Acheter et équiper") + " · " + cost + " CR"
         : choice === current
           ? t("Équiper")
-          : choice === "base"
+          : choice === standard
             ? t("Libérer le point")
             : t("Réaffecter et équiper");
   return (
@@ -103,17 +121,27 @@ export function Rupture({
         </button>
         <span>
           {paid
-            ? current === "base"
+            ? current === standard
               ? t("1 point libre")
               : t("1 point affecté")
             : t("1 point") + " · " + masteryCost + " CR"}
         </span>
       </div>
       <div className="variant-list">
-        {(["base", "burst", "sustain"] as const).map((mode) => {
-          const spec = ruptureModes[mode];
+        {options.map((mode) => {
+          const spec = variants[mode];
           const Icon =
-            mode === "base" ? Zap : mode === "burst" ? Crosshair : Snowflake;
+            mode === "phase"
+              ? Shield
+              : mode === "refract"
+                ? Sparkles
+                : mode === "veil"
+                  ? Ghost
+                  : mode === "base"
+                    ? Zap
+                    : mode === "burst"
+                      ? Crosshair
+                      : Snowflake;
           return (
             <button
               key={mode}
@@ -129,25 +157,50 @@ export function Rupture({
                   <Check size={18} aria-label={t("Choix actuel")} />
                 )}
               </span>
-              <WindowChart mode={mode} />
-              <span>
-                <Crosshair />
-                {t("Dégâts")}
-                <strong>+{spec.bonus} %</strong>
-              </span>
-              <span>
-                <Hourglass />
-                {t("Durée")}
-                <strong>{spec.seconds.toLocaleString(lang)} s</strong>
-              </span>
-              <span>
-                <Flame />
-                {t("Chauffe par tir")}
-                <strong>
-                  {spec.heat > 0 ? "+" : ""}
-                  {spec.heat} %
-                </strong>
-              </span>
+              <WindowChart
+                seconds={spec.seconds}
+                bonus={"bonus" in spec ? spec.bonus : undefined}
+              />
+              {"shield" in spec ? (
+                <>
+                  <span>
+                    <Hourglass />
+                    {t("Protection")}
+                    <strong>{spec.seconds.toLocaleString(lang)} s</strong>
+                  </span>
+                  <span>
+                    <Shield />
+                    {t("Bouclier")}
+                    <strong>+{spec.shield}</strong>
+                  </span>
+                  <span>
+                    <Crosshair />
+                    {t("Armes")}
+                    <strong>{t(spec.disarmed ? "Coupées" : "Actives")}</strong>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span>
+                    <Crosshair />
+                    {t("Dégâts")}
+                    <strong>+{spec.bonus} %</strong>
+                  </span>
+                  <span>
+                    <Hourglass />
+                    {t("Durée")}
+                    <strong>{spec.seconds.toLocaleString(lang)} s</strong>
+                  </span>
+                  <span>
+                    <Flame />
+                    {t("Chauffe par tir")}
+                    <strong>
+                      {spec.heat > 0 ? "+" : ""}
+                      {spec.heat} %
+                    </strong>
+                  </span>
+                </>
+              )}
             </button>
           );
         })}
@@ -155,12 +208,16 @@ export function Rupture({
       <div className="variant-actions">
         <div aria-live="polite">
           <strong>
-            {t(ruptureModes[choice].name)} ·{" "}
-            {t("Une utilisation par secteur avec")} {abilityKey}
+            {t(variants[choice].name)} · {t("Une utilisation par secteur avec")}{" "}
+            {abilityKey}
           </strong>
           <div>
             {!known
-              ? t("Débloque Rupture dans l’arbre ou par une archive.")
+              ? t(
+                  phase
+                    ? "Débloque Déphasage dans l’arbre ou par une archive."
+                    : "Débloque Rupture dans l’arbre ou par une archive.",
+                )
               : cost > bank.credits
                 ? t("Il manque") + " " + (cost - bank.credits) + " CR"
                 : paid
@@ -173,7 +230,7 @@ export function Rupture({
         <button
           className="engage"
           disabled={selected || !known || cost > bank.credits}
-          onClick={() => invest(assignRupture(bank, choice))}
+          onClick={() => invest(assignVariant(bank, choice))}
         >
           {!known ? (
             <LockKeyhole size={16} />

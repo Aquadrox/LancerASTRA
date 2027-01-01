@@ -76,7 +76,11 @@ export function FlightAlert({
         right;
       break;
     case "beam":
-      text = t("Laser actif · Écarte-toi");
+      text = t(
+        f?.activePhase
+          ? "Laser · Protection active"
+          : "Laser actif · Écarte-toi",
+      );
       break;
     case "volley":
       text = f!.sector?.janus
@@ -161,6 +165,9 @@ export function FlightAlert({
         (kind === "near" || kind === "message" ? "" : " danger")
       }
       data-kind={kind}
+      data-protected={
+        !!f?.activePhase && (kind === "beam" || kind === "charge")
+      }
     >
       {kind !== "message" && <Icon size={17} aria-hidden="true" />}
       <span>{text}</span>

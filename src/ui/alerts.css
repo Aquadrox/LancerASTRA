@@ -80,3 +80,11 @@
   padding: 0.28em 0.52em;
   border-inline: 2px solid #ffaa43;
 }
+.hud .flight-alert[data-protected="true"] {
+  background: #132e42ef;
+  color: #a5fff4;
+  border-color: #60f4dc;
+}
+.hud .flight-alert[data-protected="true"] i {
+  background: #60f4dc;
+}

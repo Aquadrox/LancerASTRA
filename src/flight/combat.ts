@@ -11,7 +11,13 @@ import {
 import { scanSeconds, tickScan, type Scan } from "./pax";
 import { magazine } from "./fleet";
 import { catalogue, type Weapon } from "./equipment";
-import { skills, skillInfo, ruptureModes, type Skill } from "./talents";
+import {
+  skills,
+  skillInfo,
+  phaseModes,
+  ruptureModes,
+  type Skill,
+} from "./talents";
 import { intercept, solution } from "./aim";
 import type { Sector, Loadout } from "./expedition";
 import { random } from "./random";
@@ -100,6 +106,7 @@ export function dronePosition(ship: ShipState, time: number, side: number) {
   );
 }
 export class Encounter {
+  evasion?: import("./evasion").EvasionTrial;
   drill?: import("./range").Trial;
   scan?: Scan;
   enemies = [
@@ -194,7 +201,9 @@ export class Encounter {
     "En attente";
   // A defensive sector follows the bow, independently of camera lag and bank.
   incoming(s: ShipState, damage: number, direction: V) {
-    if (this.mods?.ability === "phase" && this.skillTime > 0) return;
+    const protectedNow = !!this.activePhase;
+    this.evasion?.contact(damage, protectedNow);
+    if (protectedNow) return;
     if (
       s.craft === "rempart" &&
       s.shield > 0 &&
@@ -268,9 +277,12 @@ export class Encounter {
     return !this.skipArchive && !!this.archive;
   }
   get abilityInfo() {
-    return (
-      this.mods?.ability && skillInfo(this.mods.ability, this.mods.rupture)
-    );
+    return this.mods?.ability && skillInfo(this.mods.ability, this.mods);
+  }
+  get activePhase() {
+    return this.mods?.ability === "phase" && this.skillTime > 0
+      ? phaseModes[this.mods.phaseShift]
+      : undefined;
   }
   get activeRupture() {
     return this.mods?.ability === "rupture" && this.skillTime > 0
@@ -279,15 +291,28 @@ export class Encounter {
   }
   activate(s: ShipState) {
     const id = this.mods?.ability;
-    if (!id || !this.enemies.length || this.skillUsed) return false;
+    if (
+      !id ||
+      !this.enemies.length ||
+      this.skillUsed ||
+      (this.evasion && !this.evasion.started)
+    )
+      return false;
     this.skillUsed = true;
     switch (id) {
       case "rupture":
         this.skillTime = ruptureModes[this.mods!.rupture].seconds;
         break;
-      case "phase":
-        this.skillTime = 3;
+      case "phase": {
+        const phase = phaseModes[this.mods!.phaseShift];
+        this.skillTime = phase.seconds;
+        if (phase.shield) {
+          const before = s.shield;
+          s.shield = Math.min(s.specs.shield, s.shield + phase.shield);
+          if (this.evasion) this.evasion.restored = s.shield - before;
+        }
         break;
+      }
       case "repair":
         s.hull = Math.min(100, s.hull + 30);
         s.shield = Math.min(s.specs.shield, s.shield + 25);
@@ -312,7 +337,9 @@ export class Encounter {
     this.note(
       id === "rupture" && this.mods?.rupture === "sustain"
         ? "Tir soutenu · Activé"
-        : this.abilityInfo!.name + " · Activée",
+        : id === "phase" && this.mods?.phaseShift === "phase"
+          ? "Déphasage · Activé"
+          : this.abilityInfo!.name + " · Activée",
     );
     return true;
   }
@@ -842,14 +869,21 @@ export class Encounter {
     if (this.scan) tickScan(s, dt);
     if (!s.hull) return "lost";
     if (this.arrival) this.reinforce(s);
-    if (this.drill) this.drill.prepare(this, s, i);
+    if (this.evasion) this.evasion.prepare(this, s, i);
+    else if (this.drill) this.drill.prepare(this, s, i);
     else for (const enemy of this.enemies) this.fly(s, enemy);
     this.discharge(s, blocked);
     if (!s.hull) return "lost";
-    if (s.craft === "alcyon") this.support(s, i, blocked);
     if (this.enemies.length || this.arrival) this.coolWeapons();
-    if (this.enemies.length) this.fire(s, i);
-    else if (this.arrival) i.tap = i.missile = false;
+    if (this.evasion || this.activePhase?.disarmed) {
+      i.tap = i.missile = false;
+      this.lock = 0;
+      this.droneState = "En attente";
+    } else {
+      if (s.craft === "alcyon") this.support(s, i, blocked);
+      if (this.enemies.length) this.fire(s, i);
+      else if (this.arrival) i.tap = i.missile = false;
+    }
     this.drill?.measure(this);
     for (const shot of this.shots) {
       if (shot.seek?.hp) {

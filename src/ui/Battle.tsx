@@ -1,4 +1,5 @@
 import { useText, combatText } from "./language";
+import { pulses } from "../flight/evasion";
 import { trialSeconds } from "../flight/range";
 import { mantaId } from "../flight/manta";
 import { fee } from "../flight/pax";
@@ -65,6 +66,7 @@ export function Reactor({
 }
 
 export function Battle({
+  strafe,
   pose,
   ship: s,
   input,
@@ -77,6 +79,7 @@ export function Battle({
   input: FlightInput;
   pose: Pose;
   cycle: string;
+  strafe: string;
   ability: string;
   weapon: string;
   assist: string;
@@ -92,7 +95,58 @@ export function Battle({
 
   return (
     <>
-      {f.drill ? (
+      {f.evasion ? (
+        <div className="objective range-hud evasion-hud">
+          <small>{t("Esquive laser")}</small>
+          <strong>
+            {f.evasion.started
+              ? t("Rayon") +
+                " " +
+                Math.min(pulses, 1 + f.evasion.outcomes.length) +
+                "/" +
+                pulses +
+                " · " +
+                f.evasion.remaining.toFixed(1) +
+                " s"
+              : t("Clic gauche · Départ")}
+          </strong>
+          <span>
+            {f.evasion.started
+              ? t("Dégâts reçus") + " · " + Math.round(f.evasion.damage)
+              : t("Évite les quatre rayons")}
+          </span>
+          <br />
+          {f.skillUsed
+            ? t("Protection utilisée")
+            : ability + " · " + t("Protection unique")}
+          {!f.evasion.started && (
+            <>
+              <br />
+              {strafe} · {t("Déplacement")}
+            </>
+          )}
+          <div className="pulse-list">
+            {Array.from({ length: pulses }, (_, n) => {
+              const outcome = f.evasion!.outcomes[n];
+              return (
+                <span
+                  key={n}
+                  data-outcome={outcome}
+                  aria-label={outcome && t(outcome)}
+                >
+                  {outcome === "Touché"
+                    ? "×"
+                    : outcome === "Traversé"
+                      ? "◇"
+                      : outcome
+                        ? "✓"
+                        : n + 1}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      ) : f.drill ? (
         <div className="objective range-hud">
           <small>
             {t("Stand de tir")} · {t(active!.name)}
@@ -256,53 +310,65 @@ export function Battle({
       )}
       {target && (
         <div className="weapons">
-          <div>
-            <b>{t(f.weapon.name)}</b>
-            {(!f.drill || !f.skillUsed) && <kbd>{weapon}</kbd>}
-          </div>
-          <div className="heat">
-            <i
-              style={{
-                width: f.heat + "%",
-                background: f.hot ? "#ff5744" : "",
-              }}
-            />
-          </div>
-          <div>
-            {f.hot ? t("Surchauffe") : t("Clic gauche · Tir")}{" "}
-            <span>{Math.round(f.heat)} %</span>
-          </div>
-          {!f.drill && (
+          {!f.evasion && !f.activePhase?.disarmed ? (
             <>
-              <div className={f.lock === 1 ? "locked" : ""}>
-                Missiles × {f.missiles}
-                <span>
-                  {f.reload
-                    ? f.reload.toFixed(1) + " s"
-                    : f.lock === 1
-                      ? s.craft === "orage" && f.missiles
-                        ? t("Clic droit ×") + Math.min(f.missiles, 3)
-                        : t("Clic droit")
-                      : Math.floor(f.lock * 100) + " %"}
-                </span>
+              <div>
+                <b>{t(f.weapon.name)}</b>
+                {(!f.drill || !f.skillUsed) && <kbd>{weapon}</kbd>}
+              </div>
+              <div className="heat">
+                <i
+                  style={{
+                    width: f.heat + "%",
+                    background: f.hot ? "#ff5744" : "",
+                  }}
+                />
               </div>
               <div>
-                {t("Cible suivante") + " "}
-                <kbd>{cycle}</kbd>
+                {f.hot ? t("Surchauffe") : t("Clic gauche · Tir")}{" "}
+                <span>{Math.round(f.heat)} %</span>
               </div>
+              {!f.drill && (
+                <>
+                  <div className={f.lock === 1 ? "locked" : ""}>
+                    Missiles × {f.missiles}
+                    <span>
+                      {f.reload
+                        ? f.reload.toFixed(1) + " s"
+                        : f.lock === 1
+                          ? s.craft === "orage" && f.missiles
+                            ? t("Clic droit ×") + Math.min(f.missiles, 3)
+                            : t("Clic droit")
+                          : Math.floor(f.lock * 100) + " %"}
+                    </span>
+                  </div>
+                  <div>
+                    {t("Cible suivante") + " "}
+                    <kbd>{cycle}</kbd>
+                  </div>
+                </>
+              )}
+              {s.craft === "alcyon" && (
+                <div className={f.droneState === "En appui" ? "locked" : ""}>
+                  Drones ×2 <span>{t(f.droneState)}</span>
+                </div>
+              )}
+              {s.craft === "rempart" && (
+                <div className={f.barrierFlash ? "locked" : ""}>
+                  {t("Arc frontal")}{" "}
+                  <span>
+                    {!s.shield
+                      ? t("Épuisé")
+                      : f.barrierFlash
+                        ? "−40 %"
+                        : "±60°"}
+                  </span>
+                </div>
+              )}
             </>
-          )}
-          {s.craft === "alcyon" && (
-            <div className={f.droneState === "En appui" ? "locked" : ""}>
-              Drones ×2 <span>{t(f.droneState)}</span>
-            </div>
-          )}
-          {s.craft === "rempart" && (
-            <div className={f.barrierFlash ? "locked" : ""}>
-              {t("Arc frontal")}{" "}
-              <span>
-                {!s.shield ? t("Épuisé") : f.barrierFlash ? "−40 %" : "±60°"}
-              </span>
+          ) : (
+            <div>
+              {t(f.evasion ? "Simulation défensive" : "Armes suspendues")}
             </div>
           )}
           {active && (
@@ -312,7 +378,13 @@ export function Battle({
                 (f.skillTime > 0 ? "active" : f.skillUsed ? "used" : "")
               }
             >
-              <b style={{ color: f.activeRupture?.color }}>{t(active.name)}</b>
+              <b
+                style={{
+                  color: f.activeRupture?.color ?? f.activePhase?.color,
+                }}
+              >
+                {t(active.name)}
+              </b>
               {f.skillTime > 0 ? (
                 <span>{f.skillTime.toFixed(1)} s</span>
               ) : f.skillUsed ? (
@@ -371,25 +443,27 @@ export function Battle({
                 <i />
               </div>
             )}
-            {selected && (!f.drill || !f.skillUsed || off) && (
-              <div
-                className={
-                  "id-tag " +
-                  (y < -0.32 ? "low " : "") +
-                  (!off && size * 0.39 < Math.max(53, innerHeight * 0.077)
-                    ? "offset"
-                    : "")
-                }
-              >
-                <b>{combatText(e.name, t)}</b>
-                {!f.drill && (
-                  <div className="hp">
-                    <i style={{ width: (e.hp / e.max) * 100 + "%" }} />
-                  </div>
-                )}
-                {f.lock === 1 && <small>{t("Verrouillé")}</small>}
-              </div>
-            )}
+            {selected &&
+              (!f.evasion || off) &&
+              (!f.drill || !f.skillUsed || off) && (
+                <div
+                  className={
+                    "id-tag " +
+                    (y < -0.32 ? "low " : "") +
+                    (!off && size * 0.39 < Math.max(53, innerHeight * 0.077)
+                      ? "offset"
+                      : "")
+                  }
+                >
+                  <b>{combatText(e.name, t)}</b>
+                  {!f.drill && !f.evasion && (
+                    <div className="hp">
+                      <i style={{ width: (e.hp / e.max) * 100 + "%" }} />
+                    </div>
+                  )}
+                  {f.lock === 1 && <small>{t("Verrouillé")}</small>}
+                </div>
+              )}
           </div>
         );
       })}

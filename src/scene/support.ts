@@ -1,3 +1,5 @@
+import { FresnelParameters } from "@babylonjs/core/Materials/fresnelParameters";
+import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Quaternion } from "@babylonjs/core/Maths/math.vector";
 import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
 import type { Scene } from "@babylonjs/core/scene";
@@ -33,15 +35,24 @@ function drone(s: Scene) {
   lamp.position.z = -0.94;
   return root;
 }
-function barrier(s: Scene) {
+function barrier(s: Scene, phase = false) {
   const mesh = CreateSphere(
-    "Bouclier frontal",
-    { diameter: 19, segments: 16, slice: 1 / 3 },
+    phase ? "Déphasage" : "Bouclier frontal",
+    { diameter: 19, segments: phase ? 28 : 16, slice: phase ? 1 : 1 / 3 },
     s,
   );
   const surface = paint(s, "#5ccaff", 1.3);
   surface.disableLighting = true;
-  surface.backFaceCulling = false;
+  surface.backFaceCulling = phase;
+  if (phase) {
+    // Keep the sight line clear and concentrate light at grazing angles.
+    surface.diffuseColor.set(0, 0, 0);
+    surface.emissiveFresnelParameters = new FresnelParameters({
+      leftColor: new Color3(2, 2, 2),
+      rightColor: new Color3(0.045, 0.045, 0.045),
+      power: 0.36,
+    });
+  }
   surface.disableDepthWrite = true;
   surface.alphaMode = 1;
   mesh.material = surface;
@@ -50,6 +61,8 @@ function barrier(s: Scene) {
 }
 // Instantiate these effects only when a pilot takes the relevant hull to combat.
 export function supportScene(s: Scene) {
+  let veil: ReturnType<typeof barrier> | undefined;
+  let color = "";
   let wing: ReturnType<typeof drone>[] | undefined;
   let arc: ReturnType<typeof barrier> | undefined;
   return (ship: ShipState, menu: boolean) => {
@@ -66,6 +79,21 @@ export function supportScene(s: Scene) {
         side * 0.24,
       );
     });
+    const phase = f?.activePhase;
+    if (phase) {
+      veil ??= barrier(s, true);
+      const { mesh, surface } = veil;
+      if (color !== phase.color) {
+        color = phase.color;
+        surface.emissiveColor.copyFrom(Color3.FromHexString(color));
+      }
+      mesh.setEnabled(true);
+      mesh.position.copyFrom(ship.pos);
+      mesh.rotationQuaternion = ship.q;
+      const wave = Math.sin(f.skillTime * 7);
+      mesh.scaling.set(1.18 + wave * 0.04, 0.59 + wave * 0.03, 1.13);
+      surface.alpha = (0.42 + 0.11 * wave) * Math.min(1, f.skillTime * 4);
+    } else veil?.mesh.setEnabled(false);
     const impact = f?.barrierFlash ?? 0;
     if (!impact) {
       arc?.mesh.setEnabled(false);

@@ -73,7 +73,7 @@ export function Reticle({
 }) {
   const t = useText();
   const f = s.fight,
-    rupture = f?.activeRupture,
+    windowSkill = f?.activeRupture ?? f?.activePhase,
     impact = f?.recentImpact,
     d = s.drive,
     target = f?.focus;
@@ -91,7 +91,10 @@ export function Reticle({
   const x = target ? (guided ? nose.x : input.aimX / scale / aspect) : 0;
   const y = target ? (guided ? nose.y : input.aimY / scale) : 0;
   const gun = f?.weapon ?? guns[0];
-  const aim = f && target ? solution(s, input, f.enemies, gun.speed) : null;
+  const aim =
+    f && target && !f.evasion && !f.activePhase?.disarmed
+      ? solution(s, input, f.enemies, gun.speed)
+      : null;
   const aligned = aim && target && aim.match === target;
   const obstructed = aligned && blocked(aim.muzzle, aim.lead);
   const inRange =
@@ -106,13 +109,16 @@ export function Reticle({
       ? "#ffd585"
       : "#65eaff";
   const fire = hot || heat >= 85 ? "#ff5346" : "#ff9b48";
-  const alert = hot
-    ? t("Surchauffe")
-    : obstructed
-      ? t("Obstacle")
-      : aligned && !inRange
-        ? t("Hors portée")
-        : "";
+  const alert =
+    f?.activePhase?.disarmed && !f.evasion
+      ? t("Armes suspendues")
+      : hot
+        ? t("Surchauffe")
+        : obstructed
+          ? t("Obstacle")
+          : aligned && !inRange
+            ? t("Hors portée")
+            : "";
   const direction = target && screenPoint(s, target.pos, aspect, pose);
   const cue =
     !ready &&
@@ -150,21 +156,23 @@ export function Reticle({
         {(f || raid) && (
           <Arc right name={t("Chauffe des armes")} value={heat} color={fire} />
         )}
-        {rupture && f && (
+        {windowSkill && f && (
           <g
             role="meter"
-            aria-label={t(rupture.name)}
+            aria-label={t(windowSkill.name)}
             aria-valuemin={0}
-            aria-valuemax={rupture.seconds}
+            aria-valuemax={windowSkill.seconds}
             aria-valuenow={Number(f.skillTime.toFixed(1))}
           >
             <path d="M32 14 Q53 2 74 14" stroke="#091527" strokeWidth={6} />
             <path
               d="M32 14 Q53 2 74 14"
-              stroke={rupture.color}
+              stroke={windowSkill.color}
               strokeWidth={3.5}
               pathLength={100}
-              strokeDasharray={(100 * f.skillTime) / rupture.seconds + " 100"}
+              strokeDasharray={
+                (100 * f.skillTime) / windowSkill.seconds + " 100"
+              }
               strokeLinecap="round"
             />
           </g>

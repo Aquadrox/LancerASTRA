@@ -1,4 +1,4 @@
-import { Rupture } from "./Rupture";
+import { Mastery } from "./Mastery";
 import { useText } from "./language";
 import { useState, type CSSProperties } from "react";
 import {
@@ -36,7 +36,6 @@ import {
   Coins,
 } from "lucide-react";
 import {
-  ruptureMode,
   skillInfo,
   trees,
   price,
@@ -65,7 +64,7 @@ const tone = (id: number) => ({ "--tree": colors[id] }) as CSSProperties;
 const indexOfEquipped = (bank: Legacy) =>
   trees.findIndex((treeItem) => treeItem.skill === bank.equipped);
 type Props = {
-  train: (mode: import("../flight/talents").RuptureMode) => void;
+  train: (mode: import("../flight/talents").Variant) => void;
   bank: Legacy;
   abilityKey: string;
   invest: (b: Legacy) => void;
@@ -91,9 +90,7 @@ export function TalentStrip({
             </span>
             <div>
               {equipped
-                ? t(skillInfo(treeItem.skill, ruptureMode(bank)).name) +
-                  " " +
-                  t("· Équipée")
+                ? t(skillInfo(treeItem.skill, bank).name) + " " + t("· Équipée")
                 : learned(bank, treeItem.skill)
                   ? t(skills[treeItem.skill].name) + " " + t("· Prête")
                   : t(treeItem.root) + " · " + rankOf(bank, i) + "/4"}
@@ -122,7 +119,7 @@ export function Talents({
     rank = rankOf(bank, id);
   const known = learned(bank, tree.skill);
   const equipped = bank.equipped === tree.skill;
-  const active = skillInfo(tree.skill, ruptureMode(bank));
+  const active = skillInfo(tree.skill, bank);
   const nodes = [
     { name: tree.root, effect: tree.effect },
     ...tree.paths,
@@ -186,7 +183,7 @@ export function Talents({
             <small>{t("Compétence active")}</small>
             <span>
               {bank.equipped
-                ? t(skillInfo(bank.equipped, ruptureMode(bank)).name)
+                ? t(skillInfo(bank.equipped, bank).name)
                 : t("Aucune")}{" "}
               <kbd>{abilityKey}</kbd>
             </span>
@@ -212,8 +209,9 @@ export function Talents({
             );
           })}
         </div>
-        {variants ? (
-          <Rupture
+        {variants && (tree.skill === "rupture" || tree.skill === "phase") ? (
+          <Mastery
+            skill={tree.skill}
             train={train}
             bank={bank}
             abilityKey={abilityKey}
@@ -319,11 +317,15 @@ export function Talents({
                 )}
                 {state}
               </button>
-              {node === 3 && tree.skill === "rupture" && (
-                <button className="variant-open" onClick={() => compare(true)}>
-                  {t("Comparer les variantes")} <ArrowRight size={17} />
-                </button>
-              )}
+              {node === 3 &&
+                (tree.skill === "rupture" || tree.skill === "phase") && (
+                  <button
+                    className="variant-open"
+                    onClick={() => compare(true)}
+                  >
+                    {t("Comparer les variantes")} <ArrowRight size={17} />
+                  </button>
+                )}
               {!done && !locked[node] && node !== 3 && cost > bank.credits && (
                 <div className="shortfall">
                   {t("Il manque") + " "}

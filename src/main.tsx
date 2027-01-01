@@ -119,7 +119,9 @@ import {
 import { finishFlight, type FlightReturn } from "./flight/return";
 import { RangeSession } from "./flight/range";
 import { RangePanel } from "./ui/RangePanel";
-import type { RuptureMode } from "./flight/talents";
+import { EvasionSession } from "./flight/evasion";
+import { EvasionPanel } from "./ui/EvasionPanel";
+import { isPhase, type Variant } from "./flight/talents";
 import { FlightAlert } from "./ui/FlightAlert";
 import { Battle, Reactor, project } from "./ui/Battle";
 import { Settings, Mixer } from "./ui/Settings";
@@ -317,14 +319,16 @@ function change(next: GameState) {
 }
 // Keep the hangar mounted so the chosen variant and seed survive a trial.
 // Training is outside the expedition state machine and never settles a run.
-let range: RangeSession | undefined;
+let range: RangeSession | EvasionSession | undefined;
 let rangeOrigin: "expedition" | "menu" = "expedition";
-function train(variant: RuptureMode, gun = 0) {
+function train(variant: Variant, gun = 0) {
   sound();
-  if (!range) {
-    rangeOrigin = mode === "menu" ? "menu" : "expedition";
-    range = new RangeSession(variant);
-  } else range.restart(variant, gun);
+  if (!range) rangeOrigin = mode === "menu" ? "menu" : "expedition";
+  if (isPhase(variant)) {
+    if (range instanceof EvasionSession) range.restart(variant);
+    else range = new EvasionSession(variant);
+  } else if (range instanceof RangeSession) range.restart(variant, gun);
+  else range = new RangeSession(variant);
   ship = range.ship;
   prev = ship.pos.clone();
   orientation = ship.q.clone();
@@ -1006,10 +1010,10 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     if (
       range &&
-      (match === "ability" ||
+      ((match === "ability" && !ship.fight?.evasion) ||
         match === "cycle" ||
         match === "dock" ||
-        (match === "weapon" && ship.fight?.skillUsed))
+        (match === "weapon" && (ship.fight?.evasion || ship.fight?.skillUsed)))
     )
       return;
     if (match === "rally") {
@@ -1304,13 +1308,22 @@ function Menu() {
         </div>
         <div className="tools">
           {ready && pilot.run && (
-            <button
-              aria-label={t("Stand de tir")}
-              title={t("Stand de tir")}
-              onClick={() => train("base")}
-            >
-              <Crosshair />
-            </button>
+            <>
+              <button
+                aria-label={t("Esquive laser")}
+                title={t("Esquive laser")}
+                onClick={() => train("phase")}
+              >
+                <Shield />
+              </button>
+              <button
+                aria-label={t("Stand de tir")}
+                title={t("Stand de tir")}
+                onClick={() => train("base")}
+              >
+                <Crosshair />
+              </button>
+            </>
           )}
           <LanguageSwitch />
           <button
@@ -1981,6 +1994,7 @@ function HUD() {
         />
       ) : ship.fight ? (
         <Battle
+          strafe={key("left") + " / " + key("right")}
           pose={pose}
           ship={ship}
           input={input}
@@ -2432,7 +2446,17 @@ function App() {
       )}
       {mode === "flight" && <HUD />}
       {overlay &&
-        (range ? (
+        (range instanceof EvasionSession ? (
+          <EvasionPanel
+            session={range}
+            retry={train}
+            resume={back}
+            leave={leaveRange}
+            menu={rangeOrigin === "menu"}
+            ability={key("ability")}
+            strafe={key("left") + " / " + key("right")}
+          />
+        ) : range ? (
           <RangePanel
             session={range}
             retry={train}

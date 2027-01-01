@@ -93,7 +93,7 @@ const tint = (color: string) => ({ "--tone": color }) as CSSProperties;
 const roll = () => String(100000 + Math.floor(Math.random() * 900000));
 type Props = {
   training: boolean;
-  train: (mode: import("../flight/talents").RuptureMode) => void;
+  train: (mode: import("../flight/talents").Variant) => void;
   inspect: (id?: Craft, dx?: number, dy?: number) => void;
   abilityKey: string;
   assist: string;
@@ -492,10 +492,16 @@ function Hangar({
           {" " + t("victoire")}
           {bank.wins === 1 ? "" : "s"}
         </span>
-        <button className="range-link" onClick={() => train("base")}>
-          <Crosshair size={16} />
-          {t("Stand de tir")}
-        </button>
+        <div className="trial-links">
+          <button className="range-link" onClick={() => train("phase")}>
+            <Shield size={16} />
+            {t("Esquive laser")}
+          </button>
+          <button className="range-link" onClick={() => train("base")}>
+            <Crosshair size={16} />
+            {t("Stand de tir")}
+          </button>
+        </div>
       </div>
       <TalentStrip bank={bank} open={open} />
     </>

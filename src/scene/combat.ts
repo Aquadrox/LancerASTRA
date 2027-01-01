@@ -293,7 +293,7 @@ export function combatScene(s: Scene) {
       const delta = beam.end.subtract(beam.start);
       const q = heading(delta);
       beamCore.material = beam.charging ? energy : core;
-      const r = beam.charging ? 0.34 : 1.65;
+      const r = (beam.charging ? 0.34 : 1.65) * (f?.evasion ? 0.55 : 1);
       for (const mesh of [beamCore, beamGlow]) {
         mesh.position.copyFrom(V.Center(beam.start, beam.end));
         mesh.rotationQuaternion = q;
@@ -315,11 +315,11 @@ export function combatScene(s: Scene) {
       scythes.rotation.z = f!.time * (beam ? 0.25 : 0.08);
     }
     scythes?.setEnabled(shadow);
-    if (f?.drill) target ??= rangeTarget(s);
-    target?.(f?.drill ? f.focus : undefined, ship.pos, ship.time);
+    if (f?.drill || f?.evasion) target ??= rangeTarget(s);
+    target?.(f?.drill || f?.evasion ? f.focus : undefined, ship.pos, ship.time);
     opponents.forEach(({ root, shield, flash }, id) => {
       const e = f?.enemies.find((v) => v.id === id);
-      root.setEnabled(!!e && !f?.drill);
+      root.setEnabled(!!e && !f?.drill && !f?.evasion);
       if (e) {
         root.position.copyFrom(e.pos);
         root.rotationQuaternion = heading(

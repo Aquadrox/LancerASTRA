@@ -53,31 +53,82 @@ export function ruptureMode(bank: Pick<Legacy, "rupture">): RuptureMode {
     ? bank.rupture
     : "base";
 }
-// A stored "base" means the pilot owns the point but has put it in reserve.
-export function ownsMastery(bank: Legacy) {
-  return bank.rupture === "base" || ruptureMode(bank) !== "base";
+export const phaseModes = {
+  phase: {
+    ...skills.phase,
+    seconds: 3,
+    shield: 0,
+    disarmed: false,
+    color: "#77d8ff",
+  },
+  refract: {
+    name: "Réfraction",
+    seconds: 1.5,
+    shield: 30,
+    disarmed: false,
+    color: "#68ffd2",
+    effect:
+      "Traverse les tirs pendant 1,5 s et récupère 30 points de bouclier à l’activation. Attention aux collisions.",
+  },
+  veil: {
+    name: "Évanescence",
+    seconds: 5,
+    shield: 0,
+    disarmed: true,
+    color: "#d4afff",
+    effect:
+      "Traverse les tirs pendant 5 s. Armes et drones suspendus pendant la protection. Attention aux collisions.",
+  },
+} as const;
+export type PhaseMode = keyof typeof phaseModes;
+export type Variant = RuptureMode | PhaseMode;
+export function isPhase(mode: Variant): mode is PhaseMode {
+  return Object.hasOwn(phaseModes, mode);
 }
-export function assignRupture(bank: Legacy, mode: RuptureMode): Legacy {
-  if (!learned(bank, "rupture") || !Object.hasOwn(ruptureModes, mode))
+export function phaseMode(bank: Pick<Legacy, "phaseShift">): PhaseMode {
+  return bank.phaseShift === "refract" || bank.phaseShift === "veil"
+    ? bank.phaseShift
+    : "phase";
+}
+// Each mastery has an independent point. Its classic mode keeps that point in reserve.
+export function ownsMastery(
+  bank: Legacy,
+  skill: "rupture" | "phase" = "rupture",
+) {
+  return skill === "phase"
+    ? bank.phaseShift === "phase" || phaseMode(bank) !== "phase"
+    : bank.rupture === "base" || ruptureMode(bank) !== "base";
+}
+export function assignVariant(bank: Legacy, mode: Variant): Legacy {
+  const phase = isPhase(mode);
+  const skill = phase ? "phase" : "rupture";
+  if ((!phase && !Object.hasOwn(ruptureModes, mode)) || !learned(bank, skill))
     return bank;
-  if (mode === ruptureMode(bank))
-    return bank.equipped === "rupture" ? bank : equip(bank, "rupture");
-  const cost = ownsMastery(bank) ? 0 : masteryCost;
+  if (mode === (phase ? phaseMode(bank) : ruptureMode(bank)))
+    return bank.equipped === skill ? bank : equip(bank, skill);
+  const cost = ownsMastery(bank, skill) ? 0 : masteryCost;
   if (bank.credits < cost) return bank;
   return {
     ...bank,
-    rupture: mode,
-    equipped: "rupture",
+    ...(phase ? { phaseShift: mode } : { rupture: mode }),
+    equipped: skill,
     credits: bank.credits - cost,
   };
+}
+export function assignRupture(bank: Legacy, mode: RuptureMode) {
+  return Object.hasOwn(ruptureModes, mode) ? assignVariant(bank, mode) : bank;
 }
 export function activeSkill(bank: Legacy) {
   return bank.equipped && learned(bank, bank.equipped)
     ? bank.equipped
     : undefined;
 }
-export function skillInfo(skill: Skill, mode: RuptureMode = "base") {
-  return skill === "rupture" ? ruptureModes[mode] : skills[skill];
+export function skillInfo(
+  skill: Skill,
+  bank: Pick<Legacy, "rupture" | "phaseShift">,
+) {
+  if (skill === "phase") return phaseModes[phaseMode(bank)];
+  return skill === "rupture" ? ruptureModes[ruptureMode(bank)] : skills[skill];
 }
 
 // The first three slots are the original pilot's Optique, Plaques and Radiateur.

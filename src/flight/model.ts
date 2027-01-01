@@ -768,7 +768,7 @@ export class ShipState {
         (anomaly === "oris" ? 2 : 0) + Number(!!this.perks?.repair);
       this.hull = Math.min(100, this.hull + step * repair);
     }
-    if (!this.hit)
+    if (!this.hit && !this.fight?.evasion)
       this.shield = Math.min(
         this.specs.shield,
         this.shield +
