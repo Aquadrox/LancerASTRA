@@ -52,11 +52,28 @@ test("reprendre en plein combat, extraire et investir une seule fois", async ({
   await expect(strip).toContainText("Radiateur · 1/4");
   await expect(strip).toContainText("Siphon · Équipée");
   await expect(page.getByText("0 CR à quai", { exact: true })).toBeVisible();
+  await page.getByLabel("Graine", { exact: true }).fill("123");
   await button("Préparer le vol").click();
   await page.locator(".gear").first().click();
   await page.locator(".routecard").first().click();
   await expect(page.locator(".ability")).toContainText("Siphon");
   await page.keyboard.press("KeyC");
+  await expect(
+    page.getByText("Réserve pleine · Siphon disponible"),
+  ).toBeVisible();
+  await expect(page.locator(".ability")).not.toHaveClass(/used/);
+  const weapons = page.locator(".weapons");
+  await expect(weapons).toContainText("Missiles × 6");
+  await page.keyboard.down("Space");
+  await expect(weapons.locator(".locked")).toContainText("Clic droit", {
+    timeout: 18000,
+  });
+  await page.mouse.click(480, 270, { button: "right" });
+  await page.keyboard.up("Space");
+  await expect(weapons).toContainText("Missiles × 5");
+  await page.keyboard.press("KeyC");
+  await expect(page.locator(".siphon-pop .ammo")).toHaveText("+1");
+  await expect(weapons).toContainText("Missiles × 6");
   await expect(page.locator(".ability.used")).toBeVisible();
   expect(errors).toEqual([]);
 });
