@@ -113,7 +113,7 @@ export function snapshot(ship: ShipState) {
       ...p,
       pos: vector(pos),
       vel: vector(vel),
-      seek: seek?.id,
+      seek: seek?.hp ? seek.id : undefined,
     })),
     pickups: pickups.map(({ pos, ...p }) => ({ ...p, pos: vector(pos) })),
   };

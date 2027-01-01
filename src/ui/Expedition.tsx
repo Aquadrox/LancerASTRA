@@ -36,6 +36,8 @@ import {
 } from "lucide-react";
 import {
   anomalies,
+  nadirAvailable,
+  nadirBonus,
   mantaAvailable,
   mantaBonus,
   dailyRun,
@@ -161,8 +163,9 @@ function Chart({
   const t = useText();
   const routes = destinations(run, bank);
   const available = mantaAvailable(run);
-  const [challenge, toggleManta] = useState(false);
-  const accepted = available && challenge;
+  const [challenge, setChallenge] = useState<"manta" | "nadir">();
+  const accepted = available && challenge === "manta";
+  const nadir = nadirAvailable(run) && challenge === "nadir";
   const charge = exposure(run);
   const hunted = charge >= threshold;
   return (
@@ -240,7 +243,11 @@ function Chart({
                       run,
                       index,
                       bank,
-                      danger && accepted ? "manta" : undefined,
+                      danger && accepted
+                        ? "manta"
+                        : !danger && nadir
+                          ? "nadir"
+                          : undefined,
                     ),
                   )
                 }
@@ -252,7 +259,12 @@ function Chart({
                 <div className="routebody">
                   <small>
                     {danger ? t("Danger élevé") : t("Patrouille")}　/　+
-                    {credits + (danger && accepted ? mantaBonus : 0)}{" "}
+                    {credits +
+                      (danger && accepted
+                        ? mantaBonus
+                        : !danger && nadir
+                          ? nadirBonus
+                          : 0)}{" "}
                     {run.day ? "pts" : "CR"}
                   </small>
                   <strong>{name}</strong>
@@ -266,6 +278,7 @@ function Chart({
                           : " " + t("+ Lynx élite"))
                       : count + " " + t("intercepteurs")}
                     {danger && accepted && " + Manta"}
+                    {!danger && nadir && t(" + Nadir et son drone")}
                     {boss
                       ? run.path.length === 4
                         ? " " + t("+ Gardien")
@@ -314,13 +327,28 @@ function Chart({
                   </b>
                 </div>
               </button>
+              {!danger && nadirAvailable(run) && (
+                <button
+                  className="nadir-option"
+                  aria-pressed={nadir}
+                  onClick={() => setChallenge(nadir ? undefined : "nadir")}
+                >
+                  <span aria-hidden="true">{nadir ? "✓" : "+"}</span>
+                  <span>
+                    <strong>
+                      {t("Défier Nadir")} · +{nadirBonus} CR
+                    </strong>
+                    <span>{t("Active la balise après la patrouille")}</span>
+                  </span>
+                </button>
+              )}
               {danger && available && (
                 <button
                   className="manta-option"
-                  aria-pressed={challenge}
-                  onClick={() => toggleManta(!challenge)}
+                  aria-pressed={accepted}
+                  onClick={() => setChallenge(accepted ? undefined : "manta")}
                 >
-                  <span aria-hidden="true">{challenge ? "✓" : "+"}</span>
+                  <span aria-hidden="true">{accepted ? "✓" : "+"}</span>
                   <span>
                     <strong>
                       {t("Défier Manta")} · +{mantaBonus} CR
@@ -835,6 +863,11 @@ export function Expedition({
                 {run.recoveredSkills
                   .map((id) => t(skills[id].name))
                   .join(" · ")}
+              </div>
+            )}
+            {chooseCard && run.path.at(-1)?.nadir && (
+              <div className="found">
+                {t("Nadir vaincu · Prime incluse")} +{nadirBonus} CR
               </div>
             )}
             {chooseCard && run.path.at(-1)?.manta && (

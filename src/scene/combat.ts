@@ -1,4 +1,5 @@
-import { mantaScene } from "./manta";
+import { nadirCrown } from "./nadir";
+import { arrivalGate, mantaScene } from "./manta";
 import { iris } from "./janus";
 import { customsField } from "./customs";
 import { supportScene } from "./support";
@@ -180,6 +181,8 @@ export function combatScene(s: Scene) {
   const plasma = paint(s, "#ffa229", 2.4);
   plasma.alpha = 0.55;
   plasma.disableDepthWrite = true;
+  let nadir: ReturnType<typeof nadirCrown> | undefined,
+    gate: ReturnType<typeof arrivalGate> | undefined;
   let manta: ReturnType<typeof mantaScene> | undefined;
   let armor: ReturnType<typeof iris> | undefined;
   let crown: TransformNode | undefined;
@@ -294,6 +297,10 @@ export function combatScene(s: Scene) {
         mesh.scaling.set(w, w, delta.length());
       }
     }
+    if (f?.arrival) gate ??= arrivalGate(s);
+    gate?.(f, ship.pos);
+    if (f?.nadir) nadir ??= nadirCrown(s, opponents[3].root);
+    nadir?.(f);
     if (f?.sector?.manta) manta ??= mantaScene(s);
     manta?.(f, ship.pos);
     const elite = f?.enemies.some((e) => e.id === 0 && e.elite);
@@ -318,7 +325,7 @@ export function combatScene(s: Scene) {
         shield.setEnabled(e.flash > 0);
         flash.scaling.setAll(
           (beam && f?.beam?.source === e.id ? 1.35 : 0.28) +
-            (e.boss && !f?.janusBeam && e.shot < 1.2
+            (e.boss && !f?.laserPhase && e.shot < 1.2
               ? (1.2 - e.shot) * 1.6
               : 0),
         );
@@ -405,7 +412,7 @@ export function combatScene(s: Scene) {
       }
       base.setEnabled(true);
       base.position.copyFrom(v.pos);
-      const archive = v.archive || v.relay;
+      const archive = v.archive || v.relay || (v.core && f.beacon);
       ring.setEnabled(!!archive);
       halo.setEnabled(!archive);
       base.scaling.setAll(archive ? 2 : v.core ? 2.3 : 1);

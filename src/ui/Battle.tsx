@@ -92,7 +92,7 @@ export function Battle({
 
   return (
     <>
-      <div className="objective">
+      <div className="objective" data-nadir={f.nadir}>
         <small>
           {f.sector
             ? f.sector.ace
@@ -122,20 +122,24 @@ export function Battle({
                     : f.archive?.relay
                       ? t("Rejoins le relais")
                       : t("Rejoins l’archive")
-                  : t("Récupère le noyau")
-                : target.boss
-                  ? t("Détruis") +
-                    " " +
-                    t(f.bossName)
-                      .replace(/^Le /, "le ")
-                      .replace(/^The /, "the ")
-                  : target.elite && f.sector?.shadow
-                    ? t("Détruis le Spectre")
-                    : target.elite && f.sector?.ace
-                      ? t("Neutralise") + " " + f.sector.ace
-                      : f.sector?.janus
-                        ? t("Détruis la garde")
-                        : t("Intercepte les pirates")}
+                  : f.beacon
+                    ? t("Active la balise de Nadir")
+                    : t("Récupère le noyau")
+                : f.nadir === "escort"
+                  ? t("Détruis le drone de Nadir")
+                  : target.boss
+                    ? t("Détruis") +
+                      " " +
+                      t(f.bossName)
+                        .replace(/^Le /, "le ")
+                        .replace(/^The /, "the ")
+                    : target.elite && f.sector?.shadow
+                      ? t("Détruis le Spectre")
+                      : target.elite && f.sector?.ace
+                        ? t("Neutralise") + " " + f.sector.ace
+                        : f.sector?.janus
+                          ? t("Détruis la garde")
+                          : t("Intercepte les pirates")}
         </strong>
         <span>
           {input.toggleGuide
@@ -165,12 +169,30 @@ export function Battle({
               <br />
               {cycle} ·{" "}
               {f.searching
-                ? t("Passer au noyau")
+                ? f.beacon
+                  ? t("Viser la balise")
+                  : t("Passer au noyau")
                 : f.archive.salvage
                   ? t("Viser l’épave")
                   : f.archive.relay
                     ? t("Viser le relais")
                     : t("Viser l’archive")}
+            </>
+          )}
+          {f.sector?.nadir && (
+            <>
+              <br />
+              <span className="found">
+                {f.nadir === "cleared"
+                  ? t("Nadir vaincu")
+                  : f.nadir === "escort"
+                    ? t("Nadir en retrait · Drone")
+                    : f.nadir === "laser"
+                      ? t("Phase 2 · Laser")
+                      : f.nadir
+                        ? t("Phase 1 · Salves")
+                        : t("Balise → Nadir")}
+              </span>
             </>
           )}
           {f.sector?.manta && (
@@ -274,7 +296,7 @@ export function Battle({
           className="manta-beacon"
           style={project(s, f.goal.pos, pose).style}
         >
-          MANTA
+          {t(f.arrivalName).toUpperCase()}
         </div>
       )}
       {f.enemies.map((e) => {
@@ -362,7 +384,7 @@ export function Battle({
               <span>
                 {p.archive || p.relay || p.salvage
                   ? combatText(p.name, t)
-                  : t("Noyau")}{" "}
+                  : t(p.name)}{" "}
                 · {Math.round(s.distance)} m
               </span>
             )}

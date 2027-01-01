@@ -56,13 +56,6 @@ export function mantaScene(s: Scene) {
   const body = wing.finish();
   const light = flare(s, "#ffad34", 50, body);
   light.position.z = 15;
-  const gate = ringMesh(
-    "Sillage de Manta",
-    { diameter: 68, thickness: 1.5, tessellation: 60 },
-    s,
-  );
-  gate.material = gold;
-  const aura = flare(s, "#ffb438", 135, gate);
   const amber = paint(s, "#ffad32", 1.3);
   amber.alpha = 0.53;
   amber.disableDepthWrite = true;
@@ -72,16 +65,6 @@ export function mantaScene(s: Scene) {
     return line;
   });
   return (f: Encounter | undefined, player: V) => {
-    const wave = f?.arrival;
-    gate.setEnabled(!!wave);
-    if (wave) {
-      gate.position.copyFromFloats(wave.point[0], wave.point[1], wave.point[2]);
-      gate.rotationQuaternion = heading(player.subtract(gate.position));
-      gate.rotate(V.Right(), Math.PI / 2);
-      const elapsed = 1 - (wave.at - f!.time) / arrivalDelay;
-      gate.scaling.setAll(0.3 + 0.76 * elapsed);
-      aura.scaling.setAll(0.6 + 0.24 * Math.cos(12 * elapsed));
-    }
     const e = f?.focus;
     const active = e?.id === mantaId;
     body.setEnabled(active);
@@ -103,5 +86,29 @@ export function mantaScene(s: Scene) {
       const width = 0.22 + 0.32 * charge;
       line.scaling.set(width, width, 930);
     });
+  };
+}
+
+export function arrivalGate(s: Scene) {
+  const gold = paint(s, "#ffaf31", 1.9),
+    cyan = paint(s, "#72edff", 2);
+  const gate = ringMesh(
+    "Sillage de saut",
+    { diameter: 68, thickness: 1.5, tessellation: 60 },
+    s,
+  );
+  const aura = flare(s, "#fff6e8", 135, gate);
+  return (f: Encounter | undefined, player: V) => {
+    const wave = f?.arrival;
+    gate.setEnabled(!!wave);
+    if (wave) {
+      gate.material = f?.nadir ? cyan : gold;
+      gate.position.copyFromFloats(wave.point[0], wave.point[1], wave.point[2]);
+      gate.rotationQuaternion = heading(player.subtract(gate.position));
+      gate.rotate(V.Right(), Math.PI / 2);
+      const elapsed = 1 - (wave.at - f!.time) / arrivalDelay;
+      gate.scaling.setAll(0.3 + 0.76 * elapsed);
+      aura.scaling.setAll(0.6 + 0.24 * Math.cos(12 * elapsed));
+    }
   };
 }

@@ -690,7 +690,7 @@
 .route-option .routecard {
   flex: 1;
 }
-.manta-option {
+:is(.manta-option, .nadir-option) {
   display: flex;
   gap: 0.78em;
   align-items: center;
@@ -700,48 +700,65 @@
   color: #ffd798;
   border: 1px solid #ffbe5959;
 }
-.manta-option > span:first-child {
+:is(.manta-option, .nadir-option) > span:first-child {
   border: 1px solid currentColor;
   width: 1.28em;
   height: 1.28em;
   text-align: center;
   font: 500 1.2em/1.2 var(--mono);
 }
-.manta-option span span {
+:is(.manta-option, .nadir-option) span span {
   display: block;
   font-size: 0.86em;
   color: #e1cdb9;
 }
-.manta-option:hover,
-.manta-option[aria-pressed="true"] {
+:is(.manta-option, .nadir-option):hover,
+:is(.manta-option, .nadir-option)[aria-pressed="true"] {
   background: linear-gradient(105deg, #693310, #321f23);
   border-color: #ffb951;
 }
-.manta-option[aria-pressed="true"] > span:first-child {
+:is(.manta-option, .nadir-option)[aria-pressed="true"] > span:first-child {
   color: #232112;
   background: #ffc76d;
 }
 @media (min-width: 721px) and (max-height: 570px) {
-  .expedition .deck:has(.manta-option) {
+  .expedition .deck:has(:is(.manta-option, .nadir-option)) {
     gap: 5px;
     padding: 5px 0;
   }
-  .deck:has(.manta-option) .routebody {
+  .deck:has(:is(.manta-option, .nadir-option)) .routebody {
     gap: 0.2em;
   }
-  .deck:has(.manta-option) .routecard b {
+  .deck:has(:is(.manta-option, .nadir-option)) .routecard b {
     padding-top: 0.35em;
   }
-  .deck:has(.manta-option) .link {
+  .deck:has(:is(.manta-option, .nadir-option)) .link {
     margin: 2px 0;
   }
-  .deck:has(.manta-option) .starmap {
+  .deck:has(:is(.manta-option, .nadir-option)) .starmap {
     padding: 2px 0;
   }
-  .deck:has(.manta-option) .runline h1 {
+  .deck:has(:is(.manta-option, .nadir-option)) .runline h1 {
     font-size: 24px;
   }
-  .manta-option {
+  :is(.manta-option, .nadir-option) {
     padding: 0.38em 0.75em;
   }
+}
+
+.nadir-option {
+  background: linear-gradient(105deg, #0d293d, #131b29);
+  color: #92efff;
+  border-color: #76dfff70;
+}
+.nadir-option span span {
+  color: #b6dae8;
+}
+.nadir-option:hover,
+.nadir-option[aria-pressed="true"] {
+  background: linear-gradient(105deg, #055a76, #182c42);
+  border-color: #71e7fc;
+}
+.nadir-option[aria-pressed="true"] > span:first-child {
+  background: #71e7fc;
 }

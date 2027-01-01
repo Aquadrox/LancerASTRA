@@ -63,6 +63,7 @@ export const effects = [
 export type Wreck = { name: string; craft: Craft; credits: number };
 export type Sector = {
   manta?: true;
+  nadir?: true;
   wreck?: Wreck;
   daily?: boolean;
   storm?: boolean;
@@ -269,6 +270,15 @@ function stream(seed: number, index: number) {
   n = Math.imul(n ^ (n >>> 16), 0x7feb352d);
   return random(n ^ (n >>> 15));
 }
+export const nadirBonus = 150;
+export function nadirAvailable(run: Run) {
+  return (
+    run.phase === "map" &&
+    !run.day &&
+    run.path.length < 3 &&
+    !run.path.some((s) => s.nadir)
+  );
+}
 export const mantaBonus = 90;
 export function mantaAvailable(run: Run) {
   const level = run.path.length;
@@ -419,10 +429,15 @@ export function depart(
   run: Run,
   index: number,
   bank: Legacy = freshLegacy(),
-  challenge?: "manta",
+  challenge?: "manta" | "nadir",
 ): Run {
   const sector = destinations(run, bank)[index];
   if (run.phase !== "map" || !sector) return run;
+  if (challenge === "nadir") {
+    if (sector.danger || sector.boss || !nadirAvailable(run)) return run;
+    sector.nadir = true;
+    sector.credits += nadirBonus;
+  }
   if (challenge === "manta") {
     if (!sector.danger || !mantaAvailable(run)) return run;
     sector.manta = true;

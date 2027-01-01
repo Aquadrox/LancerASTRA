@@ -2102,7 +2102,7 @@ function HUD() {
             cx={(r.x * 94) / Math.max(500, Math.hypot(r.x, r.z))}
             cy={(-r.z * 94) / Math.max(500, Math.hypot(r.x, r.z))}
             r={10}
-            stroke="#ffce58"
+            stroke={ship.fight.nadir ? "#72edff" : "#ffce58"}
             strokeWidth={3}
             strokeDasharray="5 3"
             fill="none"
@@ -2111,6 +2111,17 @@ function HUD() {
         {ship.fight?.enemies.map((e) => {
           const p = rel(e.pos),
             m = 99 / Math.max(500, Math.hypot(p.x, p.z));
+          if (e.boss && ship.fight?.nadir)
+            return (
+              <path
+                key={e.id}
+                d="M0 -12 L12 0 L0 12 L-12 0Z M0 -5L-5 0L0 5L5 0Z"
+                transform={`translate(${p.x * m} ${-p.z * m})`}
+                fillRule="evenodd"
+                fill={ship.fight.laserPhase ? "#ff6aa3" : "#72edff"}
+                stroke="#fff"
+              />
+            );
           if (e.elite)
             return (
               <path
@@ -2443,7 +2454,8 @@ async function init() {
         const encounter = ship.fight;
         const arrival = encounter?.arrival,
           volley = encounter?.volley,
-          mantaKills = encounter?.kills;
+          beamBefore = encounter?.beam,
+          challengeKills = encounter?.kills;
         const nearby = approaching(ship);
         const trace = ship.haul?.kind === "sealed" && ship.haul.trace;
         const clockBefore = Math.floor(ship.time);
@@ -2501,10 +2513,11 @@ async function init() {
           }
           if (
             ((scanning && ship.fight.scan?.remaining === 0) ||
-              (ship.fight.sector?.manta &&
+              ((ship.fight.sector?.manta || ship.fight.sector?.nadir) &&
                 (arrival !== ship.fight.arrival ||
                   volley !== ship.fight.volley ||
-                  mantaKills !== ship.fight.kills))) &&
+                  beamBefore !== ship.fight.beam ||
+                  challengeKills !== ship.fight.kills))) &&
             result === "flight"
           )
             checkpoint();

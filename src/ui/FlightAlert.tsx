@@ -40,7 +40,18 @@ export function FlightAlert({
   switch (kind) {
     case "arrival":
       fraction = (f!.arrival!.at - f!.time) / arrivalDelay;
-      text = t("Manta dans") + " " + seconds(f!.arrival!.at - f!.time);
+      text =
+        t(
+          f!.nadir === "escort"
+            ? "Drone dans"
+            : f!.nadir === "laser"
+              ? "Retour de Nadir dans"
+              : f!.nadir
+                ? "Nadir dans"
+                : "Manta dans",
+        ) +
+        " " +
+        seconds(f!.arrival!.at - f!.time);
       break;
     case "manta":
       fraction = (f!.volley!.fireAt - f!.time) / volleyDelay;

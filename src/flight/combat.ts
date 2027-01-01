@@ -155,14 +155,27 @@ export class Encounter {
   beam?: { source: number; aim: number[]; charge: number; burn: number };
   arrival?: { point: number[]; at: number };
   volley?: Volley;
+  nadir?: "approach" | "salvo" | "escort" | "laser" | "cleared";
+  get beacon() {
+    return this.sector?.nadir && !this.nadir;
+  }
+  get arrivalName() {
+    return this.nadir === "escort"
+      ? "Drone de Nadir"
+      : this.nadir
+        ? "Nadir"
+        : "Manta";
+  }
   get total() {
     return this.sector
       ? this.sector.count +
           Number(this.sector.boss) +
-          Number(!!this.sector.manta)
+          Number(!!this.sector.manta) +
+          (this.sector.nadir ? 2 : 0)
       : 4;
   }
   get bossName() {
+    if (this.sector?.nadir) return "Nadir";
     if (this.sector?.janus) return "Janus";
     return this.sector?.sentinel
       ? "Le Zénith"
@@ -327,7 +340,11 @@ export class Encounter {
   }
   get goal() {
     if (this.arrival)
-      return { pos: V.FromArray(this.arrival.point), radius: 0, name: "Manta" };
+      return {
+        pos: V.FromArray(this.arrival.point),
+        radius: 0,
+        name: this.arrivalName,
+      };
     return (
       this.focus ??
       (this.searching ? this.archive! : this.pickups.find((p) => p.core)!)
@@ -339,8 +356,11 @@ export class Encounter {
     const boss = this.enemies[0];
     return !!boss?.boss && boss.hp <= boss.max / 2;
   }
+  get laserPhase() {
+    return this.nadir === "laser" || this.janusBeam;
+  }
   get warning() {
-    return this.focus?.boss && !this.janusBeam && this.focus.shot < 1.2;
+    return this.focus?.boss && !this.laserPhase && this.focus.shot < 1.2;
   }
   selectNext() {
     if (!this.enemies.length) {
@@ -358,6 +378,15 @@ export class Encounter {
   private strike(s: ShipState, enemy: Enemy, damage: number, where: V) {
     const split = this.sector?.janus && enemy.boss && enemy.hp > enemy.max / 2;
     enemy.hp = Math.max(0, enemy.hp - damage);
+    if (this.nadir === "salvo" && enemy.boss && enemy.hp <= enemy.max / 2) {
+      // Retreat is not a kill. The second phase always starts at half hull.
+      enemy.hp = 0;
+      this.enemies = [];
+      this.events.push("rupture");
+      this.nadir = "escort";
+      this.queueArrival(s);
+      return;
+    }
     if (split && enemy.hp && enemy.hp <= enemy.max / 2) {
       this.splitAt = this.time;
       enemy.shot = beamCharge;
@@ -385,13 +414,21 @@ export class Encounter {
       age: 0,
       color: "blast",
     });
+    if (this.nadir === "laser" && enemy.boss) this.nadir = "cleared";
     const core =
       enemy.boss ||
-      (!!this.sector && !this.sector.boss && this.enemies.length === 1);
+      (!!this.sector &&
+        !this.sector.boss &&
+        !this.nadir &&
+        this.enemies.length === 1);
     this.pickups.push({
       pos: enemy.pos.clone(),
       core,
-      name: core ? "Noyau" : "Cellule de réparation",
+      name: core
+        ? this.beacon
+          ? "Balise de Nadir"
+          : "Noyau"
+        : "Cellule de réparation",
       radius: core ? 55 : (this.mods?.lure ?? 155),
     });
     this.enemies = this.enemies.filter((e) => e !== enemy);
@@ -402,12 +439,10 @@ export class Encounter {
       this.sector?.manta &&
       this.kills === this.sector.count
     ) {
-      this.arrival = {
-        point: entryPoint(s, patrol, this.sector.formation).asArray(),
-        at: this.time + arrivalDelay,
-      };
-      this.lock = 0;
-      this.events.push("warning");
+      this.queueArrival(s);
+    } else if (this.nadir === "escort") {
+      this.nadir = "laser";
+      this.queueArrival(s);
     } else if (!this.enemies.length && !core) {
       const boss = opponent(3, -30, 45, 635);
       boss.name = this.bossName;
@@ -427,7 +462,9 @@ export class Encounter {
     } else if (core) {
       this.shots = [];
       const archive = this.sector?.archive;
-      if (this.sector?.wreck) {
+      if (this.nadir === "cleared")
+        this.note("Nadir vaincu · Récupère le noyau", 3);
+      else if (this.sector?.wreck) {
         const { credits, name } = this.sector.wreck;
         this.pickups.push({
           pos: patrol.add(new V(310, 110, 405)),
@@ -457,7 +494,8 @@ export class Encounter {
           radius: 55,
         });
         this.note("Signal détecté · " + skills[archive].name, 2);
-      } else this.note("Secteur sécurisé · Récupère le noyau", 3);
+      } else if (this.beacon) this.note("Active la balise de Nadir", 3);
+      else this.note("Secteur sécurisé · Récupère le noyau", 3);
     } else this.note(enemy.name + " détruit");
     if (this.enemies.length && !this.focus) this.selectNext();
   }
@@ -554,25 +592,41 @@ export class Encounter {
   private get janusDelay() {
     return this.sector?.janus === "jam" ? 1.35 : 1;
   }
+  private queueArrival(s: ShipState) {
+    this.arrival = {
+      point: entryPoint(s, patrol, this.sector!.formation).asArray(),
+      at: this.time + arrivalDelay,
+    };
+    this.lock = 0;
+    this.duration = 0;
+    this.events.push("warning");
+  }
   private reinforce(s: ShipState) {
     const wave = this.arrival!;
     if (this.time < wave.at) return;
     const point = V.FromArray(wave.point);
     if (!safeEntry(s, point)) {
-      this.arrival = {
-        point: entryPoint(s, patrol, this.sector!.formation).asArray(),
-        at: this.time + arrivalDelay,
-      };
-      this.events.push("warning");
+      this.queueArrival(s);
       return;
     }
-    const e = opponent(mantaId, 0, 0, 0);
-    e.name = "Manta · Élite";
-    e.elite = true;
-    e.radius = 19;
-    e.hp = e.max = 415 + this.sector!.level * 50;
+    const escort = this.nadir === "escort";
+    const e = opponent(this.nadir ? (escort ? 1 : 3) : mantaId, 0, 0, 0);
+    if (this.nadir) {
+      if (this.nadir === "approach") this.nadir = "salvo";
+      e.name = this.arrivalName;
+      e.max = escort
+        ? 180 + 30 * this.sector!.level
+        : 960 + 160 * this.sector!.level;
+      e.hp = this.nadir === "laser" ? e.max / 2 : e.max;
+      e.shot = 2.1 + (this.mods?.delay ?? 0);
+    } else {
+      e.name = "Manta · Élite";
+      e.elite = true;
+      e.radius = 19;
+      e.hp = e.max = 415 + this.sector!.level * 50;
+      e.shot = volleyDelay + 0.25 + (this.mods?.delay ?? 0);
+    }
     e.pos.copyFrom(point);
-    e.shot = volleyDelay + 0.25 + (this.mods?.delay ?? 0);
     this.arrival = undefined;
     this.enemies.push(e);
     this.selectNext();
@@ -622,7 +676,7 @@ export class Encounter {
     e.flash = Math.max(0, e.flash - dt);
     e.shot -= dt;
     if (e.id === mantaId) return this.attackManta(s, e, range);
-    if (e.elite || (e.boss && this.janusBeam)) {
+    if (e.elite || (e.boss && this.laserPhase)) {
       if (!this.beam && e.shot <= beamCharge && range < 850) {
         this.beam = {
           source: e.id,
@@ -657,6 +711,16 @@ export class Encounter {
       for (const y of [-0.02, 0.02])
         for (const x of [-0.18, -0.09, 0, 0.09, 0.18])
           directions.push(side.scale(x).addInPlace(up.scale(y)));
+    }
+    if (this.nadir === "salvo" && e.boss) {
+      const up = V.Cross(dir, side).normalize();
+      directions.length = 0;
+      directions.push(V.Zero());
+      for (let i = 0; i < 3; i++) {
+        const angle = (i * 2 * Math.PI) / 3;
+        const axis = side.scale(Math.sin(angle)).add(up.scale(Math.cos(angle)));
+        directions.push(axis.scale(0.065), axis.scale(0.13), axis.scale(0.195));
+      }
     }
     if (e.boss && this.sector?.sentinel) {
       const up = V.Cross(dir, side).normalize();
@@ -802,9 +866,16 @@ export class Encounter {
       const dist = V.Distance(drop.pos, s.pos);
       if (dist > drop.radius) continue;
       if (drop.core) {
-        if (!this.searching && (!this.scan || this.scan.cleared !== undefined))
-          return "success";
-        continue;
+        if (this.searching || (this.scan && this.scan.cleared === undefined))
+          continue;
+        if (!this.beacon) return "success";
+        // Consume the beacon and discard skipped objectives, keeping repairs.
+        this.pickups = this.pickups.filter(
+          (p) => !(p.core || p.archive || p.relay || p.salvage),
+        );
+        this.nadir = "approach";
+        this.queueArrival(s);
+        return "flight";
       }
       if (drop.archive || drop.relay || drop.salvage) {
         if (this.skipArchive) continue;
@@ -814,11 +885,13 @@ export class Encounter {
         this.pickups.splice(this.pickups.indexOf(drop), 1);
         this.events.push("loot");
         this.note(
-          drop.salvage
-            ? "Épave récupérée · Rejoins le noyau"
-            : drop.relay
-              ? "Journal en soute · Récupère le noyau"
-              : "Archive en soute · Récupère le noyau",
+          this.beacon
+            ? "Butin en soute · Active la balise"
+            : drop.salvage
+              ? "Épave récupérée · Rejoins le noyau"
+              : drop.relay
+                ? "Journal en soute · Récupère le noyau"
+                : "Archive en soute · Récupère le noyau",
           3,
         );
         continue;
