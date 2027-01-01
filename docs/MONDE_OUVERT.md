@@ -41,7 +41,15 @@ Sur l’arc, suis les chevrons dorés près de l’épave. La quatrième alerte 
 
 Le trait vert indique un conseil. Le bouton allumé reste ton ordre. Si tu reprends un contrat lancé avant la bêta 14, les pirates gardent leur comportement d’origine. **B → Escorter** au marché garde aussi ses anciennes vagues et l’appel de Sol.
 
-**Contrebande** — Six caisses occupent la soute. À moins de 465 m d’un passage, en approche à plus de 72 m/s, la douane accumule ta signature, même si tu changes de cible. La postcombustion double le rythme. Active **Mode furtif** avant la zone pour limiter la poussée à 62 m/s et couper la postcombustion. Surveille ta vitesse réelle, surtout en translation. Le relevé se cumule entre les sauts. À 100 %, la prime est divisée par deux, arrondie vers le bas. La Ligue retire aussi un point au règlement.
+<a id="patrouilles-de-la-ligue"></a>
+
+**Contrebande** — Six caisses occupent la soute. Sur les nouveaux contrats *Pavillons noirs*, *Le prix du silence*, *Sang froid* et *Les sans-papiers*, une patrouille de la Ligue surveille la sortie de la route courte dans chaque système traversé avant la destination. Un losange doré marque le patrouilleur. Le cercle suit son mouvement. Le cockpit indique la distance au bord de sa zone, d’un rayon de 184 m.
+
+- **V · Mode furtif** limite la poussée à 62 m/s et coupe la postcombustion. Anticipe le freinage. Dans la zone, la signature augmente si ta vitesse réelle dépasse 72 m/s, même en translation. La postcombustion double le rythme. À +2 chez les Déliés, le brouillage le réduit de 65 %.
+- **R · Éviter la patrouille** cherche un passage autour du contrôle et des obstacles vers la sortie surveillée. Utilise cette commande tôt, sans maintenir les gaz. Le repère vert guide le virage, puis le cap revient au portail. Freine pour reprendre la main. Après suspension, **R** reprend le détour en attente.
+- **Tab** ou **N** permet de choisir un autre cap. La patrouille reste en place. Tu peux aussi longer le périmètre manuellement. Les raccourcis suivent les réglages **Voie rapide / Ailier** et **Arme / Impulsion**.
+
+Le relevé se cumule entre les sauts. À 100 %, la prime, bonus compris, est divisée par deux et arrondie vers le bas. La Ligue retire un point au règlement, dans les limites de la réputation. **J → En cours** affiche les deux montants et les variations nettes avant confirmation. Une seconde traversée ne cumule pas de pénalité. Les transports chargés avant la bêta 16 gardent leur contrôle fixe à moins de 465 m à l’approche de chaque sortie.
 
 **Prime** — Rejoins l’anomalie du système cible, même si tu l’as déjà analysée. Ouvre **J → Intercepter**. L’arène conserve l’ambiance du système. Poursuis avec **Espace**, tire au clic gauche et décale-toi pendant la visée du laser. Détruis l’escorte et la cible, récupère le noyau puis choisis **Retour au secteur**. Le cap du commanditaire se trace automatiquement. Après un détour, utilise **J → En cours → Tracer le cap**. La prime se règle au quai. Pendant un combat suspendu, utilise **Reprendre l’interception**.
 

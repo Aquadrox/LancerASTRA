@@ -2,6 +2,21 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="patrouilles-de-la-ligue"></a>
+
+## Contrôles de contrebande · 0.9 bêta 16
+
+Avec `npx vitest run tests/inspection.test.ts`, les huit coques de série partent des quatre quais sur la graine 81. Les 96 trajets guidés représentent 144 passages, car deux contrats demandent deux sauts. La simulation s’arrête à l’entrée du système de livraison. Le détour est demandé à moins de 475 m du patrouilleur. Le mode furtif est engagé dès le départ.
+
+| Contrat | Signature à 100 % en ligne directe | Signature à 0 % avec détour | Signature à 0 % en mode furtif |
+| --- | ---: | ---: | ---: |
+| Pavillons noirs | 8/8 | 8/8 | 8/8 |
+| Le prix du silence | 8/8 | 8/8 | 8/8 |
+| Sang froid | 8/8 | 8/8 | 8/8 |
+| Les sans-papiers | 1/8 | 8/8 | 8/8 |
+
+Le détour le plus proche passe à environ 220 m du patrouilleur, soit 36 m au-delà du rayon de détection. Aucun choc dans ces simulations. *Les sans-papiers* exige +2 chez les Déliés, qui active le brouillage. Sur cette route, sept coques restent sous le seuil de sanction en ligne directe. Vérifier en vol manuel si le détour reste intéressant, notamment avec des réacteurs modifiés et des départs différés. Ces résultats ne mesurent ni le temps de réaction humain ni le débit d’images.
+
 ## Itinéraires de Mira · 0.9 bêta 15
 
 `npm run balance:escort` compare les deux voies avec trois contrats, huit coques, six séquences et cinq stratégies. Le [simulateur](../tools/ambush.ts) rejoue 1 440 vols guidés sans renfort, avec tir principal continu sauf sur la dernière ligne. Les valeurs indiquent la coque moyenne de Mira à l’arrivée.

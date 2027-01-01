@@ -88,7 +88,7 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Contrats renouvelables** — Deux escortes, quatre primes et trois transports clandestins sur six quais. Conserver les missions d’exploration et la progression des profils 0.6.
 - [x] **Vol** — Protéger Mira contre trois vagues, éviter la détection dans les zones douanières, affronter une cible d’élite et rapporter son noyau. Maintenir le guidage des étapes au fil des sauts.
 - [x] **Factions** — Annoncer les effets avant confirmation, les appliquer aux tarifs, aux technologies et aux mandats accessibles. Montrer les moyens de regagner la confiance, mémoriser les choix et les huit derniers rapports.
-- [ ] **Suite** — Les embuscades et le choix d’itinéraire sont détaillés en bêtas 14 et 15. Ajouter des patrouilles capables d’intercepter les contrebandiers en vol. Vérifier l’équilibre des primes avec le pilote.
+- [ ] **Suite** — Les bêtas 14 à 16 introduisent les embuscades, le choix d’itinéraire et les contrôles mobiles de contrebande. Vérifier l’équilibre des primes avec le pilote.
 
 ## 0.8 · Rémanence
 
@@ -196,7 +196,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Choix au quai** — Comparer le temps de vol, les vagues et les deux gains possibles avant d’accepter l’escorte. Reporter la prime de détour dans la décision finale et le rapport de mission. [Trajets](MONDE_OUVERT.md#itineraires-de-mira).
 - [x] **Formation en courbe** — Baliser le passage près de l’épave dans les deux sens, ajuster la trajectoire des alliés et la quatrième embuscade. Reprendre le guidage ou le vol manuel sur les nouveaux contrats. Conserver la voie directe des anciens contrats et le SOS du marché.
 - [ ] **Essais pilote** — Comparer les deux trajets et la lecture des prix. Essayer le retour en formation loin des balises, la reprise dans Brave, le son et la fluidité. Voir [I1 à I5](REVUE.md).
-- [ ] **Suite vers la 1.0** — Ajouter une patrouille mobile sur les contrats de contrebande. Annoncer le contrôle et laisser le pilote ralentir ou contourner la patrouille. Expliquer les conséquences sur la prime et la réputation, sans pénaliser deux fois un même contrôle. Préserver les transports déjà en cours et poursuivre les essais de mixage et d’équilibrage.
+
+## Vers la 1.0 · Patrouilles de la Ligue · 0.9 bêta 16
+
+- [x] **Contrôle mobile** — Signaler le patrouilleur par un losange, un périmètre mobile, une distance et une alerte sonore sur les quatre contrats clandestins. Laisser le choix du cap, de la vitesse et du [détour guidé](MONDE_OUVERT.md#patrouilles-de-la-ligue).
+- [x] **Règlement et reprise** — Conserver la signature entre les sauts et le point de détour après suspension. Afficher les deux issues nettes dans le journal. Appliquer la sanction une seule fois et garder les contrôles fixes des anciennes soutes. [Comparaison des vols](EQUILIBRAGE.md#patrouilles-de-la-ligue).
+- [ ] **Essais pilote** — Juger le délai d’alerte, le freinage, la liberté de contournement, le coût du risque et la fluidité dans Brave. Voir [β16A à β16E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Approfondir les rencontres d’élites de la Fracture. Annoncer un renfort optionnel sur une route dangereuse, laisser une fenêtre d’esquive et préserver sa progression à la reprise. Poursuivre les essais de mixage et d’équilibrage.
 
 ## Validation de la 0.3
 

@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.15
+# LancerASTRA · La Fracture 0.9.0-beta.16
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,10 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Patrouilles de la Ligue · 0.9.0-beta.16
+
+À Khepri, ouvre **J → Station → Pavillons noirs**. Charge les caisses et repère le [cercle doré](docs/douane-alerte.jpg) sur la route d’Umbra. **V** limite la poussée à 62 m/s. **R** engage un détour guidé tant qu’il reste assez de distance. Tu peux aussi contourner la zone à la main ou changer de route. **J → En cours** affiche les gains et les effets sur les factions, pénalité comprise si la signature atteint 100 %. Les cargaisons déjà chargées gardent leur ancien contrôle. [Conseils de vol](docs/MONDE_OUVERT.md#patrouilles-de-la-ligue).
 
 ## Arc de l’Aurore · 0.9.0-beta.15
 
