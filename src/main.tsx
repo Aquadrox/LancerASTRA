@@ -3,8 +3,17 @@ import {
   consignment,
   type Consignment,
 } from "./flight/berthCargo";
-import { requestBerth, lockBerth, berthSeconds } from "./flight/berth";
-import { Berth } from "./ui/Berth";
+import {
+  requestBerth,
+  lockBerth,
+  berthSeconds,
+  berthPose,
+  launchSeconds,
+  undock,
+  type LaunchSequence,
+  type Pad,
+} from "./flight/berth";
+import { Berth, Launch } from "./ui/Berth";
 import { sign, mediate } from "./flight/diplomacy";
 import { startExpress, settleExpress, arriveExpress } from "./flight/express";
 import { civilTraffic } from "./flight/traffic";
@@ -283,6 +292,7 @@ let ship = new ShipState(),
   input = newInput(),
   mode: GameState = "menu";
 let berthTime: number | undefined;
+let departure: LaunchSequence | undefined;
 let bayPayment: number | undefined;
 let pose = { pos: ship.pos, q: ship.q };
 let prev = ship.pos.clone(),
@@ -318,6 +328,7 @@ function clear() {
   capture = null;
 }
 function change(next: GameState) {
+  departure = undefined;
   if (next === "flight" && ship.moored) {
     ship.moored = undefined;
     prev.copyFrom(ship.pos);
@@ -428,8 +439,10 @@ function back() {
     audio.stopPreview();
     panel = "Paramètres";
   } else if (panel) panel = "";
-  else if (mode === "berth") change("flight");
-  else if (mode === "journal" && berthTime !== undefined) change("berth");
+  else if (mode === "berth") {
+    if (berthTime === berthSeconds) undock(ship, berthPose(ship, berthSeconds));
+    change("flight");
+  } else if (mode === "journal" && berthTime !== undefined) change("berth");
   else if (mode === "flight") change("pause");
   else if (mode === "priorities") togglePriorities();
   else if (
@@ -612,6 +625,18 @@ function followStory(id: Specialist) {
   }
   change("flight");
 }
+function takeOff(pad: Pad) {
+  if (mode !== "berth" || !undock(ship, pad)) return;
+  change("flight");
+  if (!pilot.settings.stable) {
+    departure = { pad, time: 0 };
+    audio.play("resonance");
+  }
+}
+function skipLaunch() {
+  departure = undefined;
+  refresh();
+}
 function berth() {
   if (mode === "flight") {
     if (!requestBerth(ship)) return;
@@ -622,7 +647,7 @@ function berth() {
     change("berth");
     audio.play("select");
   } else if (mode === "berth") {
-    if (berthTime === berthSeconds) change("flight");
+    if (berthTime === berthSeconds) takeOff(berthPose(ship, berthTime));
     else {
       berthTime = berthSeconds;
       lockBerth(ship);
@@ -640,16 +665,17 @@ function transferCargo(shown: Consignment) {
   )
     return;
   const before = bank();
+  const pad = berthPose(ship, berthSeconds);
   const next = confirmConsignment(ship, before, shown);
   if (!next) return;
   pilot = { ...pilot, legacy: next };
   orientation.copyFrom(ship.q);
-  checkpoint();
   if (shown.action === "load") {
     receipt = { text: "", until: 0 };
     audio.play("loot");
-    change("flight");
+    takeOff(pad);
   } else {
+    checkpoint();
     bayPayment = next.credits - before.credits;
     receipt = { text: "+" + bayPayment + " CR", until: ship.time + 5 };
     audio.play("success");
@@ -1120,6 +1146,18 @@ function dockAction(count?: number, sellArchive = false) {
   if (mode === "market") change("flight");
 }
 window.addEventListener("keydown", (e) => {
+  if (
+    departure &&
+    !e.repeat &&
+    (e.code === "Escape" ||
+      actions.some((a) => pilot.settings.keys[a] === e.code))
+  ) {
+    skipLaunch();
+    if (e.code === "Escape" || e.code === pilot.settings.keys.berth) {
+      e.preventDefault();
+      return;
+    }
+  }
   if (e.code === "Escape") {
     if (!e.repeat) back();
     return;
@@ -1339,7 +1377,7 @@ window.addEventListener("keyup", (e) => {
       input.keys.delete(a);
 });
 window.addEventListener("pointermove", (e) => {
-  if (mode !== "flight") return;
+  if (mode !== "flight" || departure) return;
   if (
     (e.target as Element).closest(
       ship.courier?.escort ? "button" : ".squad, .dock-links, .dock-prompt",
@@ -1360,6 +1398,10 @@ window.addEventListener("pointermove", (e) => {
   );
 });
 window.addEventListener("pointerdown", (e) => {
+  if (departure && e.button === 0 && !(e.target as Element).closest("button")) {
+    skipLaunch();
+    return;
+  }
   if (
     (input.cruise || ship.freight?.lane) &&
     !ship.courier?.escort &&
@@ -2809,11 +2851,12 @@ function App() {
             )
               return;
             if (from) {
+              const pad = berthPose(ship, berthSeconds);
               const next = startExpress(ship, bank(), from);
               if (!next) return;
               pilot = { ...pilot, legacy: next };
               receipt = { text: "", until: 0 };
-              change("flight");
+              takeOff(pad);
               audio.play("select");
             } else {
               const before = bank();
@@ -2837,10 +2880,27 @@ function App() {
           journal={key("journal")}
           advance={berth}
           service={bayService}
-          close={back}
+          close={berthTime === berthSeconds ? berth : back}
         />
       )}
-      {mode === "flight" && <HUD />}
+      {mode === "flight" &&
+        (departure ? (
+          <Launch
+            departure={departure}
+            shortcut={key("berth")}
+            skip={skipLaunch}
+            guide={
+              ship.dockable
+                ? undefined
+                : () => {
+                    skipLaunch();
+                    toggleCruise();
+                  }
+            }
+          />
+        ) : (
+          <HUD />
+        ))}
       {overlay &&
         (range instanceof PursuitSession ? (
           <PursuitPanel
@@ -2946,7 +3006,13 @@ async function init() {
       }
       refresh();
     }
-    if (mode === "flight") {
+    if (departure) {
+      const before = departure.time;
+      if (!document.hidden) departure.time += Math.min(0.18, dt);
+      if (before < 1.34 && departure.time >= 1.34) audio.play("boost");
+      if (departure.time >= launchSeconds) skipLaunch();
+      acc = 0;
+    } else if (mode === "flight") {
       ship.stable = !!pilot.settings.stable;
       input.toggleGuide = pilot.settings.toggleGuide;
       input.direct = pilot.settings.handling === "Direct";
@@ -3206,7 +3272,7 @@ async function init() {
     world.render(
       ship,
       mode === "menu" || mode === "expedition",
-      mode === "flight" || mode === "menu" ? dt : 0,
+      !departure && (mode === "flight" || mode === "menu") ? dt : 0,
       pilot.settings,
       pose.pos,
       pose.q,
@@ -3215,6 +3281,7 @@ async function init() {
       pilot.legacy?.scans,
       visiblePods(ship, pilot.legacy),
       berthTime,
+      departure,
     );
     if (!ready && world.eng.frameId > 1) {
       ready = true;

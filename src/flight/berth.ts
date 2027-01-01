@@ -89,3 +89,59 @@ export function requestBerth(ship: ShipState) {
   ship.guidanceStop = undefined;
   return true;
 }
+
+// Capture the dock before loading cargo or plotting a new course changes
+// the target. Only the safe exterior pose is saved, never the animation.
+export const launchSeconds = 2.8;
+export type Pad = ReturnType<typeof berthPose>;
+export type LaunchSequence = { pad: Pad; time: number };
+
+// Offsets measured along +Z in the moving deck frame. All exits are
+// 90 m from their navigation marker and clear of the station hull.
+function exitOffset(pad: Pad) {
+  return pad.origin ? 32 : pad.nacre ? 154 : 216;
+}
+export function undock(ship: ShipState, pad: Pad) {
+  if (!ship.moored || !pad.port || pad.phase !== 4) return false;
+  const exit = exitOffset(pad);
+  if (pad.origin && pad.axis) {
+    ship.pos.copyFrom(pad.origin.add(pad.axis.scale(exit)));
+    const { x, y, z } = pad.axis;
+    ship.q.copyFrom(
+      Q.RotationYawPitchRoll(
+        Math.atan2(x, z),
+        -Math.atan2(y, Math.hypot(x, z)),
+        0,
+      ),
+    );
+  } else {
+    ship.pos.set(0, 0, pad.nacre ? nacreDeckZ - exit : station.z + exit);
+    ship.q.copyFromFloats(0, pad.nacre ? 1 : 0, 0, pad.nacre ? 0 : 1);
+  }
+  ship.throttle = ship.bank = 0;
+  ship.vel.setAll(0);
+  ship.spin.setAll(0);
+  return true;
+}
+
+// Turn above the platform before thrust. The Khepri doors stay open
+// until both the ship and chase camera are beyond the pressure lock.
+export function launchPose({ pad, time }: LaunchSequence) {
+  const lift = ease(time, 0, 0.62);
+  const turn = ease(time, 0.16, 1.46);
+  const run = ease(time, 1.34, launchSeconds);
+  const exit = exitOffset(pad);
+  return {
+    ...pad,
+    lift: 1 - lift,
+    settle: 1 - lift,
+    y: -1.1 * (1 - lift),
+    z: 14 + (exit - 14) * run,
+    turn,
+    run,
+    open: pad.nacre ? 1 : 1 - ease(time, 2.38, launchSeconds),
+    travel: 1 - run,
+    chase: ease(time, 0.28, 1.78),
+    thrust: ease(time, 1.18, 1.72) * (1 - ease(time, 2.26, launchSeconds)),
+  };
+}

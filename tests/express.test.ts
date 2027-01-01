@@ -10,7 +10,13 @@ import {
   expressResult,
 } from "../src/flight/express";
 import { enterSector, sectorSave } from "../src/flight/checkpoint";
-import { lockBerth, requestBerth } from "../src/flight/berth";
+import {
+  lockBerth,
+  requestBerth,
+  undock,
+  berthPose,
+  berthSeconds,
+} from "../src/flight/berth";
 import {
   civilTraffic,
   outerTraffic,
@@ -33,8 +39,10 @@ function begin(from: Port = "outpost", craft: Craft = "vanguard") {
   }
   expect(requestBerth(s)).toBe(true);
   lockBerth(s);
+  const pad = berthPose(s, berthSeconds);
   const legacy = startExpress(s, b, from)!;
   expect(legacy).toBeDefined();
+  expect(undock(s, pad)).toBe(true);
   s.moored = undefined;
   return { s, b: legacy };
 }

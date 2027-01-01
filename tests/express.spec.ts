@@ -21,6 +21,8 @@ test("pli express · détour, reprise, encaissement unique et abandon du retour"
   await expect(offer).toContainText("29 s");
   await expect(offer).toBeInViewport({ ratio: 1 });
   await click("Défier Ibis");
+  await expect(page.locator(".launch")).toContainText("Guidage automatique");
+  await key("Escape");
   await expect(page.locator('[data-traffic="ibis"]')).toHaveCount(1);
   await key("KeyN");
   await click("Radar local");

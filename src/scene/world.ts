@@ -1,7 +1,14 @@
 import { translator } from "../ui/language";
 import { orbitalTraffic } from "./traffic";
+import { outerPiers } from "./piers";
 import { nacreDeck } from "./nacreDeck";
-import { berthPose, nacreDeckZ } from "../flight/berth";
+import {
+  berthPose,
+  berthSeconds,
+  nacreDeckZ,
+  launchPose,
+  type LaunchSequence,
+} from "../flight/berth";
 import { khepriBay } from "./berth";
 import { heading } from "./heading";
 import { beltUpdate } from "./belt";
@@ -279,7 +286,8 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   const { field, update, stone } = belt(s, rock),
     { stationMesh, cap } = base(s);
   let bay: ReturnType<typeof khepriBay> | undefined;
-  let deck: ReturnType<typeof nacreDeck> | undefined;
+  let nacre: ReturnType<typeof nacreDeck> | undefined;
+  let piers: ReturnType<typeof outerPiers> | undefined;
   field.parent = stationMesh.parent = active;
   let civilians: ReturnType<typeof orbitalTraffic> | undefined;
   let trade: ReturnType<typeof commerce> | undefined;
@@ -396,6 +404,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     scans?: import("../flight/atlas").System[],
     rescued?: number,
     berthTime?: number,
+    departure?: LaunchSequence,
   ) {
     inspectionChanged = false;
     const id = menu ? (inspection ?? selected) : ship.craft;
@@ -433,12 +442,19 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         (!far && !ship.fight?.sector?.sentinel && !ship.fight?.sector?.region),
     );
     stationMesh.setEnabled(!far);
-    const docking = berthTime !== undefined;
+    const launching = departure && launchPose(departure);
     const approach =
-      berthTime === undefined ? undefined : berthPose(ship, berthTime);
+      launching ??
+      (berthTime === undefined ? undefined : berthPose(ship, berthTime));
+    const docking = !!approach;
+    let deck: typeof nacre | typeof piers;
     if (approach?.nacre) {
-      deck ??= nacreDeck(s, active);
-      deck.identify(approach.port!, translator(settings.language));
+      const port = approach.port;
+      if (port && port !== "forge" && port !== "outpost") {
+        piers ??= outerPiers(s, active);
+        piers.identify(port, translator(settings.language));
+        deck = piers;
+      } else deck = nacre ??= nacreDeck(s, active);
       if (approach.origin) deck.root.position.copyFrom(approach.origin);
       else deck.root.position.set(0, 0, nacreDeckZ);
       deck.root.rotationQuaternion = approach.axis
@@ -447,7 +463,8 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     } else if (approach) bay ??= khepriBay(s, stationMesh);
     cap.setEnabled(!approach || approach.nacre);
     bay?.root.setEnabled(!!approach && !approach.nacre);
-    deck?.root.setEnabled(!!approach?.nacre);
+    nacre?.root.setEnabled(deck === nacre);
+    piers?.root.setEnabled(deck === piers);
     stars.rotation.x =
       region === "oris"
         ? 1.5
@@ -558,7 +575,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       );
     }
     let thrust = 1;
-    if (berthTime !== undefined && approach) {
+    if (approach) {
       const p = approach;
       (p.nacre ? deck : bay)?.update(p);
       // Nacre faces back down the lane, Khepri rolls with the station.
@@ -580,11 +597,11 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       craft.rotationQuaternion = Q.Slerp(
         ship.q,
         frame.multiply(yaw),
-        Math.min(1, berthTime / 1.45),
+        Math.min(1, (berthTime ?? 1.45) / 1.45),
       );
       const orbit = settings.stable
         ? 0
-        : Math.max(0, Math.min(1, (berthTime - 3.85) / 1.75));
+        : Math.max(0, Math.min(1, ((berthTime ?? berthSeconds) - 3.85) / 1.75));
       const sweep = orbit * orbit * (3 - 2 * orbit);
       const arc = sweep * 2.28;
       const radius = 20 - 5 * Math.sin(arc);
@@ -601,6 +618,28 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       );
       camera.fov = Math.max(0.94, Math.min(1.47, 1.1 / aspect));
       thrust = 1 - 0.94 * p.settle;
+      if (launching) {
+        const { turn, chase, run } = launching;
+        // Keep the pilot on the same side of the rotating hull, then
+        // match the real chase camera exactly as control returns.
+        const level = Q.Slerp(frame, ship.q, run);
+        craft.rotationQuaternion = level.multiply(
+          Q.RotationYawPitchRoll(Math.PI * (1 - turn), 0, 0),
+        );
+        const offset = vec(
+          boom.x * (1 - chase),
+          boom.y + (ship.chase.y - boom.y) * chase,
+          boom.z + (ship.chase.z - boom.z) * chase,
+        );
+        camera.position.copyFrom(
+          craft.position.add(offset.applyRotationQuaternion(level)),
+        );
+        camera.rotationQuaternion!.copyFrom(
+          level.multiply(Q.Slerp(heading(offset.negate()), Q.Identity(), run)),
+        );
+        camera.fov += (ship.fov - camera.fov) * run;
+        thrust += launching.thrust * 3.4;
+      }
     }
     const streak =
       !docking &&

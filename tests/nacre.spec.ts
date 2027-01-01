@@ -49,6 +49,7 @@ test("Nacre 02 · livrer, refuser le retour, recharger puis revenir à Khepri", 
   await key("KeyK");
   await key("KeyK");
   await button("Charger et décoller").click();
+  await page.locator(".account").waitFor();
   await expect(page.locator(".account")).toContainText("5/12");
   await guide();
   await key("KeyK");
@@ -56,6 +57,7 @@ test("Nacre 02 · livrer, refuser le retour, recharger puis revenir à Khepri", 
   await button("Livrer la cargaison").click();
   await expect(cargo).toContainText("Paiement reçu · +85 CR");
   await button("Décoller").click();
+  await page.locator(".account").waitFor();
   await expect(page.locator(".account")).toContainText("155 CR");
   expect(errors).toEqual([]);
 });

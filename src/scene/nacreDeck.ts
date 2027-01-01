@@ -1,4 +1,3 @@
-import { terminalSigns } from "./terminal";
 import type { Scene } from "@babylonjs/core/scene";
 import type { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { nacreDeckZ, type berthPose } from "../flight/berth";
@@ -120,7 +119,6 @@ export function nacreDeck(s: Scene, parent: TransformNode) {
   table.finish().parent = root;
   for (const mesh of table.root.getChildMeshes()) mesh.receiveShadows = true;
   return {
-    identify: terminalSigns(s, root),
     root,
     update(p: ReturnType<typeof berthPose>) {
       bridge.root.position.z = 32 - 23 * p.open - 14 * p.travel;

@@ -47,6 +47,8 @@ test("sas de Khepri · approche facultative, services, retour et reprise extéri
   await button("Retour au sas").waitFor();
   await key("Escape");
   await button("Décoller").click();
+  await expect(page.locator(".launch kbd")).toHaveText("P");
+  await key("KeyP");
   await expect(page.locator(".squad-spacing")).toContainText("Large");
   await expect(page.locator(".dock-prompt")).toContainText(
     "Accepter et charger",
@@ -67,7 +69,8 @@ test("sas de Khepri · approche facultative, services, retour et reprise extéri
   await key("KeyP");
   await expect(docked).toBeVisible({ timeout: 3000 });
   await expect(bay).toContainText("Ailiers à l’extérieur · 3");
-  await key("Escape");
+  await button("Décoller").click();
+  await expect(page.locator(".launch")).toHaveCount(0);
   await key("KeyF");
   await page.locator(".freight-prompt.cruise").waitFor();
   await key("KeyP");

@@ -17,22 +17,18 @@ export function terminalSigns(scene: Scene, parent: TransformNode) {
   const ink = paint(scene, "#ffffff", 0, 0);
   ink.disableLighting = true;
   ink.emissiveTexture = panel;
-  const signs = [-1, 1].map((side) => {
+  [-1, 1].forEach((side) => {
     const screen = CreatePlane("Terminal", { width: 15, height: 3.75 }, scene);
     screen.parent = parent;
     screen.position.set(14 * side, 4.6, 19);
     screen.rotation.y = (side * Math.PI) / 2;
     screen.material = ink;
-    return screen;
   });
   let current: string | undefined;
   return (port: Port, t: (label: string) => string) => {
     const name = t(portName(port));
     if (name === current) return;
     current = name;
-    const visible = port !== "forge";
-    for (const sign of signs) sign.setEnabled(visible);
-    if (!visible) return;
     const [system, index] = docks[port],
       color = stars[system].color;
     const c = panel.getContext() as CanvasRenderingContext2D;

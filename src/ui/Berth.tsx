@@ -11,7 +11,13 @@ import {
   SkipForward,
 } from "lucide-react";
 import type { Consignment } from "../flight/berthCargo";
-import { berthPose, berthSeconds, phases } from "../flight/berth";
+import {
+  berthPose,
+  berthSeconds,
+  phases,
+  launchSeconds,
+  type LaunchSequence,
+} from "../flight/berth";
 import type { ShipState } from "../flight/model";
 import { useText } from "./language";
 import "./berth.css";
@@ -176,6 +182,50 @@ export function Berth({
             <kbd aria-hidden="true">{ready ? shortcut : t("Échap")}</kbd>
             {t(ready ? "Décoller" : "Retour au vol")}
             <ArrowUpRight size={17} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Launch({
+  departure,
+  shortcut,
+  skip,
+  guide,
+}: {
+  departure: LaunchSequence;
+  shortcut: string;
+  skip: () => void;
+  guide?: () => void;
+}) {
+  const t = useText();
+  return (
+    <div className="berth launch" data-port={departure.pad.port}>
+      <div className="bay-banner">
+        <div>
+          <small>
+            <ArrowUpRight size={16} />
+            {t(portName(departure.pad.port!))}
+          </small>
+          <strong>
+            {t(departure.time < 1.34 ? "Désarrimage" : "Décollage")}
+          </strong>
+        </div>
+      </div>
+      <div className="bay-console">
+        <progress
+          max={launchSeconds}
+          value={departure.time}
+          aria-label={t("Décollage")}
+        />
+        <div>
+          {guide && <button onClick={guide}>{t("Guidage automatique")}</button>}
+          <button onClick={skip}>
+            <kbd aria-hidden="true">{shortcut}</kbd>
+            {t("Reprendre les commandes")}
+            <SkipForward size={16} />
           </button>
         </div>
       </div>
