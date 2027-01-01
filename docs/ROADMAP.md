@@ -79,7 +79,8 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Acquisition** — Vanguard au départ. Quatre achats, un porte-drones à gagner et deux coques à retrouver. Inventaire par station et atelier réservé aux coques acquises. Migration des coques enregistrées, des montages et des vols.
 - [x] **Chasse** — La Couronne de Solis ouvre une arène facultative. Vaincre deux chasseurs puis le Zénith, survivre aux spirales de sa seconde phase, ramasser le noyau et revenir dans le secteur.
 - [x] **Suite du contenu** — Escortes, chasses à la prime, contrebande et choix de faction avec la 0.7.
-- [ ] **Journal et confort** — Étendre le journal aux récits personnels des spécialistes. Vérifier les prix et les transitions sur le matériel du pilote.
+- [x] **Journal** — Intégrer les cinq récits personnels des spécialistes avec la 0.9 bêta 13.
+- [ ] **Confort** — Vérifier les prix et les transitions sur le matériel du pilote.
 
 ## 0.7 · Serments
 
@@ -177,7 +178,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Après la remise** — Attendre la dernière opération à régler sur place, puis proposer un objectif dans le cockpit et le journal. Préférer une livraison à une chasse bloquée par la soute. Proposer une exploration facultative quand le journal est vide. [Commandes](MONDE_OUVERT.md#départ-du-quai).
 - [x] **Trajet** — Comparer les itinéraires sur **T** au quai. Indiquer la distance au prochain repère et avertir des obstacles, du contrôle douanier ou du blocus. Conserver le pilotage manuel au choix du cap.
 - [ ] **Essais pilote** — Vérifier le choix proposé après paiement, le dégagement de la station et la lecture en petit écran. Voir [S1 à S5](REVUE.md). Les essais dans Brave, le mixage et l’équilibrage restent ouverts.
-- [ ] **Suite vers la 1.0** — Étendre le journal aux missions des spécialistes, en commençant par la liaison Khepri–Nacre. Montrer le prochain geste, le lieu et les prérequis, et retrouver le fil après un détour sans accepter de mission à la place du pilote.
+
+## Vers la 1.0 · Journal de l’équipage · 0.9 bêta 13
+
+- [x] **Cinq spécialistes** — Dans **J → Équipage**, afficher les prérequis, les commandes personnalisées et la prochaine action de Yuna, Sol et Lio. Distinguer les étapes de Noor et Pax en expédition et les missions déjà réglées. [Guide](MONDE_OUVERT.md#journal-de-léquipage).
+- [x] **Reprise** — Retrouver la liaison, le marché de Mira ou un signal après un détour. Conserver la soute, les relevés et les décisions. Laisser le recrutement, le lancement de l’escorte et le choix des archives au pilote.
+- [ ] **Essais pilote** — Vérifier le confort du journal au clavier, la lecture du SOS, le retour après un saut et les anciennes sauvegardes dans Brave. Voir [E1 à E5](REVUE.md).
+- [ ] **Suite vers la 1.0** — Varier les embuscades des escortes de faction dans les deux sens de la liaison. Annoncer la direction et le type de menace assez tôt pour choisir un ordre d’ailier, conserver la reprise des escortes existantes et l’appel de Sol au marché. Garder ouverts les essais matériels, le mixage et l’équilibrage.
 
 ## Validation de la 0.3
 

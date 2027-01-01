@@ -82,6 +82,22 @@ Une fois les remises du quai terminées, regarde sous les services du cockpit ou
 - Un avertissement orange signale par exemple que le trajet direct coupe la station. Dégage la coque en pilotage manuel ou demande le guidage avec **Espace**. Dans les ceintures, surveille le freinage et la proposition de contournement. La carte de départ ne calcule pas de détour.
 - Le premier avertissement applicable apparaît. Une condition de mission passe avant les obstacles du premier tronçon, puis viennent le contrôle du fret scellé et le blocus en cours sur un trajet par Oris. Le blocus peut évoluer en vol.
 
+### Journal de l’équipage
+
+En secteur libre, ouvre **J → Équipage**, y compris pendant une escorte. Le vol et le décompte du SOS sont en pause. Sélectionne un nom pour voir la condition à remplir, la prochaine destination et tes touches actuelles. Les touches indiquées sur les fiches s’utilisent après le retour au vol. **Échap** ferme le journal.
+
+| Spécialiste | Prochaine action |
+| --- | --- |
+| Yuna | Livre toi-même un contrat ou un lot du marché entre Khepri et Nacre. Sur un nouveau trajet, pars avec du fret ou à vide avec **Tab**. Active la voie avec **V** avant le premier anneau. Les impulsions **R** sont facultatives. Après trois anneaux, amarre-toi avec **F** pour toucher la prime. |
+| Sol | Après une première livraison locale, rejoins le quai de Mira à vide. Ouvre le marché avec **B** puis choisis **Escorter**. À l’appel, reviens au vol et envoie Iris avec **C** si tu souhaites intervenir. Protège Mira jusqu’à destination. Le SOS concerne l’escorte du marché et peut arriver avant le recrutement de Sol. |
+| Lio | Cherche un signal de détresse entre les quais. Fouille l’épave, puis suis les deux balises. **F** enregistre un relevé à moins de 135 m. À la cache, sous 35 m/s et à 95 m ou moins, **F** remet les archives à Lio et **R** les vend. Le choix est définitif. |
+| Noor | Embarque Noor dans **Expédition → Équipage**. Prends la route à danger élevé au premier saut, récupère le journal après le combat et extrais-le. |
+| Pax | Réussis une première extraction, puis embarque Pax au chantier. Charge le colis avant le premier saut. Une seconde traversée sous contrôle peut doubler la prime. Seule l’extraction valide la livraison. |
+
+**Après un détour**, depuis un autre système, **Tracer le cap** vise le premier passage vers Khepri. Après le dernier saut, ouvre de nouveau la fiche. **Reprendre la liaison** retrouve le trajet local et **Suivre le signal** retrouve le repère de Lio. La soute et les relevés restent intacts. Le guidage et la voie rapide demandent chacun leur commande. Termine d’abord une escorte ou une livraison interstellaire en cours.
+
+Consulter une fiche ne recrute personne. Le choix d’un spécialiste pour l’expédition se fait au chantier. Les histoires personnelles ne prennent aucune place parmi les contrats de station et les objectifs du sélecteur **T**.
+
 ### Panneaux et journal
 
 **J** suspend le vol. À quai, la station propose deux missions uniques, ses services et son hangar. Approche le repère ciblé à 95 m ou moins, sous 35 m/s. La liaison locale conserve sa tolérance de 102 m. À distance, **En cours** liste les missions, le fret et les convois. **Découvertes** conserve les indices. **Terminées** garde les rapports des missions de station.
