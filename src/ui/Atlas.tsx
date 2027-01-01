@@ -1,4 +1,10 @@
 import { DockPrompt, DockLinks, type DockPanel } from "./Services";
+import {
+  inspection,
+  approaching,
+  canSkirt,
+  scanRadius,
+} from "../flight/inspection";
 import type { Bypass } from "../flight/bypass";
 import { useText, sectorText } from "./language";
 import {
@@ -468,6 +474,8 @@ export function Navigator({
   decision,
   interactPact,
   silence,
+  quietKey,
+  avoidCustoms,
   dock,
   assist,
   signal,
@@ -498,6 +506,8 @@ export function Navigator({
   act: (job?: Job) => void;
   toggle: () => void;
   silence: () => void;
+  quietKey: string;
+  avoidCustoms: () => void;
   run: boolean;
   tab: string;
   atlasKey: string;
@@ -508,6 +518,7 @@ export function Navigator({
     p = objective(nav),
     n = network(b),
     ready = p.to ? s.distance <= p.radius : s.dockable;
+  const cutter = inspection(s);
   const waypoint = bypass?.points[bypass.index];
   const dial = decision ? rescueDial(s, b) : undefined;
   const effect = nearbySignal(s);
@@ -649,9 +660,17 @@ export function Navigator({
             <strong>
               {s.haul.trace >= 1
                 ? t("Identifié · demi-prime")
-                : s.customs
-                  ? t("Contrôle douanier")
-                  : t("Fret clandestin × 6")}{" "}
+                : cutter
+                  ? t(
+                      cutter.inside
+                        ? s.speed > 72
+                          ? "Scan en cours"
+                          : "Signature masquée"
+                        : "Patrouille",
+                    )
+                  : s.customs
+                    ? t("Contrôle douanier")
+                    : t("Fret clandestin × 6")}{" "}
               · {Math.floor(s.haul.trace * 100)} %
             </strong>
             <progress
@@ -662,17 +681,49 @@ export function Navigator({
             <span>
               {s.haul.trace >= 1
                 ? t("Ligue −1 à la livraison")
-                : t("Sous 72 m/s pour éviter le scan")}
+                : cutter
+                  ? cutter.inside
+                    ? t("Reste à 72 m/s ou moins")
+                    : cutter.ahead < 0
+                      ? t("Patrouille dépassée")
+                      : t("Zone de scan à") +
+                        " " +
+                        Math.ceil(cutter.distance - scanRadius) +
+                        " m"
+                  : s.haul.watch
+                    ? t("Aucune patrouille")
+                    : t("Sous 72 m/s pour éviter le scan")}
             </span>
             <button
               className="board-link"
               onClick={silence}
               aria-pressed={s.haul.quiet}
             >
+              <kbd aria-hidden="true">{quietKey}</kbd>
               {s.haul.quiet
                 ? t("Mode furtif · 62 m/s ✓")
                 : t("Activer le mode furtif")}
             </button>
+            {cutter && !bypass && canSkirt(s, cutter) && (
+              <button className="board-link evade" onClick={avoidCustoms}>
+                <kbd aria-hidden="true">{bypassKey}</kbd>
+                {t("Éviter la patrouille")}
+              </button>
+            )}
+            {cutter && bypass?.customs && (
+              <span className="skirting">
+                {t(cruise ? "Détour en cours" : "Détour en attente")}
+              </span>
+            )}
+            {cutter &&
+              !cutter.inside &&
+              approaching(s, cutter) &&
+              !s.haul.quiet &&
+              !bypass?.customs && (
+                <span className="inspection-tip">
+                  {t("Ralentis à 72 m/s avant la zone")}
+                </span>
+              )}
           </div>
         ) : (
           cargo(s) > 0 && (

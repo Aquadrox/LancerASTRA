@@ -2,6 +2,7 @@ import {
   Vector3 as V,
   Quaternion as Q,
 } from "@babylonjs/core/Maths/math.vector";
+import type { Watch } from "./inspection";
 import { random } from "./random";
 import type { ShipState } from "./model";
 import type { Legacy } from "./expedition";
@@ -140,7 +141,7 @@ export type Navigation = {
   endpoint?: number;
 };
 export type Haul =
-  | { kind: "sealed"; fee: 0; trace: number; quiet: boolean }
+  | { kind: "sealed"; fee: 0; trace: number; quiet: boolean; watch?: Watch }
   | { kind: "cells" | "ore" | "aid"; fee: number };
 export type Network = {
   seed: number;
@@ -296,6 +297,8 @@ export function plot(
     return false;
   leaveLane(s);
   s.guidanceStop = undefined;
+  if (s.haul?.kind === "sealed" && s.haul.watch?.bend && index !== s.nav?.index)
+    s.haul = { ...s.haul, watch: { ...s.haul.watch, bend: undefined } };
   s.nav = next;
   return true;
 }
@@ -356,6 +359,11 @@ export function jump(s: ShipState, tracked?: { star: System; index: number }) {
     reverse: entry === 1,
     arrival: s.time,
   };
+  if (s.haul?.kind === "sealed" && s.haul.watch)
+    s.haul = {
+      ...s.haul,
+      watch: { destination: s.haul.watch.destination, origin: entry },
+    };
   // The old system's obstacles no longer surround the ship.
   s.contact = s.nearest = Infinity;
   s.collisionAt = undefined;

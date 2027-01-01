@@ -77,6 +77,7 @@ import { canRead } from "./flight/echo";
 import { toggleLane, pulse, leaveLane } from "./flight/lane";
 import { busy, dispatch, capsule, rescuePay } from "./flight/rescue";
 import { roster } from "./flight/crew";
+import { inspection, approaching, skirtPatrol } from "./flight/inspection";
 import { ambushWarning } from "./flight/ambush";
 import { orders, pirate, type Order } from "./flight/escort";
 import { EscortHUD } from "./ui/Escort";
@@ -380,11 +381,43 @@ function triggerPulse() {
   checkpoint();
   refresh();
 }
+function silence() {
+  if (mode !== "flight" || ship.haul?.kind !== "sealed") return;
+  ship.haul = { ...ship.haul, quiet: !ship.haul.quiet };
+  sound();
+  checkpoint();
+  refresh();
+}
+function avoidCustoms() {
+  if (mode !== "flight") return;
+  if (input.bypass?.customs) {
+    toggleCruise();
+    return;
+  }
+  if (!skirtPatrol(ship, input)) {
+    receipt = { text: "Détour indisponible · Ralentis", until: ship.time + 2 };
+    audio.play("warning");
+  } else {
+    audio.play("select");
+    checkpoint();
+  }
+  refresh();
+}
 function toggleCruise() {
   if (!ship.freight || mode !== "flight" || ship.dockable) return;
   if (!input.cruise && ship.waitingForBypass && !input.bypass?.points.length)
     return;
   if (input.cruise && input.bypass) {
+    if (
+      input.bypass.customs &&
+      ship.haul?.kind === "sealed" &&
+      ship.haul.watch
+    ) {
+      ship.haul = {
+        ...ship.haul,
+        watch: { ...ship.haul.watch, bend: undefined },
+      };
+    }
     ship.guidanceStop = undefined;
     input.bypass = undefined;
     ship.throttle = 0;
@@ -618,6 +651,7 @@ function managePact(action: PactAction) {
     receipt = { text: "", until: 0 };
     change("flight");
     if (ship.courier?.mandate) input.cruise = true;
+    if (action.action === "accept" && approaching(ship)) audio.play("warning");
   }
   refresh();
 }
@@ -638,6 +672,7 @@ function travel(job?: Job) {
           ? goal
           : undefined;
     if (!jump(ship, tracked)) return;
+    if (approaching(ship)) audio.play("warning");
     prev.copyFrom(ship.pos);
     orientation.copyFrom(ship.q);
     clear();
@@ -990,8 +1025,17 @@ window.addEventListener("keydown", (e) => {
         navigate(nextTarget(ship.nav, bank()));
       if (!e.repeat && match === "dock") travel();
       if (!e.repeat && match === "ability") answerTessa();
-      if (!e.repeat && match === "weapon" && input.bypass?.points.length)
-        toggleCruise();
+      if (!e.repeat && match === "wing" && ship.haul?.kind === "sealed")
+        silence();
+      if (!e.repeat && match === "weapon") {
+        if (input.bypass?.points.length) toggleCruise();
+        else if (
+          ship.haul?.kind === "sealed" &&
+          ship.haul.trace < 1 &&
+          inspection(ship)
+        )
+          avoidCustoms();
+      }
       return;
     }
     if (ship.freight?.echo === "cache" && match === "weapon") {
@@ -1744,6 +1788,8 @@ function HUD() {
       "M" + Math.round(p.x * 0.2) + " " + Math.round(-p.z * 0.2) + "h.01";
   }
   const r = rel(ship.target.pos);
+  const cutter = inspection(ship);
+  const customs = cutter && rel(cutter.pos);
   const traffic = ship.nav?.system === "oris" && pilot.legacy?.network;
   const ally =
     traffic && traffic.convoy && traffic.convoy.remaining > 18
@@ -1836,13 +1882,9 @@ function HUD() {
           squad={squad}
           decision={decision}
           interactPact={interactPact}
-          silence={() => {
-            if (ship.haul?.kind !== "sealed") return;
-            ship.haul = { ...ship.haul, quiet: !ship.haul.quiet };
-            sound();
-            checkpoint();
-            refresh();
-          }}
+          silence={silence}
+          quietKey={key("wing")}
+          avoidCustoms={avoidCustoms}
           ship={ship}
           bank={bank()}
           receipt={receipt.until > ship.time ? receipt.text : ""}
@@ -2119,6 +2161,15 @@ function HUD() {
             fill="#65eaff"
           />
         )}
+        {customs && (
+          <path
+            d="M0 -7L7 0L0 7L-7 0Z"
+            fill="#ffca72"
+            stroke="#ff8148"
+            strokeWidth="2"
+            transform={`translate(${(customs.x * 84) / Math.max(500, Math.hypot(customs.x, customs.z))} ${(-customs.z * 84) / Math.max(500, Math.hypot(customs.x, customs.z))})`}
+          />
+        )}
         {enemy && (
           <circle
             cx={(enemy.x * 95) / Math.max(500, Math.hypot(enemy.x, enemy.z))}
@@ -2373,6 +2424,7 @@ async function init() {
           lastHit = raid?.hit,
           kills = raid?.kills,
           wave = raid?.wave;
+        const nearby = approaching(ship);
         const trace = ship.haul?.kind === "sealed" && ship.haul.trace;
         const clockBefore = Math.floor(ship.time);
         const stage = ship.stage,
@@ -2383,6 +2435,7 @@ async function init() {
           wasReady = ship.drive.ready,
           result = ship.tick(input, pilot.legacy?.network);
         if (ship.freight && result === "flight") {
+          if (!nearby && approaching(ship)) audio.play("warning");
           if (ship.guidanceStop !== undefined && ship.guidanceStop !== stop)
             audio.play("warning");
           if (

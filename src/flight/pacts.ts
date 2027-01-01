@@ -603,7 +603,13 @@ export function accept(
     if (!plotGoal(s, next, objectiveFor(m, false))) return b;
     s.nav!.mandate = serial;
     if (m.kind === "Contrebande")
-      s.haul = { kind: "sealed", fee: 0, trace: 0, quiet: false };
+      s.haul = {
+        kind: "sealed",
+        fee: 0,
+        trace: 0,
+        quiet: false,
+        watch: { origin: docks[m.from][1], destination: docks[m.to][0] },
+      };
   }
   return next;
 }

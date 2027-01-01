@@ -154,7 +154,9 @@ export function ContractDetail({
             )
           : m.kind === "Contrebande"
             ? t(
-                "Six caisses. Sous 72 m/s près des passages, tu échappes au contrôle. À 100 % de détection, demi-prime et Ligue −1.",
+                active && s.haul?.kind === "sealed" && !s.haul.watch
+                  ? "Six caisses. Sous 72 m/s près des passages, tu échappes au contrôle. À 100 % de détection, demi-prime et Ligue −1."
+                  : "Six caisses. Contourne la patrouille ou reste à 72 m/s ou moins dans sa zone. À 100 %, demi-prime et Ligue −1 à la livraison.",
               )
             : t(
                 "Rejoins l’anomalie, lance l’interception dans le journal et rapporte le noyau au quai.",
@@ -241,6 +243,7 @@ export function ContractDetail({
       {a && s.haul?.kind === "sealed" && (
         <small>
           {t("Signature détectée")} · {Math.floor(s.haul.trace * 100)} %
+          {s.haul.trace >= 1 && " · " + t("Demi-prime et Ligue −1 inclus")}
         </small>
       )}
       {decide ? (

@@ -1,4 +1,5 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
+import { inspection } from "./inspection";
 import { fleet } from "./fleet";
 import type { ShipState } from "./model";
 import { xyz, sign, pirate, type Order } from "./escort";
@@ -206,6 +207,8 @@ export function wings(
       : field;
   const stationary = V.Zero();
   const neighbors = [{ pos: s.pos, vel: s.vel }];
+  const inspector = inspection(s);
+  if (inspector) neighbors.push(inspector);
   if (network && s.nav?.system === "oris") {
     if (network.convoy && network.convoy.remaining > 18)
       neighbors.push({

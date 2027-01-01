@@ -2,7 +2,7 @@ import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import type { Body } from "./atlas";
 import type { ShipState } from "./model";
 
-export type Bypass = { points: V[]; index: number };
+export type Bypass = { points: V[]; index: number; customs?: boolean };
 
 // Return the nearest obstruction along a finite leg. Allow a ship stopped
 // inside the safety margin to back out, but never fly deeper into it.

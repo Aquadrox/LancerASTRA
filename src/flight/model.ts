@@ -1,3 +1,4 @@
+import { inspection } from "./inspection";
 import { planBypass, type Bypass } from "./bypass";
 import { contactTime, horizon, minApproachSpeed } from "./alerts";
 import { rallyLimit, cruiseLimit, wings, type Group } from "./formation";
@@ -360,9 +361,10 @@ export class ShipState {
       (this.nav?.system === "oris" || this.nav?.system === "lyr")
     );
   }
-  // Customs fields surround every exit. Changing the selected target cannot evade a scan.
+  // Legacy cargo retains the original static exit fields.
   get customs() {
     if (!this.nav || this.haul?.kind !== "sealed") return false;
+    if (this.haul.watch) return inspection(this)?.inside ?? false;
     return sites[this.nav.system].some(
       (g) =>
         g.to &&
@@ -464,7 +466,24 @@ export class ShipState {
         this.throttle = Math.min(this.throttle, this.speed);
       this.group.rallyUntil = undefined;
     }
-    if (!this.waitingForBypass) input.bypass = undefined;
+    const watch = this.haul?.kind === "sealed" ? this.haul.watch : undefined;
+    if (
+      watch?.bend &&
+      this.nav &&
+      !this.guidanceStop &&
+      !input.bypass &&
+      this.nav?.index === inspection(this)?.route.gate
+    ) {
+      if (!input.cruise) this.throttle = 0;
+      input.bypass = {
+        points: [V.FromArray(watch.bend)],
+        index: 0,
+        customs: true,
+      };
+    }
+    if (input.bypass?.customs) {
+      if (keys.size || !this.nav || !watch?.bend) input.bypass = undefined;
+    } else if (!this.waitingForBypass) input.bypass = undefined;
     else if (keys.size || lane || this.courier?.escort || this.dockable) {
       this.guidanceStop = undefined;
       input.bypass = undefined;
@@ -787,6 +806,8 @@ export class ShipState {
         input.cruise = false;
         this.throttle = 0;
       }
+      if (watch?.bend && !input.bypass?.customs && this.haul?.kind === "sealed")
+        this.haul = { ...this.haul, watch: { ...watch, bend: undefined } };
       if (
         !this.abroad &&
         !this.freight.discovered &&

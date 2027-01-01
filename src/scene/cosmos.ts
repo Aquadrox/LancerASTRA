@@ -7,6 +7,8 @@ import { RawTexture } from "@babylonjs/core/Materials/Textures/rawTexture";
 import { Texture } from "@babylonjs/core/Materials/Textures/texture";
 import { Color3 as C } from "@babylonjs/core/Maths/math.color";
 import type { Scene } from "@babylonjs/core/scene";
+import { inspection } from "../flight/inspection";
+import { inspector } from "./inspector";
 import { random } from "../flight/random";
 import { polarPods } from "./janus";
 import { interceptor } from "./combat";
@@ -509,6 +511,7 @@ export function cosmos(scene: Scene) {
       wreck.scaling.setAll(0.29);
       wreck.rotation.x = 1.3;
     }
+    let cutter: ReturnType<typeof inspector> | undefined;
     let sweep: Mesh | undefined;
     let patrol: ReturnType<typeof interceptor> | undefined,
       freighter: ReturnType<typeof cormoran> | undefined;
@@ -535,7 +538,20 @@ export function cosmos(scene: Scene) {
           pods!(s.time, rescued);
         }
         anchor?.setEnabled(rescued !== undefined);
-        if (s.customs && s.nav) {
+        const patrolScan = inspection(s);
+        if (patrolScan) {
+          cutter ??= inspector(scene, objects);
+          cutter.root.setEnabled(true);
+          cutter.update(
+            patrolScan,
+            s.pos,
+            s.time,
+            s.speed > 72,
+            s.haul?.kind === "sealed" && s.haul.trace >= 1,
+          );
+        } else cutter?.root.setEnabled(false);
+        const fixed = s.haul?.kind === "sealed" && !s.haul.watch && s.customs;
+        if (fixed && s.nav) {
           const gate = sites[id].find(
             (g) =>
               g.to &&
@@ -568,7 +584,7 @@ export function cosmos(scene: Scene) {
             sweep.material!.alpha = s.speed > 72 ? 0.95 : 0.33;
           }
         }
-        sweep?.setEnabled(s.customs);
+        sweep?.setEnabled(fixed);
         vault?.setEnabled(
           !!s.nav && scans.includes("lyr") && scans.length >= 2,
         );

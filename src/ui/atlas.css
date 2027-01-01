@@ -388,3 +388,27 @@
     padding: 0.5em 0.9em;
   }
 }
+.customs-scan .evade {
+  color: #ffce87;
+  background: linear-gradient(110deg, #432913, #261d19);
+  border-left: 2px solid currentColor;
+}
+.customs-scan .board-link:hover {
+  color: white;
+  background: #20425c;
+}
+.customs-scan .skirting {
+  color: #83ffde;
+}
+.customs-scan .inspection-tip {
+  color: #ffce87;
+}
+@media (max-height: 600px) {
+  .customs-scan {
+    padding: 0.56em;
+    gap: 0.38em;
+  }
+  .customs-scan .board-link {
+    padding: 0.38em 0.55em;
+  }
+}
