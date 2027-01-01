@@ -17,6 +17,7 @@ import {
 import { createRun, type Run, type Legacy } from "./expedition";
 import { market } from "./freight";
 import { duration } from "./convoy";
+import { ambushPlan } from "./ambush";
 import { launchWing } from "./escort";
 import { leaveLane } from "./lane";
 import type { ShipState } from "./model";
@@ -577,6 +578,8 @@ export function accept(
       mandate: serial,
     };
     s.courier.escort = launchWing(s.courier, s);
+    s.courier.escort.plan = ambushPlan(serial, from, !!m.chapter);
+    if (s.group) s.courier.escort.order = s.group.order;
     s.q.copyFromFloats(
       0,
       from === "nacre" ? 1 : 0,

@@ -77,6 +77,7 @@ import { canRead } from "./flight/echo";
 import { toggleLane, pulse, leaveLane } from "./flight/lane";
 import { busy, dispatch, capsule, rescuePay } from "./flight/rescue";
 import { roster } from "./flight/crew";
+import { ambushWarning } from "./flight/ambush";
 import { orders, pirate, type Order } from "./flight/escort";
 import { EscortHUD } from "./ui/Escort";
 import { collect, command, routePosition, escort } from "./flight/convoy";
@@ -2362,6 +2363,7 @@ async function init() {
           scans = ship.freight?.scans,
           inLane = ship.freight?.lane;
         const raid = ship.courier?.escort,
+          warning = raid && ambushWarning(ship.courier!),
           rescuePhase = raid?.rescue?.phase,
           lastShot = raid?.flash,
           raidHot = raid?.hot,
@@ -2441,7 +2443,12 @@ async function init() {
             if (raid.hit > (lastHit ?? 0)) audio.play("convoy");
             if (raid.hot !== raidHot) audio.play(raid.hot ? "hot" : "ready");
             if (raid.kills !== kills) audio.play("explosion");
-            if (raid.wave !== wave) audio.play("warning");
+            if (
+              raid.plan === undefined
+                ? raid.wave !== wave
+                : !warning && ambushWarning(ship.courier)
+            )
+              audio.play("warning");
             if (raid.rescue && raid.rescue.phase !== rescuePhase) {
               if (raid.rescue.phase === "appel") audio.play("select");
               if (raid.rescue.phase === "à bord") audio.play("loot");

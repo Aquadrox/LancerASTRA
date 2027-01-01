@@ -201,3 +201,62 @@
     padding: 0.55em 0.7em;
   }
 }
+.convoy-goal .ambush {
+  --signal: #ffba7a;
+  width: min(18em, 25vw);
+  display: grid;
+  gap: 0.46em;
+  margin-top: 0.84em;
+  padding: 0.74em 0.9em;
+  border: 1px solid #ffba7a51;
+  background: linear-gradient(105deg, #13283af2, #061223eb);
+  border-left: 2px solid var(--signal);
+  color: #e4f1ff;
+  line-height: 1.25;
+  font-size: 0.97em;
+  pointer-events: none;
+}
+.ambush.jam {
+  --signal: #dfadff;
+}
+.ambush.dive {
+  --signal: #ffda73;
+}
+.ambush-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  color: var(--signal);
+  font: 700 1.15em "Space Grotesk";
+}
+.ambush-title b {
+  margin-left: auto;
+  font: 500 0.94em var(--mono);
+}
+.ambush-meter {
+  background: #ffffff22;
+  height: 3px;
+}
+.ambush-meter i {
+  display: block;
+  background: var(--signal);
+  box-shadow: 0 0 6px var(--signal);
+  height: 100%;
+  transform-origin: left;
+}
+.ambush-order {
+  color: #8deed1;
+}
+.wing-orders button.advised {
+  border-bottom: 2px solid #8deed1;
+}
+@media (max-width: 760px) {
+  .convoy-goal .ambush {
+    width: 26vw;
+    font-size: 10px;
+    padding: 0.6em;
+  }
+  .ambush-title svg {
+    display: none;
+  }
+}

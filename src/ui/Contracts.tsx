@@ -135,7 +135,9 @@ export function ContractDetail({
           )
         : m.kind === "Escorte"
           ? t(
-              "Le guidage suit Mira. Maintiens le clic gauche pour repousser trois vagues.",
+              active && s.courier?.escort?.plan === undefined
+                ? "Le guidage suit Mira. Maintiens le clic gauche pour repousser trois vagues."
+                : "Le guidage suit Mira. Maintiens le clic gauche pour tirer. À chaque alerte, l’ordre conseillé à Iris est souligné.",
             )
           : m.kind === "Contrebande"
             ? t(

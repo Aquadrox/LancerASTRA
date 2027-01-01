@@ -1,11 +1,22 @@
+import { ambushWarning, threat, leadTime, hullAtWave } from "../flight/ambush";
 import { useText } from "./language";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
-import { ShieldCheck, Crosshair, Users, Navigation } from "lucide-react";
+import {
+  ShieldCheck,
+  Crosshair,
+  Users,
+  Navigation,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Zap,
+} from "lucide-react";
 import { bearing, type Pose } from "../flight/aim";
 import { routePosition, eta } from "../flight/convoy";
 import {
   equipped,
   guarding,
+  screening,
   blockedShot,
   orders,
   pirate,
@@ -60,6 +71,15 @@ export function EscortHUD({
   const aim = target && project(ship, target, pose);
   const station = ports[ports[job.from].to];
   const next = waves[r.wave];
+  const alert = ambushWarning(job);
+  const attacker = target && threat(r);
+  const contact = alert ?? attacker;
+  const Direction =
+    contact?.bearing === "Haut"
+      ? ArrowUp
+      : contact?.bearing === "Gauche"
+        ? ArrowLeft
+        : ArrowRight;
   const call = r.rescue?.phase === "appel";
   const away = busy(r);
   const rescue = r.rescue;
@@ -85,12 +105,61 @@ export function EscortHUD({
         <span>
           {r.hit > 0
             ? t("Mira est touchée")
-            : target
-              ? t("Intercepte le pirate")
-              : next
-                ? t("Contact dans") + " " + Math.ceil(next - job.elapsed) + " s"
-                : t("Approche du quai")}
+            : alert
+              ? t(alert.weapon)
+              : target
+                ? t(attacker?.weapon ?? "Intercepte le pirate")
+                : next
+                  ? t("Contact dans") +
+                    " " +
+                    Math.ceil(next - job.elapsed) +
+                    " s"
+                  : t("Approche du quai")}
         </span>
+        {contact && (
+          <div className={"ambush " + contact.kind}>
+            <div className="ambush-title">
+              {alert ? (
+                <Direction size={16} aria-hidden="true" />
+              ) : (
+                <Zap size={14} aria-hidden="true" />
+              )}
+              {t(contact.name)}
+              <b>
+                {alert ? Math.ceil(next - job.elapsed) : r.salvo.toFixed(1)} s
+              </b>
+            </div>
+            <div className="ambush-meter">
+              <i
+                style={{
+                  transform:
+                    "scaleX(" +
+                    Math.min(
+                      1,
+                      alert
+                        ? (next - job.elapsed) / leadTime
+                        : r.salvo / Math.max(contact.first, contact.interval),
+                    ) +
+                    ")",
+                }}
+              />
+            </div>
+            <span>
+              {alert
+                ? alert.bearing === "Haut"
+                  ? t("Au-dessus de Mira")
+                  : alert.bearing === "Gauche"
+                    ? t("À gauche de Mira")
+                    : t("À droite de Mira")
+                : t("Prochain tir")}
+            </span>
+            <div className="ambush-order">
+              {attacker?.kind === "jam" && screening(ship, r) && !alert
+                ? t("Brouillage neutralisé")
+                : t("Iris · Conseil") + " · " + t(contact.order)}
+            </div>
+          </div>
+        )}
       </div>
       <div className="escort-stats">
         <button onClick={open}>
@@ -148,6 +217,7 @@ export function EscortHUD({
                 return (
                   <button
                     key={o}
+                    className={o === contact?.order ? "advised" : undefined}
                     aria-pressed={o === r.order}
                     onClick={() => order(o)}
                   >
@@ -224,14 +294,15 @@ export function EscortHUD({
             <i />
           )}
           <span>
-            Pirate · {Math.round(rel.distance)} m
+            {attacker ? t(attacker.name) : "Pirate"} ·{" "}
+            {Math.round(rel.distance)} m
             {(rel.distance < 180 || aim.off) && (
               <div>
                 {t(rel.label)} · {rel.degrees}°
               </div>
             )}
             <progress
-              max={90 + 25 * r.wave}
+              max={hullAtWave(r)}
               value={r.hp}
               aria-label={t("Coque du pirate")}
             />

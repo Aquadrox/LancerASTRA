@@ -9,6 +9,7 @@ import { interceptor } from "./combat";
 import { flare, paint } from "./parts";
 import { escapePod } from "./rescue";
 import { busy, capsule, inReach } from "../flight/rescue";
+import { threat } from "../flight/ambush";
 import { pirate, sign } from "../flight/escort";
 import { routePosition, type Courier } from "../flight/convoy";
 import type { ShipState } from "../flight/model";
@@ -19,6 +20,19 @@ export function squadron(scene: Scene) {
     enemy = interceptor(scene, false);
   wing.root.parent = enemy.root.parent = root;
   wing.root.scaling.setAll(1.38);
+  // Reuse the hull, flares and materials between waves. The siege gun
+  // charges visibly before firing, while the jammer carries a violet dish.
+  const dish = ringMesh(
+    "Antenne du brouilleur",
+    { diameter: 24, thickness: 0.85, tessellation: 24 },
+    scene,
+  );
+  dish.parent = enemy.root;
+  dish.rotation.x = Math.PI / 2;
+  dish.position.z = -3;
+  dish.material = paint(scene, "#bb70ff", 1.8);
+  const charge = flare(scene, "#ffc659", 45, enemy.root);
+  charge.position.z = 12;
   const glow = flare(scene, "#63feee", 11, wing.root);
   glow.position.z = -5;
   function beam(color: string, width: number) {
@@ -38,7 +52,9 @@ export function squadron(scene: Scene) {
   const transfer = beam("#88ebff", 0.27);
   const cover = beam("#5dfcd7", 0.38),
     shot = beam("#ffb646", 0.44),
-    hostile = beam("#ff3720", 0.7);
+    hostile = beam("#ff3720", 0.7),
+    interference = beam("#bd62ff", 0.95),
+    siege = beam("#ffba42", 1.65);
   const explosion = new TransformNode("Impact pirate", scene);
   explosion.parent = root;
   const ring = ringMesh(
@@ -85,7 +101,20 @@ export function squadron(scene: Scene) {
         -v.x * 0.005,
       );
       wing.jets.scaling.z = 3 + Math.min(5, v.length() * 0.034);
+      const pattern = threat(raid)?.kind;
+      const jam = pattern === "jam",
+        heavy = pattern === "dive";
       enemy.root.setEnabled(raid.hp > 0);
+      enemy.root.scaling.set(
+        heavy ? 1.42 : 1,
+        heavy ? 1.65 : 1,
+        heavy ? 1.25 : 1,
+      );
+      dish.setEnabled(jam);
+      if (jam) dish.scaling.setAll(1 + 0.14 * Math.sin(job.elapsed * 7));
+      charge.setEnabled(heavy);
+      if (heavy)
+        charge.scaling.setAll(0.18 + 0.95 * Math.max(0, 1 - raid.salvo / 1.8));
       enemy.root.position.copyFrom(target);
       enemy.root.rotationQuaternion = heading(
         cargo.subtract(target),
@@ -95,7 +124,14 @@ export function squadron(scene: Scene) {
       enemy.flash.scaling.setAll(raid.salvo < 0.5 ? 1 : 0.25);
       cover(raid.allyFlash > 0, p, target);
       shot(raid.flash > 0, s.pos.add(s.forward.scale(5)), target);
-      hostile(raid.hit > 0, target, cargo);
+      hostile(raid.hit > 0 && !jam && !heavy, target, cargo);
+      interference(
+        jam && (raid.hit > 0 || !!raid.deflect),
+        target,
+        raid.deflect ? p : cargo,
+      );
+      glow.scaling.setAll(1 + (raid.deflect ?? 0) * 12);
+      siege(raid.hit > 0 && heavy, target, cargo);
       explosion.setEnabled(raid.blast > 0);
       if (raid.blast > 0) {
         explosion.position.copyFromFloats(...raid.impact);

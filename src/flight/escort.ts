@@ -1,4 +1,5 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
+import { waves, attackPosition, hullAtWave, threat } from "./ambush";
 import { busy, capsule, rescueTick, type Rescue } from "./rescue";
 import { catalogue } from "./equipment";
 import type { FlightInput, ShipState } from "./model";
@@ -10,6 +11,9 @@ export type Order = (typeof orders)[number];
 type Point = [number, number, number];
 export type Raid = {
   rescue?: Rescue;
+  plan?: number;
+  secondShot?: boolean;
+  deflect?: number;
   order: Order;
   wing: Point;
   velocity: Point;
@@ -31,7 +35,7 @@ export type Raid = {
   gun: "laser" | "cannon";
 };
 export const bonus = 95;
-export const waves = [4, 11, 18];
+export { waves };
 export const xyz = (v: V): Point => [v.x, v.y, v.z];
 export const sign = (job: Courier) => (job.from === "khepri" ? 1 : -1);
 export function formation(job: Courier) {
@@ -66,6 +70,9 @@ export function launchWing(job: Courier, ship: ShipState): Raid {
 export function pirate(job: Courier, cargo: V) {
   const r = job.escort!;
   const t = job.elapsed - waves[r.wave - 1];
+  const attack = threat(r);
+  if (attack)
+    return attackPosition(attack.kind, attack.side, sign(job), cargo, t);
   const side = r.wave === 2 ? -1 : 1;
   return new V(
     side * (112 * Math.cos(t * 0.68)),
@@ -173,6 +180,13 @@ export function guarding(r: Raid, cargo: V) {
     V.DistanceSquared(V.FromArray(r.wing), cargo) < 135 ** 2
   );
 }
+export function screening(s: ShipState, r: Raid) {
+  return (
+    r.order === "Regrouper" &&
+    threat(r)?.kind === "jam" &&
+    V.DistanceSquared(s.pos, V.FromArray(r.wing)) < 105 ** 2
+  );
+}
 export function defend(
   s: ShipState,
   job: Courier,
@@ -192,19 +206,23 @@ export function defend(
     "blast",
   ] as const)
     r[key] = Math.max(0, r[key] - dt);
+  if (r.deflect) r.deflect = Math.max(0, r.deflect - dt);
   r.heat = Math.max(0, r.heat - dt * (r.hot ? 32 : 17));
   if (r.heat <= 25) r.hot = false;
   if (r.wave < waves.length && job.elapsed >= waves[r.wave]) {
     if (r.hp > 0) r.integrity = Math.max(0, r.integrity - 15);
     r.wave++;
-    r.hp = 90 + r.wave * 25;
-    r.salvo = 1.65;
+    r.hp = hullAtWave(r);
+    r.salvo = threat(r)?.first ?? 1.65;
+    if (r.plan !== undefined) r.secondShot = false;
   }
   const target = r.hp > 0 ? pirate(job, cargo) : cargo;
   flyWing(s, job, r, cargo, target, dt);
   rescueTick(job, r, dt);
   if (r.hp <= 0) return;
   const wing = V.FromArray(r.wing);
+  const screened = screening(s, r);
+  if (screened) r.heat = Math.max(0, r.heat - 24 * dt);
   if (
     !busy(r) &&
     r.pulse === 0 &&
@@ -259,8 +277,25 @@ export function defend(
     r.blast = 0.72;
     r.impact = xyz(target);
   } else if (r.salvo === 0) {
-    r.integrity = Math.max(0, r.integrity - (guarding(r, cargo) ? 10 : 24));
-    r.salvo = 1.55;
+    const attack = threat(r);
+    // A regrouped wing can cancel the jammer pulse before it reaches Mira.
+    if (attack?.kind === "jam" && screened) {
+      r.deflect = 0.26;
+      r.salvo = attack.interval;
+      return;
+    }
+    const covered = guarding(r, cargo);
+    const damage = covered ? (attack?.guarded ?? 10) : (attack?.damage ?? 24);
+    r.integrity = Math.max(0, r.integrity - damage);
+    r.salvo = attack?.interval ?? 1.55;
+    if (attack?.kind === "sweep") {
+      r.secondShot = !r.secondShot;
+      if (r.secondShot) r.salvo = 0.34;
+    }
+    if (attack?.kind === "jam") {
+      r.heat = Math.min(100, r.heat + 37);
+      if (r.heat >= 100) r.hot = true;
+    }
     r.hit = 0.26;
   }
 }
