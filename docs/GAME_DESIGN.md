@@ -57,6 +57,24 @@ Tant qu’il reste des compétences inconnues, la première patrouille puis une 
 
 L’extraction ou la victoire débloque définitivement les compétences rapportées, même sans les prérequis de l’arbre. Une défaite ou un abandon fait perdre les archives en soute et laisse 20 % des crédits, ou 35 % avec Assurance. Le pilote choisit à quai une compétence utilisable une fois par secteur en combat. La sauvegarde conserve la charge dépensée et la durée restante des effets.
 
+<a id="maitrise"></a>
+
+## Maîtrise de Rupture · 0.9 bêta 19
+
+L’Artilleur peut comparer trois configurations sur la même échelle de six secondes. La largeur du tracé représente la durée, sa hauteur le bonus de dégâts. La coche distingue le choix enregistré de la carte en cours de consultation. Le solde change uniquement après confirmation de l’achat.
+
+| Choix | Dégâts par projectile | Durée | Chaleur générée par tir | Situation favorable |
+| --- | ---: | ---: | ---: | --- |
+| Rupture | +60 % | 4 s | Inchangée | Tir polyvalent |
+| Percée | +120 % | 2,5 s | +30 % | Viseur aligné et arme froide |
+| Tir soutenu | +40 % | 6 s | −40 % | Poursuite prolongée ou arme chaude |
+
+**Accès.** Une archive de Rupture ou Optique au rang 2 avec Culasse ou Charges donne la version classique. Le premier choix de variante coûte 150 CR et équipe la compétence. Le point est permanent et propre à Rupture. On peut le laisser libre ou le déplacer sans frais. Libérer le point conserve l’achat et équipe la version classique. Équiper une autre compétence conserve la répartition.
+
+**En combat.** Le laser et le canon reçoivent les multiplicateurs de dégâts et de chauffe à l’émission du projectile. Le changement d’arme conserve le temps restant. Les missiles et les drones gardent leurs valeurs. L’activation ne dissipe ni la chaleur accumulée ni une surchauffe. L’arc supérieur du viseur se vide et les tirs prennent la couleur de la variante. La pause détaille l’effet actif. La commande par défaut est **C** et suit les réglages du pilote.
+
+**Sauvegarde.** Chaque nouveau départ avec profil conserve la compétence et sa variante pour tous les sauts. L’activation déclenche une sauvegarde de combat. La reprise conserve le temps restant et la charge déjà utilisée. Les parcours antérieurs à la bêta 19 gardent les effets classiques. Le défi du jour reste sans compétence.
+
 ## Chantier de Khepri · v0.4.0-alpha.2
 
 Le pilote peut inspecter six coques en 3D et les comparer avec ses talents actuels. Changer de vaisseau est gratuit. Le choix reste fixe entre le départ et le bilan de l’expédition. Les vols sauvegardés avant ce changement restent à bord du Vanguard. Les six coques disposent de 100 points de structure et des mêmes armes principales de série.

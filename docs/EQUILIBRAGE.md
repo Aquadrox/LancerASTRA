@@ -2,6 +2,23 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="maitrise"></a>
+
+## Maîtrise de Rupture · 0.9 bêta 19
+
+La commande `npm run balance:mastery` reproduit 288 duels contre Nadir sur la première patrouille. Le [simulateur](../tools/mastery.ts) croise huit coques de série et six graines (123 et 1 à 5) avec deux armes et trois variantes. Il choisit le premier module, maintient la poursuite et le tir sans missiles, puis active la compétence dès la première apparition du boss. Les drones de l’Alcyon restent actifs.
+
+| Arme | Variante | Repli de Nadir après activation | Pic moyen de chauffe | Vols atteignant 100 % avant le repli |
+| --- | --- | ---: | ---: | ---: |
+| Laser | Rupture | 3,50 s | 82,5 % | 18/48 |
+| Laser | Percée | 3,15 s | 89,1 % | 22/48 |
+| Laser | Tir soutenu | 3,41 s | 42,6 % | 0/48 |
+| Canon | Rupture | 7,10 s | 90,5 % | 29/48 |
+| Canon | Percée | 6,68 s | 95,9 % | 31/48 |
+| Canon | Tir soutenu | 6,01 s | 53,1 % | 0/48 |
+
+Tous les vols ont terminé le secteur. Au laser, Percée a provoqué le repli le plus rapide en moyenne. Au canon, Tir soutenu a gagné 1,09 s par rapport à Rupture classique. La chauffe est mesurée de l’activation au repli inclus. Les pics sont relevés individuellement puis moyennés. L’absence de surchauffe avec Tir soutenu concerne cette fenêtre et ce matériel. Le pilotage manuel, les changements d’arme en cours de tir, les montages personnalisés et les activations tardives restent à comparer.
+
 <a id="nadir"></a>
 
 ## La balise de Nadir · 0.9 bêta 18

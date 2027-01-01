@@ -214,7 +214,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Boss facultatif** — Lier le défi à une balise de patrouille, afficher les 150 CR avant le saut et conserver les boss habituels. [Déroulement](GAME_DESIGN.md#nadir).
 - [x] **Repli et retour** — Annoncer le drone, signaler le passage des salves au laser sur la coque et dans le cockpit, reprendre chaque phase sans doublon. [Comparaison sur huit coques](EQUILIBRAGE.md#nadir).
 - [ ] **Essais pilote** — Vérifier le choix de route, l’archive, la lecture des tirs, la suspension et la prime. Voir [β18A à β18E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Prototyper deux spécialisations d’une compétence maîtrisée avec prévisualisation et redistribution des points au hangar. Préserver les profils et les expéditions en cours. Poursuivre le mixage et l’équilibrage.
+
+## Vers la 1.0 · Maîtrise de Rupture · 0.9 bêta 19
+
+- [x] **Artilleur** — Comparer les effets de Rupture, Percée et Tir soutenu avant achat. Permettre de libérer ou de réaffecter le point au hangar sans affecter les autres talents. [Règles](GAME_DESIGN.md#maitrise).
+- [x] **Vol et reprise** — Appliquer les effets aux deux armes principales, indiquer le temps restant au viseur, conserver la variante au saut et à la reprise. Laisser les anciennes expéditions et le défi du jour inchangés. [288 duels comparés](EQUILIBRAGE.md#maitrise).
+- [ ] **Essais pilote** — Évaluer la compréhension du prix unique, la lecture du viseur, la surchauffe et l’intérêt des variantes selon l’arme. Voir [β19A à β19E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Proposer un entraînement au hangar pour essayer une compétence et ses variantes sur cible mobile avant achat, comparer les dégâts et la chauffe puis revenir sans toucher aux crédits ni au vol sauvegardé. Poursuivre le mixage et l’équilibrage.
 
 ## Validation de la 0.3
 
@@ -247,7 +253,8 @@ Les pistes suivantes gardent une date ouverte.
 
 ### Talents et exploration
 
-- [ ] **Approfondir les arbres** — Tester des embranchements qui modifient une compétence déjà maîtrisée. Présenter les effets avant achat et permettre de redistribuer les points pour essayer une autre spécialité.
+- [x] **Approfondir les arbres · bêta 19** — Rupture propose deux spécialisations avec prévisualisation avant achat et redistribution gratuite du point au hangar.
+- [ ] **Étendre la maîtrise** — Proposer des choix propres au Déphasage, à la Nanoréparation, au Brouillage et au Siphon. Garder les versions classiques accessibles.
 - [x] **Compétences à découvrir dans les mondes** — Les anomalies de cinq systèmes donnent une compétence, ou 60 CR si elle est déjà connue. Étendre plus tard les découvertes aux sanctuaires.
 
 ### Apparitions d’élites et de boss

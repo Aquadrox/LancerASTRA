@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.18
+# LancerASTRA · La Fracture 0.9.0-beta.19
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Maîtrise de Rupture · 0.9.0-beta.19
+
+Dans **Expédition → Artilleur**, sélectionne la compétence en bas de l’arbre puis **[Comparer les variantes](docs/rupture-choix.jpg)**. La comparaison est gratuite. Une fois Rupture apprise, 150 CR débloquent un point que tu peux réaffecter entre **Percée** et **Tir soutenu** à chaque retour au hangar. Pour retrouver la version classique, choisis **Rupture → Libérer le point**.
+
+En combat, **C** active la compétence une fois par secteur. L’[arc supérieur du viseur](docs/rupture-vol.jpg) indique le temps restant. Percée favorise les tirs courts sur une cible déjà alignée. Tir soutenu ralentit la chauffe pour enchaîner les salves.
 
 ## La balise de Nadir · 0.9.0-beta.18
 
