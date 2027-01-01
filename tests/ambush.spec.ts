@@ -55,5 +55,11 @@ test("Embuscade · conseiller sans imposer, reprendre avec la commande personnal
     "aria-pressed",
     "true",
   );
+  const guide = page.locator(".escort-stats .squad-guide");
+  await expect(guide).toBeInViewport({ ratio: 1 });
+  await click("Leave formation");
+  await expect(guide).toHaveAttribute("aria-pressed", "false");
+  await click("Follow Mira");
+  await expect(guide).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });

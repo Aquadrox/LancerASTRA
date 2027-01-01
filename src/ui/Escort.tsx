@@ -177,6 +177,9 @@ export function EscortHUD({
                 : t(reason ?? "")
               : t("Pirates abattus ·") + " " + r.kills + "/3"}
         </b>
+        <button className="squad-guide" onClick={toggle} aria-pressed={guide}>
+          {guide ? t("Quitter la formation") : t("Suivre Mira")}
+        </button>
       </div>
       <div className="wing-orders">
         {away && rescue ? (
@@ -309,13 +312,6 @@ export function EscortHUD({
           </span>
         </div>
       )}
-      <button
-        className="freight-prompt squad-guide"
-        onClick={toggle}
-        aria-pressed={guide}
-      >
-        {guide ? t("Quitter la formation") : t("Suivre Mira")}
-      </button>
     </>
   );
 }

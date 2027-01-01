@@ -9,6 +9,7 @@
 .escort-stats {
   display: grid;
   gap: 0.68em;
+  z-index: 1;
   text-align: right;
   top: calc(5% + 50px);
   right: 3.3%;
@@ -27,6 +28,10 @@
 }
 .escort-stats button {
   justify-self: end;
+}
+.escort-stats .squad-guide {
+  color: #8ceaff;
+  padding: 0.65em;
 }
 .escort-stats b {
   color: #ffd39e;
