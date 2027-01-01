@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.20
+# LancerASTRA · La Fracture 0.9.0-beta.21
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Déphasage et esquive laser · 0.9.0-beta.21
+
+Dans **Expédition → Esquive laser**, un **clic gauche** lance quatre tirs annoncés. Décale-toi avec **Q** ou **D** sur AZERTY dès que le laser a verrouillé ta position. Tu peux aussi presser **C** juste avant l’impact. L’[arc du viseur](docs/phase-vol.jpg) indique combien de temps il te reste à l’abri. Le [bilan](docs/phase-bilan.jpg) distingue les rayons esquivés, traversés et subis. Si tu as un vol suspendu, le bouclier du menu principal ouvre l’exercice.
+
+Dans **Expédition → As du pilotage**, sélectionne le dernier talent puis **[Comparer les variantes](docs/phase-choix.jpg)**. Essaie gratuitement Déphasage (3 s), Réfraction (1,5 s et +30 de bouclier) et Évanescence (5 s avec les armes coupées). Une fois le talent appris, un point de 150 CR donne accès aux deux variantes. Il est indépendant de celui de Rupture et réaffectable gratuitement.
 
 ## Stand de tir · 0.9.0-beta.20
 

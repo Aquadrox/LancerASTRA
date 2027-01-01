@@ -57,6 +57,24 @@ Tant qu’il reste des compétences inconnues, la première patrouille puis une 
 
 L’extraction ou la victoire débloque définitivement les compétences rapportées, même sans les prérequis de l’arbre. Une défaite ou un abandon fait perdre les archives en soute et laisse 20 % des crédits, ou 35 % avec Assurance. Le pilote choisit à quai une compétence utilisable une fois par secteur en combat. La sauvegarde conserve la charge dépensée et la durée restante des effets.
 
+<a id="dephasage"></a>
+
+## Déphasage et esquive laser · 0.9 bêta 21
+
+**À bord** — Déphasage laisse passer les tirs ennemis et les rayons, une fois par secteur avec **C**. Les collisions restent dangereuses. L’arc supérieur du viseur et le champ lumineux autour du vaisseau suivent la durée de protection. Pendant la charge d’un laser, l’alerte garde le compte à rebours et change de couleur si la protection est active.
+
+| Choix | Protection | Effet en expédition |
+| --- | ---: | --- |
+| Déphasage | 3 s | Armes disponibles, aucun point de maîtrise requis. |
+| Réfraction | 1,5 s | Rend immédiatement 30 points de bouclier au maximum, dans la limite de la coque équipée. Les armes restent actives. |
+| Évanescence | 5 s | Suspend les nouveaux tirs, les missiles et l’appui des drones. Les projectiles déjà partis poursuivent leur trajectoire. L’arme refroidit et il faut de nouveau verrouiller la cible à la sortie. |
+
+**Au hangar** — Apprendre Déphasage par une archive ou avec Radiateur au rang 2 et un embranchement. Les 150 CR du premier choix spécialisé paient un point commun aux deux variantes de Déphasage. Revenir au classique garde ce point en réserve. Le point de Rupture reste indépendant. L’expédition conserve la sélection de départ et une reprise conserve le temps restant, sans nouvelle recharge de bouclier. Les anciens vols utilisent le Déphasage de 3 s. Le défi quotidien reste sans maîtrise.
+
+**Exercice gratuit** — Depuis le hangar, le comparateur ou le bouclier du menu avec une expédition suspendue, piloter un Vanguard de série équipé de 60 points de bouclier sans régénération. Les armes sont neutralisées pour les trois essais. Le clic gauche lance quatre rayons sur neuf secondes. Chaque alerte fixe le point visé avant la décharge. Le pilote peut quitter la ligne de tir, déclencher sa protection une seule fois, ou combiner les deux. **Échap** met en pause. Les touches affichées suivent les réglages.
+
+**Lecture du bilan** — Un rayon sans contact est esquivé. Si la protection annule tous les contacts du rayon, il est traversé. Dès qu’une partie du rayon cause des dégâts, le pilote est touché, même si le bouclier encaisse tout. Les dégâts annulés et la recharge du bouclier figurent séparément. Seul le dernier essai complet de chaque variante reste en mémoire jusqu’à la sortie. Aucun gain, aucun achat et aucune sauvegarde pendant l’exercice.
+
 <a id="stand"></a>
 
 ## Stand de tir · 0.9 bêta 20

@@ -2,6 +2,25 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="dephasage"></a>
+
+## Esquive laser · 0.9 bêta 21
+
+Lance `npm run balance:phase` pour [douze exercices](../tools/phase.ts) de neuf secondes. La tourelle est à 325 m. Toutes les 2,25 s, elle fixe le point visé et annonce son rayon pendant 1,35 s. Le Vanguard part avec 60 de bouclier et 100 de coque, sans régénération. On mesure les dégâts des rayons, y compris ceux encaissés par le bouclier.
+
+| Variante | Activation | Rayons sans dégâts | Dégâts reçus | Annulés | Bouclier final | Coque finale |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Les trois | Aucune, immobile | 0/4 | 102 | 0 | 0 | 58 |
+| Déphasage | Au départ | 1/4 | 77 | 26 | 0 | 84 |
+| Réfraction | Au départ | 0/4 | 95 | 8 | 0 | 96 |
+| Évanescence | Au départ | 2/4 | 51 | 51 | 9 | 100 |
+| Déphasage | À 1,30 s | 2/4 | 51 | 51 | 9 | 100 |
+| Réfraction | À 1,30 s | 1/4 | 77 | 26 | 14 | 100 |
+| Évanescence | À 1,30 s | 2/4 | 31 | 71 | 29 | 100 |
+| Les trois | Translation seule | 4/4 | 0 | 0 | 60 | 100 |
+
+Les chiffres sont arrondis séparément. Au départ, l’activation intervient un pas de simulation après le clic. La translation vers la droite commence 0,20 s après chaque alerte et dure environ 0,72 s. Évanescence couvre partiellement le troisième rayon avec une activation tardive. Réfraction ajoute 30 de bouclier, ce qui explique sa réserve finale malgré davantage de dégâts reçus. Ces résultats mesurent la défense seule. En expédition, le coût de cinq secondes sans tir dépend de la situation.
+
 <a id="stand"></a>
 
 ## Stand de tir · 0.9 bêta 20
