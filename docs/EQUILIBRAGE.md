@@ -2,6 +2,23 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="espacement"></a>
+
+## À bonne distance · 0.9 bêta 29
+
+`npm run balance:spacing` reproduit les [384 traversées](../tools/spacing.ts) au pas de 1/60 s. Chaque série combine quatre formations, trois espacements initiaux, quatre heures de départ (0, 7, 18 et 38 s) et deux sens. Le Vanguard démarre à 88 m/s. En slalom, il vire alternativement et change d’espacement à 3,5 et 8,17 s. Les minima ci-dessous sont des distances **entre centres** sur les 14 s avant freinage, en mètres. La dernière colonne compte les groupes en place cinq secondes après l’ordre de freinage.
+
+| Trajet | Ailiers | Pilote / ailier | Entre ailiers | Ailier / civil | Pilote / civil | En place à 5 s |
+|---|---:|---:|---:|---:|---:|---:|
+| Droit | 1 | 29,77 | — | 27,07 | 31,10 | 96/96 |
+| Droit | 3 | 29,77 | 31,46 | 26,34 | 31,10 | 88/96 |
+| Slalom | 1 | 20,46 | — | 26,88 | 19,84 | 96/96 |
+| Slalom | 3 | 20,46 | 24,88 | 23,11 | 19,84 | 94/96 |
+
+Une correction fixe à proximité des mobiles laissait 70 groupes sur 96 en place après cinq secondes en slalom à trois ailiers. Avec la correction progressive et la limitation de vitesse, cette valeur atteint 94. Sur les quatre séries, les dix groupes encore en manœuvre après cinq secondes ont retrouvé leur place avant la fin de la fenêtre de douze secondes. Un groupe est en place quand chaque ailier est à moins de 18 m de sa cible avec moins de 32 m/s d’écart de vitesse vectorielle par rapport au pilote.
+
+Les deux convois sont des circulations locales sans effet économique. Les résultats ne couvrent ni le trafic d’une mission d’escorte, ni toutes les entrées manuelles possibles. Les essais de fluidité sur GPU et la perception des distances restent à faire.
+
 <a id="blocus"></a>
 
 ## Le blocus d’Oris · 0.9 bêta 28

@@ -26,6 +26,12 @@ Après une première livraison personnelle, la ligne de Mira apparaît dans le m
 
 Changer de coque à quai depuis cette carte garde la position, les dégâts, les proportions de bouclier et de charge, le refroidissement, le signal et l’ordre en cours. La nouvelle coque reprend son équipement de l’atelier. L’expédition garde son propre choix de coque.
 
+## Espacement et croisements · 0.9 bêta 29
+
+Le [réglage d’écart](MONDE_OUVERT.md#espacement) multiplie la position relative visée par 0,78, 1 ou 1,55. Les ailiers rejoignent leurs cibles avec leurs limites de vitesse habituelles. Les corrections face aux mobiles augmentent avec la proximité prévue sur la demi-seconde suivante. Au contact, la séparation amortit la vitesse de rapprochement relative. Le pilote garde sa trajectoire hors contact. Les quatre cargos suivent une boucle commune calée sur l’horloge sauvegardée. La simulation, les modèles et le radar partagent les mêmes coordonnées.
+
+Les [mesures en slalom](EQUILIBRAGE.md#espacement) concernent le vol libre. Les pistes ci-dessous sur le menu radial et la succession du meneur restent des propositions.
+
 ## Premier essai en escouade
 
 Les paragraphes suivants décrivent la cible des prochains essais.

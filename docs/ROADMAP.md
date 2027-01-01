@@ -69,7 +69,8 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 
 - [x] **Conflit armé** — La bêta 28 permet d’intercepter la patrouille du blocus pour protéger Tessa ou de choisir le brouillage.
 - [ ] **Alliances** — Approfondir les relations avec les deux camps au-delà des variations de réputation et du sauf-conduit.
-- [ ] **Essais en escouade** — Vérifier en vol libre la stabilité en slalom et le croisement de plusieurs convois. Les places sont extérieures. Étudier l’entrée dans un hangar animé.
+- [x] **Essais en escouade** — Mesurer la stabilité en slalom et les croisements de convois en vol libre avec un puis trois ailiers. Ressenti en attente en bêta 29.
+- [ ] **Amarrage** — Étudier l’entrée dans un hangar animé. Les places restent extérieures.
 - [ ] **Fluidité des transitions** — Mesurer le premier saut et la nébuleuse sur carte graphique. Tester le guidage après une déviation importante et l’approche d’un site depuis un cap libre.
 
 ## 0.6 · Horizons
@@ -276,7 +277,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Appel de Tessa** — Comparer le brouillage et l’interception en pause, avec prime, risque de saisie et réputation exacte. Conserver l’appel direct hors danger. [Règles](GAME_DESIGN.md#blocus).
 - [x] **Interception** — Affronter Vesper et deux ailiers devant le cargo, suspendre et reprendre le combat, revenir au cap initial et attendre la livraison pour être payé. [192 combats guidés](EQUILIBRAGE.md#blocus).
 - [ ] **Essais pilote** — Comparer les deux réponses, la lecture du chrono et le retour au secteur. Voir [β28A à β28E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Reprendre les essais en escouade. Permettre de resserrer ou d’écarter la formation en vol à l’approche du trafic et mesurer les distances en slalom et au croisement des convois.
+
+## Vers la 1.0 · À bonne distance · 0.9 bêta 29
+
+- [x] **Espacement en vol** — Choisir Serré, Standard ou Large par clic, touche réaffectable ou carte. Préserver le cap, la vitesse liée et les manœuvres prioritaires. [Fonctionnement](MONDE_OUVERT.md#espacement).
+- [x] **Trafic de Khepri** — Faire croiser deux convois civils sur la liaison de Nacre. Afficher les contacts au radar et adapter la correction de trajectoire des ailiers. [384 traversées](EQUILIBRAGE.md#espacement).
+- [ ] **Essais pilote** — Comparer les espacements, la stabilité en virage et la lisibilité à l’approche des cargos. Voir [β29A à β29E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Approfondir les alliances à Oris. Offrir un choix de soutien aux Veilleurs ou aux Déliés, avec avantages et contreparties visibles, et une possibilité de réconciliation.
 
 ## Validation de la 0.3
 

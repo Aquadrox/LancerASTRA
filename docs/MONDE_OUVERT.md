@@ -205,6 +205,15 @@ Au rang 2, la Ligue apporte un point de recharge de bouclier par seconde, les Fo
 
 Dans **N**, choisis de zéro à trois ailiers, puis **Auto**, **File**, **V** ou **Escorte**. Les trois ordres de combat s’appliquent en escorte de Mira, où Iris occupe une place et deux renforts au maximum peuvent tirer avec elle. En dehors de cette escorte, les ailiers arrivent dans l’ordre Sillage, Vanguard, Cormoran. **Lier** plafonne ta vitesse de croisière à celle de la coque la plus lente du groupe, 94 m/s pour trois ailiers. La poussée et la voie rapide restent libres. Le groupe évite les obstacles, la patrouille et les cargos, puis laisse passer un seul ailier à la fois vers les points d’amarrage extérieurs. Le compteur « À quai » indique les arrivées. Le pilote reste libre de repartir à tout moment. La sauvegarde conserve les positions et les vitesses. Un saut reforme le groupe à la sortie.
 
+<a id="espacement"></a>
+
+#### À bonne distance · 0.9 bêta 29
+
+- **N → Escouade → Écart** sélectionne directement **Standard**, **Serré** ou **Large**. En vol, **X** ou le bouton à trois chevrons parcourt ces réglages dans cet ordre. Réaffecte cette touche dans **Commandes → Espacement des ailiers**.
+- Dans les quatre formations, l’écart agit sur la position visée, pas à pas. En file, la distance entre deux places passe de 41 m à environ 32 m en mode Serré ou 64 m en mode Large. Les ailiers restent libres de s’écarter pour éviter un obstacle.
+- **En attente** indique une priorité temporaire. L’approche d’un objectif à moins de 240 m, le quai, les portails, un rappel, un détour guidé ou la voie rapide utilisent leurs propres distances. Le réglage reprend ensuite et survit à un saut ou à une suspension. Revenir en solo dissout le groupe. Pendant une mission d’escorte de Mira, ses ordres priment et le réglage est indisponible.
+- Autour de la liaison Khepri–Nacre, deux paires de cargos circulent au-dessus de la voie. Un carré orange au radar repère chaque cargo à 500 m ou moins. À moins de 185 m, le panneau d’escouade indique la distance au plus proche si le réglage est actif. Cette circulation locale reste indépendante du marché et disparaît pendant l’escorte de Mira.
+
 #### Ralliement depuis le cockpit · 0.9 bêta 10
 
 Les trois segments du panneau suivent l’ordre des ailiers sur la carte. Un segment vide indique une manœuvre, le vert confirme la mise en position. Au-delà de 215 m, le segment devient orange et le radar affiche un losange. Si plusieurs ailiers ont décroché, le panneau indique le nom et la distance du plus éloigné.
