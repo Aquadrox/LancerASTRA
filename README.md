@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.22
+# LancerASTRA · La Fracture 0.9.0-beta.23
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Brouillage de Manta · 0.9.0-beta.23
+
+Dans **Expédition → Brouillage**, un clic gauche lance quinze secondes de simulation. Appuie sur **C** quand « Salve en vol » apparaît pour dissiper les tirs avec le Brouillage classique. Rejoue ensuite depuis le [bilan](docs/jam-bilan.jpg). Essaie **Onde de purge** au même moment, puis **Silence radio** avant le départ des tirs. Avec **Q** ou **D**, tu peux aussi quitter la ligne de tir.
+
+Les trois variantes sont gratuites à l’essai. Pour les équiper, ouvre **Stratège → dernier talent → [Comparer les variantes](docs/jam-choix.jpg)**. Si un vol est suspendu, l’antenne du menu principal ouvre directement le simulateur.
 
 ## Nanoréparation · 0.9.0-beta.22
 

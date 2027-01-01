@@ -238,7 +238,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Ingénieur** — Conserver Nanoréparation, proposer Soudure express et Régénération. Montrer les impulsions sur la coque et le temps restant au viseur. Préserver le choix et la progression à la reprise. [Règles](GAME_DESIGN.md#nanoreparation).
 - [x] **Simulation gratuite** — Comparer les trois variantes sous quatre rayons avec un Vanguard endommagé. Compter les points réellement restaurés et séparer les essais de l’expédition. [Douze exercices](EQUILIBRAGE.md#nanoreparation).
 - [ ] **Essais pilote** — Évaluer la lisibilité des impulsions, l’urgence du choix et la reprise en plein soin. Voir [β22A à β22E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Étendre la maîtrise au Brouillage. Comparer la neutralisation des tirs en vol et le retard des prochaines salves dans un exercice gratuit, avec le choix classique toujours accessible. Poursuivre le mixage et l’équilibrage.
+
+## Vers la 1.0 · Brouillage de Manta · 0.9 bêta 23
+
+- [x] **Stratège** — Conserver Brouillage et ajouter Onde de purge et Silence radio. Comparer les délais et les interceptions au hangar. Afficher la durée au viseur et reprendre le vol en cours. [Règles](GAME_DESIGN.md#brouillage).
+- [x] **Simulation gratuite** — Retrouver les salves de Manta, déclencher la compétence pendant la visée ou après le tir et comparer les bilans. [Douze simulations](EQUILIBRAGE.md#brouillage).
+- [ ] **Essais pilote** — Vérifier la lecture du départ des salves, l’intérêt de l’esquive, le choix en combat et la reprise. Voir [β23A à β23E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Étendre la maîtrise au Siphon. Comparer la récupération de bouclier et le réapprovisionnement en missiles dans un exercice gratuit. Conserver le choix classique et poursuivre le mixage et l’équilibrage.
 
 ## Validation de la 0.3
 
@@ -274,7 +280,8 @@ Les pistes suivantes gardent une date ouverte.
 - [x] **Approfondir les arbres · bêta 19** — Rupture propose deux spécialisations avec prévisualisation avant achat et redistribution gratuite du point au hangar.
 - [x] **Déphasage · bêta 21** — Deux spécialisations et un exercice au hangar, sans achat préalable.
 - [x] **Nanoréparation · bêta 22** — Deux spécialisations et un exercice sur vaisseau endommagé.
-- [ ] **Étendre la maîtrise** — Proposer des choix propres au Brouillage et au Siphon. Garder les versions classiques accessibles.
+- [x] **Brouillage · bêta 23** — Deux spécialisations et un exercice face à Manta.
+- [ ] **Étendre la maîtrise** — Proposer des choix propres au Siphon. Garder la version classique accessible.
 - [x] **Compétences à découvrir dans les mondes** — Les anomalies de cinq systèmes donnent une compétence, ou 60 CR si elle est déjà connue. Étendre plus tard les découvertes aux sanctuaires.
 
 ### Apparitions d’élites et de boss

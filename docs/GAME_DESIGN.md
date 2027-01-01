@@ -57,6 +57,24 @@ Tant qu’il reste des compétences inconnues, la première patrouille puis une 
 
 L’extraction ou la victoire débloque définitivement les compétences rapportées, même sans les prérequis de l’arbre. Une défaite ou un abandon fait perdre les archives en soute et laisse 20 % des crédits, ou 35 % avec Assurance. Le pilote choisit à quai une compétence utilisable une fois par secteur en combat. La sauvegarde conserve la charge dépensée et la durée restante des effets.
 
+<a id="brouillage"></a>
+
+## Brouillage de Manta · 0.9 bêta 23
+
+Le Stratège choisit quand déclencher **C** une fois par secteur. Les couleurs du [comparateur](jam-choix.jpg) distinguent les interceptions en rose et le délai supplémentaire en jaune. Le point rose indique une intervention instantanée. Le temps restant apparaît au-dessus du viseur.
+
+| Variante | Projectiles ennemis | Lasers et visée de Manta | Délai ajouté au prochain tir |
+| --- | --- | --- | ---: |
+| Brouillage | Dissipe ceux déjà en vol | Interrompus | 4 s |
+| Onde de purge | Dissipe aussi les nouveaux pendant 6 s | Inchangés | 0 s |
+| Silence radio | Continuent leur trajectoire | Interrompus | 8 s |
+
+Le délai s’applique aux ennemis présents. Les renforts qui arrivent ensuite gardent leur cadence. Les tirs du pilote et de ses drones restent actifs. Le décompte ne protège ni des collisions ni d’une nouvelle phase de boss.
+
+Une archive extraite ou **Ciblage rang 2** avec **Arsenal** ou **Diversion** débloque Brouillage. Après cet apprentissage, un point de 150 CR donne accès aux deux spécialisations. Revenir à la version classique conserve le point. La variante est fixée au départ de l’expédition. La reprise conserve le temps restant et les tirs. Les vols plus anciens utilisent la version classique et le défi quotidien reste indépendant.
+
+Dans l’exercice, Manta reste à son emplacement initial et tire cinq projectiles sur une ligne inclinée à chaque salve. Les traits jaunes annoncent la visée pendant 1,6 s. Le Vanguard démarre à 325 m avec 100 de coque et 60 de bouclier. Les armes du pilote et la recharge passive sont désactivées. Le [bilan](jam-bilan.jpg) place chaque départ de salve sur une échelle de quinze secondes. Le compteur de tirs dissipés inclut ceux qui seraient passés à côté. Les résultats sont effacés à la sortie de l’exercice.
+
 <a id="nanoreparation"></a>
 
 ## Nanoréparation · 0.9 bêta 22

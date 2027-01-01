@@ -2,6 +2,22 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="brouillage"></a>
+
+## Brouillage de Manta · 0.9 bêta 23
+
+Lance `npm run balance:jam` pour reproduire [douze simulations](../tools/jam.ts). Chaque case donne **les salves tirées / les projectiles dissipés / les dégâts reçus**. Manta vise la position du pilote au début de chaque alerte. À l’arrêt, seul le projectile central de chaque salve touche et inflige 26 points.
+
+| Variante | Sans activation | Dès l’alerte | Première salve en vol | Même activation avec esquive |
+| --- | --- | --- | --- | --- |
+| Brouillage | 5 / 0 / 130 | 3 / 0 / 78 | 3 / 5 / 52 | 3 / 5 / 52 |
+| Onde de purge | 5 / 0 / 130 | 5 / 10 / 78 | 5 / 15 / 52 | 5 / 15 / 52 |
+| Silence radio | 5 / 0 / 130 | 2 / 0 / 52 | 2 / 0 / 52 | 2 / 0 / 26 |
+
+L’activation précoce intervient un pas après le clic. L’activation en vol intervient à 2 s. Pour l’esquive, le pilote se décale vers la droite du pas 10 au pas 55 inclus à 60 Hz. Avec Silence radio, le déplacement évite la salve déjà partie. Sans esquive, les deux activations de Silence radio coûtent 52 points au total, à des moments différents.
+
+À cinq secondes de purge, le troisième départ échappait toujours à l’interception. À six secondes, attendre le premier départ permet de couvrir trois salves. La fenêtre de quinze secondes laisse arriver les tirs vers la position initiale. Le simulateur espace les départs d’environ trois secondes. En expédition Manta manœuvre, attend davantage entre deux salves et inflige des dégâts selon le secteur.
+
 <a id="nanoreparation"></a>
 
 ## Réparation sous le feu · 0.9 bêta 22
