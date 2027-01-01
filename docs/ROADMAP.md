@@ -68,7 +68,7 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 ### Après la première alpha de la 0.5
 
 - [x] **Conflit armé** — La bêta 28 permet d’intercepter la patrouille du blocus pour protéger Tessa ou de choisir le brouillage.
-- [ ] **Alliances** — Approfondir les relations avec les deux camps au-delà des variations de réputation et du sauf-conduit.
+- [x] **Alliances** — La bêta 30 ouvre les accords commerciaux d’Oris et la médiation à Lyr.
 - [x] **Essais en escouade** — Mesurer la stabilité en slalom et les croisements de convois en vol libre avec un puis trois ailiers. Ressenti en attente en bêta 29.
 - [ ] **Amarrage** — Étudier l’entrée dans un hangar animé. Les places restent extérieures.
 - [ ] **Fluidité des transitions** — Mesurer le premier saut et la nébuleuse sur carte graphique. Tester le guidage après une déviation importante et l’approche d’un site depuis un cap libre.
@@ -283,7 +283,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Espacement en vol** — Choisir Serré, Standard ou Large par clic, touche réaffectable ou carte. Préserver le cap, la vitesse liée et les manœuvres prioritaires. [Fonctionnement](MONDE_OUVERT.md#espacement).
 - [x] **Trafic de Khepri** — Faire croiser deux convois civils sur la liaison de Nacre. Afficher les contacts au radar et adapter la correction de trajectoire des ailiers. [384 traversées](EQUILIBRAGE.md#espacement).
 - [ ] **Essais pilote** — Comparer les espacements, la stabilité en virage et la lisibilité à l’approche des cargos. Voir [β29A à β29E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Approfondir les alliances à Oris. Offrir un choix de soutien aux Veilleurs ou aux Déliés, avec avantages et contreparties visibles, et une possibilité de réconciliation.
+
+## Vers la 1.0 · L’accord d’Oris · 0.9 bêta 30
+
+- [x] **Soutenir un camp** — Comparer les deux accords avant de signer aux mines. Appliquer les variations réelles de réputation et les primes de transport aux nouvelles cargaisons. Garder la neutralité par défaut.
+- [x] **Réconciliation** — Embarquer une délégation, rejoindre Lyr en passant par Khepri et rétablir une trêve à l’observatoire. Conserver le choix et la cargaison après suspension. [Règles](MONDE_OUVERT.md#accord-oris).
+- [ ] **Essais pilote** — Vérifier la clarté des prix et des changements de rang, l’intérêt des deux camps et le rythme du voyage à Lyr. Voir [β30A à β30E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Prototyper l’amarrage à Khepri avec une approche guidée, un hangar animé et une sortie rapide. Préserver l’accès direct aux services du quai et les places des ailiers.
 
 ## Validation de la 0.3
 

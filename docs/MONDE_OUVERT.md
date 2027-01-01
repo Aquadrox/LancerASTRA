@@ -53,6 +53,23 @@ Le relevé se cumule entre les sauts. À 100 %, la prime, bonus compris, est div
 
 **Prime** — Rejoins l’anomalie du système cible, même si tu l’as déjà analysée. Ouvre **J → Intercepter**. L’arène conserve l’ambiance du système. Poursuis avec **Espace**, tire au clic gauche et décale-toi pendant la visée du laser. Détruis l’escorte et la cible, récupère le noyau puis choisis **Retour au secteur**. Le cap du commanditaire se trace automatiquement. Après un détour, utilise **J → En cours → Tracer le cap**. La prime se règle au quai. Pendant un combat suspendu, utilise **Reprendre l’interception**.
 
+<a id="accord-oris"></a>
+### L’accord d’Oris · bêta 30
+
+**J → Factions** permet de comparer les deux offres de n’importe où et de tracer le cap vers les mines. Sur place, vide ta soute et attends l’arrivée de Tessa si elle transporte du minerai. Choisis une carte pour prévisualiser les rangs, puis utilise **Signer** pour confirmer. Fermer la fiche sans signer laisse ta réputation intacte. L’accord reste facultatif et indépendant des cinq actes.
+
+| Soutien | Veilleurs | Déliés | Minerai Oris → Nacre | Secours Le Voile → Umbra |
+| --- | --- | --- | --- | --- |
+| Aucun | inchangé | inchangé | tarif courant | 115 CR |
+| Veilleurs | +2 | −2 | +40 CR | 95 CR |
+| Déliés | −2 | +2 | −20 CR | 155 CR |
+
+Le tarif du minerai dépend aussi du stock, du blocus et de la licence des Veilleurs (+15 CR au rang +2). Les variations sont limitées aux rangs −2 à +10. Par exemple, depuis deux rangs neutres, soutenir les Veilleurs apporte le scanner, Tessa et 55 CR de plus par chargement de minerai à stock et blocus constants. Soutenir les Déliés active le sauf-conduit et le brouilleur des douanes. Il faut alors livrer des cellules de Khepri pour retrouver le rang zéro et reprendre le minerai. Les bonus de transport restent liés à l’accord, les services au rang actuel. La carte **N** indique le signataire et le tarif du minerai.
+
+**La médiation** se lance aux mêmes conditions depuis les mines. Dans **J → Factions**, choisis **Embarquer la délégation**. Six places de soute sont réservées. Le cap passe par Khepri puis Lyr. Après un détour, reprends le cap dans le journal. L’accord reste actif jusqu’à la remise des délégués à l’observatoire avec **F**. Si le vol est abandonné, retourne aux mines pour les réembarquer.
+
+La médiation ne coûte rien et ne rapporte aucun crédit. Elle annule les variations de rang réellement appliquées à la signature, en conservant les autres évolutions dans les limites de 0 à 10. Elle suspend le blocus pendant 90 secondes de vol. Si Tessa est partie après l’embarquement, son fret est protégé et son paiement attend toujours l’arrivée. Un nouvel accord devient possible au retour à Oris.
+
 ### Réputation et campagne
 
 Le journal présente les gains et pertes avant la confirmation. Le paiement et les variations de confiance sont enregistrés ensemble. Les rangs sont bornés de −2 à +10. Une défaite ou une rupture coûte un point chez l’employeur, sans prime. Une simple suspension conserve le contrat, la signature douanière et les choix. **Terminées** conserve les huit derniers rapports de faction, y compris les échecs. Les décisions de campagne restent dans **Factions**.

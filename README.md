@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.29
+# LancerASTRA · La Fracture 0.9.0-beta.30
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## L’accord d’Oris · 0.9.0-beta.30
+
+Dans **Secteur libre**, ouvre **J → Factions → Cap sur Mines d’Oris**. Choisis qui soutenir ou poursuis ta route librement. Les Veilleurs paient mieux le minerai vers Nacre. Les Déliés privilégient les secours vers Umbra. Pour lever l’accord, transporte les délégués jusqu’à l’observatoire de Lyr et négocie une trêve.
+
+[Comparer les offres](docs/accord-offre.jpg) · [Règles de l’accord](docs/MONDE_OUVERT.md#accord-oris)
 
 ## À bonne distance · 0.9.0-beta.29
 
