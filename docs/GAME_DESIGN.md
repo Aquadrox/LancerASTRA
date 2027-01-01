@@ -84,6 +84,20 @@ Les deux drones de l’Alcyon tirent en alternance dès que le pilote tire sur u
 
 Les réacteurs exigent 25 % de réserve et un nouvel appui après épuisement. Les soins, la régénération et les compétences respectent le plafond de bouclier de chaque coque. Le HUD exprime la charge en pourcentage de ce plafond.
 
+<a id="nadir"></a>
+
+## La balise de Nadir · 0.9 bêta 18
+
+Sur une patrouille des trois premiers sauts, le pilote peut demander un duel en activant **Défier Nadir** avant le départ. Le choix reste réversible sur la carte. Cliquer sur l’autre route ne déclenche pas Nadir. L’engagement est définitif au saut et limite la rencontre à une fois par expédition. Les tirages de routes, les cartes, les archives, les épaves et les défis quotidiens restent identiques. Une ancienne patrouille en cours se termine comme avant.
+
+1. **Signal.** Après la dernière élimination, le noyau habituel est remplacé par une balise. L’archive ou l’épave reste prioritaire. **Tab** alterne entre les objectifs. Approcher la balise à 55 m avec cet objectif actif consomme le signal. Tout butin laissé sur place est alors abandonné, sauf les cellules de réparation.
+2. **Salves.** Un anneau annonce l’arrivée de Nadir pendant 2,6 s. Si le pilote a fermé la distance, le point est recalculé et le délai recommence. Les trois ailettes bleues annoncent trois branches de plasma autour d’un tir central. Laisser le pilote abréger cette phase avec des armes puissantes.
+3. **Repli.** À 50 % de coque, Nadir se retire sans créditer de destruction. Un drone prend sa place, puis son élimination rappelle Nadir à mi-coque. Chacune des deux arrivées est annoncée. Les projectiles déjà tirés restent dangereux.
+4. **Laser.** La couronne tourne et passe au rose. La visée se fixe au début de la charge. La translation, le brouillage et les obstacles restent utilisables. Le faisceau dure 1,25 s. La destruction de Nadir laisse un seul noyau et aucun second exemplaire du butin.
+5. **Récompense.** Les 150 CR supplémentaires sont compris dans la valeur annoncée du secteur. Seul le noyau final les ajoute à la cargaison, encore à extraire. Les règles normales de perte s’appliquent. Le carnet distingue [les mesures](EQUILIBRAGE.md#nadir) des [essais pilote](REVUE.md).
+
+La sauvegarde mémorise la phase, la cible, la position et l’échéance des sauts ainsi que la visée du laser. La reprise utilise le temps simulé du combat. La couronne et l’anneau de saut sont créés à la demande et réutilisés.
+
 <a id="defi-manta"></a>
 
 ## Défi Manta · 0.9 bêta 17

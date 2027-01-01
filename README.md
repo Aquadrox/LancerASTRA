@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.17
+# LancerASTRA · La Fracture 0.9.0-beta.18
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## La balise de Nadir · 0.9.0-beta.18
+
+Dans **Expédition**, prends la graine **123** et installe un module. Active **Défier Nadir** sous [Altaïr 64](docs/nadir-carte.jpg) avant d’engager le saut. Après la patrouille, récupère l’archive ou passe directement à la balise avec **Tab**. Approche à moins de 55 m pour réveiller Nadir. Tu peux garder **Espace** enfoncé pour suivre chaque nouvelle cible.
+
+À mi-coque, Nadir envoie un drone. À son retour, la couronne tourne et le laser charge. Décale-toi avec **Q** ou **D** dès l’alerte. Récupère le noyau pour ajouter les **150 CR** de prime à la cargaison du secteur. Ce défi est facultatif et disponible une fois par expédition sur les trois premiers sauts, hors défi quotidien.
 
 ## Défi Manta · 0.9.0-beta.17
 

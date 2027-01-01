@@ -208,7 +208,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Choix de route** — Proposer une élite facultative selon la graine et la profondeur de la Fracture. Afficher les 90 CR supplémentaires avant le saut et les inclure dans la cargaison du secteur après récupération du noyau. [Règles](GAME_DESIGN.md#defi-manta).
 - [x] **Renfort et reprise** — Annoncer une arrivée à distance de sécurité, distinguer Manta au radar et montrer les cinq trajectoires avant le tir. Retrouver la bonne vague et les projectiles après suspension. Conserver le Ravageur et les anciennes expéditions. [288 simulations](EQUILIBRAGE.md#defi-manta).
 - [ ] **Essais pilote** — Évaluer le choix de route sur petit écran, le délai d’esquive sans son, la reprise et la valeur des 90 CR. Voir [β17A à β17E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Proposer un affrontement de boss facultatif lié à un objectif de secteur. Annoncer le déclencheur et le changement de phase, conserver les boss habituels et vérifier la reprise entre les phases. Poursuivre le mixage et l’équilibrage.
+
+## Vers la 1.0 · La balise de Nadir · 0.9 bêta 18
+
+- [x] **Boss facultatif** — Lier le défi à une balise de patrouille, afficher les 150 CR avant le saut et conserver les boss habituels. [Déroulement](GAME_DESIGN.md#nadir).
+- [x] **Repli et retour** — Annoncer le drone, signaler le passage des salves au laser sur la coque et dans le cockpit, reprendre chaque phase sans doublon. [Comparaison sur huit coques](EQUILIBRAGE.md#nadir).
+- [ ] **Essais pilote** — Vérifier le choix de route, l’archive, la lecture des tirs, la suspension et la prime. Voir [β18A à β18E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Prototyper deux spécialisations d’une compétence maîtrisée avec prévisualisation et redistribution des points au hangar. Préserver les profils et les expéditions en cours. Poursuivre le mixage et l’équilibrage.
 
 ## Validation de la 0.3
 
@@ -248,7 +254,7 @@ Les pistes suivantes gardent une date ouverte.
 
 - [x] **Lynx élite · alpha 5** — Sur les routes dangereuses, annoncer la visée du laser continu, laisser une fenêtre d’esquive et garantir un choix rare ou mieux en cas de victoire.
 - [x] **Manta · bêta 17** — Faire varier les chances de rencontre selon la profondeur et le danger de la route. Utiliser la graine pour fixer l’apparition et le comportement spécial. Signaler le contact sur le radar et différencier sa silhouette.
-- [ ] **Boss de secteur** — Prévoir des déclencheurs liés aux objectifs, des renforts annoncés et des phases lisibles. Conserver les rencontres actuelles avec le Briseur, le Ravageur et le Gardien pendant les essais.
+- [x] **Boss de secteur · bêta 18** — La balise appelle Nadir sur une patrouille facultative. Son drone et son retour au laser sont annoncés. Le Briseur, le Ravageur et le Gardien gardent leurs rencontres.
 - [x] **Équité et sauvegarde de Manta · bêta 17** — Réserver une distance de sécurité autour du pilote, éviter les obstacles et laisser le temps d’esquiver avant le premier tir. Sauvegarder la vague, les ennemis vaincus et le butin attribué. Tester la reprise avant et après l’arrivée des renforts pour éviter tout doublon.
 
 ### Échelle et combats

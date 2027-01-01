@@ -2,6 +2,22 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="nadir"></a>
+
+## La balise de Nadir · 0.9 bêta 18
+
+La commande `npm run balance:nadir` reproduit 288 premiers sauts. Le [simulateur](../tools/nadir.ts) utilise les huit coques de série, la graine 123 et les graines 1 à 11. Il prend la première carte, poursuit la cible, tire en continu, envoie ses missiles au verrouillage et passe par l’archive. La variante avec esquive ajoute une translation à droite dès le début de chaque charge et jusqu’à la fin du laser.
+
+| Patrouille | Succès | Durée moyenne | Vols avec salve | Vols avec charge laser | Vols touchés par le laser | Dégâts bruts moyens pendant le défi | CR en soute |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ordinaire | 96/96 | 8,96 s | 0 | 0 | 0 | — | 100 |
+| Nadir | 96/96 | 26,15 s | 93 | 96 | 36 | 25,8 | 250 |
+| Nadir avec esquive | 96/96 | 26,24 s | 93 | 96 | 0 | 19,4 | 250 |
+
+Les dégâts comptabilisent les impacts reçus après activation de la balise, avant résistances et régénération. La mesure des salves compte un projectile de plasma encore en vol durant la première phase. Trois configurations ont atteint le repli avant qu’une salve soit observée. L’esquive immédiate a évité le faisceau dans les 96 combats, y compris avec les coques lourdes. Les tirs de plasma et le drone restent dangereux.
+
+Cette comparaison couvre le premier saut en poursuite assistée, avec une réaction immédiate à l’alerte. Les trois arrivées ajoutent à elles seules 7,8 s de compte à rebours. Vérifier en vol libre si les attentes cassent le rythme et si les 150 CR compensent cette durée. Le taux de réussite élevé laisse ouverte la question de la difficulté, surtout sur les deuxième et troisième sauts avec une coque endommagée.
+
 <a id="defi-manta"></a>
 
 ## Défi Manta · 0.9 bêta 17
