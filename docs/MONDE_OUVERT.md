@@ -66,9 +66,25 @@ En **Secteur libre**, cible **Station Khepri** et ralentis sous 35 m/s dans le r
 | **J** ou **Missions**, **Hangar** | Ouvre le journal à la page indiquée, même pendant l’approche. **Retour au sas** ou **Échap** revient sur la plateforme. Choisir un cap lance le vol. |
 | **K** à quai, **Décoller** ou **Échap** depuis le sas | Rend le pilotage à la position d’approche, à vitesse nulle. **Échap** fonctionne dès le début. |
 
-Le sas ne valide aucune transaction. À l’extérieur, **F** garde le service annoncé au viseur. Si tu as déjà attribué **K**, vérifie **Commandes → Sas de Khepri**. Le raccourci indiqué en jeu tient compte de ton profil.
+Entrer au sas ne valide aucune transaction. À l’extérieur, **F** garde le service annoncé au viseur. Si tu as déjà attribué **K**, vérifie **Commandes → Sas de Khepri et Nacre**. Le raccourci indiqué en jeu tient compte de ton profil.
 
 L’animation dure environ 5,6 secondes à cadence normale. Seuls le décor, la coque et la caméra bougent pendant l’approche. Le temps du secteur reste suspendu et les ailiers attendent dehors. Après rechargement, **Reprendre le secteur** replace le vaisseau à l’extérieur. Il n’y a ni pilotage manuel dans le sas ni trajet animé de sortie.
+
+<a id="pont-nacre"></a>
+
+## Pont 02 et fret sur les deux plateformes · 0.9 bêta 32
+
+Cible la **Raffinerie de Nacre** à moins de 35 m/s dans le même rayon qu’à Khepri. Choisis **Accoster à Nacre** ou presse **K**. Le portique dégage le passage et la table monte sous la coque. Les touches **K**, **J** et **Échap**, la caméra stable, l’attente des ailiers et la sauvegarde extérieure fonctionnent comme au sas 01.
+
+| Sur la plateforme | Action et résultat |
+| --- | --- |
+| Soute vide | Vérifie les unités, la destination et la prime **À l’arrivée**. **Charger et décoller** accepte le contrat local et aligne le vaisseau sur l’autre quai, gaz coupés. |
+| Fret à destination | **Livrer la cargaison** verse le montant **À encaisser** et libère la soute. Les huit cellules vers Nacre valent 70 CR et les cinq alliages vers Khepri 85 CR. Le minerai d’Oris conserve la prime annoncée aux mines. |
+| Lot personnel | **Vendre le lot** verse le prix de vente garanti à l’achat. Le montant affiché est la recette totale. Le coût du lot a déjà été débité au marché. |
+| Calibrage de Yuna terminé | Le complément est inclus dans le montant à encaisser. À vide, **Encaisser la prime** précède le choix du fret retour. |
+| Paiement reçu | **Voir le fret retour** affiche l’offre sans l’accepter. **Décoller** ou **Échap** permet de repartir sans chargement. |
+
+La carte stellaire peut mener directement à la plateforme. Si une autre mission est suivie, livrer le fret local laisse son rapport disponible. Accepter un nouveau chargement local donne le cap vers l’autre quai. Les livraisons destinées à un autre port, les décisions de faction et les rapports restent séparés. Pour acheter une quantité au choix, utilise **B** à l’extérieur sur la liaison locale. Aucun paiement au simple passage sous le portique.
 
 <a id="accord-oris"></a>
 ### L’accord d’Oris · bêta 30

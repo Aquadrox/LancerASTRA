@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.31
+# LancerASTRA · La Fracture 0.9.0-beta.32
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Pont 02 de Nacre · 0.9.0-beta.32
+
+Dans **Secteur libre**, presse **K** à Khepri et choisis **Charger et décoller**. Maintiens **Espace** jusqu’au quai de Nacre. Presse **K** pour passer sous le portique de la raffinerie. Livre les huit cellules pour **70 CR**. Repars librement ou consulte le fret retour vers Khepri pour **85 CR**. Le raccourci **F** reste disponible à l’extérieur.
+
+[Approche du pont](docs/nacre-approche.jpg) · [Livraison](docs/nacre-livraison.jpg) · [Règles du fret](docs/MONDE_OUVERT.md#pont-nacre)
 
 ## Sas 01 · 0.9.0-beta.31
 

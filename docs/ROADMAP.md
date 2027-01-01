@@ -70,7 +70,7 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Conflit armé** — La bêta 28 permet d’intercepter la patrouille du blocus pour protéger Tessa ou de choisir le brouillage.
 - [x] **Alliances** — La bêta 30 ouvre les accords commerciaux d’Oris et la médiation à Lyr.
 - [x] **Essais en escouade** — Mesurer la stabilité en slalom et les croisements de convois en vol libre avec un puis trois ailiers. Ressenti en attente en bêta 29.
-- [x] **Amarrage** — Entrer dans le hangar animé de Khepri en bêta 31. Les ailiers gardent leurs places extérieures.
+- [x] **Amarrage** — Entrer dans le hangar animé de Khepri en bêta 31 et sur le pont de Nacre en bêta 32. Les ailiers gardent leurs places extérieures.
 - [ ] **Fluidité des transitions** — Mesurer le premier saut et la nébuleuse sur carte graphique. Tester le guidage après une déviation importante et l’approche d’un site depuis un cap libre.
 
 ## 0.6 · Horizons
@@ -295,7 +295,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Approche facultative** — Aligner la coque, ouvrir les portes et lever la plateforme à Khepri. Permettre de passer la séquence, de l’interrompre et de supprimer le mouvement avec Caméra stable.
 - [x] **Services et reprise** — Donner accès aux missions et au hangar depuis le sas, garder les raccourcis extérieurs et enregistrer le vol à l’extérieur avec ses ailiers. [Commandes](MONDE_OUVERT.md#sas-khepri).
 - [ ] **Essais pilote** — Juger le cadrage des grandes coques, le premier chargement du décor, la sortie et la reprise dans Brave. Voir [β31A à β31E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Donner à Nacre un quai industriel distinct. Y proposer la livraison ou le chargement depuis la plateforme avec le prix et la destination visibles avant validation. Conserver le raccourci extérieur et tester l’aller-retour avec du fret.
+
+## Vers la 1.0 · Pont 02 de Nacre · 0.9 bêta 32
+
+- [x] **Raffinerie** — Déployer un pont ouvert avec portique mobile, conteneurs, convoyeurs et table élévatrice. Garder la vue stable et la sortie immédiate sur les deux plateformes.
+- [x] **Fret depuis la plateforme** — Afficher cargaison, destination et montant avant validation. Livrer, encaisser puis choisir librement le retour. Conserver le service extérieur et tester l’aller-retour des huit coques avec trois ailiers. [Règles et limites](MONDE_OUVERT.md#pont-nacre).
+- [ ] **Essais pilote** — Vérifier la sensation d’échelle, la visibilité des boutons et la distinction entre paiement reçu et prime à venir dans Brave. Voir [β32A à β32E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Améliorer le guidage en approche libre et après un grand écart de cap. Tester les arrivées latérales et les départs dos au quai, distinguer l’alerte de proximité d’une collision imminente et garantir la reprise en main immédiate.
 
 ## Validation de la 0.3
 
