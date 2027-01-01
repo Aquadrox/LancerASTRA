@@ -220,7 +220,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Artilleur** — Comparer les effets de Rupture, Percée et Tir soutenu avant achat. Permettre de libérer ou de réaffecter le point au hangar sans affecter les autres talents. [Règles](GAME_DESIGN.md#maitrise).
 - [x] **Vol et reprise** — Appliquer les effets aux deux armes principales, indiquer le temps restant au viseur, conserver la variante au saut et à la reprise. Laisser les anciennes expéditions et le défi du jour inchangés. [288 duels comparés](EQUILIBRAGE.md#maitrise).
 - [ ] **Essais pilote** — Évaluer la compréhension du prix unique, la lecture du viseur, la surchauffe et l’intérêt des variantes selon l’arme. Voir [β19A à β19E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Proposer un entraînement au hangar pour essayer une compétence et ses variantes sur cible mobile avant achat, comparer les dégâts et la chauffe puis revenir sans toucher aux crédits ni au vol sauvegardé. Poursuivre le mixage et l’équilibrage.
+
+## Vers la 1.0 · Stand de tir · 0.9 bêta 20
+
+- [x] **Essai gratuit** — Essayer Rupture, Percée et Tir soutenu sans achat sur une cible mobile depuis le hangar, le comparateur ou le menu avec un vol suspendu. Préserver la graine, les crédits et le vol sauvegardé. [Règles](GAME_DESIGN.md#stand).
+- [x] **Comparaison** — Mesurer les dégâts en ouverture et sur dix secondes, les impacts et la chauffe avec les deux armes du Vanguard. Relancer une variante en un clic. [Six essais de référence](EQUILIBRAGE.md#stand).
+- [ ] **Essais pilote** — Vérifier la prise en main, la poursuite, la lecture du bilan et le retour à un vol suspendu dans Brave. Voir [β20A à β20E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Étendre la maîtrise au Déphasage avec deux variantes et un exercice d’esquive face à des tirs annoncés. Conserver le choix classique. Poursuivre le mixage et l’équilibrage.
 
 ## Validation de la 0.3
 

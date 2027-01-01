@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.19
+# LancerASTRA · La Fracture 0.9.0-beta.20
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,14 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Stand de tir · 0.9.0-beta.20
+
+Entre dans **Expédition → Stand de tir**. Si une expédition est déjà en cours, utilise le viseur en haut à droite du menu principal. Tu peux aussi choisir une variante verrouillée dans **Artilleur → Rupture → Comparer les variantes** et cliquer sur **Essayer gratuitement**.
+
+Aux commandes du Vanguard de série, choisis le laser double ou le canon lourd avec **R**. Vise la [cible mobile](docs/stand-vol.jpg) ou maintiens **Espace** pour la poursuivre. Le premier **clic gauche** active la compétence et lance dix secondes de tir. **Échap** met l’essai en pause.
+
+Dans le [bilan](docs/stand-bilan.jpg), compare les dégâts à 2,5 s, le total et la courbe de chauffe. Clique sur une carte pour essayer une autre variante. Les scores disparaissent à la sortie du stand. Tes crédits et ton expédition restent intacts.
 
 ## Maîtrise de Rupture · 0.9.0-beta.19
 

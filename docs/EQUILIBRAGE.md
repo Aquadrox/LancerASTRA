@@ -2,6 +2,25 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="stand"></a>
+
+## Stand de tir · 0.9 bêta 20
+
+Lance `npm run balance:range`. Le [scénario](../tools/range.ts) maintient poursuite et tir dès le premier pas du simulateur pendant dix secondes, avec un Vanguard de série et sans mouvement préalable. La cible démarre à 325 m et décrit un huit de 172 m de large sur 58 m de haut.
+
+| Arme | Variante | Dégâts à 2,5 s | Total | Impacts / tirs | Pic de chauffe |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Laser double | Rupture | 358 | 983 | 108 / 108 | 100 % |
+| Laser double | Percée | 493 | 916 | 90 / 90 | 100 % |
+| Laser double | Tir soutenu | 314 | 1 042 | 116 / 116 | 100 % |
+| Canon lourd | Rupture | 147 | 524 | 18 / 20 | 100 % |
+| Canon lourd | Percée | 202 | 524 | 18 / 20 | 100 % |
+| Canon lourd | Tir soutenu | 129 | 616 | 22 / 24 | 80 % |
+
+Les dégâts à 2,5 s comptent les impacts déjà arrivés au terme de Percée. Le total inclut aussi les impacts après la fermeture du tir. Chaque rayon du laser double compte séparément. La courbe échantillonne la chauffe dix fois par seconde et le pic est calculé à chaque pas de simulation.
+
+Au laser, les trois variantes atteignent le seuil de surchauffe à des moments différents. Percée inflige 135 dégâts de plus que Rupture en ouverture, puis finit 67 points derrière. Au canon, Tir soutenu évite la surchauffe sur ce parcours. Une visée libre, un déplacement avant le premier tir, des salves espacées ou les modules du pilote en combat peuvent changer le classement.
+
 <a id="maitrise"></a>
 
 ## Maîtrise de Rupture · 0.9 bêta 19

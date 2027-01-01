@@ -57,6 +57,18 @@ Tant qu’il reste des compétences inconnues, la première patrouille puis une 
 
 L’extraction ou la victoire débloque définitivement les compétences rapportées, même sans les prérequis de l’arbre. Une défaite ou un abandon fait perdre les archives en soute et laisse 20 % des crédits, ou 35 % avec Assurance. Le pilote choisit à quai une compétence utilisable une fois par secteur en combat. La sauvegarde conserve la charge dépensée et la durée restante des effets.
 
+<a id="stand"></a>
+
+## Stand de tir · 0.9 bêta 20
+
+**But du pilote** — Essayer gratuitement les trois versions de Rupture pour choisir entre une forte salve initiale et un tir prolongé. Le stand est accessible au hangar et dans le comparateur d’Artilleur, même sans compétence apprise. Si une expédition occupe l’emplacement, le viseur du menu principal donne le même accès.
+
+**Départ libre** — Chaque manche prête un Vanguard de série face à une balise à 325 m. Le pilote peut se déplacer, viser et changer d’arme avant de tirer. Le premier tir active la variante et lance le chronomètre. La balise décrit alors un huit, tourne face au pilote et clignote à chaque impact. La poursuite, la visée manuelle et la surchauffe fonctionnent comme en combat. La balise ne riposte pas. Aucun missile, changement d’arme ni seconde activation pendant la mesure.
+
+**Bilan** — Après dix secondes, le tir cesse. Les projectiles déjà en vol peuvent encore toucher. Chaque carte montre les dégâts à 2,5 s, le total, les impacts rapportés aux projectiles tirés et la courbe de chauffe. La ligne pointillée marque 100 %. Choisir une carte relance l’exercice. Seul le dernier essai terminé par couple arme et variante reste disponible dans le stand. Une interruption laisse le score précédent intact.
+
+**Retour** — Le simulateur ne distribue aucun butin et ne sauvegarde aucun résultat. La pause permet de reprendre, de recommencer ou de quitter. Le retour rétablit l’écran de départ, y compris la graine et la sélection du comparateur. Une expédition suspendue conserve son instantané.
+
 <a id="maitrise"></a>
 
 ## Maîtrise de Rupture · 0.9 bêta 19
