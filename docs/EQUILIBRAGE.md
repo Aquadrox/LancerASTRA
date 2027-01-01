@@ -2,6 +2,25 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="blocus"></a>
+
+## Le blocus d’Oris · 0.9 bêta 28
+
+`npm run balance:blockade` lance [deux séries de douze combats par coque](../tools/blockade.ts) à la seconde stratégique 100, graines 1 à 12, sans amélioration. Le pilote simulé utilise la poursuite dès la première image et tire en continu. La seconde série ajoute un missile dès le verrouillage si le lanceur est prêt. Chaque cellule donne la moyenne et le maximum en secondes.
+
+| Coque | Laser seul | Laser et missiles |
+|---|---:|---:|
+| Vanguard | 12,1 / 13,2 | 7,0 / 7,2 |
+| Sillage | 10,1 / 12,7 | 6,8 / 7,2 |
+| Cormoran | 12,9 / 13,8 | 7,1 / 7,4 |
+| Orage | 12,5 / 13,5 | 5,1 / 5,6 |
+| Rempart | 13,1 / 13,9 | 7,1 / 7,4 |
+| Alcyon | 7,2 / 7,7 | 3,9 / 4,0 |
+| Astre | 12,1 / 13,2 | 7,0 / 7,2 |
+| Spectre | 11,3 / 13,0 | 6,9 / 7,2 |
+
+Les 192 interceptions guidées réussissent avec la coque intacte. Le cas le plus lent laisse 12,1 s sur les 26 s disponibles. L’avertissement à huit secondes du terme vise les pilotes qui perdent la cible. Les essais manuels doivent déterminer si la marge rend l’interception trop avantageuse face au brouillage. Ces mesures ne renseignent ni sur la fluidité graphique ni sur la précision à la souris.
+
 <a id="secteurs"></a>
 
 ## Le prix du saut · 0.9 bêta 27

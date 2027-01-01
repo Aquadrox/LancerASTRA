@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.27
+# LancerASTRA · La Fracture 0.9.0-beta.28
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,15 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Le blocus d’Oris · 0.9.0-beta.28
+
+Aux **Mines d’Oris**, avec deux points chez les Veilleurs et six minerais disponibles, choisis **Forcer le blocus** quand les Déliés menacent le convoi. Réponds à Tessa avec **C** dès son départ. L’appel suspend le vol pour comparer les deux options. **Échap** te laisse repartir librement.
+
+- **Couvrir Tessa** avec un second **C**. Reste à 155 m ou moins du cargo pendant huit secondes cumulées. La livraison rapporte 90 CR sans changer ta réputation.
+- **Intercepter la patrouille**. Tu as 26 secondes pour abattre Vesper et ses deux ailiers. Maintiens **Espace** pour suivre une cible et tire au **clic gauche**. La victoire te rapproche des Veilleurs, te brouille avec les Déliés et porte le paiement à 120 CR à l’arrivée à Nacre. En cas d’échec ou d’abandon, les Déliés saisissent la cargaison et Oris perd un point de défense.
+
+[Voir l’appel](docs/blocus-appel.jpg) · [Règles et limites](docs/GAME_DESIGN.md#blocus) · [Essais sur les huit coques](docs/EQUILIBRAGE.md#blocus)
 
 ## Le prix du saut · 0.9.0-beta.27
 
@@ -233,7 +242,7 @@ Dans **Secteur libre**, ouvre la carte avec **N**. Sélectionne **Oris** pour tr
 
 **Tab** change de point local en navigation. Traverse le centre du passage ciblé à partir de 36 m/s ou utilise **F** à 90 m ou moins. Le bouton de guidage ou **Espace** permettent de prendre le temps d’observer. Les actions secondaires sont cliquables dans le cockpit. À Khepri, choisis **Liaison Khepri – Nacre** sur la carte pour retrouver ton contrat local et le marché **B**.
 
-La carte commande jusqu’à trois ailiers. **Lier** synchronise la vitesse de croisière. À Oris, **C** répond à l’appel de Tessa. Reste à moins de 155 m de son cargo pendant huit secondes pour éviter une saisie. Livre des cellules aux Veilleurs, négocie avec les Déliés ou suis le signal de la balise des brumes. À Umbra, la faille rouge ouvre la Fracture avec la soute vide. [Guide des systèmes et du commerce](docs/MONDE_OUVERT.md) · [Mesures de fin de 0.4](docs/EQUILIBRAGE.md).
+La carte commande jusqu’à trois ailiers. **Lier** synchronise la vitesse de croisière. À Oris, **C** répond à l’appel de Tessa. Pour le brouillage, confirme avec **C** si un choix apparaît, puis reste à 155 m ou moins de son cargo pendant huit secondes cumulées. Livre des cellules aux Veilleurs, négocie avec les Déliés ou suis le signal de la balise des brumes. À Umbra, la faille rouge ouvre la Fracture avec la soute vide. [Guide des systèmes et du commerce](docs/MONDE_OUVERT.md) · [Mesures de fin de 0.4](docs/EQUILIBRAGE.md).
 
 ## Sous le radar · 0.4.0-alpha.13
 

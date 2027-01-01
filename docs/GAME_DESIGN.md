@@ -57,6 +57,23 @@ Tant qu’il reste des compétences inconnues, la première patrouille puis une 
 
 L’extraction ou la victoire débloque définitivement les compétences rapportées, même sans les prérequis de l’arbre. Une défaite ou un abandon fait perdre les archives en soute et laisse 20 % des crédits, ou 35 % avec Assurance. Le pilote choisit à quai une compétence utilisable une fois par secteur en combat. La sauvegarde conserve la charge dépensée et la durée restante des effets.
 
+<a id="blocus"></a>
+
+## Le blocus d’Oris · 0.9 bêta 28
+
+L’appel utilise la commande de compétence, **C** par défaut. Il reste disponible à 240 m ou moins de Tessa, avec au moins 26 s sur les 48 s du voyage, hors suspension du convoi et hors escorte. La fenêtre de réponse et le chrono de combat sont indépendants. Seul un transport menacé pendant un blocus hostile ouvre le choix. Le sauf-conduit, la trêve et le brouillage déjà engagé excluent l’interception.
+
+| Décision | Effet sur le convoi | Conséquence politique |
+|---|---|---|
+| Fermer l’appel | La traversée continue, on peut rappeler dans la fenêtre | Aucun changement immédiat |
+| Brouiller | 8 s cumulées à 155 m ou moins avant le portail garantissent 90 CR à l’arrivée | Aucune variation de réputation |
+| Éliminer la patrouille avant 26 s | Passage assuré pour ce convoi, 120 CR à Nacre | Veilleurs +1, Déliés −1 |
+| Dépassement, destruction ou abandon | Saisie immédiate des six minerais, aucun paiement | Déliés −1 et défense d’Oris −1 |
+
+La prévision et le bilan appliquent les mêmes bornes de réputation, de −2 à 10. La prime remplace le tarif initial de 60 CR. La livraison effective alimente Nacre et renforce Oris d’un point. Une victoire protège uniquement ce départ. Le cycle de guerre continue.
+
+L’interception occupe la place d’un combat suspendu. Si une expédition l’utilise, l’appel explique le verrou et laisse le brouillage accessible. Le combat reprend la coque choisie et son équipement dans une scène distincte. Le cargo y matérialise la traversée, sans simulation de ses dégâts. L’horloge commerciale et le secteur sont conservés au départ. La coque du secteur, le fret personnel, la formation et la destination sont restaurés au retour. La suspension garde le chrono et les adversaires. Aucune récompense de la Fracture ne se cumule avec la livraison.
+
 <a id="secteurs"></a>
 
 ## Le prix du saut · 0.9 bêta 27
