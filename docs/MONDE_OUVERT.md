@@ -53,6 +53,23 @@ Le relevé se cumule entre les sauts. À 100 %, la prime, bonus compris, est div
 
 **Prime** — Rejoins l’anomalie du système cible, même si tu l’as déjà analysée. Ouvre **J → Intercepter**. L’arène conserve l’ambiance du système. Poursuis avec **Espace**, tire au clic gauche et décale-toi pendant la visée du laser. Détruis l’escorte et la cible, récupère le noyau puis choisis **Retour au secteur**. Le cap du commanditaire se trace automatiquement. Après un détour, utilise **J → En cours → Tracer le cap**. La prime se règle au quai. Pendant un combat suspendu, utilise **Reprendre l’interception**.
 
+<a id="sas-khepri"></a>
+
+## Sas 01 de Khepri · 0.9 bêta 31
+
+En **Secteur libre**, cible **Station Khepri** et ralentis sous 35 m/s dans le rayon du quai (102 m sur la liaison avec Nacre, 95 m sur la carte stellaire). Au départ d’un secteur neuf, tu es déjà à portée. L’escorte de Mira doit être terminée. Les services du quai restent utilisables depuis le cockpit.
+
+| Commande par défaut | Effet |
+| --- | --- |
+| **K** ou **Entrer au sas** | Coupe les gaz et le guidage, arrête le vaisseau, puis lance l’approche guidée. |
+| **K** pendant l’entrée | Passe directement à la plateforme. **Caméra stable** le fait dès l’entrée avec une vue arrière fixe. |
+| **J** ou **Missions**, **Hangar** | Ouvre le journal à la page indiquée, même pendant l’approche. **Retour au sas** ou **Échap** revient sur la plateforme. Choisir un cap lance le vol. |
+| **K** à quai, **Décoller** ou **Échap** depuis le sas | Rend le pilotage à la position d’approche, à vitesse nulle. **Échap** fonctionne dès le début. |
+
+Le sas ne valide aucune transaction. À l’extérieur, **F** garde le service annoncé au viseur. Si tu as déjà attribué **K**, vérifie **Commandes → Sas de Khepri**. Le raccourci indiqué en jeu tient compte de ton profil.
+
+L’animation dure environ 5,6 secondes à cadence normale. Seuls le décor, la coque et la caméra bougent pendant l’approche. Le temps du secteur reste suspendu et les ailiers attendent dehors. Après rechargement, **Reprendre le secteur** replace le vaisseau à l’extérieur. Il n’y a ni pilotage manuel dans le sas ni trajet animé de sortie.
+
 <a id="accord-oris"></a>
 ### L’accord d’Oris · bêta 30
 

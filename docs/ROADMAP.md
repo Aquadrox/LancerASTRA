@@ -70,7 +70,7 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Conflit armé** — La bêta 28 permet d’intercepter la patrouille du blocus pour protéger Tessa ou de choisir le brouillage.
 - [x] **Alliances** — La bêta 30 ouvre les accords commerciaux d’Oris et la médiation à Lyr.
 - [x] **Essais en escouade** — Mesurer la stabilité en slalom et les croisements de convois en vol libre avec un puis trois ailiers. Ressenti en attente en bêta 29.
-- [ ] **Amarrage** — Étudier l’entrée dans un hangar animé. Les places restent extérieures.
+- [x] **Amarrage** — Entrer dans le hangar animé de Khepri en bêta 31. Les ailiers gardent leurs places extérieures.
 - [ ] **Fluidité des transitions** — Mesurer le premier saut et la nébuleuse sur carte graphique. Tester le guidage après une déviation importante et l’approche d’un site depuis un cap libre.
 
 ## 0.6 · Horizons
@@ -289,7 +289,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Soutenir un camp** — Comparer les deux accords avant de signer aux mines. Appliquer les variations réelles de réputation et les primes de transport aux nouvelles cargaisons. Garder la neutralité par défaut.
 - [x] **Réconciliation** — Embarquer une délégation, rejoindre Lyr en passant par Khepri et rétablir une trêve à l’observatoire. Conserver le choix et la cargaison après suspension. [Règles](MONDE_OUVERT.md#accord-oris).
 - [ ] **Essais pilote** — Vérifier la clarté des prix et des changements de rang, l’intérêt des deux camps et le rythme du voyage à Lyr. Voir [β30A à β30E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Prototyper l’amarrage à Khepri avec une approche guidée, un hangar animé et une sortie rapide. Préserver l’accès direct aux services du quai et les places des ailiers.
+
+## Vers la 1.0 · Sas 01 · 0.9 bêta 31
+
+- [x] **Approche facultative** — Aligner la coque, ouvrir les portes et lever la plateforme à Khepri. Permettre de passer la séquence, de l’interrompre et de supprimer le mouvement avec Caméra stable.
+- [x] **Services et reprise** — Donner accès aux missions et au hangar depuis le sas, garder les raccourcis extérieurs et enregistrer le vol à l’extérieur avec ses ailiers. [Commandes](MONDE_OUVERT.md#sas-khepri).
+- [ ] **Essais pilote** — Juger le cadrage des grandes coques, le premier chargement du décor, la sortie et la reprise dans Brave. Voir [β31A à β31E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Donner à Nacre un quai industriel distinct. Y proposer la livraison ou le chargement depuis la plateforme avec le prix et la destination visibles avant validation. Conserver le raccourci extérieur et tester l’aller-retour avec du fret.
 
 ## Validation de la 0.3
 
