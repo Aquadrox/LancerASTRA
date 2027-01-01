@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.26
+# LancerASTRA · La Fracture 0.9.0-beta.27
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Le prix du saut · 0.9.0-beta.27
+
+Dans **Expédition**, essaie la graine **123**. Compare la [menace des deux routes](docs/secteurs-menace.jpg) et active ou retire le défi de Manta avant de sauter. Dès le premier noyau récupéré, la carte indique combien de crédits tu risques en poursuivant ta route.
+
+Face au Gardien, surveille l’alerte au-dessus du viseur. Utilise **Q** ou **D** pour esquiver ses salves en éventail puis en croix. Le [bilan de vol](docs/secteurs-bilan.jpg) détaille le temps, les dégâts de coque et les réparations pour chaque secteur.
 
 ## Reprise en main · 0.9.0-beta.26
 

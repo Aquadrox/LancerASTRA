@@ -57,6 +57,26 @@ Tant qu’il reste des compétences inconnues, la première patrouille puis une 
 
 L’extraction ou la victoire débloque définitivement les compétences rapportées, même sans les prérequis de l’arbre. Une défaite ou un abandon fait perdre les archives en soute et laisse 20 % des crédits, ou 35 % avec Assurance. Le pilote choisit à quai une compétence utilisable une fois par secteur en combat. La sauvegarde conserve la charge dépensée et la durée restante des effets.
 
+<a id="secteurs"></a>
+
+## Le prix du saut · 0.9 bêta 27
+
+Sur les cinq sauts de la Fracture, **Menace** sert à comparer les routes. La jauge part de 1 et plafonne à 5. Chaque facteur suivant ajoute un cran.
+
+- Le pilote entre dans le troisième secteur ou un secteur plus profond.
+- Un boss attend à la fin de la vague.
+- Un élite participe à l’attaque. Le Spectre ajoute encore un cran.
+- Le pilote appelle Manta.
+- La coque est à 35 % ou moins.
+
+Nadir et son drone ajoutent deux crans. Le Gardien ajoute deux crans en plus du cran de boss. La jauge ne prédit pas les chances de survie. La technologie agit sur la jauge lorsqu’elle fait apparaître le Spectre. Les modules, le pilotage, les anomalies et les réserves de missiles restent à apprécier.
+
+**En cas de destruction** indique la différence entre les crédits d’une extraction immédiate et l’indemnité en cas de perte au prochain saut. La valeur assurée correspond à 20 % de la soute, ou 35 % avec le talent, arrondis vers le bas. Le sauvetage d’épave et le colis de Pax restent hors assurance. Les archives et les récompenses de Noor sont indiquées séparément. Aucun crédit déjà à quai n’est débité.
+
+Le Gardien annonce son éventail de cinq tirs et passe à neuf tirs en croix à mi-coque. La barre se vide durant les 1,2 dernières secondes de préparation. En dessous d’environ 183 m, l’angle entre les projectiles augmente pour limiter les impacts simultanés. À moins de 30 m, l’ouverture cesse de grandir. La puissance, le rythme des salves et la résistance du Gardien restent identiques.
+
+Le bilan surligne le secteur où la coque a encaissé le plus de dégâts, avant toute réparation. Les cellules, soins en combat et réparations de fin de secteur ne comptent que pour les points réellement récupérés. Les boucliers et la coque restante lors d’un abandon ne comptent pas dans les pertes. La durée inclut la récupération du noyau. Pour un combat commencé sur une ancienne version, les données manquantes portent un tiret. Le défi quotidien, les mandats et le Zénith gardent leurs bilans dédiés.
+
 <a id="poursuite"></a>
 
 ## Reprise en main · 0.9 bêta 26

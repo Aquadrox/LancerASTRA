@@ -262,7 +262,14 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Repère arrière** — Doubler le chevron orange du viseur quand la cible passe derrière le vaisseau et dégager le radar sur petit écran.
 - [x] **Exercice gratuit** — Suivre un intercepteur sur trois passages identiques, avec conseils au deuxième. Comparer les tirs manuels avant et après, distinguer ceux en poursuite et signaler les impacts après reprise en main. [Règles](GAME_DESIGN.md#poursuite) et [huit simulations](EQUILIBRAGE.md#poursuite).
 - [ ] **Essais pilote** — Évaluer le virage, le moment de la reprise, les deux modes de commande, le bilan et la reprise du vol suspendu. Voir [β26A à β26E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Mesurer la durée et la difficulté des cinq combats d’expédition en manuel, en poursuite et en alternance. Rendre le choix de risque plus lisible avant chaque saut et montrer au retour quels secteurs ont coûté le plus de coque.
+
+## Vers la 1.0 · Le prix du saut · 0.9 bêta 27
+
+- [x] **Avant le saut** — Afficher la menace sur cinq niveaux et la somme perdue en cas de destruction. Actualiser la carte avec les défis, le Spectre et les dégâts de coque. [Règles](GAME_DESIGN.md#secteurs).
+- [x] **Gardien** — Comparer les trois profils sur les deux itinéraires, espacer les projectiles à courte portée et indiquer le motif de la prochaine salve. [360 expéditions simulées avant et après](EQUILIBRAGE.md#secteurs).
+- [x] **Bilan** — Afficher le temps, les dégâts de coque et les réparations par secteur, y compris sur le dernier combat perdu. Conserver les relevés lors d’une suspension.
+- [ ] **Essais pilote** — Juger la lisibilité du risque, la difficulté du Gardien en manuel et l’intérêt du bilan. Voir [β27A à β27E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Reprendre le conflit armé à Oris. Proposer une interception facultative de la patrouille du blocus pour protéger Tessa, garder l’option de brouillage et annoncer les conséquences sur le convoi et les factions avant l’engagement.
 
 ## Validation de la 0.3
 
@@ -270,7 +277,7 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] Traverser les cinq secteurs, vaincre le Gardien et récupérer le butin.
 - [x] Reprendre un combat après rechargement et conserver les rangs achetés au hangar.
 - [x] Vérifier la perte de 80 % des crédits en soute après destruction.
-- [ ] Équilibrer la durée et la difficulté sur plusieurs profils de pilotes. Les cinq combats de cette première version restent courts.
+- [x] Comparer les cinq secteurs en manuel, en poursuite et en alternance. Ajuster les salves du Gardien à courte portée en bêta 27. Le ressenti et le rythme restent à vérifier en vol.
 
 ## Validation du premier vol
 

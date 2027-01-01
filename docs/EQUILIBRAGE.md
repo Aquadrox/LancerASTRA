@@ -2,6 +2,38 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="secteurs"></a>
+
+## Le prix du saut · 0.9 bêta 27
+
+`npm run balance:sectors` reproduit les [180 vols après réglage](../tools/sectors.ts). Le même protocole a servi pour 180 vols témoins avant de modifier les salves. Les graines 1 à 30 sont communes aux six séries. Un Vanguard de série prend le premier module proposé et suit quatre patrouilles ou quatre routes dangereuses avant le Gardien. Il tire en continu, lance ses missiles dès le verrouillage et joue sans technologie interdite, sans compétence et sans boss facultatif.
+
+En manuel, le pilote simulé vise le centre projeté de la cible toutes les 100 ms. Il freine à 145 m des ennemis et utilise la poussée au-delà de 320 m. En alternance, il passe en poursuite quand la cible sort du cadre ou dépasse un rayon de 0,5 en coordonnées normalisées, ainsi que pour le butin. En poursuite continue, il maintient le guidage. Aucun des trois n’esquive volontairement les tirs.
+
+**Victoires et durée moyenne par secteur en secondes** — Seuls les vols entrés dans un secteur contribuent à sa moyenne, défaites comprises. Le temps inclut le trajet jusqu’au noyau. Les durées indiquées correspondent au réglage retenu.
+
+| Itinéraire et commandes | Victoires avant → après sur 30 | S1 | S2 | S3 | S4 | S5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Patrouille, manuel | 6 → 26 | 10,3 | 7,6 | 10,2 | 18,6 | 19,6 |
+| Patrouille, poursuite | 30 → 30 | 9,0 | 7,0 | 8,6 | 16,2 | 17,5 |
+| Patrouille, alternance | 2 → 30 | 9,2 | 6,9 | 9,2 | 18,1 | 19,1 |
+| Danger, manuel | 2 → 28 | 10,9 | 15,9 | 21,3 | 21,0 | 18,9 |
+| Danger, poursuite | 30 → 30 | 9,6 | 13,7 | 16,4 | 17,8 | 17,4 |
+| Danger, alternance | 0 → 26 | 10,3 | 14,7 | 20,5 | 20,7 | 17,7 |
+
+**Points de coque perdus en moyenne avant réparation** — Les deux premières étapes restent à zéro pour ces commandes. Au quatrième secteur, le pilote manuel perd un vol dans chaque série. Le pilote alterné en danger perd un vol au troisième secteur. Les trois séries correspondantes comptent donc 29 arrivées dans la Fracture.
+
+| Itinéraire et commandes | S3 | S4 | S5 avant → après | Défaites en S5 après |
+| --- | --- | --- | --- | --- |
+| Patrouille, manuel | 0 | 8,5 | 93,6 → 42,8 | 3 |
+| Patrouille, poursuite | 0 | 0 | 22,9 → 22,9 | 0 |
+| Patrouille, alternance | 0 | 14,0 | 98,3 → 46,2 | 0 |
+| Danger, manuel | 9,0 | 15,6 | 96,9 → 37,1 | 1 |
+| Danger, poursuite | 0 | 0 | 17,7 → 17,7 | 0 |
+| Danger, alternance | 8,5 | 24,1 | 97,3 → 41,9 | 3 |
+
+À 100 m, le pas de la salve passait par des points espacés de 6 m sur le plan de visée pour un rayon de collision de 7 m. Le pas atteint désormais 11 m à cette distance. Le pilote en poursuite reste plus loin et ses résultats sont inchangés. La comparaison concerne le Vanguard et ces trajectoires déterministes. Les routes dangereuses offrent aussi de meilleurs modules. Les taux de victoire ne permettent donc pas d’isoler l’effet de la seule composition adverse ni de prédire la difficulté pour un joueur.
+
 <a id="poursuite"></a>
 
 ## Reprise en main · 0.9 bêta 26
