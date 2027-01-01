@@ -155,6 +155,9 @@ export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
     magazine(run.craft) + mods.extra,
     run.missiles + mods.extra,
   );
+  // Old checkpoints lack cumulative hull damage. Leave that sector unmeasured.
+  if (!saved && !run.day && !f.sector?.sentinel && !f.sector?.mandate)
+    f.hullDamage = 0;
   if (!saved) return ship;
   restoreFlight(ship, saved);
   Object.assign(f, saved.combat);
@@ -181,8 +184,25 @@ export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
 }
 export function finishSector(run: Run, ship: ShipState, lost: boolean): Run {
   const fight = ship.fight!;
+  const hull = lost ? 0 : Math.min(100, ship.hull + (fight.mods?.repair ?? 0));
+  const sector = run.path.at(-1);
+  let path = run.path;
+  if (sector && !run.day && !sector.sentinel && !sector.mandate) {
+    const damage = fight.hullDamage;
+    // Reconcile actual hull changes including pickups, skills and capped repairs.
+    // An abandoned ship can still have hull even though the run is over.
+    const repaired =
+      damage === undefined
+        ? undefined
+        : Math.max(0, (lost ? ship.hull : hull) + damage - run.hull);
+    path = [
+      ...path.slice(0, -1),
+      { ...sector, log: { seconds: ship.time, damage, repaired } },
+    ];
+  }
   return {
     ...run,
+    path,
     phase: "choice",
     ...(run.day && run.legs && fight.gunnery && fight.sector
       ? {
@@ -208,7 +228,7 @@ export function finishSector(run: Run, ship: ShipState, lost: boolean): Run {
     ...(!lost && fight.archived
       ? { recoveredSkills: [...(run.recoveredSkills ?? []), fight.archived] }
       : {}),
-    hull: lost ? 0 : Math.min(100, ship.hull + (fight.mods?.repair ?? 0)),
+    hull,
     missiles: fight.missiles,
     kills: run.kills + fight.kills,
     time: run.time + ship.time,

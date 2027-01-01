@@ -115,6 +115,7 @@ export function dronePosition(ship: ShipState, time: number, side: number) {
 }
 export class Encounter {
   gunnery?: Gunnery;
+  hullDamage?: number;
   evasion?: import("./evasion").EvasionTrial;
   pursuit?: import("./pursuit").PursuitTrial;
   drill?: import("./range").Trial;
@@ -865,10 +866,17 @@ export class Encounter {
     // The Guardian switches from a fan to a cross below half hull.
     const cross = e.boss && this.sector?.level === 4 && e.hp <= e.max / 2;
     const spread = e.boss ? [-0.12, -0.06, 0, 0.06, 0.12] : [0];
-    const directions = spread.map((v) => side.scale(v));
+    // Keep separate lanes even when the pilot closes inside the Guardian's
+    // preferred range. All offsets are slopes relative to the firing axis.
+    const spacing =
+      e.boss && this.sector?.level === 4
+        ? Math.max(1, 11 / (0.06 * Math.max(range, 30)))
+        : 1;
+    const directions = spread.map((v) => side.scale(v * spacing));
     if (cross) {
       const up = V.Cross(dir, side).normalize();
-      for (const v of [-0.12, -0.06, 0.06, 0.12]) directions.push(up.scale(v));
+      for (const v of [-0.12, -0.06, 0.06, 0.12])
+        directions.push(up.scale(v * spacing));
     }
     if (e.boss && this.sector?.janus) {
       // Two horizontal banks, with a clear route to either side of the salvo.

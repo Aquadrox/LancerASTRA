@@ -2,7 +2,6 @@ import { stars } from "../flight/atlas";
 import type { FlightReturn } from "../flight/return";
 import { useText, reputationText } from "./language";
 import { Contract } from "./Customs";
-import { premium } from "../flight/pax";
 import { Crew } from "./Crew";
 import { aboard, roster } from "../flight/crew";
 import { Workshop } from "./Workshop";
@@ -76,6 +75,8 @@ import {
   type Report,
 } from "../flight/expedition";
 import "./expedition.css";
+import { SectorLog, Threat } from "./SectorLog";
+import { stakes } from "../flight/risk";
 import { DailyStats } from "./DailyStats";
 
 const tints = [
@@ -285,6 +286,16 @@ function Chart({
                   className="planet"
                   style={{ transform: "rotate(" + angle + "rad)" }}
                 />
+                {!run.day && (
+                  <Threat
+                    sector={{
+                      ...routes[index],
+                      manta: (danger && accepted) || undefined,
+                      nadir: (!danger && nadir) || undefined,
+                    }}
+                    hull={run.hull}
+                  />
+                )}
                 <div className="routebody">
                   <small>
                     {danger ? t("Danger élevé") : t("Patrouille")}　/　+
@@ -653,7 +664,8 @@ export function Expedition({
   const score = report?.score ? scoreParts(report.run) : undefined;
   const level = run?.path.length ?? 0;
   const chooseCard = run?.phase === "choice";
-  const extra = run ? premium(run, bank) : 0;
+  const stake = run && !run.day && level ? stakes(run, bank) : undefined;
+  const extra = stake?.fee ?? 0;
   return (
     <div className={"expedition " + (!run && !report ? "hangar" : "")}>
       <div className="deck">
@@ -839,6 +851,7 @@ export function Expedition({
                 </p>
               </>
             )}
+            <SectorLog run={report.run} />
             {flightReturn && (
               <div className="return-route">
                 <small>
@@ -924,6 +937,11 @@ export function Expedition({
                   {t("Coque") + " "}
                   {Math.ceil(run.hull)} %　·　Missiles × {run.missiles}
                 </span>
+                {stake && (
+                  <span className="stake">
+                    {t("En cas de destruction")} · −{stake.atRisk} CR
+                  </span>
+                )}
               </div>
             </div>
             <Contract run={run} bank={bank} store={store} strafe={strafe} />
@@ -1024,11 +1042,10 @@ export function Expedition({
                         "Bonus final · Coque restante + 1 pt par seconde sous 3 min",
                       )}
                 </span>
-              ) : level > 0 ? (
+              ) : stake ? (
                 <button className="engage" onClick={() => settle(false)}>
                   {t("Extraire") + " "}
-                  {run.cargo + extra + (run.salvage ?? 0)} CR{" "}
-                  <ArrowRight size={18} />
+                  {stake.extract} CR <ArrowRight size={18} />
                 </button>
               ) : (
                 <span>

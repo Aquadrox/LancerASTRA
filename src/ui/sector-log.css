@@ -1,0 +1,154 @@
+.threat {
+  position: absolute;
+  top: 1em;
+  right: 1em;
+  padding: 0.5em 0.65em;
+  background: #061321eb;
+  font: 600 clamp(11px, 0.9vw, 16px) var(--mono);
+  color: #8be8ff;
+  border: 1px solid #a8dfff4d;
+}
+.threat[data-level="3"] {
+  color: #ffcf87;
+}
+.threat:is([data-level="4"], [data-level="5"]) {
+  color: #ff9278;
+}
+.threat span {
+  display: flex;
+  gap: 3px;
+  margin-top: 0.4em;
+}
+.threat i {
+  height: 5px;
+  flex: 1;
+  transform: skewX(-20deg);
+  background: #34455c;
+}
+.threat i[data-lit="true"] {
+  background: currentColor;
+  box-shadow: 0 0 7px color-mix(in srgb, currentColor 35%, transparent);
+}
+.routecard:has(.threat) .routebody small {
+  gap: 0;
+  letter-spacing: 0.045em;
+}
+.cargo .stake {
+  color: #ffb68c;
+  font-size: 0.93em;
+}
+.expedition .result:has(.sector-log) {
+  margin: 1vh 0;
+  width: min(100%, 780px);
+}
+.sector-log {
+  margin-bottom: 1.25em;
+  background: linear-gradient(120deg, #102b44e6, #061626ef);
+  border: var(--line);
+  padding: 0.8em 1em;
+  font: 500 0.96em var(--mono);
+}
+.sector-log table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sector-log caption {
+  text-align: left;
+  color: #a2f0ff;
+  font: 700 1.16em "Space Grotesk";
+  padding-bottom: 0.5em;
+}
+.sector-log thead,
+.sector-log > div,
+.sector-log th span {
+  color: #afc6dd;
+  font-size: 0.9em;
+}
+.sector-log :is(th, td) {
+  padding: 0.44em 0;
+  font-weight: 500;
+}
+.sector-log th:first-child {
+  text-align: left;
+}
+.sector-log th span {
+  margin-right: 0.75em;
+}
+.sector-log tbody tr {
+  border-top: 1px solid #abcfff21;
+}
+.sector-log tr[data-worst="true"] :is(th, .hull-loss) {
+  color: #ffae79;
+  font-weight: 700;
+}
+.sector-log td:last-child {
+  color: #8bffda;
+}
+.sector-log th:nth-child(3) {
+  width: 36%;
+}
+.hull-loss {
+  display: grid;
+  grid-template-columns: 1fr 5ch;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5em;
+}
+.hull-loss div {
+  margin-left: 0.5em;
+  margin-right: 0.5em;
+  background: #42617c66;
+}
+.hull-loss i {
+  display: block;
+  height: 0.5em;
+  background: #fbab71;
+}
+@media (max-height: 650px) {
+  .expedition .deck:has(.sector-log) {
+    gap: 8px;
+    padding: 8px 0;
+  }
+  .expedition .result:has(.sector-log) p {
+    margin: 0.45em 0 0.8em;
+  }
+  .result:has(.sector-log) h1 {
+    font-size: 2.5em;
+  }
+  .sector-log {
+    padding: 0.5em 0.85em;
+    margin-bottom: 0.7em;
+  }
+  .sector-log :is(th, td) {
+    padding: 0.29em 0;
+  }
+  .deck:has(.stake) .runline .cargo {
+    font-size: 0.92em;
+  }
+  .deck:has(.stake) .routebody .link {
+    margin: 0;
+  }
+  .threat {
+    right: 0.6em;
+    top: 0.6em;
+    padding: 0.38em 0.48em;
+  }
+}
+@media (max-width: 650px) {
+  .sector-log th:nth-child(3) {
+    width: auto;
+  }
+  .hull-loss {
+    display: block;
+  }
+  .hull-loss div,
+  .sector-log th span {
+    display: none;
+  }
+  .sector-log {
+    font-size: 11px;
+    padding: 0.5em;
+  }
+}

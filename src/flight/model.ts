@@ -338,8 +338,11 @@ export class ShipState {
     const loss = value * (this.fight?.mods?.resistance ?? 1);
     if (this.fight?.gunnery)
       this.fight.gunnery.damage += Math.min(this.shield + this.hull, loss);
+    const before = this.hull;
     this.shield -= loss;
     this.hull = Math.max(0, this.hull + Math.min(0, this.shield));
+    if (this.fight?.hullDamage !== undefined)
+      this.fight.hullDamage += before - this.hull;
     this.shield = Math.max(0, this.shield);
   }
   pos = V.Zero();

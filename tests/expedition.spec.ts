@@ -35,7 +35,12 @@ test("reprendre en plein combat, extraire et investir une seule fois", async ({
   await button("Extraire 100 CR").waitFor({ timeout: 50000 });
   await page.mouse.up();
   await page.keyboard.up("Space");
+  await expect(page.locator(".stake")).toContainText("−80 CR");
   await button("Extraire 100 CR").click();
+  await expect(page.locator(".sector-log caption")).toHaveText(
+    "Coque par secteur",
+  );
+  await expect(page.locator(".sector-log tbody tr")).not.toContainText("—");
   await expect(page.getByText("Extraction réussie")).toBeVisible();
   await expect(page.getByText(/Compétences? débloquée.*Siphon/)).toBeVisible();
   await button("Retour au hangar").click();

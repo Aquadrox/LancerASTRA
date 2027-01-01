@@ -22,8 +22,10 @@ test("Nadir · défi facultatif, reprise pendant le repli et extraction", async 
   await expect(toggle).toBeInViewport({ ratio: 1 });
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await expect(patrol).toContainText("+100 CR");
+  await expect(patrol.locator(".threat")).toContainText("Menace 1/5");
   await toggle.click();
   await expect(patrol).toContainText("+250 CR");
+  await expect(patrol.locator(".threat")).toContainText("Menace 3/5");
   await toggle.click();
   await expect(patrol).not.toContainText("Nadir");
   await toggle.click();

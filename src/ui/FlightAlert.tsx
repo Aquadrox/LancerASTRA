@@ -81,6 +81,17 @@ export function FlightAlert({
       );
       break;
     case "volley":
+      if (f!.sector?.level === 4 && f!.focus?.boss) {
+        const boss = f!.focus;
+        fraction = Math.max(0, boss.shot / 1.2);
+        text =
+          t(boss.hp <= boss.max / 2 ? "Tir en croix" : "Tir en éventail") +
+          " · " +
+          left +
+          " / " +
+          right;
+        break;
+      }
       text = f!.sector?.janus
         ? t("Double salve ·") + " " + left + " / " + right
         : t("Salve imminente · Évite les tirs");

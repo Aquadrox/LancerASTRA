@@ -1,4 +1,5 @@
-import { offer, premium, type Passage, type Parcel } from "./pax";
+import { stakes } from "./risk";
+import { offer, type Passage, type Parcel } from "./pax";
 import { aboard, type Specialist } from "./crew";
 import type { Survey } from "./echo";
 import type { Economy, Port } from "./freight";
@@ -6,7 +7,6 @@ import {
   trees,
   has,
   learned,
-  insurance,
   rankOf,
   bounty,
   activeSkill,
@@ -73,6 +73,7 @@ export const effects = [
 ];
 export type Wreck = { name: string; craft: Craft; credits: number };
 export type Sector = {
+  log?: { seconds: number; damage?: number; repaired?: number };
   manta?: true;
   nadir?: true;
   wreck?: Wreck;
@@ -577,10 +578,9 @@ export function settle(
 ): { report: Report; bank: Legacy } {
   if (run.day) return settleDaily(run, bank, lost);
   const win = !lost && run.path.length === zones.length;
-  const paxBonus = lost ? 0 : premium(run, bank);
-  const income = lost
-    ? Math.floor((run.cargo * insurance(bank)) / 100)
-    : run.cargo + paxBonus + (run.salvage ?? 0);
+  const { fee, extract, insured } = stakes(run, bank);
+  const paxBonus = lost ? 0 : fee;
+  const income = lost ? insured : extract;
   // Only the uninsured portion can generate a new distress signal.
   const last = run.path.at(-1);
   const credits = Math.floor((run.cargo - income) / 2);
