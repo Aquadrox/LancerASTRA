@@ -16,7 +16,7 @@ import {
 } from "./missions";
 import { createRun, type Run, type Legacy } from "./expedition";
 import { market } from "./freight";
-import { duration } from "./convoy";
+import { itinerary, escortRoutes, type EscortRoute } from "./escortRoutes";
 import { ambushPlan } from "./ambush";
 import { launchWing } from "./escort";
 import { leaveLane } from "./lane";
@@ -146,6 +146,7 @@ export type Pacts = {
     id: PactID;
     serial: number;
     fee: number;
+    route?: EscortRoute;
     ready?: boolean;
     rescued?: number;
     retry?: number;
@@ -544,19 +545,27 @@ export function accept(
   b: Legacy,
   id: PactID,
   suspended?: Run,
+  route: EscortRoute = "direct",
 ): Legacy {
   const m = briefs(b)[id];
   if (!m || !offersAt(b, station(s)).includes(id) || lock(s, b, m, suspended))
     return b;
+  if (route !== "direct" && (route !== "aurore" || m.kind !== "Escorte"))
+    return b;
   const log = book(b),
     serial = log.serial + 1;
+  const fee = bonus(b, m) + escortRoutes[route].extra;
   const next = {
     ...b,
     network: b.network ?? {
       ...network(b),
       seed: Math.floor(Math.random() * 1e6) + 1,
     },
-    pacts: { ...log, serial, active: { id, serial, fee: bonus(b, m) } },
+    pacts: {
+      ...log,
+      serial,
+      active: { id, serial, fee, ...(m.kind === "Escorte" ? { route } : {}) },
+    },
   };
   if (m.kind === "Escorte") {
     const from = m.from === "outpost" ? "khepri" : "nacre";
@@ -578,6 +587,7 @@ export function accept(
       mandate: serial,
     };
     s.courier.escort = launchWing(s.courier, s);
+    s.courier.escort.route = route;
     s.courier.escort.plan = ambushPlan(serial, from, !!m.chapter);
     if (s.group) s.courier.escort.order = s.group.order;
     s.q.copyFromFloats(
@@ -833,7 +843,8 @@ export function arriveEscort(s: ShipState, b: Legacy): Legacy {
     !s.hull
   )
     return b;
-  if (raid.integrity > 0 && courier.elapsed < duration) return b;
+  if (raid.integrity > 0 && courier.elapsed < itinerary(raid).duration)
+    return b;
   s.courier = undefined;
   return raid.integrity > 0 ? complete(b, courier.mandate) : fail(b);
 }

@@ -186,11 +186,13 @@ function sector() {
   orientation = ship.q.clone();
   receipt = { text: "", until: 0 };
   change("flight");
-  if (ship.courier?.escort) input.cruise = true;
+  if (ship.courier?.escort) input.cruise = !ship.courier.escort.manual;
   checkpoint();
 }
 function checkpoint() {
   if (ship.freight) {
+    const raid = ship.courier?.escort;
+    if (mode === "flight" && raid?.route) raid.manual = !input.cruise;
     ship.perks = technology(bank());
     pilot = { ...pilot, sector: sectorSave(ship) };
   } else if (ship.fight?.sector && pilot.run?.phase === "combat")
@@ -388,6 +390,7 @@ function toggleCruise() {
     ship.throttle = 0;
   }
   input.cruise = !input.cruise;
+  if (ship.courier?.escort?.route) checkpoint();
   input.x = input.y = 0;
   audio.play("select");
   refresh();
@@ -571,7 +574,7 @@ function managePact(action: PactAction) {
   let next = b;
   switch (action.action) {
     case "accept":
-      next = accept(ship, b, action.id, pilot.run);
+      next = accept(ship, b, action.id, pilot.run, action.route);
       break;
     case "drop":
       next = abandon(ship, b, pilot.run);

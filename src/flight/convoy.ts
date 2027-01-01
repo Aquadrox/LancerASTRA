@@ -1,5 +1,12 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import type { Legacy } from "./expedition";
+import {
+  arcAt,
+  convoyVelocity,
+  escortRoutes,
+  itinerary,
+  routeZ,
+} from "./escortRoutes";
 import { rescuePay } from "./rescue";
 import { defend, launchWing, bonus, type Raid } from "./escort";
 import type { ShipState, FlightInput } from "./model";
@@ -16,21 +23,16 @@ export type Courier = {
   fee: number;
   offset: number;
 };
-export const duration = 28;
+export const duration = escortRoutes.direct.duration;
 export const eta = (job: Courier) =>
-  Math.max(0, Math.ceil(duration - job.elapsed));
+  Math.max(0, Math.ceil(itinerary(job.escort).duration - job.elapsed));
 export function routePosition(job: Courier) {
-  const a = ports[job.from],
-    b = ports[a.to];
-  const t = Math.min(1, job.elapsed / duration);
-  // Two seconds of acceleration and braking at either end of the lane.
-  const progress =
-    (t < 0.08
-      ? (t * t) / 0.16
-      : t > 0.92
-        ? 0.92 - (1 - t) ** 2 / 0.16
-        : t - 0.04) / 0.92;
-  return new V(job.offset, 9, a.pos.z + (b.pos.z - a.pos.z) * progress);
+  const z = routeZ(job);
+  if (job.escort?.route !== "aurore") return new V(job.offset, 9, z);
+  const pos = arcAt(z);
+  pos.x += job.offset;
+  pos.y += 9;
+  return pos;
 }
 export function contract(s: ShipState, b: Legacy) {
   const from = b.mira ?? s.freight!.from;
@@ -99,7 +101,8 @@ export function escort(s: ShipState, b: Legacy): Legacy {
 export function advance(s: ShipState, dt: number, input?: FlightInput) {
   const job = s.courier;
   if (!job) return;
-  if (!job.paused) job.elapsed = Math.min(duration, job.elapsed + dt);
+  if (!job.paused)
+    job.elapsed = Math.min(itinerary(job.escort).duration, job.elapsed + dt);
   if (s.abroad) return;
   const cargo = routePosition(job);
   if (job.escort) defend(s, job, cargo, dt, input);
@@ -107,12 +110,14 @@ export function advance(s: ShipState, dt: number, input?: FlightInput) {
 
   // Yield sideways to the pilot. Stay on a separate approach to the docking gates.
   const look = relative.add(s.vel.scale(0.42));
-  look.z -= (job.from === "khepri" ? 1 : -1) * (job.paused ? 0 : 30);
+  if (job.escort?.route === "aurore")
+    look.subtractInPlace(convoyVelocity(job).scaleInPlace(0.42));
+  else look.z -= (job.from === "khepri" ? 1 : -1) * (job.paused ? 0 : 30);
   // Base avoidance on the nominal lane so yielding does not immediately cancel itself.
   const nominal = 34 * Math.sign(job.offset);
   const close =
-    Math.hypot(s.pos.x - nominal, relative.y, relative.z) < 55 ||
-    Math.hypot(look.x + job.offset - nominal, look.y, look.z) < 42;
+    Math.hypot(relative.x + job.offset - nominal, relative.y, relative.z) <
+      55 || Math.hypot(look.x + job.offset - nominal, look.y, look.z) < 42;
   const side = job.offset > 0 ? 1 : -1;
   const goal = side * (close ? 70 : 34);
   job.offset += Math.max(-45 * dt, Math.min(45 * dt, goal - job.offset));

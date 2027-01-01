@@ -10,6 +10,7 @@ import {
   tessaVelocity,
   type Network,
 } from "./atlas";
+import { convoyVelocity } from "./escortRoutes";
 import { routePosition } from "./convoy";
 
 export const layouts = ["Auto", "File", "V", "Escorte"] as const;
@@ -224,7 +225,10 @@ export function wings(
   if (job && !s.abroad)
     neighbors.push({
       pos: routePosition(job),
-      vel: new V(0, 0, job.paused ? 0 : sign(job) * 76),
+      vel:
+        raid?.route === "aurore"
+          ? convoyVelocity(job)
+          : new V(0, 0, job.paused ? 0 : sign(job) * 76),
     });
   if (raid)
     neighbors.push({

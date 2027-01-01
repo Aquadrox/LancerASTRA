@@ -1,3 +1,4 @@
+import type { EscortRoute } from "../flight/escortRoutes";
 import { PersonalLog } from "./PersonalLog";
 import type { Action } from "../flight/model";
 import type { Specialist } from "../flight/crew";
@@ -106,9 +107,14 @@ export function Journal({
         ? 0
         : 1,
   );
-  const [pact, show] = useState<PactID | undefined>(
+  const [pact, selectPact] = useState<PactID | undefined>(
     tab === 0 ? first : focus === "pact" ? active?.id : undefined,
   );
+  const [escortPath, choosePath] = useState<EscortRoute>("direct");
+  const show = (id: PactID | undefined) => {
+    if (id !== pact) choosePath("direct");
+    selectPact(id);
+  };
   const [freight, viewLoad] = useState(focus === "freight");
   const [craft, choose] = useState<Craft>(s.craft);
   const owned = hangar(b),
@@ -356,6 +362,7 @@ export function Journal({
                     id={k}
                     b={b}
                     selected={contract === k}
+                    path={contract === k ? escortPath : "direct"}
                     select={() => show(k)}
                   />
                 ))}
@@ -485,6 +492,8 @@ export function Journal({
               <ContractDetail
                 key={contract}
                 id={contract}
+                path={escortPath}
+                choose={choosePath}
                 active={tab === 1}
                 b={b}
                 s={s}

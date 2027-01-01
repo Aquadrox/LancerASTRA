@@ -1,4 +1,5 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
+import { itinerary, escortRoutes } from "./escortRoutes";
 import type { Courier } from "./convoy";
 import type { Order, Raid } from "./escort";
 
@@ -81,15 +82,18 @@ export function ambushPlan(
     (serial - 1 + (chapter ? 0 : from === "khepri" ? 2 : 4)) % plans.length
   );
 }
-export const waves = [4, 11, 18];
+export const waves = escortRoutes.direct.waves;
 export const leadTime = 3;
 export function threat(r: Raid, index = r.wave - 1) {
-  return r.plan === undefined ? undefined : plans[r.plan]?.[index];
+  if (r.plan === undefined) return;
+  if (index === 3 && r.route === "aurore")
+    return r.plan % 2 === 0 ? left : right;
+  return plans[r.plan]?.[index];
 }
 export function ambushWarning(job: Courier) {
   const r = job.escort;
   if (!r || r.plan === undefined) return;
-  const seconds = waves[r.wave] - job.elapsed;
+  const seconds = itinerary(r).waves[r.wave] - job.elapsed;
   if (seconds > 0 && seconds <= leadTime) return threat(r, r.wave);
 }
 export const hullAtWave = (r: Raid) => threat(r)?.hp ?? 90 + 25 * r.wave;

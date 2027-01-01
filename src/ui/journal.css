@@ -371,3 +371,71 @@
   margin-top: auto;
   margin-bottom: 0.7em;
 }
+
+.escort-routes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55em;
+  margin: 0.5em 0;
+}
+.escort-routes button {
+  display: grid;
+  align-content: center;
+  gap: 0.28em;
+  background: #041224b8;
+  border: 1px solid #6688a964;
+  padding: 0.68em;
+  text-align: left;
+}
+.journal .escort-routes button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #113950;
+  box-shadow: inset 3px 0 var(--accent);
+  color: #b9f4ff;
+}
+.escort-routes span,
+.escort-routes small {
+  display: flex;
+  align-items: center;
+  gap: 0.38em;
+}
+.escort-routes span {
+  font-weight: 700;
+}
+.escort-routes small {
+  color: #c2d4e6;
+  flex-wrap: wrap;
+}
+.escort-routes b {
+  font: inherit;
+  color: #ffcb7c;
+  margin-left: auto;
+}
+.escort-routes button:focus-visible {
+  outline: 2px solid white;
+}
+.journal .accepted-route {
+  display: block;
+  margin: 0.55em 0;
+}
+@media (max-height: 700px) and (min-width: 721px) {
+  .journal .escort-offer {
+    padding: 0.8em 1em;
+  }
+  .journal .escort-offer .decision {
+    margin: 0.25em 0;
+    padding: 0.34em 0.54em;
+  }
+  .journal .escort-offer .legs {
+    padding: 0.33em 0 0.08em;
+  }
+  .escort-routes button {
+    padding: 0.42em 0.6em;
+  }
+  .journal .escort-offer .log-actions {
+    margin-top: 0.36em;
+  }
+  .journal .escort-offer p {
+    margin: 0.3em 0;
+  }
+}

@@ -4,6 +4,7 @@ import {
   reputationText,
   requirementText,
 } from "./language";
+import { escortRoutes, type EscortRoute } from "../flight/escortRoutes";
 import { useState } from "react";
 import {
   Radio,
@@ -44,7 +45,7 @@ import {
 import type { ShipState } from "../flight/model";
 import type { Legacy, Run } from "../flight/expedition";
 export type PactAction =
-  | { action: "accept"; id: PactID }
+  | { action: "accept"; id: PactID; route?: EscortRoute }
   | { action: "launch" | "guide" | "drop" }
   | { action: "resolve"; index: 0 | 1 };
 export type ContractProps = {
@@ -64,7 +65,9 @@ export function Listing({
   id,
   select,
   selected,
+  path = "direct",
 }: {
+  path?: EscortRoute;
   b: Legacy;
   id: PactID;
   select: () => void;
@@ -92,7 +95,10 @@ export function Listing({
       <b>
         {b.pacts?.active?.id === id
           ? t("En cours")
-          : Math.max(...m.choices.map((v) => v.pay)) + bonus(b, m) + " CR"}
+          : Math.max(...m.choices.map((v) => v.pay)) +
+            bonus(b, m) +
+            (m.kind === "Escorte" ? escortRoutes[path].extra : 0) +
+            " CR"}
       </b>
     </button>
   );
@@ -104,7 +110,14 @@ export function ContractDetail({
   id,
   onPact,
   active,
-}: { id: PactID; active: boolean } & ContractProps) {
+  path,
+  choose,
+}: {
+  id: PactID;
+  active: boolean;
+  path: EscortRoute;
+  choose: (path: EscortRoute) => void;
+} & ContractProps) {
   const [confirm, set] = useState<0 | 1 | "drop">();
   const t = useText();
   const m = briefs(b)[id],
@@ -146,9 +159,16 @@ export function ContractDetail({
             : t(
                 "Rejoins l’anomalie, lance l’interception dans le journal et rapporte le noyau au quai.",
               );
-  const fee = a?.fee ?? bonus(b, m);
+  const isEscort = m.kind === "Escorte";
+  const selected = escortRoutes[a?.route ?? path];
+  const fee = a?.fee ?? bonus(b, m) + (isEscort ? selected.extra : 0);
   return (
-    <article className="dispatch-detail contract-detail">
+    <article
+      className={
+        "dispatch-detail contract-detail" +
+        (isEscort && !active ? " escort-offer" : "")
+      }
+    >
       <small>
         {m.chapter
           ? t("La Fracture") +
@@ -170,6 +190,39 @@ export function ContractDetail({
           .join(" → ")}{" "}
         · {sectorText(goal.label, t)}
       </div>
+      {isEscort && !active && (
+        <div
+          role="group"
+          aria-label={t("Itinéraire de Mira")}
+          className="escort-routes"
+        >
+          {(["direct", "aurore"] as const).map((id) => {
+            const option = escortRoutes[id];
+            return (
+              <button
+                key={id}
+                aria-pressed={path === id}
+                onClick={() => choose(id)}
+              >
+                <span>
+                  {path === id && <Check size={14} />}
+                  {t(option.name)}
+                </span>
+                <small>
+                  {option.duration} s · {option.waves.length} {t("vagues")}{" "}
+                  {option.extra > 0 && <b>+{option.extra} CR</b>}
+                </small>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {isEscort && active && a?.route && (
+        <small className="accepted-route">
+          {t(selected.name)} · {selected.duration} s · {selected.waves.length}{" "}
+          {t("vagues")}
+        </small>
+      )}
       {!decide && (
         <p>
           {ready
@@ -178,7 +231,11 @@ export function ContractDetail({
               ? t("Rapporte le noyau après l’interception") +
                 " · " +
                 t(portName(m.from))
-              : tip}
+              : isEscort && !active
+                ? t(
+                    "Guidage actif au départ. Maintiens le clic gauche pour tirer.",
+                  )
+                : tip}
         </p>
       )}
       {a && s.haul?.kind === "sealed" && (
@@ -237,7 +294,13 @@ export function ContractDetail({
           <button
             className="take-job"
             disabled={!!reason}
-            onClick={() => onPact({ action: "accept", id })}
+            onClick={() =>
+              onPact({
+                action: "accept",
+                id,
+                route: isEscort ? path : undefined,
+              })
+            }
           >
             {m.kind === "Sauvetage"
               ? t("Localiser les capsules")

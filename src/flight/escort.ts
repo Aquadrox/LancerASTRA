@@ -1,5 +1,11 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
-import { waves, attackPosition, hullAtWave, threat } from "./ambush";
+import {
+  arcAt,
+  convoyVelocity,
+  itinerary,
+  type EscortRoute,
+} from "./escortRoutes";
+import { attackPosition, hullAtWave, threat } from "./ambush";
 import { busy, capsule, rescueTick, type Rescue } from "./rescue";
 import { catalogue } from "./equipment";
 import type { FlightInput, ShipState } from "./model";
@@ -12,6 +18,8 @@ type Point = [number, number, number];
 export type Raid = {
   rescue?: Rescue;
   plan?: number;
+  route?: EscortRoute;
+  manual?: boolean;
   secondShot?: boolean;
   deflect?: number;
   order: Order;
@@ -35,7 +43,7 @@ export type Raid = {
   gun: "laser" | "cannon";
 };
 export const bonus = 95;
-export { waves };
+
 export const xyz = (v: V): Point => [v.x, v.y, v.z];
 export const sign = (job: Courier) => (job.from === "khepri" ? 1 : -1);
 export function formation(job: Courier) {
@@ -69,10 +77,16 @@ export function launchWing(job: Courier, ship: ShipState): Raid {
 }
 export function pirate(job: Courier, cargo: V) {
   const r = job.escort!;
-  const t = job.elapsed - waves[r.wave - 1];
+  const t = job.elapsed - itinerary(r).waves[r.wave - 1];
   const attack = threat(r);
-  if (attack)
-    return attackPosition(attack.kind, attack.side, sign(job), cargo, t);
+  if (attack) {
+    const p = attackPosition(attack.kind, attack.side, sign(job), cargo, t);
+    if (r.route !== "aurore") return p;
+    const lane = arcAt(p.z);
+    lane.x += p.x * 0.8;
+    lane.y += p.y * 0.8;
+    return lane;
+  }
   const side = r.wave === 2 ? -1 : 1;
   return new V(
     side * (112 * Math.cos(t * 0.68)),
@@ -133,18 +147,23 @@ function flyWing(
         ? target.add(new V(-side * 24, -16, -dir * 52))
         : cargo.add(new V(side * 98, 16, dir * 44));
   goal.z = Math.min(1850, Math.max(-62, goal.z));
-  const span = Math.hypot(goal.x, goal.y);
+  const lane = r.route === "aurore" ? arcAt(goal.z) : undefined;
+  const cx = lane?.x ?? 0,
+    cy = lane?.y ?? 0;
+  const span = Math.hypot(goal.x - cx, goal.y - cy);
   r.avoiding = span > 150;
   if (r.avoiding) {
-    goal.x *= 150 / span;
-    goal.y *= 150 / span;
+    goal.x = cx + ((goal.x - cx) * 150) / span;
+    goal.y = cy + ((goal.y - cy) * 150) / span;
   }
   const desired = goal.subtract(p).scale(3);
   if (desired.lengthSquared() > 175 ** 2) desired.normalize().scaleInPlace(175);
   const neighbors = [cargo, s.pos];
   for (const [i, body] of neighbors.entries()) {
     const rel = p.subtract(body);
-    const relative = desired.subtract(i === 1 ? s.vel : new V(0, 0, dir * 75));
+    const relative = desired.subtract(
+      i === 1 ? s.vel : lane ? convoyVelocity(job) : new V(0, 0, dir * 75),
+    );
     const t = Math.max(
       0,
       Math.min(
@@ -209,6 +228,7 @@ export function defend(
   if (r.deflect) r.deflect = Math.max(0, r.deflect - dt);
   r.heat = Math.max(0, r.heat - dt * (r.hot ? 32 : 17));
   if (r.heat <= 25) r.hot = false;
+  const waves = itinerary(r).waves;
   if (r.wave < waves.length && job.elapsed >= waves[r.wave]) {
     if (r.hp > 0) r.integrity = Math.max(0, r.integrity - 15);
     r.wave++;

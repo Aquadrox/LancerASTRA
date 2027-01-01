@@ -6,13 +6,43 @@ import type { Scene } from "@babylonjs/core/scene";
 import { heading } from "./heading";
 import { sillage } from "./sillage";
 import { interceptor } from "./combat";
-import { flare, paint } from "./parts";
+import { arcAt, alongArc } from "../flight/escortRoutes";
+import { flare, paint, workshop } from "./parts";
 import { escapePod } from "./rescue";
 import { busy, capsule, inReach } from "../flight/rescue";
 import { threat } from "../flight/ambush";
 import { pirate, sign } from "../flight/escort";
 import { routePosition, type Courier } from "../flight/convoy";
 import type { ShipState } from "../flight/model";
+
+// Hollow optical markers, two static batches, visible only on the detour.
+function arcLights(scene: Scene, parent: TransformNode) {
+  const lights = workshop(scene, "Balises de l’Aurore");
+  const gold = paint(scene, "#ff993c", 2),
+    white = paint(scene, "#ffe5b4", 1.6);
+  for (let i = 0; i < 13; i++) {
+    const z = 138 + i * 125,
+      center = arcAt(z),
+      orientation = heading(alongArc(z, 1));
+    for (const side of [-1, 1]) {
+      for (const h of [-1, 1]) {
+        const p = center.add(
+          new V(side * 61, h * 7, 0).applyRotationQuaternion(orientation),
+        );
+        const bar = lights.box(gold, p.x, p.y, p.z, 1.2, 14, 1.65);
+        bar.rotationQuaternion = heading(alongArc(z, 1), -side * h * 0.42);
+      }
+      const dot = center.add(
+        new V(side * 55, 0, 0).applyRotationQuaternion(orientation),
+      );
+      lights.box(white, dot.x, dot.y, dot.z, 2.1, 2.1, 5).rotationQuaternion =
+        orientation;
+    }
+  }
+  const root = lights.finish();
+  root.parent = parent;
+  return root;
+}
 
 export function squadron(scene: Scene) {
   const root = new TransformNode("Escorte", scene);
@@ -48,6 +78,7 @@ export function squadron(scene: Scene) {
       line.scaling.set(width, width, delta.length());
     };
   }
+  let lights: TransformNode | undefined;
   let pod: ReturnType<typeof escapePod> | undefined;
   const transfer = beam("#88ebff", 0.27);
   const cover = beam("#5dfcd7", 0.38),
@@ -73,6 +104,9 @@ export function squadron(scene: Scene) {
     update(s: ShipState, job: Courier) {
       const raid = job.escort!,
         cargo = routePosition(job);
+      const arc = raid.route === "aurore";
+      if (arc && !lights) lights = arcLights(scene, root);
+      lights?.setEnabled(arc);
       const p = V.FromArray(raid.wing),
         v = V.FromArray(raid.velocity);
       const target =

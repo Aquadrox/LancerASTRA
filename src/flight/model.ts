@@ -18,6 +18,7 @@ import {
   type Haul,
 } from "./atlas";
 import { crossGate, leaveLane, laneSpeed } from "./lane";
+import { arcAt, cruiseRate } from "./escortRoutes";
 import { sign } from "./escort";
 import { advance, routePosition, type Courier } from "./convoy";
 import type { Kit } from "./equipment";
@@ -502,7 +503,11 @@ export class ShipState {
       assist && this.nav && !waypoint ? this.departureHeading(aim) : undefined;
     if (assist) {
       const goal =
-        slot && convoy ? slot.add(new V(0, 0, sign(convoy) * 165)) : aim;
+        slot && convoy
+          ? convoy.escort?.route === "aurore"
+            ? arcAt(slot.z + sign(convoy) * 165)
+            : slot.add(new V(0, 0, sign(convoy) * 165))
+          : aim;
       const relative = (
         departure ?? goal.subtract(this.pos).normalize()
       ).applyRotationQuaternion(this.q.conjugate());
@@ -588,7 +593,12 @@ export class ShipState {
         0,
         Math.min(
           this.specs.speed,
-          (convoy.paused ? 0 : 76) + offset * 1.25,
+          (convoy.paused
+            ? 0
+            : convoy.escort?.route === "aurore"
+              ? cruiseRate(convoy)
+              : 76) +
+            offset * 1.25,
           (this.distance - 40) * 0.84,
         ),
       );

@@ -1,6 +1,8 @@
 import { surveySite } from "./echo";
 import { trafficLights } from "./lane";
 import { dockLights } from "./docks";
+import { heading } from "./heading";
+import { alongArc } from "../flight/escortRoutes";
 import { squadron } from "./escort";
 import type { ShipState } from "../flight/model";
 import { routePosition } from "../flight/convoy";
@@ -268,7 +270,15 @@ export function commerce(scene: Scene) {
           beacon.position.y = 2.3;
         }
         ally.root.position.copyFrom(routePosition(job));
-        ally.root.rotation.y = job.from === "nacre" ? Math.PI : 0;
+        const dir = job.from === "nacre" ? -1 : 1;
+        if (job.escort?.route === "aurore")
+          ally.root.rotationQuaternion = heading(
+            alongArc(ally.root.position.z, dir),
+          );
+        else {
+          ally.root.rotationQuaternion = null;
+          ally.root.rotation.y = dir < 0 ? Math.PI : 0;
+        }
         ally.jets.scaling.z = job.paused ? 0.6 : 4.7;
       }
       ally?.root.setEnabled(!!job);

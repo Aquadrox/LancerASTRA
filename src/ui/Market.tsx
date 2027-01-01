@@ -7,6 +7,7 @@ import {
   archivePay,
   archiveReward,
 } from "../flight/echo";
+import { itinerary } from "../flight/escortRoutes";
 import { bonus } from "../flight/escort";
 import { fleet, hangar, type Craft } from "../flight/fleet";
 import {
@@ -123,7 +124,10 @@ function Course({ ship, bank }: { ship: ShipState; bank: Legacy }) {
   const marker = (z: number) => plot((z - ports.khepri.pos.z) / 1964);
   const cacheX = marker(echoes.cache.pos.z);
   const survey = nextEcho(ship, bank);
-  const y = 104 + Math.max(-30, Math.min(24, ship.pos.x * 0.06));
+  const arc = ship.courier?.escort?.route === "aurore";
+  const y =
+    104 +
+    Math.max(arc ? -65 : -30, Math.min(24, ship.pos.x * (arc ? 0.21 : 0.06)));
   const other = ship.courier
     ? (routePosition(ship.courier).z - ports.khepri.pos.z) / 1964
     : 0;
@@ -169,7 +173,16 @@ function Course({ ship, bank }: { ship: ShipState; bank: Legacy }) {
         strokeDasharray="5 6"
         opacity=".65"
       />
-      <path d={"M88 104L" + x + " " + y} stroke="#8affdd" strokeWidth="2" />
+      {arc ? (
+        <path
+          d="M88 104 C244 104 244 53 400 53 S556 104 712 104"
+          stroke="#ffc269"
+          strokeWidth="2.5"
+          fill="none"
+        />
+      ) : (
+        <path d={"M88 104L" + x + " " + y} stroke="#8affdd" strokeWidth="2" />
+      )}
       {[0, 1].map((i) => {
         const ice = Boolean(i) === reverse;
         return (
@@ -237,7 +250,11 @@ function Course({ ship, bank }: { ship: ShipState; bank: Legacy }) {
       {ship.courier && (
         <g
           transform={
-            "translate(" + (88 + (reverse ? 1 - other : other) * 624) + " 126)"
+            "translate(" +
+            plot(other) +
+            " " +
+            (arc ? 117 - 51 * Math.sin(other * Math.PI) ** 2 : 126) +
+            ")"
           }
         >
           <rect x="-12" y="-7" width="24" height="14" fill="#72f8c6" />
@@ -359,15 +376,33 @@ export function Market({
               <strong>{t(ship.target.name)}</strong>
             </div>
           ) : (
-            <div className="route-label">
+            <div
+              className={
+                job?.escort && job.mandate
+                  ? "route-label survey-map"
+                  : "route-label"
+              }
+            >
               <small>
                 {origin.short} <ArrowRight size={17} /> {dest.short}
               </small>
-              <strong>{t(origin.cargo)}</strong>
-              <span>
-                1 964 m　/　{Math.round(1964 / ship.specs.speed)}
-                {" " + t("s à vitesse de croisière")}
-              </span>
+              {job?.escort && job.mandate ? (
+                <>
+                  <strong>{t(itinerary(job.escort).name)}</strong>
+                  <span>
+                    Mira · {eta(job)} s · {itinerary(job.escort).waves.length}{" "}
+                    {t("vagues")}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <strong>{t(origin.cargo)}</strong>
+                  <span>
+                    1 964 m　/　{Math.round(1964 / ship.specs.speed)}
+                    {" " + t("s à vitesse de croisière")}
+                  </span>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -661,7 +696,7 @@ export function Market({
                 <progress
                   aria-label={t("Progression du cargo")}
                   value={job.elapsed}
-                  max={duration}
+                  max={itinerary(job.escort).duration}
                 />
               ) : (
                 <span>

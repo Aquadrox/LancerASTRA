@@ -12,6 +12,7 @@ import {
   Zap,
 } from "lucide-react";
 import { bearing, type Pose } from "../flight/aim";
+import { itinerary } from "../flight/escortRoutes";
 import { routePosition, eta } from "../flight/convoy";
 import {
   equipped,
@@ -20,7 +21,6 @@ import {
   blockedShot,
   orders,
   pirate,
-  waves,
   type Order,
 } from "../flight/escort";
 import {
@@ -70,6 +70,7 @@ export function EscortHUD({
   const locked = target && !reason;
   const aim = target && project(ship, target, pose);
   const station = ports[ports[job.from].to];
+  const { waves } = itinerary(r);
   const next = waves[r.wave];
   const alert = ambushWarning(job);
   const attacker = target && threat(r);
@@ -93,7 +94,7 @@ export function EscortHUD({
     <>
       <div className="objective convoy-goal">
         <small>
-          {t("Escorte ·") + " "}
+          {(r.route === "aurore" ? "Aurore ·" : t("Escorte ·")) + " "}
           {station.short} · {eta(job)} s
         </small>
         <strong>Mira · {r.integrity} %</strong>
@@ -175,7 +176,7 @@ export function EscortHUD({
               ? locked
                 ? t("Clic gauche · Tir")
                 : t(reason ?? "")
-              : t("Pirates abattus ·") + " " + r.kills + "/3"}
+              : t("Pirates abattus ·") + " " + r.kills + "/" + waves.length}
         </b>
         <button className="squad-guide" onClick={toggle} aria-pressed={guide}>
           {guide ? t("Quitter la formation") : t("Suivre Mira")}
