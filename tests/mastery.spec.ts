@@ -1,0 +1,71 @@
+import { expect, test } from "@playwright/test";
+import { fleetProfile } from "./profile";
+test.use({ viewport: { width: 800, height: 500 } });
+test("acheter, redistribuer puis reprendre une Rupture spécialisée", async ({
+  page,
+}) => {
+  test.setTimeout(160000);
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const variant = (n: number) => page.locator(".variant").nth(n);
+  await page.goto("/?webgl");
+  await button("Paramètres").click();
+  await button("Éco").click();
+  await button("Retour").click();
+  await fleetProfile(page, [], 600);
+  await button("Expédition").click();
+  await page.locator(".talent-strip").getByText("Artilleur").click();
+  await page.locator(".trait.n3").click();
+  await button("Comparer les variantes").click();
+  await variant(1).click();
+  await expect(page.locator(".variant-actions button")).toBeDisabled();
+  await button("Retour à l’arbre").click();
+  await page.locator(".trait.n0").click();
+  await button("Rang 1 · 100 CR").click();
+  await button("Rang 2 · 200 CR").click();
+  await page.locator(".trait.n1").click();
+  await button("Débloquer · 150 CR").click();
+  await page.locator(".trait.n3").click();
+  await button("Comparer les variantes").click();
+  await variant(1).click();
+  const buy = button("Acheter et équiper · 150 CR");
+  await expect(buy).toBeInViewport({ ratio: 1 });
+  const panel = await page.locator(".variants").boundingBox();
+  expect(panel!.width).toBeGreaterThan(680);
+  await expect(page.locator(".variants")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".expbar")).toContainText("150 CR à quai");
+  await expect(variant(1)).toContainText("+120 %");
+  await buy.click();
+  await expect(page.locator(".expbar")).toContainText("0 CR à quai");
+  await variant(0).click();
+  await button("Libérer le point").click();
+  await expect(page.locator(".variant-heading")).toContainText("1 point libre");
+  await variant(2).click();
+  await button("Réaffecter et équiper").click();
+  await expect(page.locator(".tree-title")).toContainText("Tir soutenu");
+  await button("Retour au hangar").click();
+  await page.reload();
+  await button("Expédition").click();
+  await expect(page.locator(".talent-strip")).toContainText(
+    "Tir soutenu · Équipée",
+  );
+  await button("Préparer le vol").click();
+  await page.locator(".gear").first().click();
+  await page.locator(".routecard").first().click();
+  await expect(page.locator(".ability")).toContainText("Tir soutenu");
+  await page.keyboard.press("KeyC");
+  await expect(page.getByRole("meter", { name: "Tir soutenu" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toContainText("−40 %");
+  await button("Suspendre le vol").click();
+  await button("Language · English").click();
+  await page.reload();
+  await button("Resume expedition").click();
+  await expect(page.locator(".ability")).toContainText("Sustained fire");
+  await expect(page.locator(".ability.used")).toBeVisible({ timeout: 30000 });
+  await page.keyboard.press("KeyC");
+  await expect(page.locator(".ability.used")).toBeVisible();
+  expect(errors).toEqual([]);
+});

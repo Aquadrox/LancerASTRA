@@ -1062,7 +1062,7 @@ window.addEventListener("keydown", (e) => {
       return;
     }
     if (match === "ability") {
-      if (!e.repeat) ship.fight?.activate(ship);
+      if (!e.repeat && ship.fight?.activate(ship)) checkpoint();
       return;
     }
     if (match === "cycle" || match === "weapon") {
@@ -1501,6 +1501,7 @@ function Overlay() {
   const t = useText();
   const [abandon, setAbandon] = useState(false);
   const mission = ship.fight?.sector && pilot.run;
+  const active = ship.fight?.abilityInfo;
   return (
     <div className="veil">
       <section
@@ -1594,12 +1595,10 @@ function Overlay() {
                         {t(roster[mission.crew].effect)}
                       </>
                     )}
-                    {!mission?.day && pilot.legacy?.equipped && (
+                    {!mission?.day && active && (
                       <>
                         <br />
-                        {key("ability")} ·{" "}
-                        {t(skills[pilot.legacy.equipped].name)} ·{" "}
-                        {t(skills[pilot.legacy.equipped].effect)}
+                        {key("ability")} · {t(active.name)} · {t(active.effect)}
                       </>
                     )}
                   </p>

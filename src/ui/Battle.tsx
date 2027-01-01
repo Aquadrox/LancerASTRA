@@ -1,7 +1,6 @@
 import { useText, combatText } from "./language";
 import { mantaId } from "../flight/manta";
 import { fee } from "../flight/pax";
-import { skills } from "../flight/talents";
 import { Navigation } from "lucide-react";
 import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { ShipState, FlightInput } from "../flight/model";
@@ -86,7 +85,7 @@ export function Battle({
     target = f.focus;
   const scan = f.scan;
   const scanning = scan && scan.cleared === undefined;
-  const active = f.mods?.ability;
+  const active = f.abilityInfo;
   const tracking = input.keys.has("assist");
   const scale = Math.tan(s.fov / 2);
 
@@ -279,7 +278,7 @@ export function Battle({
                 (f.skillTime > 0 ? "active" : f.skillUsed ? "used" : "")
               }
             >
-              <b>{t(skills[active].name)}</b>
+              <b style={{ color: f.activeRupture?.color }}>{t(active.name)}</b>
               {f.skillTime > 0 ? (
                 <span>{f.skillTime.toFixed(1)} s</span>
               ) : f.skillUsed ? (

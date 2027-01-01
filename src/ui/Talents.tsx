@@ -1,3 +1,4 @@
+import { Rupture } from "./Rupture";
 import { useText } from "./language";
 import { useState, type CSSProperties } from "react";
 import {
@@ -35,6 +36,8 @@ import {
   Coins,
 } from "lucide-react";
 import {
+  ruptureMode,
+  skillInfo,
   trees,
   price,
   buy,
@@ -83,7 +86,9 @@ export function TalentStrip({
             </span>
             <div>
               {equipped
-                ? t(skills[treeItem.skill].name) + " " + t("· Équipée")
+                ? t(skillInfo(treeItem.skill, ruptureMode(bank)).name) +
+                  " " +
+                  t("· Équipée")
                 : learned(bank, treeItem.skill)
                   ? t(skills[treeItem.skill].name) + " " + t("· Prête")
                   : t(treeItem.root) + " · " + rankOf(bank, i) + "/4"}
@@ -104,13 +109,14 @@ export function Talents({
   back,
 }: Props & { initial: number; back: () => void }) {
   const t = useText();
+  const [variants, compare] = useState(false);
   const [id, select] = useState(initial);
   const [node, inspect] = useState(learned(bank, trees[id].skill) ? 3 : 0);
   const tree = trees[id],
     rank = rankOf(bank, id);
   const known = learned(bank, tree.skill);
   const equipped = bank.equipped === tree.skill;
-  const active = skills[tree.skill];
+  const active = skillInfo(tree.skill, ruptureMode(bank));
   const nodes = [
     { name: tree.root, effect: tree.effect },
     ...tree.paths,
@@ -173,7 +179,9 @@ export function Talents({
           <div>
             <small>{t("Compétence active")}</small>
             <span>
-              {bank.equipped ? t(skills[bank.equipped].name) : t("Aucune")}{" "}
+              {bank.equipped
+                ? t(skillInfo(bank.equipped, ruptureMode(bank)).name)
+                : t("Aucune")}{" "}
               <kbd>{abilityKey}</kbd>
             </span>
           </div>
@@ -187,6 +195,7 @@ export function Talents({
                 aria-pressed={i === id}
                 style={tone(i)}
                 onClick={() => {
+                  compare(false);
                   select(i);
                   inspect(learned(bank, treeItem.skill) ? 3 : 0);
                 }}
@@ -197,114 +206,134 @@ export function Talents({
             );
           })}
         </div>
-        <div className="school">
-          <div className="constellation">
-            <svg
-              className="tracks"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              fill="none"
-              aria-hidden="true"
-            >
-              {[-1, 1].map((sign, i) => (
-                <g key={sign}>
-                  <path
-                    className={rank ? "powered" : ""}
-                    d={`M50 14 V27 H${50 + sign * 28} V46`}
-                  />
-                  <path
-                    className={rank >= 2 && owned[i + 1] ? "powered" : ""}
-                    d={`M${50 + sign * 28} 46 V64 H50 V81`}
-                  />
-                </g>
-              ))}
-            </svg>
-            {nodes.map(({ name }, i) => {
-              const Icon = glyphs[id][i];
-              return (
-                <button
-                  key={name}
-                  onClick={() => inspect(i)}
-                  aria-pressed={node === i}
-                  className={
-                    "trait n" +
-                    i +
-                    (owned[i] ? " obtained" : "") +
-                    (locked[i] ? " sealed" : "")
-                  }
-                >
-                  <span>
-                    <Icon />
-                    {owned[i] ? <Check /> : locked[i] ? <LockKeyhole /> : null}
-                  </span>
-                  <strong>
-                    {t(name)}
-                    {i === 0 ? " · " + rank + "/4" : ""}
-                  </strong>
-                </button>
-              );
-            })}
-          </div>
-          <div className="dossier">
-            <small>
-              <Detail size={24} />
-              {node === 3
-                ? t("Compétence active")
-                : node === 0
-                  ? t("Talent de base")
-                  : t("Spécialisation")}
-            </small>
-            <h2>{t(nodes[node].name)}</h2>
-            <p>{t(nodes[node].effect)}</p>
-            <div className="condition">
-              {node === 0
-                ? t(
-                    "Le premier rang ouvre les deux spécialisations. Elles peuvent se cumuler.",
-                  )
-                : node === 3
-                  ? known
-                    ? (bank.archives?.includes(tree.skill)
-                        ? t("Archive extraite.") + " "
-                        : t("Talent maîtrisé.") + " ") +
-                      t("Une utilisation par secteur avec") +
-                      " " +
-                      abilityKey +
-                      "."
-                    : t(tree.root) +
-                      " " +
-                      t(
-                        "au rang 2 et une spécialisation, ou une archive à extraire en expédition.",
-                      )
-                  : t("Prérequis ·") +
-                    " " +
-                    t(tree.root) +
-                    " " +
-                    t("au rang 1.")}
+        {variants ? (
+          <Rupture
+            bank={bank}
+            abilityKey={abilityKey}
+            invest={invest}
+            back={() => compare(false)}
+          />
+        ) : (
+          <div className="school">
+            <div className="constellation">
+              <svg
+                className="tracks"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                fill="none"
+                aria-hidden="true"
+              >
+                {[-1, 1].map((sign, i) => (
+                  <g key={sign}>
+                    <path
+                      className={rank ? "powered" : ""}
+                      d={`M50 14 V27 H${50 + sign * 28} V46`}
+                    />
+                    <path
+                      className={rank >= 2 && owned[i + 1] ? "powered" : ""}
+                      d={`M${50 + sign * 28} 46 V64 H50 V81`}
+                    />
+                  </g>
+                ))}
+              </svg>
+              {nodes.map(({ name }, i) => {
+                const Icon = glyphs[id][i];
+                return (
+                  <button
+                    key={name}
+                    onClick={() => inspect(i)}
+                    aria-pressed={node === i}
+                    className={
+                      "trait n" +
+                      i +
+                      (owned[i] ? " obtained" : "") +
+                      (locked[i] ? " sealed" : "")
+                    }
+                  >
+                    <span>
+                      <Icon />
+                      {owned[i] ? (
+                        <Check />
+                      ) : locked[i] ? (
+                        <LockKeyhole />
+                      ) : null}
+                    </span>
+                    <strong>
+                      {t(name)}
+                      {i === 0 ? " · " + rank + "/4" : ""}
+                    </strong>
+                  </button>
+                );
+              })}
             </div>
-            <button className="engage" onClick={action} disabled={disabled}>
-              {locked[node] ? (
-                <LockKeyhole size={17} />
-              ) : done ? (
-                <Check size={17} />
-              ) : (
-                <ArrowRight size={17} />
-              )}
-              {state}
-            </button>
-            {!done && !locked[node] && node !== 3 && cost > bank.credits && (
-              <div className="shortfall">
-                {t("Il manque") + " "}
-                {cost - bank.credits} CR
+            <div className="dossier">
+              <small>
+                <Detail size={24} />
+                {node === 3
+                  ? t("Compétence active")
+                  : node === 0
+                    ? t("Talent de base")
+                    : t("Spécialisation")}
+              </small>
+              <h2>{t(nodes[node].name)}</h2>
+              <p>{t(nodes[node].effect)}</p>
+              <div className="condition">
+                {node === 0
+                  ? t(
+                      "Le premier rang ouvre les deux spécialisations. Elles peuvent se cumuler.",
+                    )
+                  : node === 3
+                    ? known
+                      ? (bank.archives?.includes(tree.skill)
+                          ? t("Archive extraite.") + " "
+                          : t("Talent maîtrisé.") + " ") +
+                        t("Une utilisation par secteur avec") +
+                        " " +
+                        abilityKey +
+                        "."
+                      : t(tree.root) +
+                        " " +
+                        t(
+                          "au rang 2 et une spécialisation, ou une archive à extraire en expédition.",
+                        )
+                    : t("Prérequis ·") +
+                      " " +
+                      t(tree.root) +
+                      " " +
+                      t("au rang 1.")}
               </div>
+              <button className="engage" onClick={action} disabled={disabled}>
+                {locked[node] ? (
+                  <LockKeyhole size={17} />
+                ) : done ? (
+                  <Check size={17} />
+                ) : (
+                  <ArrowRight size={17} />
+                )}
+                {state}
+              </button>
+              {node === 3 && tree.skill === "rupture" && (
+                <button className="variant-open" onClick={() => compare(true)}>
+                  {t("Comparer les variantes")} <ArrowRight size={17} />
+                </button>
+              )}
+              {!done && !locked[node] && node !== 3 && cost > bank.credits && (
+                <div className="shortfall">
+                  {t("Il manque") + " "}
+                  {cost - bank.credits} CR
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+        {!variants && (
+          <div className="archive-hint">
+            <Hexagon size={17} />
+            {t(
+              "Les archives violettes débloquent directement une compétence après extraction.",
             )}
           </div>
-        </div>
-        <div className="archive-hint">
-          <Hexagon size={17} />
-          {t(
-            "Les archives violettes débloquent directement une compétence après extraction.",
-          )}
-        </div>
+        )}
       </div>
     </div>
   );

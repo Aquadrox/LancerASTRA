@@ -1,6 +1,6 @@
 {
   "name": "lancer-astra",
-  "version": "0.9.0-beta.18",
+  "version": "0.9.0-beta.19",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,6 +19,7 @@
     "balance:escort": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/ambush.ts')\"",
     "balance:manta": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/manta.ts')\"",
     "balance:nadir": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/nadir.ts')\"",
+    "balance:mastery": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/mastery.ts')\"",
     "balance:janus": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/janus.ts')\""
   },
   "dependencies": {

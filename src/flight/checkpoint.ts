@@ -6,6 +6,7 @@ import { equipment, workshopOf, standard } from "./equipment";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { ShipState } from "./model";
 import { Encounter, patrol } from "./combat";
+import { ruptureMode } from "./talents";
 import { freshLegacy, build, type Run, type Legacy } from "./expedition";
 
 // IndexedDB does not retain Babylon prototypes. Persist coordinates and target ids.
@@ -126,6 +127,10 @@ export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
     run.craft,
     run.kit ?? standard(run.craft ?? "vanguard"),
   );
+  // Pre-mastery saves retain the original skill and its standard effect.
+  if (!run.day && run.abilityKit) mods.ability = run.abilityKit.skill;
+  mods.rupture =
+    !run.day && run.abilityKit ? ruptureMode(run.abilityKit) : "base";
   if (run.tech === "ember") mods.damage *= 1.5;
   if (run.tech === "aegis") mods.resistance *= 0.65;
   const ship = new ShipState(false, mods.drive, run.craft);

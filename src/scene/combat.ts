@@ -97,6 +97,8 @@ export function combatScene(s: Scene) {
   crest.finish();
   crest.root.parent = opponents[0].root;
   const colors = {
+    burst: "#ff7942",
+    sustain: "#47ffd5",
     drone: "#43ffd4",
     manta: "#ffb637",
     laser: "#55e9ff",

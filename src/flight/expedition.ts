@@ -9,6 +9,9 @@ import {
   insurance,
   rankOf,
   bounty,
+  activeSkill,
+  ruptureMode,
+  type RuptureMode,
   type Skill,
   type Path,
 } from "./talents";
@@ -181,6 +184,7 @@ export type Legacy = {
   paths?: Path[];
   archives?: Skill[];
   equipped?: Skill;
+  rupture?: RuptureMode;
   extracts: number;
   wins: number;
 };
@@ -192,6 +196,8 @@ export const freshLegacy = (): Legacy => ({
   wins: 0,
 });
 export type Run = {
+  // New flights keep the launch choice across jumps, including "no ability".
+  abilityKit?: { skill?: Skill; rupture: RuptureMode };
   day?: string;
   storms?: boolean;
   dodges?: number;
@@ -224,7 +230,11 @@ export function createRun(
   return {
     craft,
     ...(bank
-      ? { crew: aboard(bank), kit: { ...workshopOf(bank).kits[craft] } }
+      ? {
+          crew: aboard(bank),
+          kit: { ...workshopOf(bank).kits[craft] },
+          abilityKit: { skill: activeSkill(bank), rupture: ruptureMode(bank) },
+        }
       : {}),
     seed,
     path: [],
@@ -390,8 +400,8 @@ export function tune(
   const ancient = cards.filter((c) => c.tier === 5).length;
   return {
     guns: [laser, cannon],
-    ability:
-      bank.equipped && learned(bank, bank.equipped) ? bank.equipped : undefined,
+    ability: activeSkill(bank),
+    rupture: ruptureMode(bank),
     lockSpeed: (1 + 0.1 * rankOf(bank, 3)) * (crew === "sol" ? 1.35 : 1),
 
     lure: has(bank, "magnet") ? 255 : 155,

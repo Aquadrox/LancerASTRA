@@ -73,6 +73,7 @@ export function Reticle({
 }) {
   const t = useText();
   const f = s.fight,
+    rupture = f?.activeRupture,
     impact = f?.recentImpact,
     d = s.drive,
     target = f?.focus;
@@ -148,6 +149,25 @@ export function Reticle({
         />
         {(f || raid) && (
           <Arc right name={t("Chauffe des armes")} value={heat} color={fire} />
+        )}
+        {rupture && f && (
+          <g
+            role="meter"
+            aria-label={t(rupture.name)}
+            aria-valuemin={0}
+            aria-valuemax={rupture.seconds}
+            aria-valuenow={Number(f.skillTime.toFixed(1))}
+          >
+            <path d="M32 14 Q53 2 74 14" stroke="#091527" strokeWidth={6} />
+            <path
+              d="M32 14 Q53 2 74 14"
+              stroke={rupture.color}
+              strokeWidth={3.5}
+              pathLength={100}
+              strokeDasharray={(100 * f.skillTime) / rupture.seconds + " 100"}
+              strokeLinecap="round"
+            />
+          </g>
         )}
         <path
           d="M 53 41v7 M 53 58v7 M41 53h7 M58 53h7"

@@ -24,6 +24,62 @@ export const skills = {
   },
 };
 export type Skill = keyof typeof skills;
+
+export const ruptureModes = {
+  base: { ...skills.rupture, seconds: 4, bonus: 60, heat: 0, color: "#cfadff" },
+  burst: {
+    name: "Percée",
+    seconds: 2.5,
+    bonus: 120,
+    heat: 30,
+    color: "#ff9771",
+    effect:
+      "Armes principales pendant 2,5 s. Dégâts +120 %, chauffe par tir +30 %.",
+  },
+  sustain: {
+    name: "Tir soutenu",
+    seconds: 6,
+    bonus: 40,
+    heat: -40,
+    color: "#6dffda",
+    effect:
+      "Armes principales pendant 6 s. Dégâts +40 %, chauffe par tir −40 %.",
+  },
+} as const;
+export type RuptureMode = keyof typeof ruptureModes;
+export const masteryCost = 150;
+export function ruptureMode(bank: Pick<Legacy, "rupture">): RuptureMode {
+  return bank.rupture === "burst" || bank.rupture === "sustain"
+    ? bank.rupture
+    : "base";
+}
+// A stored "base" means the pilot owns the point but has put it in reserve.
+export function ownsMastery(bank: Legacy) {
+  return bank.rupture === "base" || ruptureMode(bank) !== "base";
+}
+export function assignRupture(bank: Legacy, mode: RuptureMode): Legacy {
+  if (!learned(bank, "rupture") || !Object.hasOwn(ruptureModes, mode))
+    return bank;
+  if (mode === ruptureMode(bank))
+    return bank.equipped === "rupture" ? bank : equip(bank, "rupture");
+  const cost = ownsMastery(bank) ? 0 : masteryCost;
+  if (bank.credits < cost) return bank;
+  return {
+    ...bank,
+    rupture: mode,
+    equipped: "rupture",
+    credits: bank.credits - cost,
+  };
+}
+export function activeSkill(bank: Legacy) {
+  return bank.equipped && learned(bank, bank.equipped)
+    ? bank.equipped
+    : undefined;
+}
+export function skillInfo(skill: Skill, mode: RuptureMode = "base") {
+  return skill === "rupture" ? ruptureModes[mode] : skills[skill];
+}
+
 // The first three slots are the original pilot's Optique, Plaques and Radiateur.
 export const trees = [
   {

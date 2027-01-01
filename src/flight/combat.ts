@@ -11,7 +11,7 @@ import {
 import { scanSeconds, tickScan, type Scan } from "./pax";
 import { magazine } from "./fleet";
 import { catalogue, type Weapon } from "./equipment";
-import { skills, type Skill } from "./talents";
+import { skills, skillInfo, ruptureModes, type Skill } from "./talents";
 import { intercept, solution } from "./aim";
 import type { Sector, Loadout } from "./expedition";
 import { random } from "./random";
@@ -44,7 +44,7 @@ function opponent(id: number, x: number, y: number, z: number) {
 }
 export type Enemy = ReturnType<typeof opponent>;
 export type Shot = {
-  tint?: Weapon["tint"] | "drone" | "manta";
+  tint?: Weapon["tint"] | "drone" | "manta" | "burst" | "sustain";
   pos: V;
   vel: V;
   kind: "laser" | "shell" | "missile" | "hostile" | "plasma";
@@ -266,13 +266,23 @@ export class Encounter {
   get searching() {
     return !this.skipArchive && !!this.archive;
   }
+  get abilityInfo() {
+    return (
+      this.mods?.ability && skillInfo(this.mods.ability, this.mods.rupture)
+    );
+  }
+  get activeRupture() {
+    return this.mods?.ability === "rupture" && this.skillTime > 0
+      ? ruptureModes[this.mods.rupture]
+      : undefined;
+  }
   activate(s: ShipState) {
     const id = this.mods?.ability;
     if (!id || !this.enemies.length || this.skillUsed) return false;
     this.skillUsed = true;
     switch (id) {
       case "rupture":
-        this.skillTime = 4;
+        this.skillTime = ruptureModes[this.mods!.rupture].seconds;
         break;
       case "phase":
         this.skillTime = 3;
@@ -298,7 +308,11 @@ export class Encounter {
         break;
     }
     this.events.push("loot");
-    this.note(skills[id].name + " · Activée");
+    this.note(
+      id === "rupture" && this.mods?.rupture === "sustain"
+        ? "Tir soutenu · Activé"
+        : this.abilityInfo!.name + " · Activée",
+    );
     return true;
   }
   shots: Shot[] = [];
@@ -555,11 +569,13 @@ export class Encounter {
     const shooting = i.fire || i.tap;
     i.tap = false;
     if (!shooting || this.hot || this.cooldown) return;
-    const gun = this.weapon;
+    const gun = this.weapon,
+      rupture = this.activeRupture;
     this.heat = Math.min(
       100,
       this.heat +
         gun.heat *
+          (1 + (rupture?.heat ?? 0) / 100) *
           (this.mods?.heat ?? 1) *
           (this.sector?.anomaly === 0
             ? 0.8
@@ -579,11 +595,14 @@ export class Encounter {
         pos: muzzle,
         vel: lead.subtract(muzzle).normalize().scale(gun.speed),
         life: shotLife,
-        tint: gun.tint,
+        tint:
+          rupture && this.mods && this.mods.rupture !== "base"
+            ? this.mods.rupture
+            : gun.tint,
         damage:
           gun.damage *
           (this.mods?.damage ?? 1) *
-          (this.mods?.ability === "rupture" && this.skillTime > 0 ? 1.6 : 1) *
+          (1 + (rupture?.bonus ?? 0) / 100) *
           (this.sector?.anomaly === 2 ? 1.25 : 1),
       });
     }
