@@ -117,6 +117,8 @@ import {
   enterSector,
 } from "./flight/checkpoint";
 import { finishFlight, type FlightReturn } from "./flight/return";
+import { PursuitSession, type Pass } from "./flight/pursuit";
+import { PursuitPanel } from "./ui/Pursuit";
 import { RangeSession } from "./flight/range";
 import { RangePanel } from "./ui/RangePanel";
 import { EvasionSession } from "./flight/evasion";
@@ -328,12 +330,13 @@ function change(next: GameState) {
 }
 // Keep the hangar mounted so the chosen variant and seed survive a trial.
 // Training is outside the expedition state machine and never settles a run.
-let range: RangeSession | EvasionSession | undefined;
+let range: RangeSession | EvasionSession | PursuitSession | undefined;
 let rangeOrigin: "expedition" | "menu" = "expedition";
-function train(variant: Variant, gun = 0) {
+function train(variant: Variant | "pursuit", gun = 0) {
   sound();
   if (!range) rangeOrigin = mode === "menu" ? "menu" : "expedition";
-  if (
+  if (variant === "pursuit") range = new PursuitSession();
+  else if (
     isSiphon(variant) ||
     isPhase(variant) ||
     isRepair(variant) ||
@@ -343,7 +346,10 @@ function train(variant: Variant, gun = 0) {
     else range = new EvasionSession(variant);
   } else if (range instanceof RangeSession) range.restart(variant, gun);
   else range = new RangeSession(variant);
-  ship = range.ship;
+  startTrial(range);
+}
+function startTrial(session: RangeSession | EvasionSession | PursuitSession) {
+  ship = session.ship;
   prev = ship.pos.clone();
   orientation = ship.q.clone();
   change("flight");
@@ -1027,7 +1033,10 @@ window.addEventListener("keydown", (e) => {
       ((match === "ability" && !ship.fight?.evasion) ||
         match === "cycle" ||
         match === "dock" ||
-        (match === "weapon" && (ship.fight?.evasion || ship.fight?.skillUsed)))
+        (match === "weapon" &&
+          (ship.fight?.evasion ||
+            ship.fight?.pursuit ||
+            ship.fight?.skillUsed)))
     )
       return;
     if (match === "rally") {
@@ -1323,6 +1332,13 @@ function Menu() {
         <div className="tools">
           {ready && pilot.run && (
             <>
+              <button
+                aria-label={t("Exercice de poursuite")}
+                title={t("Exercice de poursuite")}
+                onClick={() => train("pursuit")}
+              >
+                <Navigation />
+              </button>
               <button
                 aria-label={t("Siphon sous le feu")}
                 title={t("Siphon sous le feu")}
@@ -2481,7 +2497,22 @@ function App() {
       )}
       {mode === "flight" && <HUD />}
       {overlay &&
-        (range instanceof EvasionSession ? (
+        (range instanceof PursuitSession ? (
+          <PursuitPanel
+            session={range}
+            leave={leaveRange}
+            menu={rangeOrigin === "menu"}
+            resume={back}
+            assist={key("assist")}
+            toggle={!!pilot.settings.toggleGuide}
+            retry={(pass: Pass) => {
+              if (!(range instanceof PursuitSession)) return;
+              sound();
+              range.restart(pass);
+              startTrial(range);
+            }}
+          />
+        ) : range instanceof EvasionSession ? (
           <EvasionPanel
             session={range}
             retry={train}

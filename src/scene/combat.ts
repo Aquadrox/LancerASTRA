@@ -1,3 +1,4 @@
+import { wake } from "./wake";
 import { rangeTarget } from "./range";
 import { nadirCrown } from "./nadir";
 import { arrivalGate, mantaScene } from "./manta";
@@ -74,6 +75,8 @@ export function interceptor(s: Scene, boss: boolean) {
 }
 export function combatScene(s: Scene) {
   const support = supportScene(s);
+  let trainingWake: ReturnType<typeof wake> | undefined;
+  const nozzles = [-2, 2];
   const opponents = [false, false, false, true].map((boss) =>
     interceptor(s, boss),
   );
@@ -318,17 +321,29 @@ export function combatScene(s: Scene) {
     const dummy = f?.drill || (f?.evasion && !f.evasion.jamming);
     if (dummy) target ??= rangeTarget(s);
     target?.(dummy ? f.focus : undefined, ship.pos, ship.time);
+    if (f?.pursuit) trainingWake ??= wake(s);
     opponents.forEach(({ root, shield, flash }, id) => {
       const e = f?.enemies.find((v) => v.id === id);
       root.setEnabled(!!e && !f?.drill && !f?.evasion);
       if (e) {
         root.position.copyFrom(e.pos);
         root.rotationQuaternion = heading(
-          beam && f?.beam?.source === e.id
-            ? beam.end.subtract(beam.start)
-            : ship.pos.subtract(e.pos),
+          f?.pursuit
+            ? e.vel
+            : beam && f?.beam?.source === e.id
+              ? beam.end.subtract(beam.start)
+              : ship.pos.subtract(e.pos),
           e.bank,
         );
+        if (f?.pursuit)
+          trainingWake!(
+            ship,
+            e.pos,
+            root.rotationQuaternion,
+            -9,
+            nozzles,
+            !ship.stable,
+          );
         shield.setEnabled(e.flash > 0);
         flash.scaling.setAll(
           (beam && f?.beam?.source === e.id ? 1.35 : 0.28) +
@@ -338,6 +353,8 @@ export function combatScene(s: Scene) {
         );
       }
     });
+    if (trainingWake && !f?.pursuit)
+      trainingWake(ship, ship.pos, ship.q, 0, nozzles, false);
     // Allocate on peak demand only. Inactive meshes stay disabled for reuse.
     let missiles = 0,
       boltsUsed = 0,

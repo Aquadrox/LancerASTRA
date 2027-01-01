@@ -56,6 +56,7 @@ function opponent(id: number, x: number, y: number, z: number) {
 export type Enemy = ReturnType<typeof opponent>;
 export type Shot = {
   aimMode?: AimMode;
+  afterHandoff?: boolean;
   tint?: Weapon["tint"] | "drone" | "manta" | "burst" | "sustain";
   pos: V;
   vel: V;
@@ -115,6 +116,7 @@ export function dronePosition(ship: ShipState, time: number, side: number) {
 export class Encounter {
   gunnery?: Gunnery;
   evasion?: import("./evasion").EvasionTrial;
+  pursuit?: import("./pursuit").PursuitTrial;
   drill?: import("./range").Trial;
   scan?: Scan;
   enemies = [
@@ -514,7 +516,7 @@ export class Encounter {
     const split = this.sector?.janus && enemy.boss && enemy.hp > enemy.max / 2;
     if (this.evasion?.supplying) this.evasion.interrupt(this);
     else if (this.drill) this.drill.recordHit(damage);
-    else enemy.hp = Math.max(0, enemy.hp - damage);
+    else if (!this.pursuit) enemy.hp = Math.max(0, enemy.hp - damage);
     if (this.nadir === "salvo" && enemy.boss && enemy.hp <= enemy.max / 2) {
       // Retreat is not a kill. The second phase always starts at half hull.
       enemy.hp = 0;
@@ -651,6 +653,7 @@ export class Encounter {
     const distance = target ? V.Distance(s.pos, target.pos) : Infinity;
     const canLock =
       !this.drill &&
+      !this.pursuit &&
       target &&
       distance < 920 &&
       dot(forward, target.pos.subtract(s.pos).normalize()) > 0.9;
@@ -721,6 +724,7 @@ export class Encounter {
       );
       this.shots.push({
         aimMode: this.gunnery ? aimMode : undefined,
+        afterHandoff: this.pursuit?.score.handoff && !tracking,
         kind: this.gun ? "shell" : "laser",
         pos: muzzle,
         vel: lead.subtract(muzzle).normalize().scale(gun.speed),
@@ -997,6 +1001,7 @@ export class Encounter {
     if (!s.hull) return "lost";
     if (this.arrival) this.reinforce(s);
     if (this.evasion) this.evasion.prepare(this, s, i);
+    else if (this.pursuit) this.pursuit.prepare(this, i);
     else if (this.drill) this.drill.prepare(this, s, i);
     else for (const enemy of this.enemies) this.fly(s, enemy);
     if (this.activeJam?.delay === 0) this.purgeShots();
@@ -1041,6 +1046,8 @@ export class Encounter {
           segmentHit(a, b, e.pos, e.radius),
         );
         if (enemy) {
+          if (shot.afterHandoff && this.pursuit)
+            this.pursuit.score.recovered = true;
           if (shot.aimMode && this.gunnery)
             this.gunnery[
               shot.aimMode === "manual" ? "manualHits" : "pursuitHits"

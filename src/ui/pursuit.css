@@ -1,0 +1,104 @@
+.legacy .trial-links .pursuit-link {
+  color: #8dffe7;
+  border-color: #69e4d199;
+  background: #0c373d;
+}
+.legacy .trial-links .pursuit-link:hover {
+  background: #136062;
+}
+@media (min-width: 761px) and (max-width: 1220px) {
+  .legacy {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+  }
+  .legacy > span {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 0.73em;
+  }
+  .legacy .trial-links {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .legacy .trial-links button {
+    padding: 0.45em 0.5em;
+    gap: 0.35em;
+  }
+}
+@media (min-width: 761px) and (max-width: 970px) {
+  .legacy .trial-links button svg {
+    display: none;
+  }
+}
+.flight-coach {
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  font: 600 clamp(13px, 1.05vw, 19px) "Space Grotesk";
+  color: #90f4fa;
+}
+.flight-coach div {
+  display: flex;
+  gap: 0.53em;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(105deg, #061522eb, #0f3544ed);
+  border: 1px solid #7af9ff6e;
+  box-shadow: 0 0 20px #43e1ff14;
+  padding: 0.55em 0.85em;
+}
+.flight-coach[data-rear="true"] {
+  color: #ffbd88;
+}
+.flight-coach[data-rear="true"] div {
+  background: #341a11e0;
+  border-color: #ff925a;
+}
+.flight-coach span {
+  display: inline-block;
+  padding: 0.4em 0.75em;
+  background: #07172ad9;
+  font: 500 0.9em var(--mono);
+}
+.pursuit-panel .range-card {
+  color: var(--ice);
+}
+.pursuit-panel [data-current="true"] {
+  background: linear-gradient(125deg, #12383c, #0a182a);
+  color: #81ffde;
+}
+.pursuit-panel .range-card em {
+  font-size: 0.94em;
+}
+.pursuit-panel .range-card:hover {
+  border-color: #38516e;
+  border-top-color: currentColor;
+}
+.pursuit-meter {
+  height: 5px;
+  background: #9bcede2e;
+}
+.pursuit-meter i {
+  display: block;
+  background: currentColor;
+  height: 100%;
+}
+.pursuit-delta {
+  font-weight: 700;
+  color: #ffb779;
+}
+.pursuit-panel .return-actions {
+  justify-content: flex-end;
+}
+@media (max-width: 900px) {
+  .battle .pursuit-hud {
+    font-size: 11px;
+    padding-left: 8px;
+  }
+  .flight-coach {
+    max-width: 37vw;
+  }
+}

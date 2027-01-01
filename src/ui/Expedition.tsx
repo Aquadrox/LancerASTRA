@@ -12,6 +12,7 @@ import { TalentStrip, Talents } from "./Talents";
 import { skills, insurance } from "../flight/talents";
 import { useState, useEffect, type CSSProperties } from "react";
 import {
+  Navigation,
   Crosshair,
   CalendarDays,
   Users,
@@ -100,7 +101,7 @@ const tint = (color: string) => ({ "--tone": color }) as CSSProperties;
 const roll = () => String(100000 + Math.floor(Math.random() * 900000));
 type Props = {
   training: boolean;
-  train: (mode: import("../flight/talents").Variant) => void;
+  train: (mode: import("../flight/talents").Variant | "pursuit") => void;
   inspect: (id?: Craft, dx?: number, dy?: number) => void;
   abilityKey: string;
   assist: string;
@@ -518,6 +519,13 @@ function Hangar({
           {bank.wins === 1 ? "" : "s"}
         </span>
         <div className="trial-links">
+          <button
+            className="range-link pursuit-link"
+            onClick={() => train("pursuit")}
+          >
+            <Navigation size={16} />
+            {t("Poursuite")}
+          </button>
           <button
             className="range-link siphon-link"
             title={t("Siphon sous le feu")}

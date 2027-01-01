@@ -132,12 +132,14 @@ export function Reticle({
         (direction.y - y) * innerHeight,
       ) > 130);
   const angle =
-    direction && !direction.off
-      ? Math.atan2(
-          (direction.x - x) * innerWidth,
-          (y - direction.y) * innerHeight,
-        )
-      : (rel?.angle ?? 0);
+    rel && rel.degrees > 90
+      ? rel.angle
+      : direction && !direction.off
+        ? Math.atan2(
+            (direction.x - x) * innerWidth,
+            (y - direction.y) * innerHeight,
+          )
+        : (rel?.angle ?? 0);
   const boostText = d.cooling
     ? (Math.ceil(10 * d.cooling) / 10).toFixed(1) + " s"
     : d.exhausted && d.ready
@@ -266,6 +268,18 @@ export function Reticle({
               }
             />
             {impact.hull && <path d="M49 35L53 31L57 35Z" />}
+          </g>
+        )}
+        {rel && rel.degrees > 90 && (
+          <g
+            transform={"rotate(" + (rel.angle * 180) / Math.PI + " 53 53)"}
+            data-rear="true"
+            stroke="#ff9c52"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <path d="M33 9 Q53 -1 73 9" opacity=".7" />
+            <path d="M47 2 L53 -4 L59 2" />
           </g>
         )}
         {cue && (

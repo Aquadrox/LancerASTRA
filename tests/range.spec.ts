@@ -100,6 +100,12 @@ test("essayer gratuitement, comparer deux tirs et reprendre sans modifier la sau
   await page.keyboard.press("Escape");
   await click("Menu principal");
   expect(await saved(page)).toEqual(suspended);
+  await click("Exercice de poursuite");
+  await page.locator(".flight-coach").waitFor();
+  await page.mouse.click(400, 250);
+  await page.keyboard.press("Escape");
+  await click("Menu principal");
+  expect(await saved(page)).toEqual(suspended);
   await page.reload();
   await click("Reprendre l’expédition");
   await expect(page.locator(".weapons")).toContainText("Canon lourd");

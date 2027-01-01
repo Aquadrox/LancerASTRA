@@ -27,7 +27,7 @@ export function bearing(ship: ShipState, enemy: Pick<Enemy, "pos">) {
           ? "Arrière " + side.toLowerCase()
           : side;
   // Clockwise from the top of the instrument. A straight U-turn has no preferred side.
-  const angle = transverse < 0.001 ? Math.PI : Math.atan2(local.x, local.y);
+  const angle = transverse < 0.001 ? Math.PI / 2 : Math.atan2(local.x, local.y);
   return { degrees, label, angle, distance };
 }
 

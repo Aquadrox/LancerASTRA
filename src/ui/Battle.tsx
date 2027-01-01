@@ -1,4 +1,5 @@
 import { useText, combatText } from "./language";
+import { PursuitHud } from "./Pursuit";
 import { pulses } from "../flight/evasion";
 import { trialSeconds } from "../flight/range";
 import { mantaId } from "../flight/manta";
@@ -95,7 +96,9 @@ export function Battle({
 
   return (
     <>
-      {f.evasion?.jamming ? (
+      {f.pursuit ? (
+        <PursuitHud ship={s} input={input} assist={assist} />
+      ) : f.evasion?.jamming ? (
         <div className="objective range-hud evasion-hud jam-hud">
           <small>{t("Brouillage de Manta")}</small>
           <strong>
@@ -384,7 +387,9 @@ export function Battle({
             <>
               <div>
                 <b>{t(f.weapon.name)}</b>
-                {(!f.drill || !f.skillUsed) && <kbd>{weapon}</kbd>}
+                {!f.pursuit && (!f.drill || !f.skillUsed) && (
+                  <kbd>{weapon}</kbd>
+                )}
               </div>
               <div className="heat">
                 <i
@@ -398,7 +403,7 @@ export function Battle({
                 {f.hot ? t("Surchauffe") : t("Clic gauche · Tir")}{" "}
                 <span>{Math.round(f.heat)} %</span>
               </div>
-              {!f.drill && (
+              {!f.drill && !f.pursuit && (
                 <>
                   <div className={f.lock === 1 ? "locked" : ""}>
                     Missiles × {f.missiles}
@@ -480,8 +485,14 @@ export function Battle({
       )}
       {f.enemies.map((e) => {
         const selected = target === e;
-        const { off, angle, style, depth, y } = project(s, e.pos, pose);
+        const { off, angle, style, depth, x, y } = project(s, e.pos, pose);
         if (off && !selected) return null;
+        // Keep the edge arrow above the radar and gauges on short displays.
+        // Preserve the true bearing and never move a visible target.
+        if (off && y > 0 && x > 0.64)
+          style.top = `min(${style.top}, calc(96% - clamp(90px, 11vw, 190px) - 18px))`;
+        if (off && y > 0 && x < -0.4)
+          style.top = `min(${style.top}, calc(94% - 6em - 18px))`;
         const size = Math.max(
           36,
           Math.min(
@@ -518,6 +529,7 @@ export function Battle({
               </div>
             )}
             {selected &&
+              (!f.pursuit || !f.pursuit.ticks || off) &&
               (!f.evasion || off) &&
               (!f.drill || !f.skillUsed || off) && (
                 <div
@@ -530,7 +542,7 @@ export function Battle({
                   }
                 >
                   <b>{combatText(e.name, t)}</b>
-                  {!f.drill && !f.evasion && (
+                  {!f.drill && !f.evasion && !f.pursuit && (
                     <div className="hp">
                       <i style={{ width: (e.hp / e.max) * 100 + "%" }} />
                     </div>
