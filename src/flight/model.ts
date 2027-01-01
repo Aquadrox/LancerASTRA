@@ -58,6 +58,7 @@ export const bindings = {
   priorities: "KeyT",
   rally: "KeyY",
   spacing: "KeyX",
+  berth: "KeyK",
 };
 export type Action = keyof typeof bindings;
 export const labels: Record<Action, string> = {
@@ -81,6 +82,7 @@ export const labels: Record<Action, string> = {
   priorities: "Changer d’objectif",
   rally: "Rappeler l’escouade",
   spacing: "Espacement des ailiers",
+  berth: "Sas de Khepri",
 };
 export type GameSettings = {
   language?: "fr" | "en";
@@ -125,6 +127,7 @@ export type GameState =
   | "pause"
   | "success"
   | "lost"
+  | "berth"
   | "tessa"
   | "priorities"
   | "journal"

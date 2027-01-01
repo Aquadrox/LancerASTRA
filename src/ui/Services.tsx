@@ -13,6 +13,8 @@ import "./services.css";
 export type DockPanel = DockServices & {
   activateService: (action: Service) => void;
   departure: React.ReactNode;
+  berth: () => void;
+  berthKey: string;
 };
 
 function ServiceText({ action }: { action: Service }) {
@@ -83,6 +85,12 @@ export function DockLinks({ panel }: { panel: DockPanel }) {
           </button>
         );
       })}
+      {panel.port === "outpost" && (
+        <button className="berth-link" onClick={panel.berth}>
+          <kbd aria-hidden="true">{panel.berthKey}</kbd>
+          {t("Entrer au sas")}
+        </button>
+      )}
       {panel.departure}
     </div>
   );

@@ -61,6 +61,7 @@ export function Journal({
   suspended,
   onPact,
   dockKey,
+  inBay,
   initialFocus,
   depart,
   followStory,
@@ -73,6 +74,7 @@ export function Journal({
   depart: (row: Departure) => void;
   followStory: (id: Specialist) => void;
   binding: (action: Action) => string;
+  inBay?: boolean;
   initialFocus?: Focus | "board" | "hangar";
   fly: (i: Goal, track?: number) => void;
   close: () => void;
@@ -178,7 +180,7 @@ export function Journal({
         <div className="expbar">
           <button onClick={close}>
             <ArrowLeft size={16} />
-            {t("Retour au vol")}
+            {t(inBay ? "Retour au sas" : "Retour au vol")}
           </button>
           <small>
             <Orbit size={17} />

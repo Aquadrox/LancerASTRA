@@ -1,3 +1,6 @@
+import { berthPose } from "../flight/berth";
+import { khepriBay } from "./berth";
+import { heading } from "./heading";
 import { beltUpdate } from "./belt";
 import { rings } from "./orbit";
 import { wake } from "./wake";
@@ -179,7 +182,8 @@ function belt(scene: Scene, rock: Texture) {
   return { field, update, stone };
 }
 function base(scene: Scene) {
-  const { root, part, tube, box, finish } = workshop(scene, "Station Khepri");
+  const { root, part, box, finish } = workshop(scene, "Station Khepri");
+  const { tube, finish: seal } = workshop(scene, "Capot du sas");
   const steel = paint(scene, "#637080"),
     dark = paint(scene, "#253242"),
     white = paint(scene, "#e6e3db"),
@@ -225,7 +229,9 @@ function base(scene: Scene) {
   }
   dockLights(root, box, false);
   root.position.copyFrom(station);
-  return finish();
+  const cap = seal();
+  cap.parent = root;
+  return { stationMesh: finish(), cap };
 }
 export async function makeWorld(canvas: HTMLCanvasElement) {
   TransformNode.BillboardUseParentOrientation = true;
@@ -268,7 +274,8 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   let ribbon: ReturnType<typeof wake> | undefined;
   const active = new TransformNode("Mission", s);
   const { field, update, stone } = belt(s, rock),
-    stationMesh = base(s);
+    { stationMesh, cap } = base(s);
+  let bay: ReturnType<typeof khepriBay> | undefined;
   field.parent = stationMesh.parent = active;
   let trade: ReturnType<typeof commerce> | undefined;
   const gateSteel = paint(s, "#536479", 0, 0.42),
@@ -383,6 +390,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     network?: import("../flight/atlas").Network,
     scans?: import("../flight/atlas").System[],
     rescued?: number,
+    berthTime?: number,
   ) {
     inspectionChanged = false;
     const id = menu ? (inspection ?? selected) : ship.craft;
@@ -420,6 +428,10 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         (!far && !ship.fight?.sector?.sentinel && !ship.fight?.sector?.region),
     );
     stationMesh.setEnabled(!far);
+    const docking = berthTime !== undefined;
+    if (docking && !bay) bay = khepriBay(s, stationMesh);
+    cap.setEnabled(!docking);
+    bay?.root.setEnabled(docking);
     stars.rotation.x =
       region === "oris"
         ? 1.5
@@ -527,7 +539,45 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
         pos.add(ship.chase.applyRotationQuaternion(view)),
       );
     }
-    const streak = !menu && ship.boosting && !settings.stable;
+    let thrust = 1;
+    if (berthTime !== undefined && bay) {
+      const p = berthPose(ship, berthTime);
+      bay.update(p);
+      // The dock rotates with the station. Start behind the ship, then
+      // swing around the landing pad once the camera has cleared the doors.
+      const roll = Q.RotationAxis(V.Forward(), stationMesh.rotation.z);
+      // Preserve the exterior position as the camera adopts the station roll.
+      craft.position.set(p.x, p.y, p.z);
+      if (p.settle > 0)
+        craft.position.applyRotationQuaternionToRef(roll, craft.position);
+      craft.position.addInPlace(station);
+      const yaw = Q.RotationYawPitchRoll(Math.PI, 0, 0);
+      craft.rotationQuaternion = Q.Slerp(
+        ship.q,
+        roll.multiply(yaw),
+        Math.min(1, berthTime / 1.45),
+      );
+      const orbit = settings.stable
+        ? 0
+        : Math.max(0, Math.min(1, (berthTime - 3.85) / 1.75));
+      const sweep = orbit * orbit * (3 - 2 * orbit);
+      const arc = sweep * 2.28;
+      const radius = 20 - 5 * Math.sin(arc);
+      const boom = vec(
+        -12.4 * Math.sin((sweep * Math.PI) / 2),
+        4.6 + 2.15 * orbit,
+        Math.cos(arc) * radius,
+      );
+      camera.position.copyFrom(
+        craft.position.add(boom.applyRotationQuaternion(roll)),
+      );
+      camera.rotationQuaternion!.copyFrom(
+        roll.multiply(heading(boom.negate())),
+      );
+      camera.fov = Math.max(0.94, Math.min(1.47, 1.1 / aspect));
+      thrust = 1 - 0.94 * p.settle;
+    }
+    const streak = !docking && !menu && ship.boosting && !settings.stable;
     if (streak) ribbon ??= wake(s);
     ribbon?.(
       ship,
@@ -538,6 +588,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       streak,
     );
     fighter.jets.scaling.z =
+      thrust *
       (menu
         ? inspection
           ? 1.65
@@ -548,7 +599,8 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       (1 + 0.045 * Math.sin(timer * 26));
     for (const p of fighter.plumes)
       p.scaling.setAll(
-        (menu ? 1 : ship.boosting ? 2 : 1.04 + ship.speed * 0.005) *
+        thrust *
+          (menu ? 1 : ship.boosting ? 2 : 1.04 + ship.speed * 0.005) *
           (1 + 0.03 * Math.sin(timer * 42)),
       );
     key.position.copyFrom(craft.position.subtract(key.direction.scale(16)));

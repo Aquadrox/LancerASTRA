@@ -1,3 +1,5 @@
+import { requestBerth, berthSeconds } from "./flight/berth";
+import { Berth } from "./ui/Berth";
 import { sign, mediate } from "./flight/diplomacy";
 import { localTraffic } from "./flight/traffic";
 import { Blockade } from "./ui/Blockade";
@@ -266,6 +268,7 @@ let world: Awaited<ReturnType<typeof makeWorld>>;
 let ship = new ShipState(),
   input = newInput(),
   mode: GameState = "menu";
+let berthTime: number | undefined;
 let pose = { pos: ship.pos, q: ship.q };
 let prev = ship.pos.clone(),
   orientation = ship.q.clone();
@@ -299,6 +302,7 @@ function clear() {
 }
 function change(next: GameState) {
   if (
+    next === "berth" ||
     next === "tessa" ||
     next === "priorities" ||
     next === "journal" ||
@@ -318,6 +322,7 @@ function change(next: GameState) {
       next === "flight")
   )
     input.cruise = true;
+  if (next !== "berth" && next !== "journal") berthTime = undefined;
   mode = next;
   if (next === "flight") pose = { pos: ship.pos, q: ship.q };
   if (next === "lost" && ship.freight) {
@@ -390,6 +395,8 @@ function back() {
     audio.stopPreview();
     panel = "Paramètres";
   } else if (panel) panel = "";
+  else if (mode === "berth") change("flight");
+  else if (mode === "journal" && berthTime !== undefined) change("berth");
   else if (mode === "flight") change("pause");
   else if (mode === "priorities") togglePriorities();
   else if (
@@ -572,7 +579,35 @@ function followStory(id: Specialist) {
   }
   change("flight");
 }
+function berth() {
+  if (mode === "flight") {
+    if (!requestBerth(ship)) return;
+    prev.copyFrom(ship.pos);
+    orientation.copyFrom(ship.q);
+    berthTime = pilot.settings.stable ? berthSeconds : 0;
+    change("berth");
+    audio.play("select");
+  } else if (mode === "berth") {
+    if (berthTime === berthSeconds) change("flight");
+    else {
+      berthTime = berthSeconds;
+      audio.play("lock");
+      refresh();
+    }
+  }
+}
+function bayService(page: "hangar" | "board") {
+  if (mode !== "berth") return;
+  berthTime = berthSeconds;
+  journalEntry = page;
+  sound();
+  change("journal");
+}
 function openJournal() {
+  if (mode === "journal" && berthTime !== undefined) {
+    back();
+    return;
+  }
   if (!ship.freight || !["flight", "priorities", "journal"].includes(mode))
     return;
   sound();
@@ -1029,6 +1064,21 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   const match = actions.find((a) => pilot.settings.keys[a] === e.code);
+  if (mode === "berth") {
+    if (match === "berth" || match === "journal") {
+      e.preventDefault();
+      if (!e.repeat) {
+        if (match === "berth") berth();
+        else bayService("board");
+      }
+    }
+    return;
+  }
+  if (mode === "flight" && match === "berth") {
+    e.preventDefault();
+    if (!e.repeat) berth();
+    return;
+  }
   if (mode === "tessa" && match === "ability") {
     e.preventDefault();
     if (!e.repeat) jamPatrol();
@@ -1613,6 +1663,11 @@ function Controls() {
         </p>
         <p>
           {t(
+            "À Khepri, utilise la touche du sas pour entrer, passer l’animation puis décoller. Échap permet de repartir à tout moment.",
+          )}
+        </p>
+        <p>
+          {t(
             "À gauche du viseur, l’arc bleu indique la poussée disponible. À droite, l’arc orange suit la chauffe. Suis la flèche vers la cible. Le centre devient vert quand les canons sont alignés. L’angle se mesure depuis le nez du vaisseau.",
           )}
         </p>
@@ -2025,6 +2080,8 @@ function HUD() {
   const panel = services && {
     ...services,
     activateService,
+    berth,
+    berthKey: key("berth"),
     departure: (
       <DepartureLink
         ship={ship}
@@ -2454,6 +2511,7 @@ function App() {
   const overlay =
     panel ||
     (mode !== "priorities" &&
+      mode !== "berth" &&
       mode !== "tessa" &&
       mode !== "journal" &&
       mode !== "atlas" &&
@@ -2518,6 +2576,7 @@ function App() {
           depart={choosePriority}
           followStory={followStory}
           binding={key}
+          inBay={berthTime !== undefined}
           initialFocus={journalEntry}
           dockKey={key("dock")}
           suspended={pilot.run}
@@ -2603,6 +2662,17 @@ function App() {
           engage={engagePatrol}
         />
       )}
+      {mode === "berth" && berthTime !== undefined && (
+        <Berth
+          ship={ship}
+          time={berthTime}
+          shortcut={key("berth")}
+          journal={key("journal")}
+          advance={berth}
+          service={bayService}
+          close={back}
+        />
+      )}
       {mode === "flight" && <HUD />}
       {overlay &&
         (range instanceof PursuitSession ? (
@@ -2678,6 +2748,7 @@ async function init() {
     noStorage = true;
   }
   world = await makeWorld(canvas);
+  let lastBerth: number | undefined;
   let last = performance.now(),
     acc = 0,
     display = 0,
@@ -2686,6 +2757,18 @@ async function init() {
     const now = performance.now(),
       dt = Math.max(0, Math.min(1, (now - last) / 1000));
     last = now;
+    if (
+      mode === "berth" &&
+      berthTime !== undefined &&
+      berthTime < berthSeconds &&
+      !document.hidden
+    ) {
+      const before = berthTime;
+      berthTime = Math.min(berthSeconds, berthTime + Math.min(0.12, dt));
+      if (before < 1 && berthTime >= 1) audio.play("resonance");
+      if (berthTime === berthSeconds) audio.play("lock");
+      refresh();
+    }
     if (mode === "flight") {
       ship.stable = !!pilot.settings.stable;
       input.toggleGuide = pilot.settings.toggleGuide;
@@ -2901,6 +2984,9 @@ async function init() {
     if (
       (panel ||
         (mode === "expedition" && !world.inspectionChanged) ||
+        (mode === "berth" &&
+          berthTime === berthSeconds &&
+          lastBerth === berthSeconds) ||
         mode === "pause" ||
         mode === "priorities" ||
         mode === "tessa" ||
@@ -2913,6 +2999,7 @@ async function init() {
     )
       return;
     lastDraw = now;
+    lastBerth = berthTime;
     pose = {
       pos: V.Lerp(prev, ship.pos, acc / step),
       q: Q.Slerp(orientation, ship.q, acc / step),
@@ -2928,6 +3015,7 @@ async function init() {
       pilot.legacy?.network,
       pilot.legacy?.scans,
       visiblePods(ship, pilot.legacy),
+      berthTime,
     );
     if (!ready && world.eng.frameId > 1) {
       ready = true;
