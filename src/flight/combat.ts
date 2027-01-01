@@ -8,6 +8,7 @@ import {
   volleyDelay,
   type Volley,
 } from "./manta";
+
 import { scanSeconds, tickScan, type Scan } from "./pax";
 import { magazine } from "./fleet";
 import { catalogue, type Weapon } from "./equipment";
@@ -30,6 +31,10 @@ import type { FlightInput, ShipState } from "./model";
 
 // A separate patrol sector, clear of the training circuit.
 export const patrol = new V(2400, 0, 0);
+export const interceptSeconds = 26;
+export function convoyFlyby(time: number) {
+  return patrol.add(new V(-115 + time * 11, -34, 136 + time * 17));
+}
 const dt = 1 / 60;
 export const guns: readonly Weapon[] = [catalogue.twin, catalogue.heavy];
 export const shotLife = 1.75;
@@ -176,6 +181,11 @@ export class Encounter {
   arrival?: { point: number[]; at: number };
   volley?: Volley;
   nadir?: "approach" | "salvo" | "escort" | "laser" | "cleared";
+  get seizureIn() {
+    return this.sector?.blockade === undefined
+      ? undefined
+      : Math.max(0, interceptSeconds - this.time);
+  }
   get beacon() {
     return this.sector?.nadir && !this.nadir;
   }
@@ -1005,6 +1015,14 @@ export class Encounter {
     this.bursts = this.bursts.filter(
       (b) => (b.age += dt) < (b.color === "hit" ? 0.19 : 0.85),
     );
+    if (this.sector?.blockade !== undefined) {
+      if (this.time >= interceptSeconds - 1e-9) return "lost";
+      if (
+        this.time >= interceptSeconds - 8 &&
+        this.time - dt < interceptSeconds - 8
+      )
+        this.events.push("warning");
+    }
     if (this.scan) tickScan(s, dt);
     if (!s.hull) return "lost";
     if (this.arrival) this.reinforce(s);
@@ -1071,6 +1089,9 @@ export class Encounter {
     }
     this.shots = this.shots.filter((p) => p.life > 0);
     if (!s.hull) return "lost";
+    // Destroying the last blockader opens the passage immediately.
+    if (this.sector?.blockade !== undefined && !this.enemies.length)
+      return "success";
     for (const drop of [...this.pickups]) {
       const dist = V.Distance(drop.pos, s.pos);
       if (dist > drop.radius) continue;

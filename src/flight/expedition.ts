@@ -73,6 +73,7 @@ export const effects = [
 ];
 export type Wreck = { name: string; craft: Craft; credits: number };
 export type Sector = {
+  blockade?: number;
   log?: { seconds: number; damage?: number; repaired?: number };
   manta?: true;
   nadir?: true;
@@ -523,6 +524,7 @@ export function relayReward(bank: Legacy) {
     : catalogue.cruise.name;
 }
 export type Report = {
+  patrolDelta?: string;
   score?: number;
   wreck?: Wreck;
   paxBonus?: number;

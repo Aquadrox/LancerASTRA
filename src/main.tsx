@@ -1,3 +1,6 @@
+import { Blockade } from "./ui/Blockade";
+import { convoyFlyby } from "./flight/combat";
+import { interceptPatrol, threatened } from "./flight/blockade";
 import {
   useText,
   translator,
@@ -57,7 +60,8 @@ import {
   discoveries,
   tessaPosition,
   patrolPosition,
-  restricted,
+  hostilePatrol,
+  canAnswer,
   coverTessa,
   jump,
   technology,
@@ -194,8 +198,12 @@ let flightReturn: FlightReturn | undefined;
 let lastCheckpoint = 0;
 const bank = () => pilot.legacy ?? freshLegacy();
 let receipt = { text: "", until: 0 };
+function interception() {
+  const last = pilot.run?.path.at(-1);
+  return last?.mandate || last?.blockade !== undefined;
+}
 function sector() {
-  if (pilot.run?.path.at(-1)?.mandate) {
+  if (pilot.run && interception()) {
     expedition(pilot.run);
     return;
   }
@@ -287,6 +295,7 @@ function clear() {
 }
 function change(next: GameState) {
   if (
+    next === "tessa" ||
     next === "priorities" ||
     next === "journal" ||
     next === "atlas" ||
@@ -380,6 +389,7 @@ function back() {
   else if (mode === "flight") change("pause");
   else if (mode === "priorities") togglePriorities();
   else if (
+    mode === "tessa" ||
     mode === "journal" ||
     mode === "atlas" ||
     mode === "pause" ||
@@ -817,10 +827,27 @@ function formation(count: number, layout: Layout) {
 }
 function answerTessa() {
   if (mode !== "flight") return;
+  const b = bank();
+  if (threatened(b) && canAnswer(ship, network(b))) {
+    change("tessa");
+    audio.play("select");
+    return;
+  }
+  jamPatrol();
+}
+function engagePatrol() {
+  if (mode !== "tessa") return;
+  const run = interceptPatrol(ship, bank(), pilot.run);
+  if (!run) return;
+  audio.play("select");
+  storeRun(run);
+}
+function jamPatrol() {
   const b = bank(),
     next = coverTessa(ship, b);
   if (next === b) return;
   pilot = { ...pilot, legacy: next };
+  if (mode === "tessa") change("flight");
   input.cruise = true;
   audio.play("select");
   checkpoint();
@@ -978,6 +1005,11 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   const match = actions.find((a) => pilot.settings.keys[a] === e.code);
+  if (mode === "tessa" && match === "ability") {
+    e.preventDefault();
+    if (!e.repeat) jamPatrol();
+    return;
+  }
   if (
     mode === "expedition" &&
     report &&
@@ -1411,7 +1443,7 @@ function Menu() {
               <Row
                 hint={
                   pilot.run
-                    ? pilot.run.path.at(-1)?.mandate
+                    ? interception()
                       ? pilot.run.path.at(-1)?.ace
                       : pilot.run.day
                         ? t("Défi ·") + " " + pilot.run.day
@@ -1426,13 +1458,13 @@ function Menu() {
                 primary
                 go={() => expedition(pilot.run)}
               >
-                {pilot.run?.path.at(-1)?.mandate
+                {interception()
                   ? t("Reprendre l’interception")
                   : pilot.run
                     ? t("Reprendre l’expédition")
                     : t("Expédition")}
               </Row>
-              {!pilot.run?.path.at(-1)?.mandate && (
+              {!interception() && (
                 <Row
                   hint={
                     pilot.sector
@@ -1688,7 +1720,13 @@ function Overlay() {
                     {" " + t("CR à quai")}
                   </p>
                 )}
-                {mission && (
+                {mission && ship.fight?.sector?.blockade !== undefined && (
+                  <p>
+                    {t("Oris · Blocus")} · {t("Saisie dans")}{" "}
+                    {Math.ceil(ship.fight.seizureIn!)} s
+                  </p>
+                )}
+                {mission && ship.fight?.sector?.blockade === undefined && (
                   <p>
                     {ship.fight!.sector!.name} · {mission.cargo}{" "}
                     {mission.day ? t("pts de route") : t("CR en soute")}
@@ -1833,6 +1871,10 @@ function Overlay() {
                     <p>
                       {mission.day ? (
                         t("Abandonner cette tentative sans marquer de points ?")
+                      ) : mission.path.at(-1)?.blockade !== undefined ? (
+                        t(
+                          "Abandonner livre le fret aux Déliés et fragilise Oris.",
+                        )
                       ) : mission.path.at(-1)?.mandate ? (
                         t(
                           "Abandonner l’interception annule le contrat et coûte un point de confiance auprès de l’employeur.",
@@ -1903,9 +1945,11 @@ function HUD() {
   const customs = cutter && rel(cutter.pos);
   const traffic = ship.nav?.system === "oris" && pilot.legacy?.network;
   const ally =
-    traffic && traffic.convoy && traffic.convoy.remaining > 18
-      ? rel(tessaPosition(traffic, ship.time))
-      : ship.courier && !ship.abroad && rel(routePosition(ship.courier));
+    ship.fight?.sector?.blockade !== undefined
+      ? rel(convoyFlyby(ship.time))
+      : traffic && traffic.convoy && traffic.convoy.remaining > 18
+        ? rel(tessaPosition(traffic, ship.time))
+        : ship.courier && !ship.abroad && rel(routePosition(ship.courier));
   const raid = ship.courier?.escort;
   const wing = raid && rel(V.FromArray(raid.wing));
   const pod =
@@ -1913,7 +1957,7 @@ function HUD() {
     (busy(raid) || raid.rescue?.phase === "appel") &&
     rel(capsule(ship.courier!));
   const enemy =
-    traffic && restricted(traffic) && traffic.rebels < 2
+    traffic && hostilePatrol(traffic)
       ? rel(patrolPosition(ship.time))
       : raid &&
         raid.hp > 0 &&
@@ -2358,6 +2402,7 @@ function App() {
   const overlay =
     panel ||
     (mode !== "priorities" &&
+      mode !== "tessa" &&
       mode !== "journal" &&
       mode !== "atlas" &&
       mode !== "market" &&
@@ -2493,6 +2538,16 @@ function App() {
           escort={beginEscort}
           cancel={cancelEscort}
           signal={followSignal}
+        />
+      )}
+      {mode === "tessa" && (
+        <Blockade
+          bank={bank()}
+          busy={!!pilot.run}
+          signal={key("ability")}
+          close={back}
+          jam={jamPatrol}
+          engage={engagePatrol}
         />
       )}
       {mode === "flight" && <HUD />}
@@ -2677,6 +2732,8 @@ async function init() {
           }
           if (
             ((scanning && ship.fight.scan?.remaining === 0) ||
+              (ship.fight.sector?.blockade !== undefined &&
+                challengeKills !== ship.fight.kills) ||
               ((ship.fight.sector?.manta || ship.fight.sector?.nadir) &&
                 (arrival !== ship.fight.arrival ||
                   volley !== ship.fight.volley ||
@@ -2769,6 +2826,7 @@ async function init() {
               lost ||
               next.path.at(-1)?.sentinel ||
               next.path.at(-1)?.mandate ||
+              next.path.at(-1)?.blockade !== undefined ||
               next.path.length === flightLength(next)
             )
               conclude(next, lost, lost ? "destruction" : undefined);
@@ -2792,6 +2850,7 @@ async function init() {
         (mode === "expedition" && !world.inspectionChanged) ||
         mode === "pause" ||
         mode === "priorities" ||
+        mode === "tessa" ||
         mode === "journal" ||
         mode === "atlas" ||
         mode === "market" ||

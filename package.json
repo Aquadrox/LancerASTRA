@@ -1,6 +1,6 @@
 {
   "name": "lancer-astra",
-  "version": "0.9.0-beta.27",
+  "version": "0.9.0-beta.28",
   "private": true,
   "type": "module",
   "scripts": {
@@ -27,6 +27,7 @@
     "balance:jam": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/jam.ts')\"",
     "balance:siphon": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/siphon.ts')\"",
     "balance:accuracy": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/accuracy.ts')\"",
+    "balance:blockade": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/blockade.ts')\"",
     "balance:sectors": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/sectors.ts')\"",
     "balance:pursuit": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/pursuit.ts')\""
   },

@@ -1,3 +1,4 @@
+import { resolvePatrol } from "./blockade";
 import { objective, route, type System } from "./atlas";
 import { enterSector, type SectorSave } from "./checkpoint";
 import { settle, type Run, type Legacy } from "./expedition";
@@ -102,6 +103,14 @@ export function finishFlight(
   lost: boolean,
   cause?: "destruction",
 ) {
+  if (run.path.at(-1)?.blockade !== undefined) {
+    const result = resolvePatrol(run, bank, lost);
+    return {
+      ...result,
+      sector: saved,
+      flightReturn: saved ? itinerary(saved, result.legacy) : undefined,
+    };
+  }
   const result = settle(run, bank, lost, cause);
   const legacy = run.path.at(-1)?.mandate
     ? afterBattle(bank, run, lost)

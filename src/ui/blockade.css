@@ -1,0 +1,137 @@
+.blockade {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: #03091894;
+  padding: 12px;
+  pointer-events: auto;
+}
+.blockade section {
+  width: min(720px, 100%);
+  padding: clamp(16px, 3vh, 28px) 24px 12px;
+  color: #edfcff;
+  background:
+    radial-gradient(ellipse at 8% 0, #123348eb, transparent 62%), #061322f7;
+  border: 1px solid #739ebb65;
+  box-shadow: 0 16px 80px #0009;
+  border-radius: 16px;
+}
+.blockade header,
+.blockade h2,
+.blockade button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.blockade header {
+  position: static;
+  justify-content: flex-start;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: #79e4fa;
+}
+.blockade header button,
+.blockade .later {
+  background: none;
+  border: none;
+  color: #bbd6e9;
+  margin-left: auto;
+}
+.blockade .later {
+  margin: 8px auto 0;
+  font-size: 13px;
+  padding: 6px;
+}
+.blockade h1 {
+  font-size: clamp(23px, 4vh, 34px);
+  margin: 4px 0;
+}
+.blockade p {
+  color: #ccdeed;
+  font-size: 14px;
+  line-height: 1.35;
+  margin: 0;
+}
+.responses {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+.responses article {
+  --tone: #76e4ff;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px;
+  border: 1px solid #85c3e84a;
+  border-radius: 10px;
+  border-top: 2px solid var(--tone);
+  background: #0c1f32;
+}
+.responses article + article {
+  --tone: #ffbe83;
+  background: linear-gradient(140deg, #322635, #141c31);
+}
+.responses h2 {
+  justify-content: flex-start;
+  font-size: 19px;
+  color: var(--tone);
+  margin: 0;
+}
+.responses strong {
+  font-size: 17px;
+  margin-top: 6px;
+}
+.responses span {
+  font-size: 13px;
+  color: #9defd3;
+}
+.responses p:last-of-type {
+  color: #ffcfb6;
+  font-size: 13px;
+  flex: 1;
+  margin-bottom: 4px;
+}
+.responses button {
+  justify-content: center;
+  color: #07192b;
+  background: var(--tone);
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  min-height: 40px;
+}
+.blockade button {
+  cursor: pointer;
+}
+.blockade button:hover:not(:disabled) {
+  filter: brightness(1.18);
+}
+.blockade button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.seizure {
+  color: #a8edff;
+}
+.seizure[data-critical="true"] {
+  color: #ff9e76;
+}
+.seizure progress {
+  width: 72px;
+  height: 6px;
+  vertical-align: middle;
+  accent-color: currentColor;
+}
+@media (max-width: 600px) {
+  .responses {
+    grid-template-columns: 1fr;
+  }
+  .blockade section {
+    padding: 14px;
+  }
+}

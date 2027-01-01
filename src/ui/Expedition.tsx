@@ -661,6 +661,7 @@ export function Expedition({
         back={() => open(null)}
       />
     );
+  const patrol = report?.run.path.at(-1)?.blockade !== undefined;
   const score = report?.score ? scoreParts(report.run) : undefined;
   const level = run?.path.length ?? 0;
   const chooseCard = run?.phase === "choice";
@@ -707,21 +708,27 @@ export function Expedition({
                     : report.run.path.length + " " + t("sur 5")))}
             </small>
             <h1>
-              {report.run.day
-                ? report.outcome === "lost"
-                  ? t("Défi manqué")
-                  : t("Défi réussi")
-                : report.run.path.at(-1)?.mandate
-                  ? report.outcome === "lost"
-                    ? t("Interception manquée")
-                    : t("Noyau récupéré")
+              {patrol
+                ? !report.patrolDelta
+                  ? t("Convoi indisponible")
                   : report.outcome === "lost"
-                    ? t("Expédition perdue")
-                    : report.run.path.at(-1)?.sentinel
-                      ? t("Zénith vaincu")
-                      : report.outcome === "win"
-                        ? t("Gardien vaincu")
-                        : t("Extraction réussie")}
+                    ? t("Fret saisi")
+                    : t("Passage sécurisé")
+                : report.run.day
+                  ? report.outcome === "lost"
+                    ? t("Défi manqué")
+                    : t("Défi réussi")
+                  : report.run.path.at(-1)?.mandate
+                    ? report.outcome === "lost"
+                      ? t("Interception manquée")
+                      : t("Noyau récupéré")
+                    : report.outcome === "lost"
+                      ? t("Expédition perdue")
+                      : report.run.path.at(-1)?.sentinel
+                        ? t("Zénith vaincu")
+                        : report.outcome === "win"
+                          ? t("Gardien vaincu")
+                          : t("Extraction réussie")}
             </h1>
             <p>
               {report.run.kills}
@@ -790,7 +797,18 @@ export function Expedition({
                     t("CR inclus")}
               </p>
             )}
-            {report.run.day ? (
+            {patrol ? (
+              report.patrolDelta && (
+                <>
+                  <strong>
+                    {report.outcome === "lost"
+                      ? t("Six minerais saisis · Aucun paiement")
+                      : t("Tessa · 120 CR à l’arrivée à Nacre")}
+                  </strong>
+                  <p>{reputationText(report.patrolDelta, t)}</p>
+                </>
+              )
+            ) : report.run.day ? (
               <>
                 <strong>
                   {report.score} pts · +{report.income}

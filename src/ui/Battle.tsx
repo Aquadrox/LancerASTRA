@@ -1,3 +1,4 @@
+import { interceptSeconds } from "../flight/combat";
 import { useText, combatText } from "./language";
 import { PursuitHud } from "./Pursuit";
 import { pulses } from "../flight/evasion";
@@ -229,15 +230,17 @@ export function Battle({
         <div className="objective" data-nadir={f.nadir}>
           <small>
             {f.sector
-              ? f.sector.ace
-                ? f.sector.name + " " + t("· Prime")
-                : f.sector.sentinel
-                  ? t("Solis · La Couronne")
-                  : (f.sector.daily ? t("Défi ·") + " " : "") +
-                    f.sector.name +
-                    " · " +
-                    (f.sector.level + 1) +
-                    (f.sector.daily ? "/" + dailyLength : "/5")
+              ? f.sector.blockade !== undefined
+                ? t("Oris · Blocus")
+                : f.sector.ace
+                  ? f.sector.name + " " + t("· Prime")
+                  : f.sector.sentinel
+                    ? t("Solis · La Couronne")
+                    : (f.sector.daily ? t("Défi ·") + " " : "") +
+                      f.sector.name +
+                      " · " +
+                      (f.sector.level + 1) +
+                      (f.sector.daily ? "/" + dailyLength : "/5")
               : t("Défense de Khepri")}
             {"　/　"}
             {f.kills}
@@ -339,25 +342,33 @@ export function Battle({
                 </span>
               </>
             )}
-            {f.sector && (
-              <>
+            {f.seizureIn !== undefined ? (
+              <span className="seizure" data-critical={f.seizureIn <= 8}>
                 <br />
-                {f.sector.janus && target
-                  ? f.janusBeam
-                    ? t("Phase 2 · Laser")
-                    : f.focus?.boss
-                      ? t("Phase 1 · Salves")
-                      : t("Janus en approche")
-                  : t(anomalies[f.sector.anomaly])}{" "}
-                ·{" "}
-                {f.sector.janus && target
-                  ? t(anomalies[f.sector.anomaly])
-                  : f.sector.ace
-                    ? t("Noyau requis")
-                    : "+" +
-                      f.sector.credits +
-                      (f.sector.daily ? " pts" : " CR")}
-              </>
+                {t("Saisie dans")} {Math.ceil(f.seizureIn)} s{" "}
+                <progress max={interceptSeconds} value={f.seizureIn} />
+              </span>
+            ) : (
+              f.sector && (
+                <>
+                  <br />
+                  {f.sector.janus && target
+                    ? f.janusBeam
+                      ? t("Phase 2 · Laser")
+                      : f.focus?.boss
+                        ? t("Phase 1 · Salves")
+                        : t("Janus en approche")
+                    : t(anomalies[f.sector.anomaly])}{" "}
+                  ·{" "}
+                  {f.sector.janus && target
+                    ? t(anomalies[f.sector.anomaly])
+                    : f.sector.ace
+                      ? t("Noyau requis")
+                      : "+" +
+                        f.sector.credits +
+                        (f.sector.daily ? " pts" : " CR")}
+                </>
+              )
             )}
           </span>
         </div>

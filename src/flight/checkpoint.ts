@@ -156,7 +156,13 @@ export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
     run.missiles + mods.extra,
   );
   // Old checkpoints lack cumulative hull damage. Leave that sector unmeasured.
-  if (!saved && !run.day && !f.sector?.sentinel && !f.sector?.mandate)
+  if (
+    !saved &&
+    !run.day &&
+    !f.sector?.sentinel &&
+    !f.sector?.mandate &&
+    f.sector?.blockade === undefined
+  )
     f.hullDamage = 0;
   if (!saved) return ship;
   restoreFlight(ship, saved);
@@ -187,7 +193,13 @@ export function finishSector(run: Run, ship: ShipState, lost: boolean): Run {
   const hull = lost ? 0 : Math.min(100, ship.hull + (fight.mods?.repair ?? 0));
   const sector = run.path.at(-1);
   let path = run.path;
-  if (sector && !run.day && !sector.sentinel && !sector.mandate) {
+  if (
+    sector &&
+    !run.day &&
+    !sector.sentinel &&
+    !sector.mandate &&
+    sector.blockade === undefined
+  ) {
     const damage = fight.hullDamage;
     // Reconcile actual hull changes including pickups, skills and capped repairs.
     // An abandoned ship can still have hull even though the run is over.

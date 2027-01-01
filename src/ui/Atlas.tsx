@@ -1,3 +1,4 @@
+import { threatened } from "../flight/blockade";
 import { DockPrompt, DockLinks, type DockPanel } from "./Services";
 import {
   inspection,
@@ -39,6 +40,8 @@ import {
   price,
   destinationText,
   restricted,
+  hostilePatrol,
+  canAnswer,
   radioRange,
   objective,
   cargo,
@@ -343,9 +346,13 @@ export function Atlas({
             </p>
             {restricted(n) && (
               <p>
-                {n.rebels >= 2
-                  ? t("Sauf-conduit actif · Tessa peut passer")
-                  : t("Patrouille à Oris · Livre les secours du Voile à Umbra")}
+                {n.convoy?.secured
+                  ? t("Tessa à l’abri · 120 CR à l’arrivée")
+                  : n.rebels >= 2
+                    ? t("Sauf-conduit actif · Tessa peut passer")
+                    : t(
+                        "Patrouille à Oris · Livre les secours du Voile à Umbra",
+                      )}
               </p>
             )}
             <details>
@@ -620,18 +627,22 @@ export function Navigator({
         {effect && (
           <p style={{ color: "#ffdc8c" }}>{t(resonanceEffects[effect])}</p>
         )}
-        {nav.system === "oris" && restricted(n) && n.rebels < 2 && (
+        {nav.system === "oris" && hostilePatrol(n) && (
           <p>{t("Blocus · Patrouille des Déliés")}</p>
+        )}
+        {job?.secured && Number.isFinite(range) && (
+          <p>{t("Tessa à l’abri · 120 CR à l’arrivée")}</p>
         )}
         {job &&
           Number.isFinite(range) &&
           !job.paused &&
           (job.cover === undefined
-            ? job.remaining >= 26 &&
-              range <= 240 && (
+            ? canAnswer(s, n) && (
                 <button className="distress" onClick={answer}>
                   <kbd>{signal}</kbd>
-                  {t("Tessa · Couvrir 8 s · +30 CR")}
+                  {threatened(b)
+                    ? t("Tessa · Choisir la riposte")
+                    : t("Tessa · Couvrir 8 s · +30 CR")}
                 </button>
               )
             : job.cover < 8 && (

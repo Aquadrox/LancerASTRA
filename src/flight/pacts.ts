@@ -763,7 +763,7 @@ export function result(s: ShipState, b: Legacy, choice: 0 | 1) {
 export function impact(b: Legacy, v: Verdict, exposed = false) {
   return effects(b, { [v.gain]: 2, [v.loss]: -2 }, exposed);
 }
-function effects(
+export function effects(
   b: Legacy,
   changes: Partial<Record<House, number>>,
   exposed = false,

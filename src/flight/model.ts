@@ -122,6 +122,7 @@ export type GameState =
   | "pause"
   | "success"
   | "lost"
+  | "tessa"
   | "priorities"
   | "journal"
   | "atlas"

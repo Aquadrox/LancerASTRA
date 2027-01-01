@@ -161,6 +161,7 @@ export type Network = {
     fee: number;
     paused: boolean;
     intercepted: boolean;
+    secured?: boolean;
     cover?: number;
   };
 };
@@ -454,6 +455,9 @@ export function war(n: Network) {
 export function restricted(n: Network) {
   return war(n) === "Blocus des Déliés";
 }
+export function hostilePatrol(n: Network) {
+  return restricted(n) && n.rebels < 2 && !n.convoy?.secured;
+}
 export function technology(b: Legacy) {
   const n = network(b);
   return {
@@ -489,18 +493,24 @@ export function radioRange(s: ShipState, n: Network) {
     ? V.Distance(s.pos, tessaPosition(n, s.time))
     : Infinity;
 }
+export function canAnswer(s: ShipState, n: Network) {
+  const job = n.convoy;
+  return !!(
+    job &&
+    !job.paused &&
+    !job.secured &&
+    job.cover === undefined &&
+    job.remaining >= 26 &&
+    s.freight &&
+    !s.courier?.escort &&
+    s.hull > 0 &&
+    radioRange(s, n) <= 240
+  );
+}
 export function coverTessa(s: ShipState, b: Legacy) {
   const n = network(b),
     job = n.convoy;
-  if (
-    !job ||
-    job.paused ||
-    job.cover !== undefined ||
-    job.remaining < 26 ||
-    radioRange(s, n) > 240 ||
-    !plot(s, b, 0)
-  )
-    return b;
+  if (!job || !canAnswer(s, n) || !plot(s, b, 0)) return b;
   return { ...b, network: { ...n, convoy: { ...job, cover: 0 } } };
 }
 export function stationRadius(site: Site) {

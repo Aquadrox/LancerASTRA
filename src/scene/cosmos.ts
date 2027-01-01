@@ -1,3 +1,4 @@
+import { convoyFlyby } from "../flight/combat";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
@@ -21,7 +22,7 @@ import {
   cache,
   mist,
   gateAxis,
-  restricted,
+  hostilePatrol,
   patrolPosition,
   tessaPosition,
   type Network,
@@ -598,8 +599,9 @@ export function cosmos(scene: Scene) {
           : s.nav?.reverse
             ? Math.PI
             : 0;
-        if (id === "oris" && n && !s.fight) {
-          const hostile = restricted(n) && n.rebels < 2;
+        const defending = s.fight?.sector?.blockade !== undefined;
+        if (id === "oris" && n && (!s.fight || defending)) {
+          const hostile = !defending && hostilePatrol(n);
           if (hostile) {
             if (!patrol) {
               patrol = interceptor(scene, false);
@@ -618,14 +620,18 @@ export function cosmos(scene: Scene) {
               freighter = cormoran(scene);
               freighter.root.parent = root;
             }
-            freighter.root.position.copyFrom(tessaPosition(n, s.time));
+            freighter.root.position.copyFrom(
+              defending ? convoyFlyby(s.time) : tessaPosition(n, s.time),
+            );
             freighter.root.rotationQuaternion = heading(
-              sites.oris[0].pos.subtract(freighter.root.position),
+              defending
+                ? new V(11, 0, 17)
+                : sites.oris[0].pos.subtract(freighter.root.position),
             );
           }
           freighter?.root.setEnabled(!!n.convoy && n.convoy.remaining > 18);
         }
-        if (s.fight) {
+        if (s.fight && !defending) {
           patrol?.root.setEnabled(false);
           freighter?.root.setEnabled(false);
         }

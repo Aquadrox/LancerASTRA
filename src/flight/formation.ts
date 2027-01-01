@@ -6,7 +6,7 @@ import { xyz, sign, pirate, type Order } from "./escort";
 import {
   sites,
   patrolPosition,
-  restricted,
+  hostilePatrol,
   tessaPosition,
   tessaVelocity,
   type Network,
@@ -215,7 +215,7 @@ export function wings(
         pos: tessaPosition(network, s.time),
         vel: network.convoy.paused ? V.Zero() : tessaVelocity,
       });
-    if (restricted(network) && network.rebels < 2) {
+    if (hostilePatrol(network)) {
       const pos = patrolPosition(s.time);
       neighbors.push({
         pos,

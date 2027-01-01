@@ -2,7 +2,7 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import {
   network,
   objective,
-  restricted,
+  hostilePatrol,
   route,
   signals,
   sites,
@@ -82,7 +82,7 @@ export function departureLeg(s: ShipState, b: Legacy, target: Goal) {
       : "Obstacle sur le trajet"
     : s.haul?.kind === "sealed" && first.to
       ? "Contrôle douanier"
-      : path.includes("oris") && restricted(n) && n.rebels < 2
+      : path.includes("oris") && hostilePatrol(n)
         ? "Blocus · Patrouille des Déliés"
         : undefined;
   return {
