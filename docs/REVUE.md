@@ -1,13 +1,15 @@
 # LancerASTRA · Carnet de revue du pilote
 
-**En développement · 0.9.0-beta.34**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
+**En développement · 0.9.0-beta.35**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
 
 Les cases suivent tes essais. Elles restent ouvertes tant que tu n’as pas donné ton avis. Lors d’une demande de test, la fiche et le HTML seront fournis ensemble pour la même révision.
 
-**Pour revoir les nouveautés**, suis **β34A à β34E**. Commence à la station Khepri dans **Secteur libre**. Si tu es déjà ailleurs, choisis le [terminal le plus proche](MONDE_OUVERT.md#courriers-orbitaux).
+**Pour revoir les nouveautés**, commence par **β35A à β35C** à Khepri en **Secteur libre**. Garde **β35D et β35E** pour les voyages et les réglages de confort. Les limites des fiches précédentes décrivent leur version d’origine.
 
 <details>
 <summary>Retrouver les essais précédents</summary>
+
+Pour les courriers orbitaux, suis **β34A à β34E**. Commence à la station Khepri ou choisis le [terminal le plus proche](MONDE_OUVERT.md#courriers-orbitaux).
 
 Pour les horizons lointains, commence en **Secteur libre** à Khepri avec **β33A à β33D**. Garde **β33E** pour une sortie d’exploration et **β33F** pour un combat.
 
@@ -30,6 +32,18 @@ Les essais de la boucle initiale restent ouverts. Le colis de Pax reste à véri
 Extrais le ZIP portable et ouvre son fichier HTML dans Brave sur ordinateur. Le ZIP « Code » de GitHub contient les sources. Garde ton ancien fichier et ta sauvegarde. Selon les réglages de Brave, deux HTML ouverts à des emplacements différents peuvent avoir des stockages distincts. Pour vérifier une reprise, rouvre le même fichier au même endroit.
 
 Les touches ci-dessous correspondent au clavier AZERTY par défaut. Si tu as modifié les commandes, les indications du cockpit font foi. Si une expédition est déjà en cours, termine-la à ta convenance pour accéder au hangar. La suspension conserve le vol. L’abandon fait perdre du butin.
+
+## Priorité · Sortie de sas · 0.9 bêta 35
+
+**Prérequis** — Vanguard, aucun crédit requis. À Khepri, termine l’escorte rapprochée et livre le fret en attente. Commence sans **Caméra stable**. Note ton solde et ta soute avant le départ. Si tu as changé la touche du sas, utilise celle affichée.
+
+- [ ] **P1 · β35A · Sentir le départ** — Presse **K**, attends **À quai**, puis clique sur **Décoller**. Observe le plateau, la rotation et les réacteurs. Le vaisseau doit sortir nez vers l’espace et te rendre la main à 0 m/s, à 90 m du repère. Regarde si la caméra suit sans à-coup et si tu sens le passage du sas.
+- [ ] **P1 · β35B · Reprendre la main** — Rentre avec **K**, passe l’approche avec **K**, redécolle et presse **K** pendant la sortie. Tu dois revenir directement au cockpit sans te réarrimer. Refais le départ avec **L** pour lancer la charge dès la première pression, puis coupe-la avec **L**. Juge si les commandes répondent assez vite.
+- [ ] **P1 · β35C · Recharger en partant** — Au sas de Khepri à vide, choisis **Charger et décoller**, puis recharge pendant la rotation. Avec **Reprendre le secteur**, vérifie les huit cellules, le solde inchangé et Nacre en cible. Maintiens **Espace** jusqu’à Nacre et livre au sas. Vérifie le paiement de base de 70 CR et l’absence de double chargement.
+- [ ] **P1 · β35D · Partir avec Ibis** — À Khepri à vide, choisis **Défier Ibis**. Laisse la sortie se dérouler. Le décompte doit démarrer près de 29 s au retour du cockpit. À l’arrivée, encaisse au Levant. Sur le retour, essaie **Guidage automatique** dès la rotation. Observe le passage des galeries et la lisibilité des commandes dans une petite fenêtre.
+- [ ] **P2 · β35E · Comparer les ponts** — Essaie deux [quais de systèmes différents](MONDE_OUVERT.md#sortie-de-sas) avec des ailiers. Vérifie les panneaux, les repères lumineux et la fluidité lors de la première visite puis au retour. Avec **Paramètres → Caméra stable**, l’ancrage et le décollage sont immédiats. Vérifie la formation et le confort sur ta machine.
+
+**Limites** — Entrée et sortie guidées, sans pilotage dans le hangar. La structure centrale des onze ponts extérieurs est commune. Les détails de quai ne sont visibles qu’au sas. La durée peut s’allonger à très faible cadence. Les trajets choisis dans le journal conservent leur sortie directe.
 
 ## Priorité · Courriers orbitaux · 0.9 bêta 34
 
@@ -704,7 +718,8 @@ Dans **Expédition → Changer de vaisseau**, prends les coques à tour de rôle
 | 0.9 β33 · Approches après saut | 495 tests unitaires locaux. TypeScript, compilation et génération du HTML réussis. `npm run balance:travel` valide 464 arrivées guidées sur la graine 81, huit coques et 58 trajets par coque. Depuis le portail d’Umbra à Khepri, les 33,6 km vers le Levant prennent de 30,2 à 33,5 s de simulation. | Vérifier β33D à la main. Le banc exclut les épaves aléatoires et ne mesure pas les images par seconde. |
 | 0.9 β33 · Escouade | [Le contrôle précédent](https://github.com/Aquadrox/LancerASTRA/actions/runs/53197239315) a détecté un profil de test qui plaçait le Cormoran à 18,8 km après déplacement du portail. Écart initial de 1 978 m rétabli par rapport au pilote. Rappel et reprise validés dans Chromium, 26 tests ciblés réussis dont le trajet vers Oris avec trois ailiers. | Juger la lisibilité des repères d’escouade à l’arrivée en β33D. |
 | [0.9 β33 · f73ce94](https://github.com/Aquadrox/LancerASTRA/commit/f73ce94) | [GitHub Actions réussi](https://github.com/Aquadrox/LancerASTRA/actions/runs/53200326994) après correction du profil de rappel. 496 tests unitaires, 52 scénarios Chromium et HTML autonome. | Avis pilote β33 toujours en attente. |
-| [0.9 β34 · 4025323](https://github.com/Aquadrox/LancerASTRA/commit/4025323) | 505 tests unitaires locaux dont 96 départs guidés sur huit coques, contact à haute vitesse et paiement tardif. 464 trajets de référence, compilation et HTML autonome. Chromium en 800 × 500, détour par le journal, reprise et paiement unique. HTML chargé en mémoire hors connexion, [arrivée à 25,85 s](ibis-quai.jpg), rechargement, encaissement de 75 CR et abandon du retour. | Double-clic dans Brave, fluidité et ressenti β34A à β34E à vérifier. |
+| [0.9 β34 · 4025323](https://github.com/Aquadrox/LancerASTRA/commit/4025323) | [GitHub Actions réussi sur fc976ae](https://github.com/Aquadrox/LancerASTRA/actions/runs/53211136520), 505 tests unitaires et 53 scénarios Chromium. Contrôles locaux sur 96 départs guidés sur huit coques, contact à haute vitesse et paiement tardif. 464 trajets de référence, compilation et HTML autonome. Chromium en 800 × 500, détour par le journal, reprise et paiement unique. HTML chargé en mémoire hors connexion, [arrivée à 25,85 s](ibis-quai.jpg), rechargement, encaissement de 75 CR et abandon du retour. | Double-clic dans Brave, fluidité et ressenti β34A à β34E à vérifier. |
+| [0.9 β35 · c9bc00a](https://github.com/Aquadrox/LancerASTRA/commit/c9bc00a) | 520 tests unitaires locaux dont 104 sorties guidées par le sas sur treize quais et 96 courses guidées avec les huit coques. Compilation, création du HTML et cinq scénarios Chromium locaux réussis. Rechargement avec huit cellules pendant la sortie, commande réaffectée, caméra stable, fret de Nacre, Ibis et Levant. Onze ponts chargés hors connexion à partir de sauvegardes simulées, en 960 × 540, qualité Éco. [Décollage au Levant](depart-levant.jpg). | Ressenti β35A à β35E, performances sur le matériel du pilote et double-clic dans Brave à vérifier. |
 
 Les essais hors ligne automatisés utilisent le HTML autonome servi en mémoire dans Chromium. Sur la défense de Khepri à 960 × 540 en Standard, le relevé logiciel indicatif passe d’environ 135 000 triangles par image en alpha 5 à 70 000 en alpha 7. Le temps par image varie fortement sur ce banc. Aucun gain de FPS sur ton PC n’est établi.
 

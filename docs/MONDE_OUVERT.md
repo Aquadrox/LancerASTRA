@@ -1,5 +1,25 @@
 # Serments · Monde ouvert
 
+## Sortie de sas
+
+Sur les treize quais, **K** à l’ancrage ou **Décoller** lance une manœuvre de 2,8 s à cadence normale. Le plateau descend, la coque pivote et la caméra revient derrière les réacteurs. Le temps du secteur reste suspendu. Les équipiers attendent dehors et le chrono d’Ibis démarre au retour du pilotage.
+
+- **K**, **Échap**, **Reprendre les commandes** ou un clic dans l’espace passent la sortie. En **Caméra stable**, l’entrée et la sortie sont immédiates.
+- **Charger et décoller** et **Défier Ibis** préparent le trajet avant le départ. Pour partir directement, clique sur **Guidage automatique** pendant la manœuvre. Tu peux aussi maintenir **Espace** ou démarrer le moteur de voyage avec **L**. La première commande interrompt la séquence et s’applique au vol.
+- Sans commande, le vaisseau retrouve le vol libre à vitesse nulle, à 90 m du repère, orienté vers l’extérieur. Tu peux donc te raviser et redemander le sas. Le journal et les services rapides du cockpit gardent leur accès direct.
+- Si tu recharges la page pendant la sortie, **Reprendre le secteur** restaure le vol extérieur et le dernier chargement. Le jeu n’enregistre aucune position intermédiaire à l’intérieur de la station.
+
+| Système | Repères vus depuis le pont |
+| --- | --- |
+| Khepri | Sas fermé de la station, portique de Nacre et galeries superposées du Levant |
+| Oris | Trémies des mines et creusets de la fonderie |
+| Le Voile | Projecteurs obliques du Prisme et bobines du relais des Échos |
+| Lyr | Radiateurs de l’observatoire et membrures du chantier du Fjord |
+| Solis | Panneaux d’Hélios et arche dorée de l’Aube |
+| Umbra | Volets blindés du refuge et tours du comptoir de Minuit |
+
+Les onze ponts extérieurs partagent leur plateforme centrale. Le décor détaillé apparaît pendant l’arrimage. Les stations vues de loin conservent leurs modèles de vol.
+
 ## Courriers orbitaux
 
 Chaque système a sa propre ligne de fret entre deux stations. Sur **N → Radar local**, les losanges orange indiquent les cargos. En vol, le radar montre les contacts à moins de 500 m. Ibis apparaît en violet pendant le défi. Les convois de la liaison Khepri–Nacre restent présents. Les escortes rapprochées gardent leur espace libre.
@@ -99,11 +119,11 @@ En **Secteur libre**, cible **Station Khepri** et ralentis sous 35 m/s dans le r
 | **K** ou **Entrer au sas** | Coupe les gaz et le guidage, arrête le vaisseau, puis lance l’approche guidée. |
 | **K** pendant l’entrée | Passe directement à la plateforme. **Caméra stable** le fait dès l’entrée avec une vue arrière fixe. |
 | **J** ou **Missions**, **Hangar** | Ouvre le journal à la page indiquée, même pendant l’approche. **Retour au sas** ou **Échap** revient sur la plateforme. Choisir un cap lance le vol. |
-| **K** à quai, **Décoller** ou **Échap** depuis le sas | Rend le pilotage à la position d’approche, à vitesse nulle. **Échap** fonctionne dès le début. |
+| **K** à quai ou **Décoller** | Lance la [sortie de sas](#sortie-de-sas). **Échap** interrompt l’approche ou rend immédiatement le pilotage extérieur après ancrage. |
 
 Entrer au sas ne valide aucune transaction. À l’extérieur, **F** garde le service annoncé au viseur. Si tu as déjà attribué **K**, vérifie **Commandes → Sas de station**. Le raccourci indiqué en jeu tient compte de ton profil.
 
-L’animation dure environ 5,6 secondes à cadence normale. Seuls le décor, la coque et la caméra bougent pendant l’approche. Le temps du secteur reste suspendu et les ailiers attendent dehors. Une interruption en approche ramène à l’extérieur. Après ancrage, **Reprendre le secteur** replace le vaisseau au quai. Il n’y a ni pilotage manuel dans le sas ni trajet animé de sortie.
+L’animation dure environ 5,6 secondes à cadence normale. Seuls le décor, la coque et la caméra bougent pendant l’approche. Le temps du secteur reste suspendu et les ailiers attendent dehors. Une interruption en approche ramène à l’extérieur. Après ancrage, **Reprendre le secteur** replace le vaisseau au quai. L’entrée et la sortie dans le sas sont guidées.
 
 <a id="pont-nacre"></a>
 
