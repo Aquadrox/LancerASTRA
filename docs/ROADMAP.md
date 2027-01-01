@@ -311,7 +311,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Chasseurs et stations.** Passes décalées, tirs anticipés, réaction aux impacts. Pont d’amarrage sur chaque station, services locaux et reprise après ancrage. [Étude et choix](RECHERCHE_VOYAGE.md).
 - [x] **Sorties de porte.** Dégagement autour des axes de départ et alignement sur le bord du quai de Nacre en approche oblique. `npm run balance:travel` simule les changements de cap vers 58 trajets par coque, hors épave aléatoire.
 - [ ] **Essais pilote.** Vérifier les temps morts, la lisibilité du radar, la difficulté des passes et le confort des arrivées dans Brave. Voir [β33A à β33F](REVUE.md).
-- [ ] **Suite.** Étendre le trafic aux axes extérieurs, donner une identité propre à chaque pont, étudier la sortie animée et le choix d’un raccourci découvert dans le journal. Conserver les essais d’approche libre de la bêta 32.
+- [ ] **Suite.** Trafic extérieur livré en β34. Donner une identité propre à chaque pont, étudier la sortie animée et le choix d’un raccourci découvert dans le journal. Conserver les essais d’approche libre de la bêta 32.
+
+## Vers la 1.0 · Courriers orbitaux · 0.9 bêta 34
+
+- [x] **Six lignes de fret.** Quatre cargos en mouvement par système, tracé sur le radar local, contacts sur le radar de bord et évitement des ailiers. Les modèles distants cessent d’être dessinés au-delà de 2,5 km.
+- [x] **Douze parcours express.** Départ au sas, vaisseau concurrent, avance ou retard, cap récupérable dans le journal et sur la carte. Livraison rémunérée même après le délai, prime de vitesse et record par sens. Sauvegarde du chrono et des paiements en attente.
+- [x] **Signalétique des ponts.** Nom du terminal et couleur du système sur les quais industriels extérieurs. [Lignes et règles](MONDE_OUVERT.md#courriers-orbitaux).
+- [ ] **Essais pilote.** Vérifier le sentiment de vitesse, les écarts avec Ibis, le confort au quai et la lisibilité en petit écran. Voir [β34A à β34E](REVUE.md).
+- [ ] **Suite.** Distinguer les architectures de pont, étudier le décollage animé et le choix de passages déjà découverts dans le journal. Conserver les essais d’approche libre et les retours sur les combats.
 
 ## Validation de la 0.3
 

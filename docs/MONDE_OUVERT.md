@@ -1,5 +1,25 @@
 # Serments · Monde ouvert
 
+## Courriers orbitaux
+
+Chaque système a sa propre ligne de fret entre deux stations. Sur **N → Radar local**, les losanges orange indiquent les cargos. En vol, le radar montre les contacts à moins de 500 m. Ibis apparaît en violet pendant le défi. Les convois de la liaison Khepri–Nacre restent présents. Les escortes rapprochées gardent leur espace libre.
+
+| Système | Terminaux dans les deux sens | Temps d’Ibis |
+| --- | --- | --- |
+| Khepri | Station Khepri ↔ Docks du Levant | 29 s |
+| Oris | Mines d’Oris ↔ Fonderie de l’Enclume | 27 s |
+| Le Voile | Laboratoire du Prisme ↔ Relais des Échos | 31 s |
+| Lyr | Observatoire de Lyr ↔ Chantier du Fjord | 28 s |
+| Solis | Station Hélios ↔ Port de l’Aube | 26 s |
+| Umbra | Refuge des Déliés ↔ Comptoir de Minuit | 28 s |
+
+1. **K** au terminal. Termine une livraison de fret en attente si nécessaire. Choisis **Défier Ibis** une fois à quai. Le pli numérique laisse la soute libre. Le départ trace le cap et lance le chrono. Le vol reste manuel jusqu’à l’activation du guidage.
+2. Maintiens **Espace** pour le guidage ou presse **L** pour un voyage manuel. Le cockpit compare les distances restantes à la station. Les menus suspendent le temps de vol. En cas de détour, reprends le cap depuis **J → En cours → Pli express** ou **N**. Tu peux abandonner sur la carte en confirmant le choix, sans paiement ni pénalité.
+3. Garde la destination ciblée. Ralentis sous **35 m/s** dans les **95 derniers mètres**. Le chrono s’arrête automatiquement. Avec **K**, rejoins le sas et choisis **Encaisser**. L’approche animée ne coûte aucune seconde. La livraison vaut **45 CR** et l’arrivée strictement avant Ibis ajoute **30 CR**. Reviens au terminal de départ pour voir ton meilleur temps dans ce sens.
+4. Un seul pli à la fois. Le pilote peut changer de système et reprendre son trajet. Le temps de vol en secteur libre continue pendant le détour. Une sauvegarde conserve le pli en cours et un éventuel résultat en attente. Le paiement et le record sont enregistrés ensemble.
+
+Les lignes civiles suivent un horaire de vol. Leurs rotations sont indépendantes des stocks de Tessa. Les temps d’Ibis sont fixes et les terminaux utilisent les routes publiques. Les passages cachés restent à découvrir.
+
 ## Horizons lointains · Bêta 33
 
 **N → Réseau** indique le prochain saut. **Radar local** projette les contacts connus sur le plan horizontal. Sélectionne une icône ou le nom dans la liste. La distance tient compte de l’altitude. Le zoom **×10** centre la vue sur le pilote et passe de 5 km à 500 m par carreau. La liste reste complète même si un repère est hors champ.
