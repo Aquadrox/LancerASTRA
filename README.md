@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.14
+# LancerASTRA · La Fracture 0.9.0-beta.15
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,10 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Arc de l’Aurore · 0.9.0-beta.15
+
+À Khepri ou Nacre, ouvre **J → Station** et choisis un contrat d’escorte. Garde la voie directe pour trois vagues en 28 secondes ou longe l’épave de l’Aurore pour quatre vagues en 35 secondes et **75 CR supplémentaires** à la remise. Les deux décisions à quai affichent déjà le montant total. Les chevrons dorés marquent la courbe en vol. [Guide des trajets](docs/MONDE_OUVERT.md#itineraires-de-mira).
 
 ## Embuscades sur la liaison · 0.9.0-beta.14
 

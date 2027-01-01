@@ -2,9 +2,23 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+## Itinéraires de Mira · 0.9 bêta 15
+
+`npm run balance:escort` compare les deux voies avec trois contrats, huit coques, six séquences et cinq stratégies. Le [simulateur](../tools/ambush.ts) rejoue 1 440 vols guidés sans renfort, avec tir principal continu sauf sur la dernière ligne. Les valeurs indiquent la coque moyenne de Mira à l’arrivée.
+
+| Stratégie | Directe · 28 s | Aurore · 35 s |
+| --- | ---: | ---: |
+| Ordre conseillé dès l’alerte | 87 % | 79,2 % |
+| Protéger | 77 % | 69,9 % |
+| Attaquer | 39 % | 31,2 % |
+| Regrouper | 43 % | 24,3 % |
+| Protéger sans tirer | 0 % | 0 % |
+
+Les quatre stratégies avec tir ont sauvé Mira et détruit tous les pirates dans chacun des 144 cas par trajet. Aucun vol sans tir du pilote n’a réussi. La quatrième vague enlève de la marge, surtout en restant regroupé. Le gain de 75 CR est un premier réglage. L’absence d’échec en guidage avec tir continu peut rendre le détour trop rentable. Comparer les deux voies en pilotage manuel avant de modifier la prime.
+
 ## Escortes de faction · 0.9 bêta 14
 
-`npm run balance:escort` simule les trois contrats, les huit coques avec leur équipement initial et six séquences, soit 144 trajets par stratégie. Le [simulateur](../tools/ambush.ts) maintient le guidage et le tir principal, sans renfort supplémentaire. Une victoire exige trois pirates abattus et Mira en vie à la fin du trajet.
+`npm run balance:escort` simulait en bêta 14 les trois contrats, les huit coques avec leur équipement initial et six séquences, soit 144 trajets par stratégie. Le [simulateur](../tools/ambush.ts) maintient le guidage et le tir principal, sans renfort supplémentaire. Une victoire exige trois pirates abattus et Mira en vie à la fin du trajet.
 
 | Ordre | Victoires | Coque restante de Mira | Moyenne |
 | --- | ---: | ---: | ---: |

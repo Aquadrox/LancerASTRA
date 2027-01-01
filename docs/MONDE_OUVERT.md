@@ -18,7 +18,19 @@ En **Secteur libre**, approche le quai ciblé, ralentis et ouvre **J → Station
 
 **Escorte** — Mira doit être libre. Le guidage suit le cargo. Garde la souris au centre et maintiens le clic gauche. **V** alterne les ordres d’Iris, **R** change d’arme. Après la troisième vague, attends la fin du trajet puis rejoins le quai et ouvre **J**. La livraison personnelle de la 0.4 n’est pas requise. L’ancienne escorte du marché et la mission personnelle de Sol restent distinctes.
 
+<a id="itineraires-de-mira"></a>
+
+**Itinéraires de Mira** — Ouvre **J → Station** à Khepri ou Nacre. Sur la fiche d’escorte, compare les deux trajets. Tu peux changer d’avis jusqu’au clic sur **Escorter Mira**. Seule la décision à destination verse les crédits et modifie les réputations en cas de réussite. La défaite ou la rupture coûte toujours un point de réputation auprès de l’employeur.
+
+| Trajet | Durée | Vagues | Paiement à quai |
+| --- | ---: | ---: | --- |
+| Voie directe | 28 s | 3 | Tarif de la mission et bonus acquis |
+| Arc de l’Aurore | 35 s | 4 | Même tarif et 75 CR de plus pour chacune des deux issues possibles |
+
+Sur l’arc, suis les chevrons dorés près de l’épave. La quatrième alerte annonce un intercepteur. **B** montre ta position et celle du cargo, **J → En cours** rappelle les montants. Utilise **Quitter la formation** puis **Suivre Mira** à droite du cockpit ou maintiens **Espace** pour un guidage temporaire. Mira poursuit sa route si tu t’écartes. Les balises sont des repères visuels sans collision ni passage obligatoire. Le détour ne compte pas comme une fouille de l’épave.
+
 <a id="embuscades-de-faction"></a>
+
 **Embuscades de faction** — Les nouveaux contrats *Les noms effacés*, *Caravane de nuit* et *Acier sous embargo* utilisent six séquences. Repère le côté annoncé par rapport au sens de marche de Mira, même quand tu quittes la formation. La barre sous le nom du pirate décompte les trois secondes avant son arrivée, puis le temps avant son tir. Si les vagues se chevauchent, le prochain arrivant a priorité dans l’alerte. Le viseur continue de suivre l’adversaire présent.
 
 | Menace | Conseil à Iris | Effet |
