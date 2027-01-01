@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.13
+# LancerASTRA · La Fracture 0.9.0-beta.14
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,10 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Embuscades sur la liaison · 0.9.0-beta.14
+
+À Khepri, ouvre **J → Station** en secteur libre et choisis une nouvelle escorte de Mira. Trois secondes avant chaque arrivée, le cockpit indique d’où surgira le pirate et souligne l’ordre conseillé à Iris. Utilise **V** ou les boutons du cockpit. Tu peux aussi garder **Protéger** et te concentrer sur le tir au clic gauche. [Guide des trois attaques](docs/MONDE_OUVERT.md#embuscades-de-faction).
 
 ## Journal de l’équipage · 0.9.0-beta.13
 

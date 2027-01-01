@@ -88,7 +88,7 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Contrats renouvelables** — Deux escortes, quatre primes et trois transports clandestins sur six quais. Conserver les missions d’exploration et la progression des profils 0.6.
 - [x] **Vol** — Protéger Mira contre trois vagues, éviter la détection dans les zones douanières, affronter une cible d’élite et rapporter son noyau. Maintenir le guidage des étapes au fil des sauts.
 - [x] **Factions** — Annoncer les effets avant confirmation, les appliquer aux tarifs, aux technologies et aux mandats accessibles. Montrer les moyens de regagner la confiance, mémoriser les choix et les huit derniers rapports.
-- [ ] **Suite** — Varier les embuscades et les itinéraires d’escorte. Ajouter des patrouilles capables d’intercepter les contrebandiers en vol. Vérifier l’équilibre des primes avec le pilote.
+- [ ] **Suite** — Varier les itinéraires d’escorte. Les embuscades de faction sont détaillées en bêta 14. Ajouter des patrouilles capables d’intercepter les contrebandiers en vol. Vérifier l’équilibre des primes avec le pilote.
 
 ## 0.8 · Rémanence
 
@@ -184,7 +184,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Cinq spécialistes** — Dans **J → Équipage**, afficher les prérequis, les commandes personnalisées et la prochaine action de Yuna, Sol et Lio. Distinguer les étapes de Noor et Pax en expédition et les missions déjà réglées. [Guide](MONDE_OUVERT.md#journal-de-léquipage).
 - [x] **Reprise** — Retrouver la liaison, le marché de Mira ou un signal après un détour. Conserver la soute, les relevés et les décisions. Laisser le recrutement, le lancement de l’escorte et le choix des archives au pilote.
 - [ ] **Essais pilote** — Vérifier le confort du journal au clavier, la lecture du SOS, le retour après un saut et les anciennes sauvegardes dans Brave. Voir [E1 à E5](REVUE.md).
-- [ ] **Suite vers la 1.0** — Varier les embuscades des escortes de faction dans les deux sens de la liaison. Annoncer la direction et le type de menace assez tôt pour choisir un ordre d’ailier, conserver la reprise des escortes existantes et l’appel de Sol au marché. Garder ouverts les essais matériels, le mixage et l’équilibrage.
+
+## Vers la 1.0 · Embuscades sur la liaison · 0.9 bêta 14
+
+- [x] **Trois menaces** — Sur les nouvelles escortes de faction entre Khepri et Nacre, faire varier l’ordre et le côté d’arrivée des pirates. Donner trois secondes pour réagir à la rafale, au canon de siège ou à la surcharge. [Guide](MONDE_OUVERT.md#embuscades-de-faction).
+- [x] **Ordres et reprise** — Souligner le conseil sans changer l’ordre du pilote. Conserver la séquence et le délai entre les tirs à la reprise. Préserver les contrats déjà lancés et le SOS de Sol au marché. [Comparaison sur huit coques](EQUILIBRAGE.md#escortes-de-faction--09-bêta-14).
+- [ ] **Essais pilote** — Comparer le guidage et le pilotage libre, le délai d’alerte et l’intérêt des trois ordres. Contrôler les anciennes sauvegardes et la fluidité sous Brave. Voir [A1 à A5](REVUE.md).
+- [ ] **Suite vers la 1.0** — Proposer un autre itinéraire d’escorte à choisir au départ, comparer les risques et les gains avant engagement, puis permettre de quitter et de retrouver la formation sur chaque trajectoire. Préserver les trajets en cours. Garder ouverts le mixage et l’équilibrage.
 
 ## Validation de la 0.3
 

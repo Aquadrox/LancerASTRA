@@ -18,6 +18,17 @@ En **Secteur libre**, approche le quai ciblé, ralentis et ouvre **J → Station
 
 **Escorte** — Mira doit être libre. Le guidage suit le cargo. Garde la souris au centre et maintiens le clic gauche. **V** alterne les ordres d’Iris, **R** change d’arme. Après la troisième vague, attends la fin du trajet puis rejoins le quai et ouvre **J**. La livraison personnelle de la 0.4 n’est pas requise. L’ancienne escorte du marché et la mission personnelle de Sol restent distinctes.
 
+<a id="embuscades-de-faction"></a>
+**Embuscades de faction** — Les nouveaux contrats *Les noms effacés*, *Caravane de nuit* et *Acier sous embargo* utilisent six séquences. Repère le côté annoncé par rapport au sens de marche de Mira, même quand tu quittes la formation. La barre sous le nom du pirate décompte les trois secondes avant son arrivée, puis le temps avant son tir. Si les vagues se chevauchent, le prochain arrivant a priorité dans l’alerte. Le viseur continue de suivre l’adversaire présent.
+
+| Menace | Conseil à Iris | Effet |
+| --- | --- | --- |
+| Intercepteur | **Attaquer** | Iris poursuit sa cible et tire plus fort. Détruis-la vite pour éviter la rafale double. |
+| Bombardier | **Protéger** | Laisse Iris revenir à moins de 135 m de Mira. La garde réduit les dégâts du canon de siège de 36 à 6 points. |
+| Brouilleur | **Regrouper** | À moins de 105 m de toi, Iris intercepte les impulsions et accélère le refroidissement. Elle cesse de tirer, à toi de détruire le brouilleur. |
+
+Le trait vert indique un conseil. Le bouton allumé reste ton ordre. Si tu reprends un contrat lancé avant la bêta 14, les pirates gardent leur comportement d’origine. **B → Escorter** au marché garde aussi ses anciennes vagues et l’appel de Sol.
+
 **Contrebande** — Six caisses occupent la soute. À moins de 465 m d’un passage, en approche à plus de 72 m/s, la douane accumule ta signature, même si tu changes de cible. La postcombustion double le rythme. Active **Mode furtif** avant la zone pour limiter la poussée à 62 m/s et couper la postcombustion. Surveille ta vitesse réelle, surtout en translation. Le relevé se cumule entre les sauts. À 100 %, la prime est divisée par deux, arrondie vers le bas. La Ligue retire aussi un point au règlement.
 
 **Prime** — Rejoins l’anomalie du système cible, même si tu l’as déjà analysée. Ouvre **J → Intercepter**. L’arène conserve l’ambiance du système. Poursuis avec **Espace**, tire au clic gauche et décale-toi pendant la visée du laser. Détruis l’escorte et la cible, récupère le noyau puis choisis **Retour au secteur**. Le cap du commanditaire se trace automatiquement. Après un détour, utilise **J → En cours → Tracer le cap**. La prime se règle au quai. Pendant un combat suspendu, utilise **Reprendre l’interception**.

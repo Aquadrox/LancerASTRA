@@ -2,6 +2,20 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+## Escortes de faction · 0.9 bêta 14
+
+`npm run balance:escort` simule les trois contrats, les huit coques avec leur équipement initial et six séquences, soit 144 trajets par stratégie. Le [simulateur](../tools/ambush.ts) maintient le guidage et le tir principal, sans renfort supplémentaire. Une victoire exige trois pirates abattus et Mira en vie à la fin du trajet.
+
+| Ordre | Victoires | Coque restante de Mira | Moyenne |
+| --- | ---: | ---: | ---: |
+| Conseil suivi dès l’alerte | 144 | 80 à 94 % | 87 % |
+| Protéger | 144 | 69 à 85 % | 77 % |
+| Attaquer | 144 | 32 à 46 % | 39 % |
+| Regrouper | 144 | 36 à 50 % | 43 % |
+| Protéger sans tir du pilote | 0 | 0 % | 0 % |
+
+Le gain moyen de dix points face à la garde permanente correspond à une réaction immédiate. Le simulateur ne mesure ni le temps nécessaire pour lire l’alerte, ni la difficulté en pilotage manuel, ni la fluidité graphique. Il reste à vérifier si le changement d’ordre est assez gratifiant une fois en vol.
+
 ## Traversée des ceintures · 0.9 bêta 9
 
 `npm run belts` rejoue 1 800 positions avec des virages, en qualité Éco, graine 81. Le [script](../tools/belts.ts) appelle le code de visibilité et de préparation des matrices utilisé en vol. Un compteur remplace les appels à la carte graphique. Le calcul de référence compte un envoi de toutes les matrices visibles par lot actif à chaque réévaluation, comme en bêta 8. La bêta 9 conserve les mêmes seuils de détail et envoie au plus une plage modifiée par lot. Un saut invalide les indices de la ceinture précédente.
