@@ -57,6 +57,24 @@ Tant qu’il reste des compétences inconnues, la première patrouille puis une 
 
 L’extraction ou la victoire débloque définitivement les compétences rapportées, même sans les prérequis de l’arbre. Une défaite ou un abandon fait perdre les archives en soute et laisse 20 % des crédits, ou 35 % avec Assurance. Le pilote choisit à quai une compétence utilisable une fois par secteur en combat. La sauvegarde conserve la charge dépensée et la durée restante des effets.
 
+<a id="nanoreparation"></a>
+
+## Nanoréparation · 0.9 bêta 22
+
+**Choix en expédition** — Garder la réparation classique pour remonter deux jauges à la fois, souder une coque en danger ou anticiper les dégâts d’un combat prolongé. La touche **C** déclenche la compétence une fois par secteur.
+
+| Choix | Coque | Bouclier | Délai |
+| --- | ---: | ---: | --- |
+| Nanoréparation | +30 | +25 | Immédiat |
+| Soudure express | +60 | 0 | Immédiat |
+| Régénération | +42 | +30 | Six impulsions de +7 et +5, une par seconde |
+
+Les deux jauges sont plafonnées. Une impulsion qui dépasse le maximum ne crée aucune réserve. Un anneau turquoise parcourt la coque à chaque intervention. Pendant la régénération, l’arc supérieur du viseur indique le temps restant. Les tirs ne coupent pas les soins. Une destruction ou un saut avant la fin annule les impulsions restantes. Le bonus de fin de combat de Soudure reste indépendant.
+
+**Maîtrise** — Apprends Nanoréparation via une archive ou avec Plaques au rang 2 et Flux ou Soudure. Un point de 150 CR débloque les deux variantes. Revenir à Nanoréparation met ce point en réserve dans la branche Ingénieur. Les autres maîtrises restent intactes. L’expédition mémorise la variante au départ et la reprise conserve le délai jusqu’à la prochaine impulsion. Les anciens vols gardent la version classique. Le défi quotidien reste sans maîtrise.
+
+**Exercice gratuit** — Un Vanguard de série avec 40 de coque et 15 de bouclier affronte quatre rayons annoncés en neuf secondes. Les armes et la régénération passive sont coupées. Le clic gauche démarre les tirs et le pilote choisit quand presser **C**. Les commandes de déplacement restent disponibles. Le bilan affiche les gains réels, les impacts et les jauges finales. Une destruction conserve le dernier essai complet. Quitter l’exercice efface ses scores et restitue la sélection précédente.
+
 <a id="dephasage"></a>
 
 ## Déphasage et esquive laser · 0.9 bêta 21

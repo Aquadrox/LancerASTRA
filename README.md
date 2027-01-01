@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.21
+# LancerASTRA · La Fracture 0.9.0-beta.22
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Nanoréparation · 0.9.0-beta.22
+
+Dans **Expédition → Réparation**, le Vanguard démarre avec 40 de coque et 15 de bouclier. Fais un **clic gauche** puis presse **C** pour réparer sous le feu. Décale-toi avec **Q** ou **D** pour éviter les rayons. Le [bilan](docs/nano-bilan.jpg) permet de relancer les trois variantes, même verrouillées. Si tu as une expédition en cours, utilise le cœur en haut à droite du menu principal.
+
+Ouvre **Ingénieur**, sélectionne le dernier talent et choisis **[Comparer les variantes](docs/nano-choix.jpg)**. Soudure express rend jusqu’à 60 de coque immédiatement. Régénération rend 7 de coque et 5 de bouclier par seconde pendant six secondes. Nanoréparation reste disponible avec ses 30 de coque et 25 de bouclier immédiats.
 
 ## Déphasage et esquive laser · 0.9.0-beta.21
 

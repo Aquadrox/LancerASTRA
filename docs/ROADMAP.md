@@ -232,7 +232,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **As du pilotage** — Garder Déphasage, ajouter Réfraction et Évanescence avec un point indépendant de Rupture, visualiser la protection et conserver la variante entre les secteurs et à la reprise. [Règles](GAME_DESIGN.md#dephasage).
 - [x] **Esquive laser** — Essayer les protections gratuitement face à quatre tirs annoncés. Distinguer les déplacements réussis, les rayons traversés et les dégâts subis. [Douze exercices comparés](EQUILIBRAGE.md#dephasage).
 - [ ] **Essais pilote** — Évaluer le délai d’annonce, la visibilité du rayon, le choix entre défense et puissance de feu et le retour à l’expédition. Voir [β21A à β21E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Étendre la maîtrise à la Nanoréparation. Comparer une réparation d’urgence et une restauration progressive sur un vaisseau endommagé, tout en gardant le choix classique. Poursuivre le mixage et l’équilibrage.
+
+## Vers la 1.0 · Réparation sous le feu · 0.9 bêta 22
+
+- [x] **Ingénieur** — Conserver Nanoréparation, proposer Soudure express et Régénération. Montrer les impulsions sur la coque et le temps restant au viseur. Préserver le choix et la progression à la reprise. [Règles](GAME_DESIGN.md#nanoreparation).
+- [x] **Simulation gratuite** — Comparer les trois variantes sous quatre rayons avec un Vanguard endommagé. Compter les points réellement restaurés et séparer les essais de l’expédition. [Douze exercices](EQUILIBRAGE.md#nanoreparation).
+- [ ] **Essais pilote** — Évaluer la lisibilité des impulsions, l’urgence du choix et la reprise en plein soin. Voir [β22A à β22E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Étendre la maîtrise au Brouillage. Comparer la neutralisation des tirs en vol et le retard des prochaines salves dans un exercice gratuit, avec le choix classique toujours accessible. Poursuivre le mixage et l’équilibrage.
 
 ## Validation de la 0.3
 
@@ -267,7 +273,8 @@ Les pistes suivantes gardent une date ouverte.
 
 - [x] **Approfondir les arbres · bêta 19** — Rupture propose deux spécialisations avec prévisualisation avant achat et redistribution gratuite du point au hangar.
 - [x] **Déphasage · bêta 21** — Deux spécialisations et un exercice au hangar, sans achat préalable.
-- [ ] **Étendre la maîtrise** — Proposer des choix propres à la Nanoréparation, au Brouillage et au Siphon. Garder les versions classiques accessibles.
+- [x] **Nanoréparation · bêta 22** — Deux spécialisations et un exercice sur vaisseau endommagé.
+- [ ] **Étendre la maîtrise** — Proposer des choix propres au Brouillage et au Siphon. Garder les versions classiques accessibles.
 - [x] **Compétences à découvrir dans les mondes** — Les anomalies de cinq systèmes donnent une compétence, ou 60 CR si elle est déjà connue. Étendre plus tard les découvertes aux sanctuaires.
 
 ### Apparitions d’élites et de boss

@@ -2,6 +2,22 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="nanoreparation"></a>
+
+## Réparation sous le feu · 0.9 bêta 22
+
+Lance `npm run balance:repair` pour répéter [douze exercices](../tools/repair.ts) sur le Vanguard de série, avec 40 de coque et 15 de bouclier. Chaque rayon complet retire 25,5 points en simulation. Le tableau donne la coque restante après neuf secondes. Le bouclier final vaut zéro dans ces scénarios.
+
+| Variante | Sans soin | Activation au départ | Activation après deux tirs | Au départ avec une esquive |
+| --- | ---: | ---: | ---: | ---: |
+| Nanoréparation | Détruit | 8 | 8 | 33,5 |
+| Soudure express | Détruit | 13 | 13 | 38,5 |
+| Régénération | Détruit | 25 | Détruit | 50,5 |
+
+L’activation au départ intervient un pas de simulation après le clic. L’activation tardive intervient à 4,5 s, quand il reste 4 de coque. Une seule impulsion de Régénération arrive avant la destruction. Pour l’esquive, le pilote se déplace vers la droite du pas 10 au pas 55 inclus, puis reste immobile. L’affichage du bilan arrondit les jauges à l’entier supérieur.
+
+Le premier réglage de Soudure express à +55 donnait le même résultat final que Nanoréparation sur ce parcours. À +60, le gain supplémentaire est utile à faible coque. Si la coque commence à 80 et le bouclier à 10, les deux versions immédiates plafonnent à 100 de coque et seule la classique ajoute 25 de bouclier. Les modules et la recharge passive en expédition changent ces comparaisons.
+
 <a id="dephasage"></a>
 
 ## Esquive laser · 0.9 bêta 21
