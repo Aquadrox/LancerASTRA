@@ -1,0 +1,73 @@
+.personal-log .requests button > svg:first-child {
+  color: var(--accent);
+}
+.personal-log .requests button > svg:last-child {
+  color: #82f3c4;
+}
+.personal-log .requests button > svg.lucide-lock-keyhole {
+  color: #b2bed4;
+}
+.personal-log .requests small {
+  color: #bdd1e7;
+}
+.story-phase,
+.story-place,
+.story-progress,
+.story-commands,
+.story-commands span {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.story-phase {
+  justify-content: space-between;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.story-place {
+  color: #bdd1e7;
+}
+.story-phase b {
+  color: #83f4cb;
+}
+.story-commands {
+  flex-wrap: wrap;
+  gap: 0.72em 1.3em;
+  font-size: 0.95em;
+}
+.story-commands kbd {
+  padding: 0.25em 0.5em;
+  border: var(--line);
+  background: #162c42;
+  border-radius: 3px;
+  font-family: var(--mono);
+}
+.story-progress {
+  margin: 0.85em 0;
+}
+.story-progress i {
+  height: 0.32em;
+  flex: 1;
+  background: #35506a;
+  border-radius: 2px;
+}
+.story-progress .read {
+  background: var(--accent);
+  box-shadow: 0 0 7px var(--accent);
+}
+@media (max-height: 700px) {
+  .personal-log .requests button span {
+    gap: 0.1em;
+  }
+  .personal-log .story-progress {
+    margin: 0.56em 0;
+  }
+  .personal-log .requests button {
+    padding: 0.52em 0.72em;
+  }
+}
+@media (min-width: 721px) and (max-width: 940px) {
+  .journal nav {
+    column-gap: 1.05em;
+  }
+}

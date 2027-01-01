@@ -29,6 +29,8 @@ import { nextCourse, type Departure } from "./flight/departure";
 import { DepartureLink } from "./ui/Departure";
 import { Priorities } from "./ui/Priorities";
 import { dockServices, type Service } from "./flight/services";
+import { personal, resumeLocal } from "./flight/personal";
+import type { Specialist } from "./flight/crew";
 import { Journal } from "./ui/Journal";
 import {
   hunt,
@@ -439,6 +441,30 @@ function chooseReturn() {
   if (mode !== "expedition" || !flightReturn?.count || !pilot.sector) return;
   sector();
   togglePriorities();
+}
+function followStory(id: Specialist) {
+  if (mode !== "journal" || !ship.freight) return;
+  const b = bank(),
+    step = personal(ship, b, id, pilot.run);
+  switch (step.shortcut) {
+    case "port":
+      if (step.goal) navigate(step.goal);
+      return;
+    case "market":
+      change("market");
+      return;
+    case "dock":
+      change("flight");
+      travel("dock");
+      return;
+    case "lane":
+    case "signal":
+      if (!resumeLocal(ship, b, step.shortcut === "signal")) return;
+      audio.play("select");
+      checkpoint();
+      break;
+  }
+  change("flight");
 }
 function openJournal() {
   if (!ship.freight || !["flight", "priorities", "journal"].includes(mode))
@@ -2193,6 +2219,8 @@ function App() {
       {mode === "journal" && (
         <Journal
           depart={choosePriority}
+          followStory={followStory}
+          binding={key}
           initialFocus={journalEntry}
           dockKey={key("dock")}
           suspended={pilot.run}

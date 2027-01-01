@@ -40,6 +40,16 @@ test("trianguler la cache de Lio, retrouver les relevés et le Rubis en stock", 
   await page.reload();
   await click("Reprendre le secteur");
   await expect(goal).toHaveText(near);
+  await press("KeyN");
+  await page.locator(".waypoint").first().click();
+  await press("KeyJ");
+  await click("Équipage");
+  const story = page.locator(".personal-log article");
+  await expect(story).toContainText(near);
+  await expect(story).toContainText("1/2");
+  await click("Suivre le signal");
+  await expect(goal).toHaveText(near);
+  await expect(page.locator(".account")).toContainText("8/12");
   await guide(/Relever le signal/);
   await press("KeyF");
   await press("KeyB");

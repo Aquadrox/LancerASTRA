@@ -1,3 +1,6 @@
+import { PersonalLog } from "./PersonalLog";
+import type { Action } from "../flight/model";
+import type { Specialist } from "../flight/crew";
 import { DepartureLink } from "./Departure";
 import type { Departure } from "../flight/departure";
 import { dockServices } from "../flight/services";
@@ -59,12 +62,16 @@ export function Journal({
   dockKey,
   initialFocus,
   depart,
+  followStory,
+  binding,
 }: ContractProps & {
   buy: (id: Craft) => void;
   board: (id: Craft) => void;
   act: (id: number, a: Parameters<typeof updateJob>[3]) => void;
   dockKey: string;
   depart: (row: Departure) => void;
+  followStory: (id: Specialist) => void;
+  binding: (action: Action) => string;
   initialFocus?: Focus | "board" | "hangar";
   fly: (i: Goal, track?: number) => void;
   close: () => void;
@@ -187,6 +194,7 @@ export function Journal({
             "Découvertes",
             "Hangar",
             "Factions",
+            "Équipage",
           ].map((label, i) => (
             <button
               key={i}
@@ -222,7 +230,15 @@ export function Journal({
             choose={depart}
           />
         )}
-        {tab === 5 ? (
+        {tab === 6 ? (
+          <PersonalLog
+            ship={s}
+            bank={b}
+            run={suspended}
+            binding={binding}
+            follow={followStory}
+          />
+        ) : tab === 5 ? (
           <Diplomacy b={b} s={s} fly={fly} />
         ) : tab === 4 && port ? (
           <div className="dispatch">
