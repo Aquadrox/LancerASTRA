@@ -1,3 +1,7 @@
+import { ExpressHUD, ExpressRoute } from "./Express";
+import { line } from "../flight/express";
+import { outerTraffic } from "../flight/traffic";
+import type { Goal } from "../flight/missions";
 import { houses } from "../flight/pacts";
 import { threatened } from "../flight/blockade";
 import { DockPrompt, DockLinks, type DockPanel } from "./Services";
@@ -235,6 +239,7 @@ function LocalChart({
   const focus = contacts.find(
     ({ index }) => index === (hover ?? ship.nav?.index),
   );
+  const leg = line(ship.nav?.system ?? "khepri");
   const [zoom, setZoom] = useState(false);
   const x = (p: V) => 50 + (p.x - (zoom ? ship.pos.x : 0)) / (zoom ? 43 : 430);
   const y = (p: V) => 50 - (p.z - (zoom ? ship.pos.z : 0)) / (zoom ? 43 : 430);
@@ -247,6 +252,13 @@ function LocalChart({
           preserveAspectRatio="none"
           aria-hidden="true"
         >
+          <line
+            className="cargo-path"
+            x1={x(leg.a)}
+            y1={y(leg.a)}
+            x2={x(leg.b)}
+            y2={y(leg.b)}
+          />
           {focus && (
             <line
               x1={x(ship.pos)}
@@ -259,6 +271,15 @@ function LocalChart({
             />
           )}
         </svg>
+        {outerTraffic(ship).map((c, i) => (
+          <i
+            key={i}
+            className={"cargo-contact" + (c.rival ? " rival" : "")}
+            style={place(c.pos)}
+            aria-label={c.rival ? "Ibis" : t("Cargo civil")}
+          />
+        ))}
+        <span className="cargo-label">◆ {t("Ligne de fret")}</span>
         {contacts
           .filter(({ site }) =>
             [x(site.pos), y(site.pos)].every((c) => c >= 0 && c <= 100),
@@ -327,6 +348,8 @@ function LocalChart({
 }
 
 export function Atlas({
+  dropExpress,
+  flyExpress,
   driveKey,
   ship: s,
   bank: b,
@@ -340,6 +363,8 @@ export function Atlas({
   mira,
   tessa,
 }: Props & {
+  dropExpress: () => void;
+  flyExpress: (g: Goal) => void;
   driveKey: string;
   plotRoute: (index: number, destination: System) => void;
   sync: () => void;
@@ -417,6 +442,9 @@ export function Atlas({
             <small style={{ color: star.color }}>{t(star.landscape)}</small>
             <h1>{t(star.name)}</h1>
             <p>{t(star.info)}</p>
+            {!raid && (
+              <ExpressRoute ship={s} fly={flyExpress} drop={dropExpress} />
+            )}
             {!raid && (
               <p>
                 <kbd>{driveKey}</kbd> {t("Moteur de voyage")} ·{" "}
@@ -864,6 +892,7 @@ export function Navigator({
         <div className="account">
           {b.credits} CR<span>{s.specs.name}</span>
         </div>
+        <ExpressHUD ship={s} />
         {receipt && <div className="paid">{sectorText(receipt, t)}</div>}
         {s.haul?.kind === "sealed" ? (
           <div className={"customs-scan " + (s.customs ? "scanning" : "")}>

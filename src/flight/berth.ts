@@ -64,6 +64,7 @@ export function berthPose(ship: ShipState, seconds: number) {
   const lift = ease(t, 4.85, berthSeconds);
   return {
     nacre,
+    port: here,
     axis,
     origin,
     x: remote ? 0 : ship.pos.x * (1 - aligned),

@@ -1,5 +1,5 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
-import { localTraffic } from "../flight/traffic";
+import { civilTraffic } from "../flight/traffic";
 import { ChevronsDown, Check, Navigation2, TriangleAlert } from "lucide-react";
 import {
   canRally,
@@ -69,7 +69,7 @@ export function Squad({
   const pending = fixedSpacing(s, bypass);
   const next = nextSpacing(spacing);
   let traffic = Infinity;
-  for (const { pos } of localTraffic(s)) {
+  for (const { pos } of civilTraffic(s)) {
     traffic = Math.min(traffic, V.DistanceSquared(s.pos, pos));
   }
   const near = !pending && traffic < 185 ** 2;

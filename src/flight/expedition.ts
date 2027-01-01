@@ -166,6 +166,7 @@ export const relic = (tier: number) =>
       ? "+30 % de dégâts, +40 % de chaleur"
       : "";
 export type Legacy = {
+  expressBests?: Partial<Record<import("./missions").Port, number>>;
   wreck?: Wreck;
   records?: Record<string, number>;
   pacts?: import("./pacts").Pacts;

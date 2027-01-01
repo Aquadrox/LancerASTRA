@@ -1,4 +1,3 @@
-import { orbitalTraffic } from "./traffic";
 import { surveySite } from "./echo";
 import { trafficLights } from "./lane";
 import { dockLights } from "./docks";
@@ -190,7 +189,6 @@ export function commerce(scene: Scene) {
     }
   lane.finish();
   const lights = trafficLights(scene, network);
-  const civilians = orbitalTraffic(scene, network);
   network.setEnabled(false);
   const salvage = workshop(scene, "Aurore");
   salvage.root.parent = network;
@@ -242,7 +240,6 @@ export function commerce(scene: Scene) {
     root: network,
     update(ship: ShipState) {
       lights(ship);
-      civilians(ship);
       const time = ship.time,
         done = ship.freight?.salvaged,
         job = ship.courier;

@@ -1,3 +1,5 @@
+import { translator } from "../ui/language";
+import { orbitalTraffic } from "./traffic";
 import { nacreDeck } from "./nacreDeck";
 import { berthPose, nacreDeckZ } from "../flight/berth";
 import { khepriBay } from "./berth";
@@ -279,6 +281,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   let bay: ReturnType<typeof khepriBay> | undefined;
   let deck: ReturnType<typeof nacreDeck> | undefined;
   field.parent = stationMesh.parent = active;
+  let civilians: ReturnType<typeof orbitalTraffic> | undefined;
   let trade: ReturnType<typeof commerce> | undefined;
   const gateSteel = paint(s, "#536479", 0, 0.42),
     gateLight = paint(s, "#ff9944", 1.8);
@@ -435,6 +438,7 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       berthTime === undefined ? undefined : berthPose(ship, berthTime);
     if (approach?.nacre) {
       deck ??= nacreDeck(s, active);
+      deck.identify(approach.port!, translator(settings.language));
       if (approach.origin) deck.root.position.copyFrom(approach.origin);
       else deck.root.position.set(0, 0, nacreDeckZ);
       deck.root.rotationQuaternion = approach.axis
@@ -522,6 +526,8 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
       }
       moon.position.x = narrow ? -1400 : 1120;
     } else {
+      if (ship.freight) civilians ??= orbitalTraffic(s, active);
+      civilians?.(ship);
       if (ship.freight && !trade) {
         trade = commerce(s);
         trade.root.parent = active;

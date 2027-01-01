@@ -1,3 +1,4 @@
+import { expressGoal, expressResult, expressFee } from "../flight/express";
 import type { EscortRoute } from "../flight/escortRoutes";
 import { PersonalLog } from "./PersonalLog";
 import type { Action } from "../flight/model";
@@ -85,6 +86,7 @@ export function Journal({
     here = s.nav?.system ?? "khepri",
     j = journal(b),
     cargo = cargoGoal(s);
+  const dispatch = s.express && expressGoal(s.express);
   const available = jobs
     .map((_, i) => i)
     .filter(
@@ -241,6 +243,7 @@ export function Journal({
                   [
                     available.length + local.length,
                     j.active.length +
+                      Number(!!dispatch) +
                       Number(!!cargo && s.haul?.kind !== "sealed") +
                       Number(!!active) +
                       Number(!!s.courier && !s.courier.mandate) +
@@ -393,6 +396,19 @@ export function Journal({
                     select={() => show(k)}
                   />
                 ))}
+              {tab === 1 && dispatch && s.express && (
+                <button disabled={blocked} onClick={() => fly(dispatch)}>
+                  <Satellite size={18} />
+                  <span>
+                    <small>
+                      {t("Pli express")} · {t(stars[dispatch.star].name)}
+                    </small>
+                    {t(dispatch.label)}
+                  </span>
+                  <b>{expressResult(s.express)?.fee ?? expressFee} CR</b>
+                  <ArrowUpRight size={16} />
+                </button>
+              )}
               {tab === 1 && active && (
                 <Listing
                   id={active.id}
@@ -679,10 +695,28 @@ export function Journal({
                     : tab === 1
                       ? cargo
                         ? t(s.haul ? destinationText(s) : "Fret local")
-                        : t("Vol libre")
+                        : dispatch
+                          ? t("Pli express")
+                          : t("Vol libre")
                       : t("Aucun rapport")}
                 </h2>
-                {tab === 1 && cargo ? (
+                {tab === 1 && dispatch && !cargo ? (
+                  <>
+                    <strong>{t(dispatch.label)}</strong>
+                    <p>
+                      {t("À 95 m, passe sous 35 m/s puis encaisse au sas.")}
+                    </p>
+                    <div className="log-actions">
+                      <button
+                        className="take-job"
+                        disabled={blocked}
+                        onClick={() => fly(dispatch)}
+                      >
+                        {t("Tracer le cap")} <ArrowUpRight size={15} />
+                      </button>
+                    </div>
+                  </>
+                ) : tab === 1 && cargo ? (
                   <>
                     <div className="legs">
                       {route(here, cargo.star)

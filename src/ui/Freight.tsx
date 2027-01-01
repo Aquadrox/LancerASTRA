@@ -1,3 +1,4 @@
+import { ExpressHUD } from "./Express";
 import { DockPrompt, DockLinks, type DockPanel } from "./Services";
 import { useText, sectorText } from "./language";
 import {
@@ -234,6 +235,7 @@ export function FreightHUD({
             {count}/{ship.specs.hold}
           </span>
         </div>
+        <ExpressHUD ship={ship} />
         {squad}
         {receipt && (
           <div className="paid">

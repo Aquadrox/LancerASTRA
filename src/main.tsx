@@ -6,7 +6,8 @@ import {
 import { requestBerth, lockBerth, berthSeconds } from "./flight/berth";
 import { Berth } from "./ui/Berth";
 import { sign, mediate } from "./flight/diplomacy";
-import { localTraffic } from "./flight/traffic";
+import { startExpress, settleExpress, arriveExpress } from "./flight/express";
+import { civilTraffic } from "./flight/traffic";
 import { Blockade } from "./ui/Blockade";
 import { convoyFlyby } from "./flight/combat";
 import { interceptPatrol, threatened } from "./flight/blockade";
@@ -2465,19 +2466,19 @@ function HUD() {
           strokeLinecap="round"
           fill="none"
         />
-        {localTraffic(ship).map(({ pos }, i) => {
+        {civilTraffic(ship).map(({ pos, rival }, i) => {
           if (V.DistanceSquared(ship.pos, pos) > 500 ** 2) return null;
           const p = rel(pos);
           return (
             <rect
               key={"traffic" + i}
-              data-traffic="civil"
+              data-traffic={rival ? "ibis" : "civil"}
               x={p.x * 0.19 - 4}
               y={-p.z * 0.19 - 4}
               width={8}
               height={8}
               fill="none"
-              stroke="#ffc38a"
+              stroke={rival ? "#dfabff" : "#ffc38a"}
               strokeWidth={2.5}
             />
           );
@@ -2737,6 +2738,14 @@ function App() {
       )}
       {mode === "atlas" && (
         <Atlas
+          flyExpress={navigate}
+          dropExpress={() => {
+            if (mode !== "atlas" || !ship.express) return;
+            ship.express = undefined;
+            checkpoint();
+            sound();
+            refresh();
+          }}
           driveKey={key("travel")}
           plotRoute={(index, destination) =>
             navigate(index, undefined, destination)
@@ -2791,6 +2800,32 @@ function App() {
           cargo={
             berthTime === berthSeconds ? consignment(ship, bank()) : undefined
           }
+          best={bank().expressBests}
+          express={(from) => {
+            if (
+              mode !== "berth" ||
+              berthTime !== berthSeconds ||
+              bayPayment !== undefined
+            )
+              return;
+            if (from) {
+              const next = startExpress(ship, bank(), from);
+              if (!next) return;
+              pilot = { ...pilot, legacy: next };
+              receipt = { text: "", until: 0 };
+              change("flight");
+              audio.play("select");
+            } else {
+              const before = bank();
+              const next = settleExpress(ship, before);
+              if (!next) return;
+              pilot = { ...pilot, legacy: next };
+              bayPayment = next.credits - before.credits;
+              checkpoint();
+              audio.play("success");
+              refresh();
+            }
+          }}
           transfer={transferCargo}
           payment={bayPayment}
           balance={bank().credits}
@@ -2964,6 +2999,10 @@ async function init() {
           }
         }
         if (ship.freight && result === "flight") {
+          if (arriveExpress(ship)) {
+            audio.play("lock");
+            checkpoint();
+          }
           if (!nearby && approaching(ship)) audio.play("warning");
           if (ship.guidanceStop !== undefined && ship.guidanceStop !== stop)
             audio.play("warning");

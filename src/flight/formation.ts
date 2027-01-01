@@ -1,4 +1,4 @@
-import { localTraffic } from "./traffic";
+import { civilTraffic } from "./traffic";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { inspection } from "./inspection";
 import { fleet } from "./fleet";
@@ -254,7 +254,7 @@ export function wings(
       : field;
   const stationary = V.Zero();
   const neighbors = [{ pos: s.pos, vel: s.vel }];
-  for (const civilian of localTraffic(s)) {
+  for (const civilian of civilTraffic(s)) {
     if (V.DistanceSquared(s.pos, civilian.pos) < reach ** 2)
       neighbors.push(civilian);
   }

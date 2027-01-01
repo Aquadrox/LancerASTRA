@@ -1,0 +1,99 @@
+.bay-console .bay-express {
+  color: #e6c6ff;
+  border-left-color: #bd8aff;
+  background: linear-gradient(110deg, #251b3df7, #110f26f7);
+}
+.bay-console .bay-express button:not(:hover, :focus-visible) {
+  color: #f2dfff;
+  background: #392456;
+  border-color: #a276db;
+}
+.express-clock {
+  padding: 0.62em 0.95em;
+  color: #e4ccff;
+  background: linear-gradient(106deg, #2d1e46, #18142d);
+  display: grid;
+  gap: 0.35em;
+  border-left: 2px solid currentColor;
+  font: 500 0.88em var(--mono);
+}
+.express-clock[data-state="win"] {
+  color: #88fbd9;
+}
+.express-clock[data-state="late"] {
+  color: #ffcf9d;
+}
+.express-clock span {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.express-clock span:nth-child(2) {
+  color: white;
+}
+.express-clock progress {
+  height: 4px;
+  width: 100%;
+  accent-color: #d097ff;
+}
+.express-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em;
+  border-left: 2px solid #c284ff;
+  background: #261936e6;
+  padding: 0.6em 0.9em;
+  margin: 0.55em 0;
+}
+.express-route strong,
+.express-route span {
+  width: 100%;
+}
+.express-route span {
+  font-size: 0.9em;
+  color: #dfcaff;
+}
+.express-route button {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.5em;
+  background: #402d62;
+  font-size: 0.9em;
+  border: var(--line);
+}
+.express-route button:last-child {
+  background: transparent;
+}
+.local-chart .cargo-path {
+  stroke: #ffb169;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+  opacity: 0.63;
+  vector-effect: non-scaling-stroke;
+}
+.local-chart .cargo-contact {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #ffaa50;
+  border: 1px solid #381903;
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 6px #ff9f51;
+  pointer-events: none;
+}
+.local-chart .cargo-contact.rival {
+  width: 11px;
+  height: 11px;
+  background: #dfb0ff;
+  box-shadow: 0 0 10px #be77ff;
+}
+.local-chart .cargo-label {
+  position: absolute;
+  top: 0.6em;
+  right: 0.7em;
+  color: #ffd2a2;
+  font: 500 12px var(--mono);
+  pointer-events: none;
+}

@@ -1,4 +1,6 @@
-import { station, portName } from "../flight/missions";
+import { ExpressOffer } from "./Express";
+import type { Legacy } from "../flight/expedition";
+import { station, portName, type Port } from "../flight/missions";
 import {
   ArrowUpRight,
   PackageOpen,
@@ -18,6 +20,8 @@ export function Berth({
   ship,
   time,
   cargo,
+  express,
+  best,
   transfer,
   payment,
   balance,
@@ -33,6 +37,8 @@ export function Berth({
   cargo?: Consignment;
   payment?: number;
   balance: number;
+  express: (from?: Port) => void;
+  best: Legacy["expressBests"];
   transfer: (cargo: Consignment) => void;
   showReturn: () => void;
   shortcut: string;
@@ -92,6 +98,11 @@ export function Berth({
         </div>
       </div>
       <div className="bay-console">
+        {ready &&
+          payment === undefined &&
+          (!cargo || cargo.action === "load" || ship.express) && (
+            <ExpressOffer ship={ship} best={best?.[here]} act={express} />
+          )}
         {payment !== undefined ? (
           <section className="bay-freight bay-paid" role="status">
             <CircleCheck size={20} />

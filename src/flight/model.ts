@@ -289,6 +289,7 @@ export function turnResponse(current: number, goal: number, guided: boolean) {
 export class ShipState {
   stable = false;
   moored?: boolean;
+  express?: import("./express").Express;
   fight?: Encounter;
   freight?: Freight;
   perks?: ReturnType<typeof import("./atlas").technology>;
