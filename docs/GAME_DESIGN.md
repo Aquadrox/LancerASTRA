@@ -57,6 +57,18 @@ Tant qu’il reste des compétences inconnues, la première patrouille puis une 
 
 L’extraction ou la victoire débloque définitivement les compétences rapportées, même sans les prérequis de l’arbre. Une défaite ou un abandon fait perdre les archives en soute et laisse 20 % des crédits, ou 35 % avec Assurance. Le pilote choisit à quai une compétence utilisable une fois par secteur en combat. La sauvegarde conserve la charge dépensée et la durée restante des effets.
 
+<a id="spectre"></a>
+
+## L’appel du Spectre · 0.9 bêta 25
+
+Le Spectre remplace le premier intercepteur en patrouille ou le Lynx sur la route dangereuse. Son laser revient après 2,9 secondes contre 4,5 pour le Lynx. La charge reste de 1,35 seconde. Le son de la charge et de la décharge suit la position de l’émetteur par rapport au pilote, y compris quand il change de cible ou effectue un roulis. La direction stéréo reste limitée à 75 % de chaque côté. Les alertes visuelles restent actives en mode muet.
+
+Au second saut du défi, **Attirer le Spectre** permet de choisir cet adversaire sous le seuil de corruption. Les deux cartes incluent immédiatement les 75 points. **Couper le signal** rend les routes initiales. Si un changement de technologie atteint le seuil de trois, l’appel volontaire disparaît. Le Spectre devient obligatoire tant que le seuil est atteint. Une seule prime entre dans la valeur de la route, acquise à la récupération du noyau. Les expéditions ordinaires conservent leurs règles.
+
+Le bilan compte les projectiles des armes principales selon le mode au départ de chaque tir. Une salve double compte deux tirs. Un impact direct vaut une touche, même si l’arc électrique atteint une deuxième cible. Les missiles restent hors du calcul. Le tiret signale un mode inutilisé. La perte cumulée de bouclier et de coque tient compte des résistances, collisions et ondes. Les réparations et la régénération ne la réduisent pas. Le bilan arrondit le total à l’unité.
+
+**Rejouer ce défi** redémarre avec le Vanguard de série et la même date UTC. Les modules, les routes et les technologies restent au choix du pilote. Seule la tentative précédente accompagne la relance, y compris après suspension. Le retour au hangar laisse le record et les crédits acquis. Les anciens vols dépourvus de compteurs gardent leur bilan classique. Les statistiques ne modifient ni le score ni le versement unique de 180 CR par date.
+
 <a id="siphon"></a>
 
 ## Siphon sous le feu · 0.9 bêta 24

@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.24
+# LancerASTRA · La Fracture 0.9.0-beta.25
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## L’appel du Spectre · 0.9.0-beta.25
+
+Dans **Expédition → Défi du jour**, choisis Égide et une patrouille. À la deuxième carte, [attire le Spectre](docs/spectre-appel.jpg) pour risquer un duel à **+75 points**. Tu peux couper le signal avant le saut. À trois points de corruption, il vient de lui-même.
+
+Tire au **clic gauche** puis maintiens **Espace** pour poursuivre ta cible. Le [bilan](docs/spectre-bilan.jpg) sépare les tirs des deux modes. Clique sur **Rejouer ce défi** pour comparer tes résultats sur la même journée, même après minuit. La prime de 180 CR reste unique.
 
 ## Siphon sous le feu · 0.9.0-beta.24
 

@@ -103,7 +103,7 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Lisibilité** — Expliquer les modes dès l’accueil, regrouper les réglages, afficher les touches personnalisées et distinguer les élites au radar. Proposer un cockpit plus contrasté.
 - [x] **Rendu** — Ajouter les anneaux inclinés de Khepri et un sillage de postcombustion qui suit les tuyères. Réutiliser les tampons des astéroïdes, alléger les objets éloignés et charger les modèles de combat à la demande. Adapter plus vite la résolution sous 25 images/s.
 - [x] **Défi quotidien** — Récompenser le déplacement latéral sur les routes dangereuses. Conserver une patrouille accessible et les règles des défis suspendus. Comparer les résultats sur [270 sorties simulées](EQUILIBRAGE.md#impulsion--défi-du-jour).
-- [ ] **Avant la 1.0** — Recueillir le ressenti sur les virages et les temps de réaction. Comparer Auto et Éco sur GPU dans Brave. Revoir la domination de Braise selon les essais de tir manuel. Vérifier le confort sonore avec le pilote et poursuivre la localisation.
+- [ ] **Avant la 1.0** — Recueillir le ressenti sur les virages et les temps de réaction. Comparer Auto et Éco sur GPU dans Brave. Vérifier le choix du duel après les [simulations de tir manuel](EQUILIBRAGE.md#spectre). Vérifier le confort sonore avec le pilote et poursuivre la localisation.
 
 ## Vers la 1.0 · Les voix jumelles · 0.9 bêta 2
 
@@ -250,7 +250,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Explorateur** — Garder le Siphon classique et ajouter Condensateur et Réarmement. Plafonner les gains selon le vaisseau, les montrer au viseur et conserver la charge si les réserves concernées sont pleines. [Règles](GAME_DESIGN.md#siphon).
 - [x] **Exercice gratuit** — Proposer une riposte au missile pendant la visée de quatre lasers et un signal de recharge réglable avec les alertes. Comparer la survie avec et sans esquive. [Douze simulations](EQUILIBRAGE.md#siphon).
 - [ ] **Essais pilote** — Vérifier la fenêtre de riposte, le confort sonore, les gains au viseur, le retour au hangar et la reprise. Voir [β24A à β24E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Comparer le tir manuel et la poursuite sur une même patrouille avec Braise, Égide et sans technologie. Mesurer la précision et les dégâts reçus, puis ajuster la difficulté et le mixage selon les résultats et les retours.
+
+## Vers la 1.0 · L’appel du Spectre · 0.9 bêta 25
+
+- [x] **Défi quotidien** — Comparer la précision et les dégâts sur [600 sorties](EQUILIBRAGE.md#spectre). Ouvrir le duel à Égide et aux pilotes sans technologie au second saut. Garder les deux niveaux de risque et une seule prime.
+- [x] **Bilan et relance** — Séparer les tirs manuels et en poursuite, afficher les dégâts, conserver la tentative précédente lors d’une relance directe et situer le laser en stéréo. [Règles](GAME_DESIGN.md#spectre).
+- [ ] **Essais pilote** — Évaluer l’appel volontaire, le son en virage, les résultats sur deux tentatives et la reprise. Voir [β25A à β25E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Faciliter les premiers combats manuels avec un exercice court de poursuite et de reprise en main face à une cible mobile. Guider le pilote quand la cible passe derrière lui et comparer sa précision avant et après l’exercice.
 
 ## Validation de la 0.3
 

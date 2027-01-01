@@ -2,6 +2,25 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="spectre"></a>
+
+## L’appel du Spectre · 0.9 bêta 25
+
+`npm run balance:accuracy` reproduit [600 sorties](../tools/accuracy.ts) du 1er au 30 juin 2026 en UTC. Le Vanguard prend toujours le premier module, maintient le laser et tire un missile dès le verrouillage si le lanceur est prêt. Deux patrouilles ou deux dangers, sans manœuvre dédiée à l’onde. Le pilote manuel simulé recalcule son pointeur, ses gaz et sa poussée toutes les 100 ms en 1280 × 720. Le second maintient la poursuite. Le calcul conserve les aides de visée du jeu. Il ne simule pas la perception humaine.
+
+**Premier saut identique** — En patrouille, le pilote manuel touche avec 52,3 % des tirs sans technologie ou avec Égide et 49,4 % avec Braise. En poursuite, il atteint respectivement 71,2 % et 69,0 %. Aucune perte au premier saut dans ces séries. En revanche, au deuxième saut, deux activations de Braise imposaient le Spectre et sa prime. Les deux patrouilles donnaient ainsi 597,1 points en manuel contre 523,0 pour Égide. Le gain venait surtout des 75 points du Spectre.
+
+**Même adversaire au second saut** — Le tableau compare Braise aux deux autres stratégies avec appel volontaire. Chaque case indique la précision globale des armes principales, les dégâts moyens après résistance, le score moyen et les victoires sur 30. Un échec vaut zéro point et ses tirs et dégâts sont inclus.
+
+| Deux sauts | Sans technologie | Braise | Égide |
+| --- | --- | --- | --- |
+| Patrouille, manuel | 58,3 % · 4,3 · 595,6 · 30 | 53,8 % · 2,7 · 597,1 · 30 | 58,3 % · 2,8 · 595,6 · 30 |
+| Patrouille, poursuite | 72,1 % · 5,0 · 596,2 · 30 | 70,8 % · 0,6 · 597,7 · 30 | 72,1 % · 3,3 · 596,2 · 30 |
+| Danger, manuel | 61,3 % · 318,2 · 699,6 · 29 | 59,8 % · 296,5 · 697,0 · 29 | 61,4 % · 208,0 · 750,8 · 30 |
+| Danger, poursuite | 73,6 % · 310,9 · 731,4 · 30 | 73,4 % · 287,1 · 737,6 · 30 | 73,6 % · 202,1 · 746,9 · 30 |
+
+Avec le même Spectre, Braise garde **1,5 point** d’avance sur les patrouilles dans les deux modes. Sur les deux dangers, Égide conserve plus de coque. Le cumul des dégâts peut dépasser 200 grâce à la recharge du bouclier entre sauts et aux récupérations. Les trajets manuels peuvent sortir de l’onde sans ordre d’esquive. Les bonus des technologies, le délai de l’onde et le barème restent inchangés. Le choix du duel permet de jouer la défense pour le score sans imposer ce combat aux débutants.
+
 <a id="siphon"></a>
 
 ## Siphon sous le feu · 0.9 bêta 24
@@ -218,7 +237,7 @@ Les **270 sorties** ont toutes abouti à l’extraction. Chaque cellule donne le
 
 Avant l’ajout de l’onde, même les deux dangers laissaient la coque intacte avec ces commandes. Désormais, **132 dégâts** passent d’abord par les boucliers. Égide en ramène le coût à 85,8. L’esquive évite le choc et rapporte 25 points par secteur terminé. Les écarts de score incluent aussi la coque, le temps et la prime du Spectre. L’onde reste facultative grâce à la patrouille. La première victoire du jour verse 180 CR quelle que soit la route.
 
-Braise reste le meilleur choix pour le score avec ce guidage et cette précision de tir. Avant de modifier son bonus ou le délai de 3,6 s, comparer des parties au tir manuel. Ce protocole ne mesure ni les erreurs de visée ni le temps de lecture réel.
+Braise reste le meilleur choix pour le score avec ce guidage et cette précision de tir. La [comparaison en manuel](#spectre) explique le rôle de la prime et le choix ajouté en bêta 25. Ce protocole ne mesure ni les erreurs de visée ni le temps de lecture réel.
 
 ### Mesure du HTML autonome
 
