@@ -1,6 +1,10 @@
+import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
+import { localTraffic } from "../flight/traffic";
 import { ChevronsDown, Check, Navigation2, TriangleAlert } from "lucide-react";
 import {
   canRally,
+  fixedSpacing,
+  nextSpacing,
   gateApproach,
   gateExit,
   wingTypes,
@@ -16,11 +20,15 @@ export function Squad({
   ship: s,
   rally,
   shortcut,
+  spacingKey,
+  spread,
   bypass,
 }: {
   ship: ShipState;
   rally: () => void;
   shortcut: string;
+  spacingKey: string;
+  spread: () => void;
   bypass: boolean;
 }) {
   const t = useText();
@@ -57,6 +65,14 @@ export function Squad({
         : bypass
           ? t("File")
           : t(group.layout));
+  const spacing = group.spacing ?? "Standard";
+  const pending = fixedSpacing(s, bypass);
+  const next = nextSpacing(spacing);
+  let traffic = Infinity;
+  for (const { pos } of localTraffic(s)) {
+    traffic = Math.min(traffic, V.DistanceSquared(s.pos, pos));
+  }
+  const near = !pending && traffic < 185 ** 2;
   const enabled = canRally(s);
   const action = t(group.rallyUntil ? "Annuler" : "Rappeler");
   const Icon = late
@@ -96,6 +112,42 @@ export function Squad({
           {t("Retard")} · {shipName} · {far} m
         </div>
       )}
+      <button
+        aria-label={t("Espacement des ailiers") + " · " + t(spacing)}
+        className="squad-spacing"
+        data-traffic={near}
+        onClick={() => spread()}
+        title={
+          t("Espacement des ailiers") + " · " + t("Suivant") + " · " + t(next)
+        }
+      >
+        <kbd>{spacingKey}</kbd>
+        <svg viewBox="0 0 42 20" aria-hidden="true">
+          <path fill="currentColor" d="M21 1l5 10-5-2-5 2z" />
+          {[0, 1].map((i) => (
+            <path
+              key={i}
+              transform={
+                "translate(" +
+                (21 +
+                  (i ? 1 : -1) *
+                    (spacing === "Serré" ? 7 : spacing === "Large" ? 17 : 12)) +
+                " 11)"
+              }
+              fill="currentColor"
+              d="M0 0l4 8-4-2-4 2z"
+            />
+          ))}
+        </svg>
+        {t(spacing)}
+        <span>
+          {pending
+            ? t("En attente")
+            : near
+              ? t("Trafic") + " " + Math.round(Math.sqrt(traffic)) + " m"
+              : t("Écart")}
+        </span>
+      </button>
       {enabled && (
         <button
           className="squad-call"

@@ -1,3 +1,4 @@
+import { localTraffic } from "./traffic";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { inspection } from "./inspection";
 import { fleet } from "./fleet";
@@ -22,7 +23,15 @@ export const wingTypes = [
   fleet.vanguard,
   fleet.cormoran,
 ] as const;
+export const spacings = ["Standard", "Serré", "Large"] as const;
+export type Spacing = (typeof spacings)[number];
+const scale: Record<Spacing, number> = {
+  Standard: 1,
+  Serré: 0.78,
+  Large: 1.55,
+};
 export type Group = {
+  spacing?: Spacing;
   layout: Layout;
   order: Order;
   members: Wing[];
@@ -30,6 +39,30 @@ export type Group = {
   berth?: { site: string; count: number; places?: number[][] };
   rallyUntil?: number;
 };
+export function nextSpacing(current: Spacing) {
+  return spacings[(spacings.indexOf(current) + 1) % spacings.length];
+}
+export function changeSpacing(s: ShipState, requested?: Spacing) {
+  const g = s.group;
+  if (!g || !s.freight || !s.hull || s.courier?.escort) return false;
+  const current = g.spacing ?? "Standard";
+  const next = requested ?? nextSpacing(current);
+  if (next === current) return false;
+  g.spacing = next;
+  return true;
+}
+export function fixedSpacing(s: ShipState, bypass: boolean) {
+  return !!(
+    bypass ||
+    s.freight?.lane ||
+    s.courier?.escort ||
+    s.group?.rallyUntil ||
+    s.group?.berth ||
+    gateApproach(s) ||
+    gateExit(s) ||
+    s.distance < 240
+  );
+}
 export function cruiseLimit(g: Group) {
   return wingTypes[g.members.length - 1].speed;
 }
@@ -137,6 +170,15 @@ function slot(s: ShipState, i: number, layout: Layout, bypass = false) {
         : layout === "Escorte"
           ? new V(side * 36, side ? 7 : 22, side ? 48 : 78)
           : new V(side * 32, side ? 5 : 21, side ? -23 : -58);
+  if (
+    s.group?.spacing &&
+    !dock &&
+    !bypass &&
+    !berth &&
+    !raid &&
+    !s.freight?.lane
+  )
+    offset.scaleInPlace(scale[s.group.spacing]);
   return s.pos.add(offset.applyRotationQuaternion(s.q));
 }
 export function organize(s: ShipState, count: number, layout: Layout) {
@@ -158,6 +200,7 @@ export function organize(s: ShipState, count: number, layout: Layout) {
     members,
     layout,
     sync: s.group?.sync,
+    spacing: s.group?.spacing,
     rallyUntil: s.group?.rallyUntil,
     berth: s.group?.berth && {
       ...s.group.berth,
@@ -168,12 +211,13 @@ export function organize(s: ShipState, count: number, layout: Layout) {
 }
 export function regroup(s: ShipState) {
   if (!s.group) return;
-  const { members, layout, order, sync } = s.group;
+  const { members, layout, order, sync, spacing } = s.group;
   s.group = undefined;
   organize(s, members.length, layout);
   for (const w of s.group!.members) w.ready = true;
   s.group!.order = order;
   s.group!.sync = sync;
+  s.group!.spacing = spacing;
 }
 export function wings(
   s: ShipState,
@@ -207,6 +251,10 @@ export function wings(
       : field;
   const stationary = V.Zero();
   const neighbors = [{ pos: s.pos, vel: s.vel }];
+  for (const civilian of localTraffic(s)) {
+    if (V.DistanceSquared(s.pos, civilian.pos) < reach ** 2)
+      neighbors.push(civilian);
+  }
   const inspector = inspection(s);
   if (inspector) neighbors.push(inspector);
   if (network && s.nav?.system === "oris") {
@@ -228,10 +276,7 @@ export function wings(
   if (job && !s.abroad)
     neighbors.push({
       pos: routePosition(job),
-      vel:
-        raid?.route === "aurore"
-          ? convoyVelocity(job)
-          : new V(0, 0, job.paused ? 0 : sign(job) * 76),
+      vel: convoyVelocity(job),
     });
   if (raid)
     neighbors.push({
@@ -287,9 +332,17 @@ export function wings(
       if (gap.lengthSquared() < (b.radius + 13) ** 2) {
         w.avoiding = true;
         if (gap.lengthSquared() < 1) gap.y = i % 2 ? 1 : -1;
-        desired.addInPlace(gap.normalize().scale(135));
+        // Blend away from moving contacts instead of kicking the wing
+        // through its slot every time a cargo skims the safety margin.
+        const push =
+          b.vel === stationary
+            ? 135
+            : Math.min(135, (b.radius + 13 - gap.length()) * 7);
+        desired.addInPlace(gap.normalize().scale(push));
       }
     }
+    if (w.avoiding && desired.lengthSquared() > limit ** 2)
+      desired.normalize().scaleInPlace(limit);
     V.LerpToRef(v, desired, 1 - Math.exp(-dt * 8), v);
     p.addInPlace(v.scale(dt));
     for (const b of bodies) {
@@ -298,7 +351,8 @@ export function wings(
       if (normal.lengthSquared() < 0.01) normal.y = 1;
       normal.normalize();
       p.copyFrom(b.pos.add(normal.scale(b.radius + 6)));
-      v.subtractInPlace(normal.scale(Math.min(0, V.Dot(normal, v))));
+      const closing = V.Dot(normal, v) - V.Dot(normal, b.vel);
+      if (closing < 0) v.subtractInPlace(normal.scale(closing));
     }
     if (
       berth &&

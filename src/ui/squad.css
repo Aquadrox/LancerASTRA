@@ -67,3 +67,43 @@
   margin-left: auto;
   font-size: 0.93em;
 }
+.squad-spacing {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 0.55em;
+  font: inherit;
+  padding: 0.32em 0.95em;
+  color: #c6e2f5;
+  background: #0e2035;
+  border-top: 1px solid #6699bd40;
+}
+.squad-spacing svg {
+  width: 2.6em;
+  color: #74defa;
+}
+.squad-spacing kbd {
+  font-size: 1em;
+  padding: 0.24em 0.65em;
+}
+.squad-spacing span {
+  margin-left: auto;
+  color: #a1bbd2;
+  font-size: 0.93em;
+}
+.squad-spacing[data-traffic="true"] span {
+  color: #ffbf81;
+}
+.squad-spacing:hover,
+.squad-spacing:focus-visible {
+  background: #215778;
+  color: white;
+}
+.atlas-spacing {
+  align-items: center;
+}
+.atlas-spacing span {
+  color: #a1cbe4;
+  font-size: 0.94em;
+  margin-right: 0.4em;
+}

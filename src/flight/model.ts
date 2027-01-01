@@ -1,3 +1,4 @@
+import { yieldToTraffic } from "./traffic";
 import { inspection } from "./inspection";
 import { planBypass, type Bypass } from "./bypass";
 import { contactTime, horizon, minApproachSpeed } from "./alerts";
@@ -56,6 +57,7 @@ export const bindings = {
   journal: "KeyJ",
   priorities: "KeyT",
   rally: "KeyY",
+  spacing: "KeyX",
 };
 export type Action = keyof typeof bindings;
 export const labels: Record<Action, string> = {
@@ -78,6 +80,7 @@ export const labels: Record<Action, string> = {
   journal: "Missions et journal",
   priorities: "Changer d’objectif",
   rally: "Rappeler l’escouade",
+  spacing: "Espacement des ailiers",
 };
 export type GameSettings = {
   language?: "fr" | "en";
@@ -715,6 +718,7 @@ export class ShipState {
       advance(this, step, input);
       input.tap = false;
     }
+    if (this.freight) yieldToTraffic(this);
     this.nearest = Infinity;
     this.contact = Infinity;
     const speed2 = this.vel.lengthSquared();

@@ -52,6 +52,8 @@ import {
   cruiseLimit,
   wingTypes,
   layouts,
+  spacings,
+  type Spacing,
   type Layout,
 } from "../flight/formation";
 import { orders, type Order } from "../flight/escort";
@@ -216,6 +218,7 @@ export function Atlas({
   select,
   close,
   group,
+  spread,
   plotRoute,
   sync,
   order,
@@ -224,6 +227,7 @@ export function Atlas({
 }: Props & {
   plotRoute: (index: number, destination: System) => void;
   sync: () => void;
+  spread: (value: Spacing) => void;
   group: (count: number, layout: Layout) => void;
   order: (order: Order) => void;
   mira: () => void;
@@ -405,6 +409,12 @@ export function Atlas({
                   {i ? i : "Solo"}
                 </button>
               ))}
+              {!!size && (
+                <button aria-pressed={!!s.group?.sync} onClick={sync}>
+                  {t("Lier ·") + " "}
+                  {cruiseLimit(s.group!)} m/s
+                </button>
+              )}
             </div>
             {!!size && (
               <>
@@ -419,12 +429,26 @@ export function Atlas({
                     </button>
                   ))}
                 </div>
-                <div>
-                  <button aria-pressed={!!s.group?.sync} onClick={sync}>
-                    {t("Lier ·") + " "}
-                    {cruiseLimit(s.group!)} m/s
-                  </button>
-                </div>
+                {!raid && (
+                  <div
+                    role="group"
+                    aria-label={t("Espacement des ailiers")}
+                    className="atlas-spacing"
+                  >
+                    <span>{t("Écart")}</span>
+                    {spacings.map((spacing) => (
+                      <button
+                        key={spacing}
+                        aria-pressed={
+                          (s.group?.spacing ?? "Standard") === spacing
+                        }
+                        onClick={() => spread(spacing)}
+                      >
+                        {t(spacing)}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <small>
                   {wingTypes
                     .slice(0, size)

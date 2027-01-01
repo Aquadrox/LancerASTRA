@@ -1521,5 +1521,13 @@
   "Passage sécurisé": "Passage secured",
   "Six minerais saisis · Aucun paiement": "Six ore seized · No payment",
   "Tessa · 120 CR à l’arrivée à Nacre": "Tessa · 120 CR on arrival at Nacre",
-  "Abandonner livre le fret aux Déliés et fragilise Oris.": "Withdrawing surrenders the cargo to the Unbound and weakens Oris."
+  "Abandonner livre le fret aux Déliés et fragilise Oris.": "Withdrawing surrenders the cargo to the Unbound and weakens Oris.",
+  "Espacement des ailiers": "Wing spacing",
+  "Écart": "Spacing",
+  "Standard": "Standard",
+  "Serré": "Tight",
+  "Large": "Wide",
+  "Trafic": "Traffic",
+  "Suivant": "Next",
+  "Espacement des ailiers alterne entre Standard, Serré et Large. Les manœuvres prioritaires suspendent ce réglage. Les carrés orange du radar indiquent les cargos civils.": "Wing spacing cycles through Standard, Tight and Wide. Priority maneuvers temporarily override spacing. Orange squares on the radar indicate civilian freighters."
 }

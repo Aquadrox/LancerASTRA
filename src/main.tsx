@@ -1,3 +1,4 @@
+import { localTraffic } from "./flight/traffic";
 import { Blockade } from "./ui/Blockade";
 import { convoyFlyby } from "./flight/combat";
 import { interceptPatrol, threatened } from "./flight/blockade";
@@ -50,6 +51,8 @@ import { Atlas, Navigator } from "./ui/Atlas";
 import { Squad } from "./ui/Squad";
 import {
   organize,
+  changeSpacing,
+  type Spacing,
   toggleRally,
   lateDistance,
   wingDistance,
@@ -813,6 +816,13 @@ function travel(job?: Job) {
   checkpoint();
   refresh();
 }
+function spread(request?: Spacing) {
+  if ((mode !== "flight" && mode !== "atlas") || !changeSpacing(ship, request))
+    return;
+  audio.play("select");
+  checkpoint();
+  refresh();
+}
 function recallSquad() {
   if (mode !== "flight" || !toggleRally(ship)) return;
   audio.play("select");
@@ -1071,6 +1081,10 @@ window.addEventListener("keydown", (e) => {
             ship.fight?.skillUsed)))
     )
       return;
+    if (match === "spacing") {
+      if (!e.repeat) spread();
+      return;
+    }
     if (match === "rally") {
       if (!e.repeat) recallSquad();
       return;
@@ -1600,6 +1614,11 @@ function Controls() {
         </p>
         <p>
           {t(
+            "Espacement des ailiers alterne entre Standard, Serré et Large. Les manœuvres prioritaires suspendent ce réglage. Les carrés orange du radar indiquent les cargos civils.",
+          )}
+        </p>
+        <p>
+          {t(
             "À Oris et Lyr, après un freinage automatique, clique sur Contourner ou utilise la touche Arme / Impulsion. Le repère vert indique le passage. Un clic dans l’espace rend les commandes.",
           )}
         </p>
@@ -1980,6 +1999,8 @@ function HUD() {
     <Squad
       ship={ship}
       shortcut={key("rally")}
+      spacingKey={key("spacing")}
+      spread={spread}
       rally={recallSquad}
       bypass={!!waypoint && input.cruise}
     />
@@ -2252,6 +2273,23 @@ function HUD() {
           strokeLinecap="round"
           fill="none"
         />
+        {localTraffic(ship).map(({ pos }, i) => {
+          if (V.DistanceSquared(ship.pos, pos) > 500 ** 2) return null;
+          const p = rel(pos);
+          return (
+            <rect
+              key={"traffic" + i}
+              data-traffic="civil"
+              x={p.x * 0.19 - 4}
+              y={-p.z * 0.19 - 4}
+              width={8}
+              height={8}
+              fill="none"
+              stroke="#ffc38a"
+              strokeWidth={2.5}
+            />
+          );
+        })}
         {ship.fight?.arrival && (
           <circle
             cx={(r.x * 94) / Math.max(500, Math.hypot(r.x, r.z))}
@@ -2521,6 +2559,7 @@ function App() {
             }
           }}
           group={formation}
+          spread={spread}
           order={directWing}
           mira={orderCourier}
           tessa={convoyControl}

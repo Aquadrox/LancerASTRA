@@ -1,6 +1,6 @@
 {
   "name": "lancer-astra",
-  "version": "0.9.0-beta.28",
+  "version": "0.9.0-beta.29",
   "private": true,
   "type": "module",
   "scripts": {
@@ -29,7 +29,8 @@
     "balance:accuracy": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/accuracy.ts')\"",
     "balance:blockade": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/blockade.ts')\"",
     "balance:sectors": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/sectors.ts')\"",
-    "balance:pursuit": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/pursuit.ts')\""
+    "balance:pursuit": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/pursuit.ts')\"",
+    "balance:spacing": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/spacing.ts')\""
   },
   "dependencies": {
     "@babylonjs/core": "9.40.0",

@@ -412,3 +412,18 @@
     padding: 0.38em 0.55em;
   }
 }
+@media (min-width: 701px) and (max-height: 600px) {
+  .atlas .deck {
+    gap: 5px;
+  }
+  .atlas .waypoint {
+    margin-top: 3px;
+    padding-block: 0.33em;
+  }
+  .atlas-info {
+    padding-top: 5px;
+  }
+  .atlas-controls > div {
+    margin-top: 3px;
+  }
+}
