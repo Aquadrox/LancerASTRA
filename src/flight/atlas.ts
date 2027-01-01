@@ -2,6 +2,7 @@ import {
   Vector3 as V,
   Quaternion as Q,
 } from "@babylonjs/core/Maths/math.vector";
+import { premium, reconcile, type Accord } from "./accord";
 import type { Watch } from "./inspection";
 import { random } from "./random";
 import type { ShipState } from "./model";
@@ -142,8 +143,10 @@ export type Navigation = {
 };
 export type Haul =
   | { kind: "sealed"; fee: 0; trace: number; quiet: boolean; watch?: Watch }
+  | { kind: "delegation"; fee: 0 }
   | { kind: "cells" | "ore" | "aid"; fee: number };
 export type Network = {
+  accord?: Accord;
   seed: number;
   relief?: number;
   front?: number;
@@ -545,20 +548,24 @@ export function price(n: Network) {
   return (
     (n.ore <= 6 ? 140 : 105) +
     (restricted(n) ? 45 : 0) +
-    (n.watch >= 2 ? 15 : 0)
+    (n.watch >= 2 ? 15 : 0) +
+    premium(n.accord?.side, "watch")
   );
 }
+export const aidPrice = (n: Network) => 115 + premium(n.accord?.side, "rebels");
 export function cargo(s: ShipState) {
   return s.haul ? 6 : s.freight ? units(s.freight) : 0;
 }
 export function destinationText(s: ShipState) {
-  return s.haul?.kind === "sealed"
-    ? "Fret clandestin × 6"
-    : s.haul?.kind === "cells"
-      ? "Cellules → Oris"
-      : s.haul?.kind === "ore"
-        ? "Minerai → Nacre"
-        : "Secours → Umbra";
+  return s.haul?.kind === "delegation"
+    ? "Délégation → Lyr"
+    : s.haul?.kind === "sealed"
+      ? "Fret clandestin × 6"
+      : s.haul?.kind === "cells"
+        ? "Cellules → Oris"
+        : s.haul?.kind === "ore"
+          ? "Minerai → Nacre"
+          : "Secours → Umbra";
 }
 export type Job =
   | "analyze"
@@ -595,6 +602,8 @@ export function options(s: ShipState, b: Legacy): Option[] {
     offer("salvage", "Récupérer l’Astre");
   if (at === "hunt" && empty && !b.sentinel)
     offer("hunt", "Défier le Zénith · 240 CR");
+  if (at === "ice" && s.haul?.kind === "delegation" && n.accord)
+    offer("deliver", "Réconcilier les factions · Trêve de 90 s");
   if (at === "ice" || at === "solar") offer("board", "Panneau des missions");
   if (at === "outpost" || at === "forge") {
     if (
@@ -629,12 +638,13 @@ export function options(s: ShipState, b: Legacy): Option[] {
   }
   if (at === "scan") {
     if (!n.clue) offer("scan", "Scanner la balise");
-    if (empty) offer("take", "Aider les Déliés · +115 CR · Oris −1");
+    if (empty)
+      offer("take", "Aider les Déliés · +" + aidPrice(n) + " CR · Oris −1");
   }
   if (at === "refuge" && restricted(n) && n.rebels >= 1 && !s.haul)
     offer("peace", "Négocier la trêve · Déliés −1");
   if (at === "refuge" && s.haul?.kind === "aid")
-    offer("deliver", "Livrer les secours · +115 CR");
+    offer("deliver", "Livrer les secours · +" + s.haul.fee + " CR");
   if (at === "wreck" && n.clue && !n.plans)
     offer("recover", "Sauver les plans");
   if (at === "rift" && empty) offer("rift", "Entrer dans la Fracture");
@@ -648,8 +658,8 @@ export function transact(s: ShipState, b: Legacy, job: Job): Legacy {
     !options(s, b).some((o) => o.job === job)
   )
     return b;
-  const at = objective(s.nav).action,
-    n = { ...network(b) };
+  const at = objective(s.nav).action;
+  let n = { ...network(b) };
   let credits = b.credits,
     economy = b.economy;
   const m = {
@@ -669,7 +679,7 @@ export function transact(s: ShipState, b: Legacy, job: Job): Legacy {
       } else if (at === "mine") {
         s.haul = { kind: "ore", fee: price(n) };
         n.ore -= 6;
-      } else s.haul = { kind: "aid", fee: 115 };
+      } else s.haul = { kind: "aid", fee: aidPrice(n) };
       break;
     case "deliver": {
       // A return through a gate can end directly at the local delivery dock.
@@ -692,6 +702,10 @@ export function transact(s: ShipState, b: Legacy, job: Job): Legacy {
       credits += fee;
       s.haul = undefined;
       s.nav = { ...s.nav, delivery: undefined };
+      if (kind === "delegation") {
+        n = reconcile(n);
+        break;
+      }
       n.front = Math.min(
         4,
         Math.max(-3, (n.front ?? 0) + (kind === "aid" ? -2 : 1)),

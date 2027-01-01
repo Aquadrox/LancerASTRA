@@ -270,22 +270,26 @@ export function cargoGoal(s: ShipState): Goal | undefined {
   if (!cargo(s) || s.haul?.kind === "sealed") return;
   const kind = s.haul?.kind;
   const dest =
-    kind === "ore"
-      ? "forge"
-      : kind === "aid"
-        ? "refuge"
-        : kind === "cells"
-          ? "mine"
-          : s.freight!.from === "khepri"
-            ? "forge"
-            : "outpost";
+    kind === "delegation"
+      ? "ice"
+      : kind === "ore"
+        ? "forge"
+        : kind === "aid"
+          ? "refuge"
+          : kind === "cells"
+            ? "mine"
+            : s.freight!.from === "khepri"
+              ? "forge"
+              : "outpost";
   const [star, index] = docks[dest];
   return {
     freight: true,
     star,
     index,
     label:
-      portName(dest) + " · " + (s.haul?.fee ?? payment(s.freight!)) + " CR",
+      kind === "delegation"
+        ? portName(dest)
+        : portName(dest) + " · " + (s.haul?.fee ?? payment(s.freight!)) + " CR",
   };
 }
 export function hunt(

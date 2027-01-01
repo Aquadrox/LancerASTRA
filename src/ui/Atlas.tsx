@@ -1,3 +1,4 @@
+import { houses } from "../flight/pacts";
 import { threatened } from "../flight/blockade";
 import { DockPrompt, DockLinks, type DockPanel } from "./Services";
 import {
@@ -348,6 +349,11 @@ export function Atlas({
               {n.rebels}
               {"　" + t("/　Minerai vers Nacre ·")} {price(n)} CR
             </p>
+            {n.accord && (
+              <p>
+                {t("Accord d’Oris")} · {t(houses[n.accord.side][0])}
+              </p>
+            )}
             {restricted(n) && (
               <p>
                 {n.convoy?.secured
@@ -593,7 +599,7 @@ export function Navigator({
                   insurance(b) +
                   " %"
             : p.action === "mine" && n.watch < 0
-              ? t("Quai fermé · Livre des cellules de Khepri")
+              ? t("Minerai bloqué · Livre des cellules de Khepri")
               : p.action === "mine"
                 ? t("Veilleurs +") +
                   n.watch +
@@ -764,7 +770,10 @@ export function Navigator({
           cargo(s) > 0 && (
             <div className="skip">
               {s.haul
-                ? t(destinationText(s)) + " · +" + s.haul.fee + " CR"
+                ? t(destinationText(s)) +
+                  (s.haul.kind === "delegation"
+                    ? ""
+                    : " · +" + s.haul.fee + " CR")
                 : t("Fret →") + " " + ports[ports[s.freight!.from].to].short}
             </div>
           )

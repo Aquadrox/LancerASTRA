@@ -245,7 +245,7 @@ export function Journal({
             follow={followStory}
           />
         ) : tab === 5 ? (
-          <Diplomacy b={b} s={s} fly={fly} />
+          <Diplomacy b={b} s={s} fly={fly} onPact={onPact} />
         ) : tab === 4 && port ? (
           <div className="dispatch">
             <div className="requests">
@@ -452,6 +452,12 @@ export function Journal({
                   </button>
                 );
               })}
+              {tab === 0 && port === "mine" && (
+                <button onClick={() => change(5)}>
+                  {t("Accord d’Oris")}
+                  <ArrowUpRight size={16} />
+                </button>
+              )}
               {tab === 0 && port && (!s.nav || extras.length > 0) && (
                 <>
                   <small>{t("Services du quai")}</small>

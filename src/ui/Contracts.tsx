@@ -1,3 +1,5 @@
+import { AccordPanel } from "./Accord";
+import type { Side } from "../flight/accord";
 import {
   useText,
   sectorText,
@@ -45,6 +47,8 @@ import {
 import type { ShipState } from "../flight/model";
 import type { Legacy, Run } from "../flight/expedition";
 export type PactAction =
+  | { action: "pledge"; side: Side }
+  | { action: "mediate" }
   | { action: "accept"; id: PactID; route?: EscortRoute }
   | { action: "launch" | "guide" | "drop" }
   | { action: "resolve"; index: 0 | 1 };
@@ -372,9 +376,8 @@ export function Diplomacy({
   b,
   s,
   fly,
-}: {
-  b: Legacy;
-  s: ShipState;
+  onPact,
+}: ContractProps & {
   fly: (g: Goal) => void;
 }) {
   const t = useText();
@@ -422,6 +425,13 @@ export function Diplomacy({
         })}
       </div>
       <article className="dispatch-detail">
+        <AccordPanel
+          b={b}
+          s={s}
+          fly={fly}
+          mine={home("mine")}
+          onPact={onPact}
+        />
         <small>
           {t("La Fracture")} · {log.story.length} / {chapters.length}
         </small>

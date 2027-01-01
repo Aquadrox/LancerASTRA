@@ -1,3 +1,4 @@
+import { sign, mediate } from "./flight/diplomacy";
 import { localTraffic } from "./flight/traffic";
 import { Blockade } from "./ui/Blockade";
 import { convoyFlyby } from "./flight/combat";
@@ -674,6 +675,16 @@ function managePact(action: PactAction) {
     m = current(b);
   let next = b;
   switch (action.action) {
+    case "pledge":
+      next = sign(ship, b, action.side);
+      break;
+    case "mediate":
+      if (mediate(ship, b)) {
+        checkpoint();
+        audio.play("select");
+        change("flight");
+      }
+      return;
     case "accept":
       next = accept(ship, b, action.id, pilot.run, action.route);
       break;
@@ -789,26 +800,29 @@ function travel(job?: Job) {
       next !== bank()
     )
       advanceSurvey(ship, next);
+    const reconciled = bank().network?.accord && !next.network?.accord;
     const delta = next.credits - bank().credits;
     pilot = { ...pilot, legacy: next };
     receipt = {
-      text: delta
-        ? (delta > 0 ? "+" : "") + delta + " CR"
-        : choice.job === "salvage"
-          ? "Astre au hangar"
-          : choice.job === "analyze" && discovery
-            ? "Archive · " + skills[discovery].name
-            : choice.job === "recover"
-              ? "Plans · Retour à Khepri"
-              : choice.job === "scan"
-                ? "Épave repérée à Oris"
-                : choice.job === "restore"
-                  ? "Spectre au hangar"
-                  : choice.job === "take"
-                    ? destinationText(ship)
-                    : choice.job === "delegate"
-                      ? "Tessa en route"
-                      : "",
+      text: reconciled
+        ? "Accord levé · Trêve de 90 s"
+        : delta
+          ? (delta > 0 ? "+" : "") + delta + " CR"
+          : choice.job === "salvage"
+            ? "Astre au hangar"
+            : choice.job === "analyze" && discovery
+              ? "Archive · " + skills[discovery].name
+              : choice.job === "recover"
+                ? "Plans · Retour à Khepri"
+                : choice.job === "scan"
+                  ? "Épave repérée à Oris"
+                  : choice.job === "restore"
+                    ? "Spectre au hangar"
+                    : choice.job === "take"
+                      ? destinationText(ship)
+                      : choice.job === "delegate"
+                        ? "Tessa en route"
+                        : "",
       until: ship.time + 4,
     };
     audio.play("loot");
