@@ -57,6 +57,16 @@ Tant qu’il reste des compétences inconnues, la première patrouille puis une 
 
 L’extraction ou la victoire débloque définitivement les compétences rapportées, même sans les prérequis de l’arbre. Une défaite ou un abandon fait perdre les archives en soute et laisse 20 % des crédits, ou 35 % avec Assurance. Le pilote choisit à quai une compétence utilisable une fois par secteur en combat. La sauvegarde conserve la charge dépensée et la durée restante des effets.
 
+<a id="poursuite"></a>
+
+## Reprise en main · 0.9 bêta 26
+
+Trois passages de dix secondes commencent au premier tir. Le Vanguard de prêt et l’intercepteur repartent du même point à chaque essai. Si le pilote reste immobile, la cible le dépasse par la droite puis coupe derrière lui. Elle ne tire pas et résiste à tous les impacts. Elle laisse un sillage ionique, coupé en caméra stable. Le laser double conserve sa chauffe normale. Missiles, changement d’arme et compétence restent indisponibles.
+
+Le repère orange doublé autour du viseur signale une cible à plus de 90° dans tous les combats. Pendant **Avec conseils**, le jeu suggère la poursuite au-delà de 36°, attend que le nez revienne à 10° ou moins puis invite à recentrer la souris et à reprendre la main. Le texte suit la touche du pilote et le réglage **Une pression**. Les deux autres passages restent libres.
+
+Chaque projectile compte dans le mode choisi au départ du coup. Le chrono coupe les tirs à dix secondes puis laisse les derniers projectiles finir leur course. **Reprise réussie** exige qu’un projectile tiré en manuel après la désactivation de la poursuite touche sa cible. Le bilan soustrait les pourcentages arrondis des passages 1 et 3 en manuel, uniquement si le pilote a tiré dans ce mode aux deux passages. Un passage rejoué remplace son score. Une nouvelle série ou la sortie efface le bilan. Aucun coût, gain ou changement du vol sauvegardé.
+
 <a id="spectre"></a>
 
 ## L’appel du Spectre · 0.9 bêta 25

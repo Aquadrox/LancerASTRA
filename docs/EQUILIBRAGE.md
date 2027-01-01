@@ -2,6 +2,21 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="poursuite"></a>
+
+## Reprise en main · 0.9 bêta 26
+
+`npm run balance:pursuit` rejoue [quatre commandes simulées](../tools/pursuit.ts) en pilotage souple et direct au pas de 1/60 s. Le pilote virtuel garde le Vanguard sur place. Le tir reste continu sauf pour la reprise. Chaque décharge lance deux projectiles.
+
+| Commande | Souple · impacts / tirs | Direct · impacts / tirs |
+| --- | --- | --- |
+| Pointeur immobile au centre | 12 / 108 · 11 % | 12 / 108 · 11 % |
+| Pointeur recalé sur la cible toutes les 100 ms à 1280 × 720 | 102 / 108 · 94 % | 100 / 108 · 93 % |
+| Poursuite continue | 98 / 108 · 91 % | 96 / 108 · 89 % |
+| Tir centré de 0 à 2 s puis de 7 à 10 s, poursuite sans tir de 4 à 7 s | 26 / 68 · 38 % | 24 / 68 · 35 % |
+
+Sans virer, la cible reste derrière le nez pendant 6,17 s. La poursuite de trois secondes ramène ce temps à 0,93 s en souple et 0,87 s en direct. Les deux reprises produisent des impacts manuels. Le pointeur recalé connaît la position exacte de la cible. Ces mesures contrôlent la trajectoire et le comptage. Seuls les essais pilote permettront de juger si les conseils facilitent la reprise.
+
 <a id="spectre"></a>
 
 ## L’appel du Spectre · 0.9 bêta 25

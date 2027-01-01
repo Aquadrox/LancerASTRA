@@ -256,7 +256,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Défi quotidien** — Comparer la précision et les dégâts sur [600 sorties](EQUILIBRAGE.md#spectre). Ouvrir le duel à Égide et aux pilotes sans technologie au second saut. Garder les deux niveaux de risque et une seule prime.
 - [x] **Bilan et relance** — Séparer les tirs manuels et en poursuite, afficher les dégâts, conserver la tentative précédente lors d’une relance directe et situer le laser en stéréo. [Règles](GAME_DESIGN.md#spectre).
 - [ ] **Essais pilote** — Évaluer l’appel volontaire, le son en virage, les résultats sur deux tentatives et la reprise. Voir [β25A à β25E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Faciliter les premiers combats manuels avec un exercice court de poursuite et de reprise en main face à une cible mobile. Guider le pilote quand la cible passe derrière lui et comparer sa précision avant et après l’exercice.
+
+## Vers la 1.0 · Reprise en main · 0.9 bêta 26
+
+- [x] **Repère arrière** — Doubler le chevron orange du viseur quand la cible passe derrière le vaisseau et dégager le radar sur petit écran.
+- [x] **Exercice gratuit** — Suivre un intercepteur sur trois passages identiques, avec conseils au deuxième. Comparer les tirs manuels avant et après, distinguer ceux en poursuite et signaler les impacts après reprise en main. [Règles](GAME_DESIGN.md#poursuite) et [huit simulations](EQUILIBRAGE.md#poursuite).
+- [ ] **Essais pilote** — Évaluer le virage, le moment de la reprise, les deux modes de commande, le bilan et la reprise du vol suspendu. Voir [β26A à β26E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Mesurer la durée et la difficulté des cinq combats d’expédition en manuel, en poursuite et en alternance. Rendre le choix de risque plus lisible avant chaque saut et montrer au retour quels secteurs ont coûté le plus de coque.
 
 ## Validation de la 0.3
 
