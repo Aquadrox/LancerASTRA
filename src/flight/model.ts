@@ -335,7 +335,10 @@ export class ShipState {
   }
   damage(value: number) {
     this.hit = 2.5;
-    this.shield -= value * (this.fight?.mods?.resistance ?? 1);
+    const loss = value * (this.fight?.mods?.resistance ?? 1);
+    if (this.fight?.gunnery)
+      this.fight.gunnery.damage += Math.min(this.shield + this.hull, loss);
+    this.shield -= loss;
     this.hull = Math.max(0, this.hull + Math.min(0, this.shield));
     this.shield = Math.max(0, this.shield);
   }

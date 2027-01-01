@@ -44,7 +44,18 @@ test("reprendre le défi après minuit, esquiver le Spectre et enregistrer le sc
   await expect(tech).toHaveAttribute("aria-pressed", "true");
   await tech.click();
   await expect(patrol).not.toContainText("Spectre");
+  const lure = page.locator(".lure");
+  await lure.click();
+  await expect(patrol).toContainText("225 pts");
+  await expect(patrol).toContainText("Spectre");
+  await lure.click();
+  await expect(patrol).toContainText("150 pts");
+  await expect(patrol).not.toContainText("Spectre");
   await fight("Défi réussi");
+  const stats = page.locator(".daily-stats tbody");
+  await expect(stats).toContainText("Braise");
+  await expect(stats).toContainText("Sans tech");
+  await expect(stats.locator("td").nth(1)).toContainText("%");
   await expect(page.locator(".result")).toContainText("180 CR");
   await click("Retour au hangar");
   await expect(daily).toContainText("2031-01-01");

@@ -44,6 +44,9 @@ import {
   mantaAvailable,
   mantaBonus,
   dailyRun,
+  canLure,
+  toggleLure,
+  retryDaily,
   utcDay,
   dailyPrize,
   dodgeBonus,
@@ -72,6 +75,7 @@ import {
   type Report,
 } from "../flight/expedition";
 import "./expedition.css";
+import { DailyStats } from "./DailyStats";
 
 const tints = [
   "#cedbe4",
@@ -174,6 +178,7 @@ function Chart({
   const nadir = nadirAvailable(run) && challenge === "nadir";
   const charge = exposure(run);
   const hunted = charge >= threshold;
+  const calling = canLure(run) && run.lure;
   return (
     <>
       <div className="starmap" aria-label={t("Progression dans la Fracture")}>
@@ -192,7 +197,7 @@ function Chart({
           );
         })}
       </div>
-      <div className={"blackbox" + (hunted ? " hunted" : "")}>
+      <div className={"blackbox" + (hunted || calling ? " hunted" : "")}>
         <div>
           <small>
             {t("Tech interdite · Corruption") + " "}
@@ -200,7 +205,9 @@ function Chart({
           </small>
           {hunted
             ? t("Spectre au saut · +75 inclus · Retour à 0")
-            : t("À 3, le Spectre attaque · Sans tech −1")}
+            : calling
+              ? t("Signal actif · +75 pts inclus")
+              : t("À 3, le Spectre attaque · Sans tech −1")}
         </div>
         {(Object.keys(forbidden) as (keyof typeof forbidden)[]).map((key) => {
           const tech = forbidden[key];
@@ -218,6 +225,21 @@ function Chart({
             </button>
           );
         })}
+        {canLure(run) && (
+          <button
+            className="lure"
+            aria-pressed={!!calling}
+            onClick={() => store(toggleLure(run))}
+          >
+            <strong>
+              <RadioTower size={15} />
+              {t(calling ? "Couper le signal" : "Attirer le Spectre")}
+            </strong>
+            <span>
+              {t(calling ? "Annuler le duel" : "Laser accéléré · +75 pts")}
+            </span>
+          </button>
+        )}
       </div>
       <div className="routegrid">
         {routes.map(
@@ -648,7 +670,13 @@ export function Expedition({
           </small>
         </div>
         {report ? (
-          <div className={"brief result" + (flightReturn ? " returning" : "")}>
+          <div
+            className={
+              "brief result" +
+              (report.run.day ? " daily-result" : "") +
+              (flightReturn ? " returning" : "")
+            }
+          >
             <small>
               {t("Bilan de vol　/")}{" "}
               {report.run.day
@@ -761,13 +789,14 @@ export function Expedition({
                     </>
                   )}
                   {t("Record local ·") + " "}
-                  {bank.records?.[report.run.day] ?? 0} pts　/　
+                  {bank.records?.[report.run.day] ?? 0} pts{"　/　"}
                   {report.income
                     ? t("Prime du jour versée")
                     : bank.records?.[report.run.day]
                       ? t("Prime déjà versée")
                       : t("Prime disponible à la première réussite")}
                 </p>
+                <DailyStats report={report} />
               </>
             ) : report.run.path.at(-1)?.mandate ? (
               <p>
@@ -830,6 +859,15 @@ export function Expedition({
                 {flightReturn ? t("Retour au secteur") : t("Retour au hangar")}{" "}
                 <ArrowRight size={18} />
               </button>
+              {report.run.day && (
+                <button
+                  className="choose-return"
+                  onClick={() => store(retryDaily(report))}
+                >
+                  <Orbit size={17} />
+                  {t("Rejouer ce défi")}
+                </button>
+              )}
               {!!flightReturn?.count && (
                 <button className="choose-return" onClick={chooseReturn}>
                   <kbd>{prioritiesKey}</kbd>

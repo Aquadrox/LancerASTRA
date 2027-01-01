@@ -4,6 +4,7 @@ import {
   level,
   presets,
   engineVoice,
+  beamPan,
   routeSound,
   type Group,
   type Effect,
@@ -107,7 +108,11 @@ export class CockpitAudio {
   private duck?: GainNode;
   private lastMix?: GameSettings["mix"];
   private charging = false;
-  private beam?: { tone: OscillatorNode; gain: GainNode };
+  private beam?: {
+    tone: OscillatorNode;
+    pan: StereoPannerNode;
+    gain: GainNode;
+  };
   private demo?: GainNode;
   private ready?: Promise<void[]>;
   private sampleId = 0;
@@ -197,13 +202,14 @@ export class CockpitAudio {
     if (!active && this.accelerating)
       this.jet?.gain.setTargetAtTime(0, now, 0.08);
     this.accelerating = active;
-    this.followBeam(ship?.fight?.beam, now);
+    this.followBeam(ship, now);
   }
 
   // A charge can be interrupted by a kill or a pause. Never schedule its
   // discharge ahead of the simulation, particularly on a slow frame.
-  private followBeam(beam: { charge: number } | undefined, now: number) {
-    if (!beam || !this.lastVolume || !this.lastMix?.alerts) {
+  private followBeam(ship: ShipState | undefined, now: number) {
+    const beam = ship?.fight?.beam;
+    if (!ship || !beam || !this.lastVolume || !this.lastMix?.alerts) {
       if (this.beam) {
         this.beam.gain.gain.setTargetAtTime(0, now, 0.015);
         this.beam.tone.stop(now + 0.09);
@@ -212,14 +218,17 @@ export class CockpitAudio {
       }
       return;
     }
-    const charging = beam.charge > 0;
+    const charging = beam.charge > 0,
+      side = beamPan(ship);
     if (!this.beam) {
       const tone = this.ctx!.createOscillator(),
         gain = this.ctx!.createGain();
       tone.type = "triangle";
       gain.gain.value = 0;
-      tone.connect(gain).connect(this.buses.alerts);
-      this.beam = { tone, gain };
+      const pan = this.ctx!.createStereoPanner();
+      pan.pan.value = side;
+      tone.connect(gain).connect(pan).connect(this.buses.alerts);
+      this.beam = { tone, gain, pan };
       this.charging = true;
       gain.gain.setTargetAtTime(0.093, now, 0.02);
       tone.start();
@@ -228,8 +237,9 @@ export class CockpitAudio {
     if (this.charging !== charging) {
       this.charging = charging;
       this.beam.gain.gain.setTargetAtTime(charging ? 0.093 : 0.068, now, 0.02);
-      if (!charging) this.play("discharge");
+      if (!charging) this.play("discharge", side);
     }
+    this.beam.pan.pan.setTargetAtTime(side, now, 0.04);
     this.beam.tone.frequency.setTargetAtTime(
       charging ? 400 + 520 * (1 - beam.charge / 1.35) : 139,
       now,

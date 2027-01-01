@@ -23,6 +23,7 @@ import {
 } from "./talents";
 import { intercept, solution } from "./aim";
 import type { Sector, Loadout } from "./expedition";
+import { emptyGunnery, type AimMode, type Gunnery } from "./gunnery";
 import { random } from "./random";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import type { FlightInput, ShipState } from "./model";
@@ -54,6 +55,7 @@ function opponent(id: number, x: number, y: number, z: number) {
 }
 export type Enemy = ReturnType<typeof opponent>;
 export type Shot = {
+  aimMode?: AimMode;
   tint?: Weapon["tint"] | "drone" | "manta" | "burst" | "sustain";
   pos: V;
   vel: V;
@@ -111,6 +113,7 @@ export function dronePosition(ship: ShipState, time: number, side: number) {
   );
 }
 export class Encounter {
+  gunnery?: Gunnery;
   evasion?: import("./evasion").EvasionTrial;
   drill?: import("./range").Trial;
   scan?: Scan;
@@ -124,6 +127,7 @@ export class Encounter {
     readonly mods?: Loadout,
   ) {
     if (!sector) return;
+    if (sector.daily) this.gunnery = emptyGunnery();
     if (sector.passage)
       this.scan = {
         stage: sector.passage,
@@ -707,12 +711,16 @@ export class Encounter {
     );
     if (this.heat === 100) this.hot = true;
     this.cooldown = gun.interval / (this.mods?.rate ?? 1);
-    const { lead } = solution(s, i, this.enemies, gun.speed);
+    const { lead, tracking } = solution(s, i, this.enemies, gun.speed);
+    // Keep the mode at launch even if the pilot releases pursuit before impact.
+    const aimMode = tracking ? "pursuit" : "manual";
+    if (this.gunnery) this.gunnery[aimMode] += this.gun ? 1 : 2;
     for (const side of this.gun ? [0] : [-1, 1]) {
       const muzzle = s.pos.add(
         new V(side * 3, 0.1, 5).applyRotationQuaternion(s.q),
       );
       this.shots.push({
+        aimMode: this.gunnery ? aimMode : undefined,
         kind: this.gun ? "shell" : "laser",
         pos: muzzle,
         vel: lead.subtract(muzzle).normalize().scale(gun.speed),
@@ -1033,6 +1041,10 @@ export class Encounter {
           segmentHit(a, b, e.pos, e.radius),
         );
         if (enemy) {
+          if (shot.aimMode && this.gunnery)
+            this.gunnery[
+              shot.aimMode === "manual" ? "manualHits" : "pursuitHits"
+            ]++;
           const other = this.mods?.chain
             ? this.enemies.find((e) => e !== enemy)
             : undefined;

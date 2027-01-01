@@ -1444,5 +1444,20 @@
   "Clic droit · Missile": "Right click · Missile",
   "Activer le Siphon": "Activate Siphon",
   "Vide": "Empty",
-  "Missiles disponibles": "Missiles available"
+  "Missiles disponibles": "Missiles available",
+  "Signal actif · +75 pts inclus": "Signal active · +75 pts included",
+  "Attirer le Spectre": "Lure the Specter",
+  "Couper le signal": "Stop signal",
+  "Annuler le duel": "Cancel duel",
+  "Laser accéléré · +75 pts": "Faster laser · +75 pts",
+  "Aucun tir": "No shots",
+  "Essai précédent": "Previous attempt",
+  "Cet essai": "This attempt",
+  "Sans tech": "No tech",
+  "Spectre en combat": "Specter engaged",
+  "Route et technologie": "Route and tech",
+  "Précision des armes principales": "Primary weapon accuracy",
+  "Tir manuel": "Manual fire",
+  "Impacts / tirs hors missiles · Dégâts avant régénération": "Hits / shots excluding missiles · Damage before regeneration",
+  "Rejouer ce défi": "Retry challenge"
 }

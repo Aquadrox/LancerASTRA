@@ -1,0 +1,149 @@
+.expedition .daily-result {
+  width: min(100%, 1000px);
+  margin-block: 2vh;
+}
+.daily-result p {
+  margin: 0.55em 0 0.8em;
+}
+.daily-result .return-actions {
+  margin-top: 1.3em;
+}
+.daily-result h1 {
+  font-size: clamp(35px, 4.4vw, 72px);
+}
+.daily-stats {
+  overflow-x: auto;
+}
+.daily-stats table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 655px;
+  font: 500 0.96em var(--mono);
+  border-block: var(--line);
+  background: linear-gradient(108deg, #102c42eb, #091927cb);
+}
+.daily-stats th,
+.daily-stats td {
+  padding: 0.75em 0.8em;
+  text-align: left;
+  white-space: nowrap;
+}
+.daily-stats thead th {
+  font-weight: 500;
+  font-size: 0.87em;
+  color: #bed3e5;
+  background: #050c18b5;
+}
+.daily-stats th:first-child {
+  width: 40%;
+}
+.daily-stats svg {
+  display: inline-block;
+  vertical-align: -0.16em;
+  margin-right: 0.4em;
+}
+.daily-stats tbody tr {
+  border-top: var(--line);
+}
+.daily-stats tbody tr:first-child th {
+  box-shadow: inset 3px 0 var(--ice);
+}
+.daily-stats tbody tr + tr {
+  background: #04091366;
+  color: #b7cddd;
+}
+.daily-stats td:last-child {
+  color: var(--ice);
+  font-size: 1.15em;
+}
+.daily-stats td span,
+.daily-legs,
+.daily-key {
+  color: #bad0df;
+  font-size: 0.85em;
+}
+.daily-legs {
+  display: flex;
+  gap: 0.25em 1em;
+  flex-wrap: wrap;
+  margin-top: 0.3em;
+  font-weight: 400;
+}
+.daily-legs svg,
+.daily-key span {
+  color: #ffaa86;
+}
+.precision-bar {
+  height: 3px;
+  margin-top: 0.5em;
+  background: #93cfff35;
+}
+.precision-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ice);
+}
+.daily-stats td:nth-child(2) .precision-bar i {
+  background: #feb776;
+}
+.daily-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding-top: 0.65em;
+}
+.blackbox .lure {
+  color: #ffb892;
+  background: #281a22;
+  border-color: #ffac7873;
+}
+.blackbox .lure[aria-pressed="true"] {
+  background: #542331;
+  border-color: #ff976d;
+}
+.blackbox .lure svg {
+  display: inline-block;
+  vertical-align: -0.18em;
+  margin-right: 0.45em;
+}
+.blackbox:has(.lure) > div {
+  flex: 1.45;
+}
+@media (max-height: 650px) {
+  .expedition .deck:has(.daily-result) {
+    padding-block: 1.4vh;
+    gap: 1vh;
+  }
+  .expedition .daily-result {
+    margin: 0;
+  }
+  .daily-stats th,
+  .daily-stats td {
+    padding: 0.45em 0.6em;
+  }
+  .daily-result p {
+    margin: 0.35em 0 0.5em;
+  }
+  .daily-result .return-actions {
+    margin-top: 0.75em;
+  }
+}
+@media (max-width: 970px) {
+  .blackbox:has(.lure) {
+    font-size: 0.88em;
+    gap: 0.5em;
+  }
+  .blackbox:has(.lure) button {
+    padding: 0.5em;
+  }
+}
+
+@media (min-width: 721px) and (max-height: 575px) {
+  .deck:has(.lure) .starmap {
+    display: none;
+  }
+  .deck:has(.lure) .routecard {
+    min-height: 0;
+  }
+}

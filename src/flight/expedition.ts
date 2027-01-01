@@ -208,6 +208,10 @@ export const freshLegacy = (): Legacy => ({
   wins: 0,
 });
 export type Run = {
+  lure?: boolean;
+  // Only the previous attempt travels with a daily retry, never a chain of runs.
+  previous?: import("./gunnery").Attempt;
+  legs?: import("./gunnery").Leg[];
   // New flights keep the launch choice across jumps, including "no ability".
   abilityKit?: {
     skill?: Skill;
@@ -280,7 +284,12 @@ export function utcDay(now = new Date()) {
   return now.toISOString().slice(0, 10);
 }
 export function dailyRun(day = utcDay()): Run {
-  return { ...createRun(Number(day.replaceAll("-", ""))), day, storms: true };
+  return {
+    ...createRun(Number(day.replaceAll("-", ""))),
+    day,
+    storms: true,
+    legs: [],
+  };
 }
 export function flightLength(run: Run) {
   return run.day ? dailyLength : zones.length;
@@ -298,7 +307,20 @@ export function exposure(run: Run) {
 }
 export function switchTech(run: Run, tech: keyof typeof forbidden): Run {
   if (run.phase !== "map") return run;
-  return { ...run, tech: run.tech === tech ? undefined : tech };
+  const next = { ...run, tech: run.tech === tech ? undefined : tech };
+  if (!canLure(next)) delete next.lure;
+  return next;
+}
+export function canLure(run: Run) {
+  return (
+    !!run.day &&
+    run.phase === "map" &&
+    run.path.length === dailyLength - 1 &&
+    exposure(run) < threshold
+  );
+}
+export function toggleLure(run: Run): Run {
+  return canLure(run) ? { ...run, lure: !run.lure } : run;
 }
 // Separate streams keep encounters stable when the pilot chooses a different module.
 function stream(seed: number, index: number) {
@@ -329,7 +351,7 @@ export function destinations(run: Run, bank: Legacy = freshLegacy()): Sector[] {
   const level = run.path.length;
   if (level >= flightLength(run)) return [];
   if (run.day) bank = freshLegacy();
-  const shadow = exposure(run) >= threshold;
+  const shadow = exposure(run) >= threshold || (!!run.lure && canLure(run));
   const final = level === zones.length - 1;
   const rng = stream(run.seed, level);
   // Stable separate stream so adding wrecks never rerolls the original routes.
@@ -483,7 +505,7 @@ export function depart(
     sector.manta = true;
     sector.credits += mantaBonus;
   }
-  const { passage, ...rest } = run;
+  const { passage, lure, ...rest } = run;
   if (passage && passage === offer(run, bank)) sector.passage = passage;
   return {
     ...rest,
@@ -508,6 +530,14 @@ export type Report = {
   run: Run;
   income: number;
 };
+export function retryDaily(report: Report) {
+  const { day, legs, path } = report.run;
+  if (!day) throw Error("Expected a daily challenge");
+  const next = dailyRun(day);
+  if (legs?.length && legs.length === path.length)
+    next.previous = { legs, score: report.score ?? 0 };
+  return next;
+}
 export function scoreParts(run: Run) {
   const hull = Math.ceil(run.hull);
   const speed = Math.max(0, 180 - Math.floor(run.time));

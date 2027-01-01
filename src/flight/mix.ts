@@ -1,3 +1,4 @@
+import type { ShipState } from "./model";
 import type { Craft } from "./fleet";
 import type { Cue } from "./combat";
 
@@ -83,4 +84,24 @@ export function engineVoice(
     cutoff: 410 + load * 1450 + power * 620 + (boost ? 1050 : 0),
     gain: 0.068 + load * 0.09 + power * 0.078,
   };
+}
+
+// Project onto ship-right without allocating vectors in the sound loop.
+// Retain some level on both channels, even with the emitter directly abeam.
+export function beamPan(s: ShipState) {
+  const f = s.fight;
+  const origin = f?.enemies.find((e) => e.id === f.beam?.source)?.pos;
+  if (!origin) return 0;
+  const x = origin.x - s.pos.x,
+    y = origin.y - s.pos.y,
+    z = origin.z - s.pos.z;
+  const q = s.q;
+  const side =
+    x * (1 - 2 * (q.y * q.y + q.z * q.z)) +
+    y * 2 * (q.x * q.y + q.w * q.z) +
+    z * 2 * (q.x * q.z - q.w * q.y);
+  return Math.max(
+    -0.75,
+    Math.min(0.75, side / Math.max(1, Math.hypot(x, y, z))),
+  );
 }

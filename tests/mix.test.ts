@@ -12,7 +12,13 @@ import {
   freshLegacy,
 } from "../src/flight/expedition";
 import { allCraft } from "../src/flight/fleet";
-import { engineVoice, level, presets, routeSound } from "../src/flight/mix";
+import {
+  beamPan,
+  engineVoice,
+  level,
+  presets,
+  routeSound,
+} from "../src/flight/mix";
 
 it("conserve une voie pour les alertes sans moteur ni armes et borne les niveaux", () => {
   expect(routeSound.boost).toBe("engine");
@@ -105,4 +111,32 @@ it("restaure brièvement le dernier impact sans le rejouer et accepte une ancien
   expect(t.fight?.recentImpact).toBeUndefined();
   delete data.combat.impact;
   expect(enterCombat(run, bank, data).fight?.recentImpact).toBeUndefined();
+});
+
+it("place le laser du côté de l’émetteur même si la cible change ou si la coque roule", () => {
+  const ship = new ShipState(true),
+    f = ship.fight!;
+  f.beam = { source: 1, charge: 1.35, burn: 0.68, aim: ship.pos.asArray() };
+  f.selected = 0;
+  for (const [yaw, pitch, roll] of [
+    [0, 0, 0],
+    [0.5, 1, -1],
+    [Math.PI, 0, Math.PI / 2],
+  ]) {
+    ship.q = Q.RotationYawPitchRoll(yaw, pitch, roll);
+    for (const v of [
+      V.Zero(),
+      V.Left(),
+      V.Right(),
+      new V(3, 0, 4),
+      new V(-3, 4, 0),
+    ]) {
+      f.enemies[1].pos = ship.pos.add(v.applyRotationQuaternion(ship.q));
+      expect(beamPan(ship)).toBeCloseTo(
+        Math.max(-0.75, Math.min(0.75, v.normalizeToNew().x)),
+      );
+    }
+  }
+  f.enemies.splice(1, 1);
+  expect(beamPan(ship)).toBe(0);
 });

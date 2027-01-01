@@ -106,6 +106,7 @@ export function snapshot(ship: ShipState) {
     ...flightData(ship),
     combat: {
       ...combat,
+      gunnery: combat.gunnery && { ...combat.gunnery },
       scan: combat.scan && { ...combat.scan },
       ...(combat.arrival && { arrival: structuredClone(combat.arrival) }),
       ...(combat.volley && { volley: structuredClone(combat.volley) }),
@@ -157,6 +158,8 @@ export function enterCombat(run: Run, bank: Legacy, saved?: Snapshot) {
   if (!saved) return ship;
   restoreFlight(ship, saved);
   Object.assign(f, saved.combat);
+  // Do not invent a partial accuracy for a sector suspended before beta 25.
+  f.gunnery = saved.combat.gunnery && { ...saved.combat.gunnery };
   if (saved.combat.arrival) f.arrival = structuredClone(saved.combat.arrival);
   if (saved.combat.volley) f.volley = structuredClone(saved.combat.volley);
   if (saved.combat.scan) f.scan = { ...saved.combat.scan };
@@ -181,6 +184,19 @@ export function finishSector(run: Run, ship: ShipState, lost: boolean): Run {
   return {
     ...run,
     phase: "choice",
+    ...(run.day && run.legs && fight.gunnery && fight.sector
+      ? {
+          legs: [
+            ...run.legs,
+            {
+              ...fight.gunnery,
+              tech: run.tech,
+              shadow: !!fight.sector.shadow,
+              name: fight.sector.name,
+            },
+          ],
+        }
+      : {}),
     ...(fight.scan?.storm && fight.scan.cleared && !lost
       ? { dodges: (run.dodges ?? 0) + 1 }
       : {}),

@@ -78,7 +78,7 @@ export function solution(
   const lead = match
     ? intercept(muzzle, match, speed)
     : origin.add(aim.scale(700));
-  return { match, lead, muzzle };
+  return { match, lead, muzzle, tracking };
 }
 
 export type Pose = Pick<ShipState, "pos" | "q">;
