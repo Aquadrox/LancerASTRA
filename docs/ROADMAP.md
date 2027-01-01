@@ -202,7 +202,13 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Contrôle mobile** — Signaler le patrouilleur par un losange, un périmètre mobile, une distance et une alerte sonore sur les quatre contrats clandestins. Laisser le choix du cap, de la vitesse et du [détour guidé](MONDE_OUVERT.md#patrouilles-de-la-ligue).
 - [x] **Règlement et reprise** — Conserver la signature entre les sauts et le point de détour après suspension. Afficher les deux issues nettes dans le journal. Appliquer la sanction une seule fois et garder les contrôles fixes des anciennes soutes. [Comparaison des vols](EQUILIBRAGE.md#patrouilles-de-la-ligue).
 - [ ] **Essais pilote** — Juger le délai d’alerte, le freinage, la liberté de contournement, le coût du risque et la fluidité dans Brave. Voir [β16A à β16E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Approfondir les rencontres d’élites de la Fracture. Annoncer un renfort optionnel sur une route dangereuse, laisser une fenêtre d’esquive et préserver sa progression à la reprise. Poursuivre les essais de mixage et d’équilibrage.
+
+## Vers la 1.0 · Défi Manta · 0.9 bêta 17
+
+- [x] **Choix de route** — Proposer une élite facultative selon la graine et la profondeur de la Fracture. Afficher les 90 CR supplémentaires avant le saut et les inclure dans la cargaison du secteur après récupération du noyau. [Règles](GAME_DESIGN.md#defi-manta).
+- [x] **Renfort et reprise** — Annoncer une arrivée à distance de sécurité, distinguer Manta au radar et montrer les cinq trajectoires avant le tir. Retrouver la bonne vague et les projectiles après suspension. Conserver le Ravageur et les anciennes expéditions. [288 simulations](EQUILIBRAGE.md#defi-manta).
+- [ ] **Essais pilote** — Évaluer le choix de route sur petit écran, le délai d’esquive sans son, la reprise et la valeur des 90 CR. Voir [β17A à β17E](REVUE.md).
+- [ ] **Suite vers la 1.0** — Proposer un affrontement de boss facultatif lié à un objectif de secteur. Annoncer le déclencheur et le changement de phase, conserver les boss habituels et vérifier la reprise entre les phases. Poursuivre le mixage et l’équilibrage.
 
 ## Validation de la 0.3
 
@@ -241,9 +247,9 @@ Les pistes suivantes gardent une date ouverte.
 ### Apparitions d’élites et de boss
 
 - [x] **Lynx élite · alpha 5** — Sur les routes dangereuses, annoncer la visée du laser continu, laisser une fenêtre d’esquive et garantir un choix rare ou mieux en cas de victoire.
-- [ ] **Autres élites** — Faire varier les chances de rencontre selon la profondeur et le danger de la route. Utiliser la graine pour fixer l’apparition et le comportement spécial. Signaler le contact sur le radar et différencier sa silhouette.
+- [x] **Manta · bêta 17** — Faire varier les chances de rencontre selon la profondeur et le danger de la route. Utiliser la graine pour fixer l’apparition et le comportement spécial. Signaler le contact sur le radar et différencier sa silhouette.
 - [ ] **Boss de secteur** — Prévoir des déclencheurs liés aux objectifs, des renforts annoncés et des phases lisibles. Conserver les rencontres actuelles avec le Briseur, le Ravageur et le Gardien pendant les essais.
-- [ ] **Équité et sauvegarde** — Réserver une distance de sécurité autour du pilote, éviter les obstacles et laisser le temps d’esquiver avant le premier tir. Sauvegarder la vague, les ennemis vaincus et le butin attribué. Tester la reprise avant et après l’arrivée des renforts pour éviter tout doublon.
+- [x] **Équité et sauvegarde de Manta · bêta 17** — Réserver une distance de sécurité autour du pilote, éviter les obstacles et laisser le temps d’esquiver avant le premier tir. Sauvegarder la vague, les ennemis vaincus et le butin attribué. Tester la reprise avant et après l’arrivée des renforts pour éviter tout doublon.
 
 ### Échelle et combats
 

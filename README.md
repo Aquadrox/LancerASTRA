@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.16
+# LancerASTRA · La Fracture 0.9.0-beta.17
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Défi Manta · 0.9.0-beta.17
+
+Dans **Expédition**, saisis la graine **123**, installe un module et active **Défier Manta** sous la [route dangereuse d’Éos 84](docs/manta-carte.jpg) avant de cliquer sur **Engager le saut**. Ce défi ajoute 90 CR à la cargaison du secteur si tu récupères le noyau. Tu peux garder la route initiale en laissant le défi désactivé.
+
+Après la première vague, repère l’anneau doré. Pendant le compte à rebours de la salve, maintiens **Q** ou **D** en AZERTY pour sortir de la ligne de tir. La translation fonctionne en poursuite avec **Espace**. Le Ravageur arrive ensuite. [Déroulement et sauvegarde](docs/GAME_DESIGN.md#defi-manta).
 
 ## Patrouilles de la Ligue · 0.9.0-beta.16
 

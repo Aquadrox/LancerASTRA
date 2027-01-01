@@ -2,6 +2,22 @@
 
 Depuis la racine du dépôt, après `npm ci`, lance `npm run balance`. Le [simulateur](../tools/balance.ts) utilise les combats du jeu. Il n’ouvre aucune fenêtre et n’accède à aucune sauvegarde.
 
+<a id="defi-manta"></a>
+
+## Défi Manta · 0.9 bêta 17
+
+La commande `npm run balance:manta` compare 288 premiers secteurs. Le [simulateur](../tools/manta.ts) utilise les huit coques de série et les douze premières graines qui proposent Manta (2, 3, 8, 13, 14, 16, 17, 18, 19, 21, 28, 32). Il installe le premier module, maintient la poursuite et le tir principal, puis lance les missiles dès le verrouillage. La troisième série ajoute une translation à droite pendant la charge de Manta.
+
+| Route dangereuse | Secteurs réussis | Vols avec salve de Manta | Vols touchés par Manta | Durée moyenne |
+| --- | ---: | ---: | ---: | ---: |
+| Sans défi | 96/96 | 0 | 0 | 9,17 s |
+| Défi sans translation | 96/96 | 87 | 87 | 14,93 s |
+| Défi avec translation | 96/96 | 87 | 0 | 14,84 s |
+
+Dans chacune des deux séries avec défi, le pilote détruit Manta avant son premier tir dans neuf combats. Au premier secteur, les tirs de Manta infligent 26 points avant résistance. Le simulateur les reconnaît par cette valeur et compte aussi les impacts après sa destruction. La coque moyenne à la sortie atteint 100 % dans chaque série, réparations incluses. La différence observée porte donc surtout sur le bouclier et la durée. Vérifier si les 90 CR de prime rendent le défi trop avantageux. Ce protocole ne mesure ni la réaction d’un pilote ni la difficulté des sauts suivants.
+
+Un contrôle distinct a simulé 96 combats à chacun des sauts 2, 3 et 4, avec une reprise avant Manta et une autre avant le Ravageur. Les 288 combats ont abouti à cinq destructions et à un seul gain de secteur. Les profils partaient avec les premiers modules proposés, la coque et les missiles au complet. La moitié activait Braise avec un point de corruption, déclenchant le Spectre. Ces départs isolés vérifient les transitions, sans reproduire l’usure d’une expédition complète.
+
 <a id="patrouilles-de-la-ligue"></a>
 
 ## Contrôles de contrebande · 0.9 bêta 16

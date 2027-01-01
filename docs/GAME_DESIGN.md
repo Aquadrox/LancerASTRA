@@ -84,6 +84,18 @@ Les deux drones de l’Alcyon tirent en alternance dès que le pilote tire sur u
 
 Les réacteurs exigent 25 % de réserve et un nouvel appui après épuisement. Les soins, la régénération et les compétences respectent le plafond de bouclier de chaque coque. Le HUD exprime la charge en pourcentage de ce plafond.
 
+<a id="defi-manta"></a>
+
+## Défi Manta · 0.9 bêta 17
+
+Sur les quatre premiers sauts de la Fracture, la probabilité de proposer Manta sur la route dangereuse passe de 35 % à 50 %, 65 % puis 80 %. Un tirage distinct fondé sur la graine et la profondeur préserve les formations et les modules. Le défi est désactivé par défaut. La sélection sur la carte reste provisoire jusqu’au saut. L’engagement est alors conservé dans le secteur. La patrouille, le défi quotidien, la dernière étape et les combats déjà commencés gardent leurs règles.
+
+Une fois le premier groupe détruit, une balise annonce Manta pendant 2,6 s. La poursuite oriente le vaisseau vers la balise et coupe les gaz. La position est vérifiée à nouveau avant l’arrivée. Si le pilote s’est approché à moins de 290 m, un autre point est annoncé pour la même durée. Les points d’entrée laissent au moins 75 m de marge autour des obstacles.
+
+Manta porte des ailes en croissant et apparaît comme un chevron doré sur le radar. Sa première salve vise la position du pilote quand la charge commence. Pendant 1,6 s, les cinq lignes ambrées montrent les trajectoires qui vont traverser ce point et ses abords. La formation détermine le côté d’arrivée et l’inclinaison du tir. La translation latérale permet d’esquiver. Le brouillage annule la charge et dissipe les projectiles hostiles. Détruire Manta empêche son prochain tir, mais les projectiles déjà lancés poursuivent leur course.
+
+Le passage entre les vagues, la visée, les tirs, les destructions et la collecte sont conservés à la reprise. Le Ravageur reste le seul porteur du noyau. Les 90 CR sont inclus dans le montant de la route et entrent en soute à la fin du secteur. Il faut encore extraire la cargaison ou terminer l’expédition pour en toucher la totalité.
+
 ## Marché et élite · v0.4.0-alpha.5
 
 Le [marché de la liaison](MONDE_OUVERT.md#liaison-jouable-en-alpha-5) offre quatre moyens de financer le hangar. La livraison personnelle ouvre la délégation à Mira. Le pilote reste libre de prendre des contrats et de chercher l’épave avec les six vaisseaux.
