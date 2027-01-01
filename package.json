@@ -29,6 +29,7 @@
     "balance:accuracy": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/accuracy.ts')\"",
     "balance:blockade": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/blockade.ts')\"",
     "balance:sectors": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/sectors.ts')\"",
+    "balance:travel": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/travel.ts')\"",
     "balance:pursuit": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/pursuit.ts')\"",
     "balance:spacing": "node --input-type=module -e \"import {runnerImport} from 'vite'; await runnerImport('./tools/spacing.ts')\""
   },

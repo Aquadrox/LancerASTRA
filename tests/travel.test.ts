@@ -180,3 +180,32 @@ it("les chasseurs se rapprochent, rompent leur passe et reprennent le feu", () =
   expect(after).toBeGreaterThan(200);
   expect(shots).toBeGreaterThanOrEqual(3);
 });
+
+it.each([
+  ["khepri", "oris", "anvil"],
+  ["oris", "khepri", "forge"],
+] as const)("changement de cap après %s → %s vers %s", (system, dest, port) => {
+  const b = freshLegacy();
+  b.network = { ...network(b), seed: 81 };
+  const s = enterSector(b);
+  s.nav = {
+    system,
+    index: sites[system].findIndex((site) => site.to === dest),
+    seed: b.network.seed,
+  };
+  s.pos.copyFrom(s.target.pos);
+  expect(jump(s)).toBe(true);
+  expect(
+    plot(
+      s,
+      b,
+      sites[dest].findIndex((site) => site.action === port),
+    ),
+  ).toBe(true);
+  const input = newInput();
+  input.cruise = true;
+  for (let frame = 0; frame < 2400 && input.cruise; frame++) s.tick(input);
+  expect(s.guidanceStop).toBeUndefined();
+  expect(s.collisionAt).toBeUndefined();
+  expect(requestBerth(s)).toBe(true);
+});

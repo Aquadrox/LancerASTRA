@@ -465,7 +465,16 @@ export function nearRoute(pos: V, radius: number, points: Site[]) {
           0,
           Math.min(1, V.Dot(pos.subtract(a.pos), d) / d.lengthSquared()),
         );
-      return V.DistanceSquared(pos, a.pos.add(d.scale(t))) < (radius + 90) ** 2;
+      // A ship exits 132 m beyond the gate, facing its planned target.
+      // Keep space for changing course immediately onto a long radial leg.
+      const exit =
+        (a.to && V.DistanceSquared(pos, a.pos) < 2000 ** 2) ||
+        (b.to && V.DistanceSquared(pos, b.pos) < 2000 ** 2);
+      const clearance = exit && d.lengthSquared() > 3000 ** 2 ? 165 : 90;
+      return (
+        V.DistanceSquared(pos, a.pos.add(d.scale(t))) <
+        (radius + clearance) ** 2
+      );
     }),
   );
 }

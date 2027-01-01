@@ -544,8 +544,20 @@ export class ShipState {
         input.bypass = undefined;
       }
     }
-    const aim = waypoint ?? this.target.pos;
     const assist = lane || keys.has("assist") || input.cruise;
+    const targetPos = this.target.pos;
+    // On oblique arrivals from behind Nacre, line up on the outer edge
+    // of the platform before switching to the normal docking marker.
+    const aim =
+      waypoint ??
+      (assist &&
+      this.freight &&
+      !this.abroad &&
+      targetPos.equals(ports.nacre.pos) &&
+      this.pos.z > targetPos.z &&
+      segmentGap(refinery.pos, this.pos, targetPos) < refinery.radius + 22
+        ? targetPos.add(new V(0, 0, -72))
+        : targetPos);
     const convoy = this.courier?.escort && assist ? this.courier : undefined;
     const slot =
       convoy &&
