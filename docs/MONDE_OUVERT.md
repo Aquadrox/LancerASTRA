@@ -1,5 +1,20 @@
 # Serments · Monde ouvert
 
+## Horizons lointains · Bêta 33
+
+**N → Réseau** indique le prochain saut. **Radar local** projette les contacts connus sur le plan horizontal. Sélectionne une icône ou le nom dans la liste. La distance tient compte de l’altitude. Le zoom **×10** centre la vue sur le pilote et passe de 5 km à 500 m par carreau. La liste reste complète même si un repère est hors champ.
+
+**L** active ou coupe le moteur de voyage en secteur libre. Choisis l’orientation pendant les dix secondes de charge. Le cap se verrouille à la mise à feu, à 2 200 m/s. Le frein coupe le voyage. Garde la postcombustion pour les corrections courtes. Le voyage est indisponible en escorte rapprochée, sur la voie rapide et en combat. En guidage, la charge se lance automatiquement sur les étapes de plus de 3 km et la vitesse normale revient à environ 860 m. Les ailiers suivent en formation. Une sauvegarde en pleine poussée reprend à vitesse normale.
+
+**K** donne accès au sas de la station ciblée à 95 m ou moins, sous 35 m/s. Les quais de la liaison classique acceptent 102 m. Laisse la séquence se jouer ou appuie de nouveau sur **K**. **J** et les raccourcis Missions et Hangar permettent aussi l’amarrage immédiat à portée. Le retour depuis un raccourci direct rend le pilotage. Depuis le pont, il ramène au sas. Le vol reste suspendu pendant les opérations.
+
+<details>
+<summary>Indice et itinéraire du passage caché</summary>
+
+Analyse la fréquence du Voile ou de Solis avec **F**. Relis **N** puis rejoins le Prisme ou le port de l’Aube. À moins de 5,3 km du phénomène, une flèche violette indique sa direction. Oriente le nez jusqu’au cercle et avance manuellement. À 900 m, les deux extrémités apparaissent sur la carte. Depuis **N**, un saut suffit désormais entre le Voile et Solis. Les itinéraires de mission restent calculés sur les portes publiques. Le journal conserve ton contrat si tu prends un raccourci.
+
+</details>
+
 ## Contrats de faction en 0.7
 
 En **Secteur libre**, approche le quai ciblé, ralentis et ouvre **J → Station**. Les contrats à choix utilisent un emplacement commun. Les douze missions d’exploration, les contrats du marché et tes relevés restent disponibles. Pars à vide et termine une éventuelle expédition avant de prendre une prime. Les commandes indiquées ici sont celles du profil par défaut.
@@ -66,15 +81,15 @@ En **Secteur libre**, cible **Station Khepri** et ralentis sous 35 m/s dans le r
 | **J** ou **Missions**, **Hangar** | Ouvre le journal à la page indiquée, même pendant l’approche. **Retour au sas** ou **Échap** revient sur la plateforme. Choisir un cap lance le vol. |
 | **K** à quai, **Décoller** ou **Échap** depuis le sas | Rend le pilotage à la position d’approche, à vitesse nulle. **Échap** fonctionne dès le début. |
 
-Entrer au sas ne valide aucune transaction. À l’extérieur, **F** garde le service annoncé au viseur. Si tu as déjà attribué **K**, vérifie **Commandes → Sas de Khepri et Nacre**. Le raccourci indiqué en jeu tient compte de ton profil.
+Entrer au sas ne valide aucune transaction. À l’extérieur, **F** garde le service annoncé au viseur. Si tu as déjà attribué **K**, vérifie **Commandes → Sas de station**. Le raccourci indiqué en jeu tient compte de ton profil.
 
-L’animation dure environ 5,6 secondes à cadence normale. Seuls le décor, la coque et la caméra bougent pendant l’approche. Le temps du secteur reste suspendu et les ailiers attendent dehors. Après rechargement, **Reprendre le secteur** replace le vaisseau à l’extérieur. Il n’y a ni pilotage manuel dans le sas ni trajet animé de sortie.
+L’animation dure environ 5,6 secondes à cadence normale. Seuls le décor, la coque et la caméra bougent pendant l’approche. Le temps du secteur reste suspendu et les ailiers attendent dehors. Une interruption en approche ramène à l’extérieur. Après ancrage, **Reprendre le secteur** replace le vaisseau au quai. Il n’y a ni pilotage manuel dans le sas ni trajet animé de sortie.
 
 <a id="pont-nacre"></a>
 
 ## Pont 02 et fret sur les deux plateformes · 0.9 bêta 32
 
-Cible la **Raffinerie de Nacre** à moins de 35 m/s dans le même rayon qu’à Khepri. Choisis **Accoster à Nacre** ou presse **K**. Le portique dégage le passage et la table monte sous la coque. Les touches **K**, **J** et **Échap**, la caméra stable, l’attente des ailiers et la sauvegarde extérieure fonctionnent comme au sas 01.
+Cible la **Raffinerie de Nacre** à moins de 35 m/s dans le même rayon qu’à Khepri. Choisis **Accoster à Nacre** ou presse **K**. Le portique dégage le passage et la table monte sous la coque. Les touches **K**, **J** et **Échap**, la caméra stable, l’attente des ailiers et la reprise à quai fonctionnent comme au sas 01.
 
 | Sur la plateforme | Action et résultat |
 | --- | --- |
@@ -140,11 +155,11 @@ Les décisions confirmées sont définitives. Les deux fins conservent le bonus 
 
 ## Six systèmes en 0.6
 
-Depuis Khepri, deux boucles permettent de voyager dans les deux sens. La première passe par Oris, Le Voile et Umbra. La nouvelle relie Khepri, Lyr et Solis avant de rejoindre Le Voile par un trou de ver. Les liaisons bleues de **N** sont des portails, les pointillés violets des trous de ver. Un saut reste gratuit et conserve tes missions.
+Depuis Khepri, deux boucles permettent de voyager dans les deux sens. La première passe par Oris, Le Voile et Umbra. La seconde se ferme après la découverte du passage entre Solis et Le Voile. Les liaisons bleues de **N** sont des portails, les pointillés violets des trous de ver. Un saut reste gratuit et conserve tes missions.
 
 ### Services du quai
 
-Sur les six quais, sous 35 m/s et à portée du repère ciblé, lis le bouton orange avant d’appuyer sur **F**. La touche affichée suit le réglage **Amarrage**. Le bouton et la touche ont le même effet.
+Sur les treize quais, sous 35 m/s et à portée du repère ciblé, lis le bouton orange avant d’appuyer sur **F**. La touche affichée suit le réglage **Amarrage**. Le bouton et la touche ont le même effet.
 
 1. Si l’objectif choisi avec **T** se termine ici, il passe en tête. Sinon, le quai propose dans l’ordre le fret livrable, la décision de faction puis les rapports de station prêts à remettre.
 2. **Livrer** ou **Vendre le lot** règle le fret immédiatement. La somme affichée pour un lot est le prix de vente avant déduction du coût d’achat. La prime de calibrage éventuelle s’ajoute à part. Les caisses scellées restent liées au contrat.
@@ -193,6 +208,13 @@ Accepte plusieurs missions, choisis celle à suivre et trace son cap. Le journal
 | Refuge des Déliés | L’escadrille fantôme, Lumière captive | Orage |
 | Observatoire de Lyr | Sous la banquise, Courants polaires | Sillage |
 | Station Hélios | Éclipse totale, Ombre portée | Rempart, Orage |
+| Docks du Levant | Les feux du Levant, Tempête en approche | Sillage |
+| Fonderie de l’Enclume | Fer stellaire, Glace industrielle | Rempart |
+| Laboratoire du Prisme | Diffraction, Le spectre des glaces | Orage |
+| Relais des Échos | Le dernier relais, Courants profonds | Sillage |
+| Chantier du Fjord | Dérive des anneaux, Blindage thermique | Cormoran |
+| Port de l’Aube | Au lever des soleils, Orbites lointaines | Rempart |
+| Comptoir de Minuit | Horizon sombre, Sur les traces du minerai | Orage |
 
 **J → Hangar** permet d’acheter et de changer de vaisseau, soute vide pour embarquer. Les dégâts et la proportion d’énergie restent identiques. La sélection du chantier **Expédition** reste indépendante d’un secteur suspendu. Le chantier permet aussi de prévisualiser toutes les coques et d’acheter les quatre modèles commerciaux.
 
@@ -223,13 +245,15 @@ Dans chaque système, suis **Fréquence inconnue** sur la carte ou repère les a
 
 ## Réseau jouable en 0.5.0-alpha.1
 
-La carte **N** met le vol en pause. Clique sur un système voisin ou sur un objectif local. Les traits bleus indiquent les portails, les pointillés violets les trous de ver. Un saut n’a aucun coût. Traverse le disque ciblé à 36 m/s ou plus, ou appuie sur **F** à moins de 90 m. Le guidage freine avant le seuil. À la sortie, le prochain passage de la boucle est déjà ciblé. **Tab** change d’objectif local. Un second clic sur le guidage rend les commandes.
+La carte **N** met le vol en pause. Clique sur un système voisin ou sur un objectif local. Les traits bleus indiquent les portails, les pointillés violets les trous de ver. Un saut n’a aucun coût. Traverse le disque, ciblé ou non, à 36 m/s ou plus, ou appuie sur **F** à moins de 90 m. Le guidage freine avant le seuil. À la sortie, le prochain passage de la boucle est déjà ciblé. **Tab** change d’objectif local. Un second clic sur le guidage rend les commandes.
 
 | Système | Voisins | À explorer |
 | --- | --- | --- |
-| Khepri | Oris, Umbra | Deux quais, voie rapide, épave de l’Aurore. Choisis **Liaison Khepri – Nacre** pour retrouver la livraison locale. |
+| Khepri | Oris, Umbra, Lyr | Trois quais, voie rapide, épave de l’Aurore. Choisis **Liaison Khepri – Nacre** pour retrouver la livraison locale. |
 | Oris | Khepri, Le Voile | Champ de roches solides, lune de fer et station minière. Des trouées relient les étapes connues. |
 | Le Voile | Oris, Umbra | La densité de la nébuleuse varie avec ta position. Au centre, la régénération du bouclier tombe à 20 % de sa valeur normale. |
+| Lyr | Khepri, Solis | Ceinture de glace, chantier et observatoire. |
+| Solis | Lyr | Étoiles jumelles, port de l’Aube et Couronne. |
 | Umbra | Le Voile, Khepri | Trou noir lointain, refuge des Déliés et faille rouge. Le trou noir sert de repère visuel et n’attire pas le vaisseau. |
 
 Près d’une station ou d’une balise, ralentis sous 35 m/s à 95 m ou moins. **F** effectue l’action indiquée en bas de l’écran. Les autres choix apparaissent sous l’objectif et se sélectionnent à la souris. Les offres de fret interstellaire prennent six places. Impossible de cumuler deux cargaisons. Une livraison locale en cours conserve sa valeur pendant un détour interstellaire. Termine ou quitte une escorte de Mira avant de changer de système.

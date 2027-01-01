@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.32
+# LancerASTRA · La Fracture 0.9.0-beta.33
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,14 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Horizons lointains · 0.9.0-beta.33
+
+En **Secteur libre**, ouvre **N → Radar local**. Essaie le zoom **×10** puis reviens à la vue large et vise les Docks du Levant à 18 km. Lance le guidage ou oriente le nez et presse **L**. Après dix secondes de charge, le moteur verrouille le cap à 2 200 m/s. **L** ou le frein coupe la poussée. En guidage, le vaisseau ralentit de lui-même.
+
+**K** demande l’amarrage à la station ciblée sous 35 m/s. Les treize quais donnent accès au hangar et au panneau local. Un rechargement après ancrage ramène sur le pont. Pour changer de système en pilotage manuel, traverse le centre d’une porte à partir de 36 m/s, même sans la cibler. Une liaison secrète attend les explorateurs.
+
+[Voyage et commandes](docs/MONDE_OUVERT.md) · [Étude de Freelancer, X³ et X4](docs/RECHERCHE_VOYAGE.md) · [Essais β33](docs/REVUE.md)
 
 ## Pont 02 de Nacre · 0.9.0-beta.32
 
@@ -191,7 +199,7 @@ En **Secteur libre**, ouvre **N** et survole **Solis** depuis Khepri. La carte a
 
 Pour un détour, sélectionne un repère local ou appuie sur **Tab**. Tes contrats restent actifs. À Khepri, choisis **Liaison Khepri – Nacre** pour retrouver le marché **B**.
 
-![Aperçu de deux sauts par les trous de ver depuis Umbra](docs/cap-solis.jpg)
+![Ancienne carte de la bêta 5 avant la refonte des passages](docs/cap-solis.jpg)
 
 **Free flight** now includes the star map (**N**), squadron orders, the orbital market (**B** on the Khepri–Nacre lane), escort controls and exploration in English. Hover over a system to preview a route, then click to plot it. You fly each leg yourself or engage guidance.
 
@@ -262,9 +270,9 @@ Pour partir sans contrat, ouvre **N** et prends le portail de **Lyr**. Traverse 
 
 ## Constellations · 0.5.0-alpha.1
 
-Dans **Secteur libre**, ouvre la carte avec **N**. Sélectionne **Oris** pour traverser la ceinture minière, poursuis vers **Le Voile** pour plonger dans la nébuleuse puis vise le trou de ver d’**Umbra**. Tu peux aussi rejoindre Umbra directement depuis Khepri. Le trou noir est un repère céleste. Les anneaux violets sont les passages.
+Dans **Secteur libre**, ouvre la carte avec **N**. Sélectionne **Oris** pour traverser la ceinture minière, poursuis vers **Le Voile** pour plonger dans la nébuleuse puis vise le portail d’**Umbra**. Tu peux aussi rejoindre Umbra directement depuis Khepri. Le trou noir est un repère céleste. Les anneaux violets sont les passages.
 
-**Tab** change de point local en navigation. Traverse le centre du passage ciblé à partir de 36 m/s ou utilise **F** à 90 m ou moins. Le bouton de guidage ou **Espace** permettent de prendre le temps d’observer. Les actions secondaires sont cliquables dans le cockpit. À Khepri, choisis **Liaison Khepri – Nacre** sur la carte pour retrouver ton contrat local et le marché **B**.
+**Tab** change de point local en navigation. Traverse le centre du passage à partir de 36 m/s ou utilise **F** à 90 m ou moins. Le bouton de guidage ou **Espace** permettent de prendre le temps d’observer. Les actions secondaires sont cliquables dans le cockpit. À Khepri, choisis **Liaison Khepri – Nacre** sur la carte pour retrouver ton contrat local et le marché **B**.
 
 La carte commande jusqu’à trois ailiers. **Lier** synchronise la vitesse de croisière. À Oris, **C** répond à l’appel de Tessa. Pour le brouillage, confirme avec **C** si un choix apparaît, puis reste à 155 m ou moins de son cargo pendant huit secondes cumulées. Livre des cellules aux Veilleurs, négocie avec les Déliés ou suis le signal de la balise des brumes. À Umbra, la faille rouge ouvre la Fracture avec la soute vide. [Guide des systèmes et du commerce](docs/MONDE_OUVERT.md) · [Mesures de fin de 0.4](docs/EQUILIBRAGE.md).
 

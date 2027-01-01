@@ -303,6 +303,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [ ] **Essais pilote** — Vérifier la sensation d’échelle, la visibilité des boutons et la distinction entre paiement reçu et prime à venir dans Brave. Voir [β32A à β32E](REVUE.md).
 - [ ] **Suite vers la 1.0** — Améliorer le guidage en approche libre et après un grand écart de cap. Tester les arrivées latérales et les départs dos au quai, distinguer l’alerte de proximité d’une collision imminente et garantir la reprise en main immédiate.
 
+## Vers la 1.0 · Horizons lointains · 0.9 bêta 33
+
+- [x] **Six systèmes agrandis.** Treize stations, vingt-six missions de relevé et de récupération, radar à deux échelles, bancs de brume et ceintures extérieures.
+- [x] **Vol longue distance.** Charge de dix secondes, cap verrouillé, coupure au freinage, guidage et formation. Traversée physique des portes même sans sélection.
+- [x] **Exploration.** Un seul trou de ver réversible remplace quatre sauts. Indice après analyse, direction de proximité, découverte conservée. Les anciens trajets vers le passage sont redirigés vers le réseau public.
+- [x] **Chasseurs et stations.** Passes décalées, tirs anticipés, réaction aux impacts. Pont d’amarrage sur chaque station, services locaux et reprise après ancrage. [Étude et choix](RECHERCHE_VOYAGE.md).
+- [ ] **Essais pilote.** Vérifier les temps morts, la lisibilité du radar, la difficulté des passes et le confort des arrivées dans Brave. Voir [β33A à β33F](REVUE.md).
+- [ ] **Suite.** Étendre le trafic aux axes extérieurs, donner une identité propre à chaque pont, étudier la sortie animée et le choix d’un raccourci découvert dans le journal. Conserver les essais d’approche libre de la bêta 32.
+
 ## Validation de la 0.3
 
 - [x] Reproduire les routes, les formations et les trois propositions de modules pour une même graine et les mêmes choix.
