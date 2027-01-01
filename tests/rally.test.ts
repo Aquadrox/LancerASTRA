@@ -182,3 +182,23 @@ it("inclut les roches voisines d’un ailier éloigné dans l’évitement", () 
     rock.radius + 5,
   );
 });
+
+it("les trois ailiers suivent le voyage jusqu’au portail d’Oris sans prendre de retard", () => {
+  const s = enterSector(bank);
+  s.nav = { system: "khepri", index: 0, seed: 81 };
+  organize(s, 3, "Escorte");
+  const input = newInput();
+  input.cruise = true;
+  let traveled = 0;
+  let gap = 0;
+  for (let frame = 0; frame < 2400 && input.cruise; frame++) {
+    s.tick(input);
+    if (input.travel?.axis) traveled++;
+    for (const w of s.group!.members) gap = Math.max(gap, wingDistance(s, w));
+  }
+  expect(traveled).toBeGreaterThan(300);
+  expect(gap).toBeLessThan(215);
+  expect(s.dockable).toBe(true);
+  for (let frame = 0; frame < 180; frame++) s.tick(input);
+  expect(s.group!.members.filter((w) => w.ready)).toHaveLength(3);
+});

@@ -5,7 +5,7 @@ import { organize } from "../src/flight/formation";
 import { defaults, type SaveGame } from "../src/flight/model";
 
 // Old control profile with Y already in use. The third wingman is still
-// approaching along the clear corridor between the two Oris gates.
+// 1,978 m behind the pilot, the gap in the original short-sector save.
 const b = freshLegacy();
 b.network = { ...network(b), seed: 81 };
 const s = enterSector(b);
@@ -14,7 +14,7 @@ s.pos.copyFrom(s.target.pos).z -= 82;
 s.haul = { kind: "ore", fee: 127 };
 organize(s, 3, "Escorte");
 s.group!.sync = true;
-s.group!.members[2].p[2] = 0;
+s.group!.members[2].p[2] = s.pos.z - 1978;
 const { rally, ...oldKeys } = defaults.keys;
 export const data = {
   version: 1,
