@@ -333,7 +333,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Journal de navigation.** Choisir une station parmi treize en vol libre, comparer les portes à un raccourci déjà découvert sur les huit trajets concernés et prévisualiser les étapes en français ou en anglais. [Préparer un trajet](MONDE_OUVERT.md#routes-de-traverse).
 - [x] **Suivi du cap.** Conserver l’itinéraire et le site précis entre sauts et après une reprise. Aligner la carte, le journal, les priorités et les propositions du sas. Préserver les contrats et la cargaison.
 - [ ] **Essais pilote.** Comparer la compréhension des deux tracés, le confort sur petit écran et la reprise dans Brave. Voir [β36A à β36E](REVUE.md).
-- [ ] **Suite.** Reconnaître les stations dès l’approche par des silhouettes et des feux cohérents avec les ponts, en limitant le coût à distance. Garder les essais d’approche libre et les retours sur les combats.
+- [x] **Silhouettes et feux d’approche.** Livrés en β37. Les essais de pilotage et les retours sur les combats restent ouverts.
+
+## Vers la 1.0 · Feux d’approche · 0.9 bêta 37
+
+- [x] **Onze silhouettes de vol.** Relier les formes des terminaux aux ponts de la bêta 35. Conserver les architectures de Khepri et Nacre, les volumes de collision et les arrivées libres.
+- [x] **Signal du quai ciblé.** Feux latéraux et balisage du sas à 450 m, indication de freinage en manuel et sous guidage, confirmation à portée. [Commandes et seuils](MONDE_OUVERT.md#feux-dapproche).
+- [x] **Coût à distance.** Un seul maillage par terminal lointain. Détails construits à la première approche à moins de 650 m de la caméra en Éco ou 1,1 km en qualité supérieure, avec 120 m de marge au retour.
+- [ ] **Essais pilote.** Reconnaissance par la forme, lisibilité à contre-jour, freinage par coque et fluidité de la première approche dans Brave. Voir [β37A à β37E](REVUE.md).
+- [ ] **Suite.** Fiabiliser les reprises de guidage après un virage important ou une arrivée latérale. Distinguer proximité et risque de collision, puis vérifier la reprise en main. Conserver les essais de combat en attente.
 
 ## Validation de la 0.3
 

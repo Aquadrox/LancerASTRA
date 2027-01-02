@@ -1,5 +1,19 @@
 # Serments · Monde ouvert
 
+## Feux d’approche
+
+Les onze terminaux extérieurs reprennent les formes et les couleurs de leurs ponts. À Lyr, les ailettes de l’observatoire s’ouvrent en éventail et les cadres du Fjord dessinent un chantier. Dans le Voile, cherche la croix du Prisme ou les trois bobines des Échos. [Les repères des six systèmes](#sortie-de-sas) restent visibles sur les ponts.
+
+Depuis **J → Découvertes**, choisis la station. Les feux de guidage s’activent à 450 m du centre de la station ciblée. Les bandes aux deux extrémités du sas répètent le signal des feux latéraux.
+
+| Signal | Ce qu’il indique | Commande |
+| --- | --- | --- |
+| Bleu | Approche en cours. Le cockpit rappelle la portée et la vitesse requises. | Continue l’approche ou maintiens **Espace** pour le guidage. |
+| Orange pulsé | Il est temps de ralentir. Le seuil tient compte de la poussée de la coque et de la vitesse de rapprochement. | En manuel, relâche la postcombustion et freine avec **S**. Sous guidage, le cockpit indique **Freinage…**. |
+| Vert | Le cockpit annonce **À portée** à 95 m ou moins, sous 35 m/s. | Demande le sas avec **K** ou poursuis ton vol. |
+
+Un passage lent peut aller du bleu au vert directement. Ces feux ne freinent pas le vaisseau et ne prédisent pas les collisions avec le décor. Les bâtiments occupent le même volume de sécurité qu’avant. Garde tes distances avec les ouvertures entre les structures. Le pont se déploie du côté de ton arrivée. Khepri et Nacre gardent leurs propres signaux et leurs sas fixes.
+
 ## Routes de traverse
 
 - **J → Découvertes** donne accès aux treize stations publiques des six systèmes. Sélectionne une station, même si tous tes relevés sont terminés. Pour chercher une fréquence, utilise directement sa fiche. **Tracer le cap** remplace le guidage en cours et laisse les contrats au journal.
@@ -27,7 +41,7 @@ Sur les treize quais, **K** à l’ancrage ou **Décoller** lance une manœuvre 
 | Solis | Panneaux d’Hélios et arche dorée de l’Aube |
 | Umbra | Volets blindés du refuge et tours du comptoir de Minuit |
 
-Les onze ponts extérieurs partagent leur plateforme centrale. Le décor détaillé apparaît pendant l’arrimage. Les stations vues de loin conservent leurs modèles de vol.
+Les onze ponts extérieurs partagent leur plateforme centrale. Le décor détaillé apparaît pendant l’arrimage. En vol, une version simplifiée de la silhouette prend le relais à distance.
 
 ## Courriers orbitaux
 

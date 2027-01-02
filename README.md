@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.36
+# LancerASTRA · La Fracture 0.9.0-beta.37
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Feux d’approche · 0.9.0-beta.37
+
+En **Secteur libre**, ouvre **J → Découvertes**, sélectionne **Docks du Levant** puis **Tracer le cap**. Repère les galeries superposées et leurs fenêtres bleues. À l’approche des onze terminaux extérieurs, les feux du quai ciblé passent au vert dès que tu peux demander le sas avec **K**. En vol manuel, l’orange invite à freiner avec **S**.
+
+[Approche de Lyr](docs/approche-lyr.jpg) · [Repères des stations](docs/MONDE_OUVERT.md#feux-dapproche) · [Essais β37](docs/REVUE.md)
 
 ## Routes de traverse · 0.9.0-beta.36
 

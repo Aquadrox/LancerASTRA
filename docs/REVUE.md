@@ -1,13 +1,15 @@
 # LancerASTRA · Carnet de revue du pilote
 
-**En développement · 0.9.0-beta.36**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
+**En développement · 0.9.0-beta.37**　|　[Feuille de route](ROADMAP.md)　|　[Historique de l’alpha 5](REVUE_ALPHA_5.md)
 
 Les cases suivent tes essais. Elles restent ouvertes tant que tu n’as pas donné ton avis. Lors d’une demande de test, la fiche et le HTML seront fournis ensemble pour la même révision.
 
-**Pour revoir les nouveautés**, commence par **β36A et β36B** en secteur libre. Garde **β36C à β36E** pour après la découverte du passage. Les limites des fiches précédentes décrivent leur version d’origine.
+**Pour revoir les nouveautés**, commence par **β37A et β37B** au Levant. Garde **β37C à β37E** pour les arrivées de biais, les autres systèmes et les essais de fluidité. Les limites des fiches précédentes décrivent leur version d’origine.
 
 <details>
 <summary>Retrouver les essais précédents</summary>
+
+Pour les itinéraires, commence par **β36A et β36B** en secteur libre. Garde **β36C à β36E** pour après la découverte du passage.
 
 Pour la sortie de sas, commence par **β35A à β35C** à Khepri en **Secteur libre**. Garde **β35D et β35E** pour les voyages et les réglages de confort.
 
@@ -34,6 +36,18 @@ Les essais de la boucle initiale restent ouverts. Le colis de Pax reste à véri
 Extrais le ZIP portable et ouvre son fichier HTML dans Brave sur ordinateur. Le ZIP « Code » de GitHub contient les sources. Garde ton ancien fichier et ta sauvegarde. Selon les réglages de Brave, deux HTML ouverts à des emplacements différents peuvent avoir des stockages distincts. Pour vérifier une reprise, rouvre le même fichier au même endroit.
 
 Les touches ci-dessous correspondent au clavier AZERTY par défaut. Si tu as modifié les commandes, les indications du cockpit font foi. Si une expédition est déjà en cours, termine-la à ta convenance pour accéder au hangar. La suspension conserve le vol. L’abandon fait perdre du butin.
+
+## Priorité · Feux d’approche · 0.9 bêta 37
+
+**Prérequis** — Secteur libre, sans escorte rapprochée, Vanguard suffisant, aucun achat requis. Sélectionne une station dans **J → Découvertes → Station de destination**, puis **Tracer le cap**. Garde tes commandes personnalisées si tu les as modifiées.
+
+- [ ] **P1 · β37A · Reconnaître le Levant** — Depuis Khepri, vise les **Docks du Levant**. Clique sur **Activer le guidage** ou maintiens **Espace**. Cherche les galeries étagées avant de lire le nom du quai. À proximité, le balisage doit accompagner la décélération puis passer au vert avec **À portée**. Note si tu repères le sas malgré le réticule.
+- [ ] **P1 · β37B · Freiner à la main** — À quelques centaines de mètres d’un terminal extérieur, coupe le guidage s’il est actif. Avance avec **Z** à environ 80 m/s. Surveille le message de freinage et les feux orange. Freine avec **S**. À 95 m ou moins et sous 35 m/s, le sas doit devenir accessible. Juge si le préavis laisse assez de temps. Si tu possèdes un Cormoran ou un Sillage, compare le ressenti.
+- [ ] **P1 · β37C · Arriver de biais** — Aborde le **Prisme** ou le **port de l’Aube** par le côté. Presse **K** au vert, laisse la scène se dérouler, ouvre **Hangar**, retourne au sas et décolle. Le pont doit s’ouvrir de ton côté et reprendre les motifs de la station. Vérifie la continuité de la caméra et la place laissée aux ailiers.
+- [ ] **P2 · β37D · Voler à contre-jour** — Dans Solis, compare les panneaux d’Hélios à l’arche de l’Aube. Dans le Voile, compare les bobines des Échos à la croix du Prisme. Change de cible avec **Tab**. Le guidage lumineux doit suivre uniquement la station visée à proximité. Note les angles où le texte est plus lisible que les feux.
+- [ ] **P2 · β37E · Repérer les à-coups** — Approche une première fois en **Éco**, éloigne-toi au-delà de 1,3 km et reviens. Compare avec **Auto**. Suspends par **Échap**, recharge et reprends le secteur. Vérifie le même cap et la même cargaison. Signale les pauses ou changements de silhouette visibles, avec la résolution et le mode graphique.
+
+**Limites** — Khepri et Nacre conservent leurs sas historiques. Les onze nouveaux modèles gardent une enveloppe sphérique de collision, y compris entre les ailes et les anneaux. Le feu orange donne un conseil de freinage. Une arrivée lente peut passer directement au vert. Les halos peuvent être masqués sous certains angles.
 
 ## Priorité · Routes de traverse · 0.9 bêta 36
 
@@ -734,7 +748,8 @@ Dans **Expédition → Changer de vaisseau**, prends les coques à tour de rôle
 | [0.9 β33 · f73ce94](https://github.com/Aquadrox/LancerASTRA/commit/f73ce94) | [GitHub Actions réussi](https://github.com/Aquadrox/LancerASTRA/actions/runs/53200326994) après correction du profil de rappel. 496 tests unitaires, 52 scénarios Chromium et HTML autonome. | Avis pilote β33 toujours en attente. |
 | [0.9 β34 · 4025323](https://github.com/Aquadrox/LancerASTRA/commit/4025323) | [GitHub Actions réussi sur fc976ae](https://github.com/Aquadrox/LancerASTRA/actions/runs/53211136520), 505 tests unitaires et 53 scénarios Chromium. Contrôles locaux sur 96 départs guidés sur huit coques, contact à haute vitesse et paiement tardif. 464 trajets de référence, compilation et HTML autonome. Chromium en 800 × 500, détour par le journal, reprise et paiement unique. HTML chargé en mémoire hors connexion, [arrivée à 25,85 s](ibis-quai.jpg), rechargement, encaissement de 75 CR et abandon du retour. | Double-clic dans Brave, fluidité et ressenti β34A à β34E à vérifier. |
 | [0.9 β35 · c9bc00a](https://github.com/Aquadrox/LancerASTRA/commit/c9bc00a) | 520 tests unitaires locaux dont 104 sorties guidées par le sas sur treize quais et 96 courses guidées avec les huit coques. Compilation, création du HTML et cinq scénarios Chromium locaux réussis. Rechargement avec huit cellules pendant la sortie, commande réaffectée, caméra stable, fret de Nacre, Ibis et Levant. Onze ponts chargés hors connexion à partir de sauvegardes simulées, en 960 × 540, qualité Éco. [Décollage au Levant](depart-levant.jpg). [GitHub Actions sur 75376dd](https://github.com/Aquadrox/LancerASTRA/actions/runs/53217486208) réussi avec 520 tests unitaires, 54 scénarios Chromium et le HTML autonome. | Ressenti β35A à β35E, performances sur le matériel du pilote et double-clic dans Brave à vérifier. |
-| [0.9 β36 · 4d49a68](https://github.com/Aquadrox/LancerASTRA/commit/4d49a68) | 525 tests unitaires locaux réussis, dont 30 liaisons publiques, huit variantes raccourcies avec reprise à chaque saut et 78 trajets vers les quais. Trois scénarios Chromium locaux réussis pendant le développement pour la découverte, la mission, le commerce et la reprise bilingue. Compilation et HTML autonome final vérifiés. Trajet jusqu’à Hélios depuis une sauvegarde simulée dans Chromium, fichier servi en mémoire sans réseau, en 1 024 × 576 et [800 × 500 après découverte](itineraire-journal.jpg). | Double-clic dans Brave, lisibilité, liberté de détour et ressenti des contrôles douaniers à vérifier en β36A à β36E. |
+| [0.9 β36 · 4d49a68](https://github.com/Aquadrox/LancerASTRA/commit/4d49a68) | 525 tests unitaires locaux réussis, dont 30 liaisons publiques, huit variantes raccourcies avec reprise à chaque saut et 78 trajets vers les quais. Trois scénarios Chromium locaux réussis pendant le développement pour la découverte, la mission, le commerce et la reprise bilingue. Compilation et HTML autonome final vérifiés. Trajet jusqu’à Hélios depuis une sauvegarde simulée dans Chromium, fichier servi en mémoire sans réseau, en 1 024 × 576 et [800 × 500 après découverte](itineraire-journal.jpg). [GitHub Actions sur efec167](https://github.com/Aquadrox/LancerASTRA/actions/runs/53223656773) réussi avec 525 tests unitaires, 55 scénarios Chromium et le HTML autonome. | Double-clic dans Brave, lisibilité, liberté de détour et ressenti des contrôles douaniers à vérifier en β36A à β36E. |
+| [0.9 β37 · 026dfa3](https://github.com/Aquadrox/LancerASTRA/commit/026dfa3) | 530 tests unitaires locaux réussis. Volumes et budgets des 22 modèles, 66 arrivées sur six axes et freinage des huit coques sans postcombustion avec réaction simulée de 0,45 s. Compilation, HTML et trois scénarios Chromium locaux réussis. Onze approches hors connexion depuis des sauvegardes simulées, guidage final et sas au Prisme et à l’Aube. HTML servi en mémoire en 960 × 540, qualité Éco. [Lyr](approche-lyr.jpg) · [Feux au Prisme](feux-prisme.jpg). | Double-clic dans Brave, fluidité sur le matériel du pilote, lisibilité et sensations de freinage à vérifier en β37A à β37E. |
 
 Les essais hors ligne automatisés utilisent le HTML autonome servi en mémoire dans Chromium. Sur la défense de Khepri à 960 × 540 en Standard, le relevé logiciel indicatif passe d’environ 135 000 triangles par image en alpha 5 à 70 000 en alpha 7. Le temps par image varie fortement sur ce banc. Aucun gain de FPS sur ton PC n’est établi.
 
