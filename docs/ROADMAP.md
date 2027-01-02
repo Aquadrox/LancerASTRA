@@ -365,7 +365,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Priorité aux impacts.** Atténuer les moteurs et les armes dès la touche sur le bouclier. Garder les alarmes, les indicateurs visuels et les profils de volume existants. Écoute gauche puis droite depuis le mixeur.
 - [x] **Contrôles.** Simuler les croisements des huit coques, vérifier la reprise et mesurer la stéréo dans le HTML hors ligne.
 - [ ] **Essais pilote.** Comparer le casque, les enceintes et le mode muet en [β40A à β40E](REVUE.md). Conserver les écoutes β3 et les essais de combat β39.
-- [ ] **Suite.** Distinguer à l’oreille la charge du moteur de voyage, le verrouillage du cap et la sortie de voyage. Tester la coupure au freinage et le passage de porte avec les repères du cockpit et le mixage existant.
+- [x] **Suite.** Charge, verrouillage du cap, sortie de voyage et sauts livrés en β41.
+
+## Vers la 1.0 · À pleine vitesse · 0.9 bêta 41
+
+- [x] **Son du voyage.** Faire monter la tonalité avec la charge, attendre le verrouillage réel avant le déclic et distinguer l’annulation du retour à vitesse normale. Réutiliser les sons embarqués et le curseur Moteurs.
+- [x] **Pilotage.** Afficher le frein configuré, l’attente d’alignement et les deux types de coupure. Prendre en compte une pression brève entre deux calculs de vol. [Repères du voyage](MONDE_OUVERT.md#à-pleine-vitesse).
+- [x] **Sauts.** Différencier portail public et trou de ver. Couper le son de croisière sans doubler le signal de sortie. Vérifier les deux traversées sans ciblage dans le HTML autonome.
+- [ ] **Essais pilote.** Tester le ressenti de vitesse, le confort du son continu et la reprise en main dans Brave en [β41A à β41E](REVUE.md). Conserver β33, β38 et β40 en attente.
+- [ ] **Suite.** Faciliter la traversée manuelle des portails. Indiquer si la trajectoire passe par l’ouverture et de quel côté corriger avant le verrouillage. Laisser le pilote libre de viser ailleurs et préserver le secret des passages inconnus.
 
 ## Validation de la 0.3
 

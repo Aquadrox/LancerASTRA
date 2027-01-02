@@ -1,5 +1,21 @@
 # Serments · Monde ouvert
 
+## À pleine vitesse
+
+En **Secteur libre**, utilise **L** pour lancer une charge manuelle sur un axe dégagé. Tu peux encore orienter le nez pendant les dix secondes de charge. Sur une longue liaison, le guidage lance lui-même la charge. Le son suit la progression du moteur.
+
+| Repère | Ce que tu entends | Ce que tu peux faire |
+| --- | --- | --- |
+| Moteur de voyage | Le son monte avec la jauge. | Oriente le nez en manuel ou laisse le guidage viser. **L** annule. |
+| Alignement | Le son reste haut, sans déclic de départ. | Le guidage finit de tourner. Une jauge pleine ne suffit pas à verrouiller le cap. |
+| Cap verrouillé | Un déclic puis un grondement plus grave. | Le vaisseau file tout droit à 2 200 m/s. Utilise **S** ou **L** pour sortir. |
+| Charge interrompue | Un clic bref. | Le départ a été annulé avant le verrouillage. Vérifie les obstacles et relance quand la voie est libre. |
+| Sortie de voyage | Un souffle court suivi d’un clic. | Le vol normal reprend. En guidage, le vaisseau peut continuer sa manœuvre à vitesse réduite. |
+
+Une pression brève sur **S** suffit pour couper le moteur de voyage. Maintiens le frein si tu veux aussi réduire les gaz. Une pause ou une suspension coupe la charge et le voyage. À la reprise, relance manuellement le moteur ou le guidage.
+
+Passe au centre d’un portail, même si une autre destination est sélectionnée. Le souffle du saut remplace le bruit de sortie. Un trou de ver produit un son plus grave. Ces sons suivent **Paramètres → Mixage audio → Moteurs**. Les alertes de danger et les clics des menus se règlent séparément. Le décompte, la touche de frein et les indications de sortie restent disponibles en mode muet.
+
 ## Passages en stéréo
 
 En **Défense de Khepri** et en expédition, un chasseur proche s’entend du côté où il passe par rapport à ta coque. Sa tonalité monte quand il se rapproche et descend quand il s’éloigne. Le roulis change la direction entendue. Changer de cible avec **Tab** ne déplace pas le son. Pour distinguer l’avant de l’arrière, consulte le radar et le relèvement au réticule.
