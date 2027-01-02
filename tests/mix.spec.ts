@@ -109,3 +109,89 @@ test("la charge réelle du Lynx s’interrompt en pause et repart à la reprise"
     timeout: 40000,
   });
 });
+
+test("les passages suivent les moteurs, la pause et la priorité aux impacts", async ({
+  page,
+}) => {
+  test.setTimeout(140000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  // Observe only the filtered engine loops, independent of the output device.
+  await page.addInitScript(() => {
+    const create = AudioContext.prototype.createBufferSource;
+    let active = 0,
+      starts = 0;
+    AudioContext.prototype.createBufferSource = function () {
+      const source = create.call(this),
+        start = source.start.bind(source),
+        connect = source.connect.bind(source);
+      let filtered = false;
+      source.connect = function (
+        destination: AudioNode,
+        output?: number,
+        input?: number,
+      ) {
+        if (
+          destination instanceof BiquadFilterNode &&
+          destination.type === "bandpass"
+        )
+          filtered = true;
+        return connect(destination, output, input);
+      } as typeof source.connect;
+      source.start = (...args) => {
+        if (source.loop && filtered) {
+          const data = document.documentElement.dataset;
+          data.passes = String(++starts);
+          data.activePasses = String(++active);
+          source.addEventListener("ended", () => {
+            data.activePasses = String(--active);
+          });
+        }
+        start(...args);
+      };
+      return source;
+    };
+    const target = AudioParam.prototype.setTargetAtTime;
+    AudioParam.prototype.setTargetAtTime = function (value, time, constant) {
+      if (value === 0.42 && constant === 0.016)
+        document.documentElement.dataset.duck = "yes";
+      return target.call(this, value, time, constant);
+    };
+  });
+  const html = page.locator("html");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.goto("/?webgl");
+  await click("Paramètres");
+  await click("Éco");
+  await click("Mixage audio");
+  await click("Écouter · Moteurs");
+  await expect(html).toHaveAttribute("data-passes", "2");
+  await expect(html).toHaveAttribute("data-active-passes", "0", {
+    timeout: 12000,
+  });
+  await click("Retour");
+  await click("Retour");
+  await click("Défense de Khepri");
+  await expect(html).toHaveAttribute("data-active-passes", /[12]/, {
+    timeout: 45000,
+  });
+  await page.keyboard.press("Escape");
+  await expect(html).toHaveAttribute("data-active-passes", "0");
+  const starts = await html.getAttribute("data-passes");
+  await click("Paramètres");
+  await click("Mixage audio");
+  await page
+    .getByRole("slider", { name: "Moteurs", exact: true })
+    .press("Home");
+  await expect(
+    page.getByRole("button", { name: "Écouter · Moteurs" }),
+  ).toBeDisabled();
+  await click("Retour");
+  await click("Retour");
+  await click("Reprendre");
+  await expect(page.locator(".last-shooter")).toBeVisible({ timeout: 45000 });
+  await expect(html).toHaveAttribute("data-duck", "yes");
+  expect(await html.getAttribute("data-passes")).toBe(starts);
+  expect(errors).toEqual([]);
+});

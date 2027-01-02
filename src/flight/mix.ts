@@ -1,6 +1,6 @@
 import type { ShipState } from "./model";
 import type { Craft } from "./fleet";
-import type { Cue } from "./combat";
+import { fliesPasses, type Enemy, type Cue } from "./combat";
 
 export type Effect =
   | Cue
@@ -92,6 +92,9 @@ export function beamPan(s: ShipState) {
   const f = s.fight;
   const origin = f?.enemies.find((e) => e.id === f.beam?.source)?.pos;
   if (!origin) return 0;
+  return shipPan(s, origin);
+}
+function shipPan(s: ShipState, origin: Enemy["pos"]) {
   const x = origin.x - s.pos.x,
     y = origin.y - s.pos.y,
     z = origin.z - s.pos.z;
@@ -104,4 +107,53 @@ export function beamPan(s: ShipState) {
     -0.75,
     Math.min(0.75, side / Math.max(1, Math.hypot(x, y, z))),
   );
+}
+
+// Measure relative motion, not camera motion or changes to the selected target.
+// Drop slow formation flight and fade the edge of the audible sphere.
+export function passVoice(s: ShipState, e: Enemy) {
+  const f = s.fight;
+  if (!f || e.hp <= 0 || !fliesPasses(f, e)) return;
+  const x = e.pos.x - s.pos.x,
+    y = e.pos.y - s.pos.y,
+    z = e.pos.z - s.pos.z;
+  const d2 = x * x + y * y + z * z;
+  if (d2 >= 180 * 180) return;
+  const vx = e.vel.x - s.vel.x,
+    vy = e.vel.y - s.vel.y,
+    vz = e.vel.z - s.vel.z;
+  const speed = Math.hypot(vx, vy, vz);
+  if (speed <= 30) return;
+  const range = Math.sqrt(d2);
+  const approach = -(x * vx + y * vy + z * vz) / Math.max(1, range);
+  const shift = Math.min(1, Math.max(-1, approach / 170));
+  const power = Math.min(1, (speed - 30) / 95);
+  const near = Math.min(1, (180 - range) / 115);
+  return {
+    pan: shipPan(s, e.pos),
+    pitch: 1.28 + 0.39 * shift,
+    cutoff: 380 + 520 * near + 180 * shift,
+    gain: 0.39 * near * near * power,
+    enemy: e,
+  };
+}
+type PassVoice = NonNullable<ReturnType<typeof passVoice>>;
+
+// Keep a small advantage for current voices so a group crossing doesn't
+// keep swapping emitters at nearly equal volumes.
+export function audiblePasses(
+  s: ShipState,
+  active: ReadonlyMap<Enemy, unknown>,
+) {
+  const result: PassVoice[] = [];
+  if (!s.fight) return result;
+  const rank = (v: PassVoice) => v.gain * (active.has(v.enemy) ? 1.2 : 1);
+  for (const e of s.fight.enemies) {
+    const v = passVoice(s, e);
+    if (!v || v.gain < 0.003) continue;
+    if (!result.length || rank(v) > rank(result[0])) result.unshift(v);
+    else if (result.length === 1 || rank(v) > rank(result[1])) result[1] = v;
+    if (result.length > 2) result.pop();
+  }
+  return result;
 }

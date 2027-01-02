@@ -167,7 +167,7 @@ export function Settings({
 }
 
 const strips = {
-  engine: ["Moteurs", "Réacteur et postcombustion"],
+  engine: ["Moteurs", "Réacteur et passages · gauche puis droite"],
   combat: ["Armes", "Tirs, missiles et explosions"],
   alerts: ["Alertes", "Impacts reçus, alarmes et objectifs"],
 };
