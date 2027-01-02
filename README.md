@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.42
+# LancerASTRA · La Fracture 0.9.0-beta.43
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Franchir la couronne · 0.9.0-beta.43
+
+En **Secteur libre**, vise le centre de la couronne turquoise. Sur les huit branches, les feux annoncent la couleur du système voisin. Traverse à 36 m/s ou plus, ou lance **L** de loin pour entrer à pleine vitesse. À la sortie, les traînées s’écartent et le nom du système apparaît au-dessus du réticule. **Caméra stable** conserve les repères fixes.
+
+[Voir le portail](docs/portail-oris.jpg) · [Lire le balisage](docs/MONDE_OUVERT.md#franchir-la-couronne)
 
 ## Viser un portail · 0.9.0-beta.42
 

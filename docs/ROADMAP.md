@@ -381,7 +381,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Cockpit.** Montrer la direction de correction et l’écart au bord, puis la marge disponible. Rappeler les touches personnalisées des gaz ou du frein selon le besoin. [Lire la visée](MONDE_OUVERT.md#viser-un-portail).
 - [x] **Exploration.** Autoriser une traversée hors itinéraire sans changer le cap sélectionné avant le saut. Garder les deux entrées secrètes jusqu’à la découverte et céder la place aux alertes.
 - [ ] **Essais pilote.** Vérifier la précision à la souris, la lecture en roulis et le temps pour réagir à grande vitesse en [β42A à β42E](REVUE.md). Conserver les essais précédents.
-- [ ] **Suite.** Rendre le franchissement plus lisible dans la scène 3D. Baliser le bord utile des portails publics, marquer le passage à pleine vitesse et garder la destination lisible à la sortie. Préserver le mode Éco et les passages secrets.
+- [x] **Suite.** Balisage des portails publics et sortie de saut livrés en β43.
+
+## Vers la 1.0 · Franchir la couronne · 0.9 bêta 43
+
+- [x] **Balisage.** Matérialiser le passage de 78 m de rayon sur les deux faces. Distinguer les huit branches aux couleurs de la destination. Faire réagir le vortex à la trajectoire réelle à pleine vitesse. [Lire le balisage](MONDE_OUVERT.md#franchir-la-couronne).
+- [x] **Arrivée.** Réserver les traînées aux sauts publics réussis. Dégager la visée, garder le nom et le paysage lisibles et respecter les alertes. Conserver la découverte et l’apparence distincte du passage secret.
+- [x] **Coût et confort.** Un maillage pour la structure à distance, deux de près. Détails à moins de 650 m du vaisseau en Éco ou 1,1 km sinon, avec 120 m de marge au retour. Réutiliser les traînées, les couper en caméra stable ou avec réduction des animations.
+- [ ] **Essais pilote.** Vérifier le relief de biais, la fluidité au premier saut et le confort en petite fenêtre dans [β43A à β43E](REVUE.md). Conserver les essais précédents.
+- [ ] **Suite.** Faciliter la recherche du passage secret en vol libre après un relevé. Indiquer si le signal se renforce ou faiblit sans afficher la distance exacte, le point sur la carte ni la destination avant découverte. Prévoir une lecture en mode muet.
 
 ## Validation de la 0.3
 

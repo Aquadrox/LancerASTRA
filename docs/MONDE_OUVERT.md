@@ -1,5 +1,15 @@
 # Serments · Monde ouvert
 
+## Franchir la couronne
+
+En **Secteur libre**, les portails publics portent huit branches. Leurs feux extérieurs reprennent la couleur du système de destination. L’anneau turquoise délimite le passage de 78 m de rayon. Tu peux arriver des deux côtés. De biais, vise le centre de l’ellipse et vérifie la marge au cockpit.
+
+À 2 200 m/s, la lueur s’étend dans les derniers instants si ta trajectoire coupe l’ouverture. Le saut a lieu quand tu passes dans le disque. Si tu le rates, tu continues tout droit. Utilise **S** pour ralentir et revenir. À basse vitesse, tu peux toujours activer un portail ciblé avec **F** dans les 90 derniers mètres.
+
+À la sortie, de brèves traînées reprennent la teinte du système atteint. Le nom de la région reste au-dessus du réticule pendant 2,6 secondes, sauf si une alerte est prioritaire. Le losange peut déjà indiquer la prochaine étape. Tu peux tourner dès l’arrivée.
+
+**Paramètres → Caméra stable** ou la réduction des animations du système désactive les traînées de saut et immobilise le vortex. **Éco** réduit le nombre de traînées et garde la silhouette simplifiée plus longtemps. Les trous de ver gardent leur aspect distinct et restent cachés avant leur découverte.
+
 ## Viser un portail
 
 En **Secteur libre**, ouvre **N** et choisis un système voisin. Vise son portail à la souris, sans guidage. Le losange de navigation reste sur ton objectif. L’anneau au-dessus du réticule indique le passage que tu t’apprêtes à prendre. Tu peux donc viser Oris tout en gardant Umbra sélectionné.
