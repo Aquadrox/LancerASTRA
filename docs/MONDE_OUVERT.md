@@ -1,5 +1,13 @@
 # Serments · Monde ouvert
 
+## Passages en stéréo
+
+En **Défense de Khepri** et en expédition, un chasseur proche s’entend du côté où il passe par rapport à ta coque. Sa tonalité monte quand il se rapproche et descend quand il s’éloigne. Le roulis change la direction entendue. Changer de cible avec **Tab** ne déplace pas le son. Pour distinguer l’avant de l’arrière, consulte le radar et le relèvement au réticule.
+
+Le cockpit suit au plus deux passages à la fois parmi les Éperviers et Bastions ordinaires. Les moteurs lointains ou à faible vitesse relative s’effacent. Seuls les chasseurs à moins de 180 m et à plus de 30 m/s par rapport à toi peuvent être entendus. Un chasseur qui te suit à la même vitesse peut donc rester silencieux.
+
+Dans **Paramètres → Mixage audio**, **Moteurs** règle ensemble ton réacteur, ta postcombustion et ces passages. Son bouton **Écouter** joue deux passages, à gauche puis à droite. Baisse les moteurs ou sélectionne **Priorité** pour faire ressortir les impacts et les alarmes. À zéro, **Alertes** coupe aussi l’atténuation liée aux alertes. En mode muet, l’arc d’impact et le cercle rose du tireur restent visibles après une touche.
+
 ## Retrouver le tireur
 
 Dans une arène de combat, l’arc d’impact montre d’où venait le coup. Le [cercle rose sur le radar](tireur-khepri.jpg) suit la position actuelle de l’adversaire. Un chasseur peut déjà se trouver sur ton flanc quand son projectile te touche. Le panneau **Dernier tir reçu** donne alors sa direction par rapport au nez de ton vaisseau.

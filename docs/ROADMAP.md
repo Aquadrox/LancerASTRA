@@ -357,7 +357,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Combat rapproché.** Distinguer les attaques décalées, la préparation du tir, le dégagement sans tir et le retour des chasseurs. Réserver la traînée à la cible proche en Standard avec caméra mobile. [Guide du cockpit](MONDE_OUVERT.md#retrouver-le-tireur).
 - [x] **Contrôles.** Comparer la pression sur huit coques à Khepri et mesurer le coût du rendu en Standard et en Éco. Détails dans le tableau des validations du carnet.
 - [ ] **Essais pilote.** Évaluer la difficulté, la lecture des croisements et le confort de visée dans Brave en [β39A à β39E](REVUE.md). Garder β33F et les approches β38 en attente.
-- [ ] **Suite.** Travailler le son des passages rapprochés. Situer le côté du croisement à l’oreille et garder les impacts et les alertes audibles en groupe. Respecter le mixage, le mode muet et les repères visuels.
+- [x] **Suite.** Passages en stéréo et atténuation au contact du bouclier livrés en β40.
+
+## Vers la 1.0 · Passages en stéréo · 0.9 bêta 40
+
+- [x] **Croisements.** Situer les chasseurs ordinaires par rapport à la coque, varier la tonalité avec la vitesse de rapprochement et limiter le mixage aux deux passages les plus audibles. [Réglages et limites](MONDE_OUVERT.md#passages-en-stéréo).
+- [x] **Priorité aux impacts.** Atténuer les moteurs et les armes dès la touche sur le bouclier. Garder les alarmes, les indicateurs visuels et les profils de volume existants. Écoute gauche puis droite depuis le mixeur.
+- [x] **Contrôles.** Simuler les croisements des huit coques, vérifier la reprise et mesurer la stéréo dans le HTML hors ligne.
+- [ ] **Essais pilote.** Comparer le casque, les enceintes et le mode muet en [β40A à β40E](REVUE.md). Conserver les écoutes β3 et les essais de combat β39.
+- [ ] **Suite.** Distinguer à l’oreille la charge du moteur de voyage, le verrouillage du cap et la sortie de voyage. Tester la coupure au freinage et le passage de porte avec les repères du cockpit et le mixage existant.
 
 ## Validation de la 0.3
 
