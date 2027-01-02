@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.43
+# LancerASTRA · La Fracture 0.9.0-beta.44
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Suivre un écho · 0.9.0-beta.44
+
+En **Secteur libre**, cherche les parasites gravitationnels dans **N**. Analyse la fréquence locale avec **F** et relis l’indice. Près du lieu indiqué, un compas violet apparaît sous l’objectif. Tourne jusqu’au cercle, puis avance. Si les cinq barres se remplissent, tu te rapproches. Même en mode muet, le texte te dit si tu dérives dans le mauvais sens.
+
+[Voir le compas](docs/echo-instable.jpg) · [Guide du secteur libre](docs/MONDE_OUVERT.md)
 
 ## Franchir la couronne · 0.9.0-beta.43
 

@@ -152,7 +152,13 @@ Les lignes civiles suivent un horaire de vol. Leurs rotations sont indépendante
 <details>
 <summary>Indice et itinéraire du passage caché</summary>
 
-Analyse la fréquence du Voile ou de Solis avec **F**. Relis **N** puis rejoins le Prisme ou le port de l’Aube. À moins de 5,3 km du phénomène, une flèche violette indique sa direction. Oriente le nez jusqu’au cercle et avance manuellement. À 900 m, les deux extrémités apparaissent sur la carte. Depuis **N**, un saut suffit désormais entre le Voile et Solis. Dans **J**, compare les quatre sauts par les portes au saut direct. Dans les deux sens, les trajets entre Solis et Oris, Solis et Umbra ou Le Voile et Lyr passent de trois sauts à deux. Les douaniers continuent de surveiller les portes publiques.
+Dans **N**, sélectionne **Fréquence inconnue** au Voile ou à Solis. À 95 m ou moins (180 m avec le scanner), ralentis sous 35 m/s et presse **F** pour analyser l’anomalie. Relis l’indice dans **N**. Rejoins le Laboratoire du Prisme au Voile ou le Port de l’Aube à Solis. Le relevé fonctionne dans son système d’origine.
+
+À moins de 5,3 km du phénomène, le [compas violet](echo-instable.jpg) apparaît sous l’objectif. Repasse en manuel avec **S**. Pivote dans le sens de la flèche et poursuis le virage si tu lis **Derrière**. **Demi-tour** te laisse choisir le côté. Une fois le cercle centré et **Devant** affiché, avance avec **Z**. Ajuste le cap en chemin.
+
+Les cinq barres donnent une idée de la proximité. La tendance suit ton mouvement réel. Si le signal **Faiblit** alors que tu vises juste, tu dérives encore vers l’arrière. **Stable** peut indiquer un déplacement transversal. Le repère bleu et ses mètres concernent toujours ton cap de navigation. Une alerte ou la visée d’un portail peut interrompre la lecture.
+
+À 900 m, le compas disparaît et les deux extrémités apparaissent sur la carte. Tu peux aussi tomber dessus par hasard sans relevé. Depuis **N**, un saut suffit désormais entre le Voile et Solis. Dans **J**, compare les quatre sauts par les portes au saut direct. Dans les deux sens, les trajets entre Solis et Oris, Solis et Umbra ou Le Voile et Lyr passent de trois sauts à deux. Les douaniers continuent de surveiller les portes publiques.
 
 </details>
 

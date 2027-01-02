@@ -389,7 +389,16 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Arrivée.** Réserver les traînées aux sauts publics réussis. Dégager la visée, garder le nom et le paysage lisibles et respecter les alertes. Conserver la découverte et l’apparence distincte du passage secret.
 - [x] **Coût et confort.** Un maillage pour la structure à distance, deux de près. Détails à moins de 650 m du vaisseau en Éco ou 1,1 km sinon, avec 120 m de marge au retour. Réutiliser les traînées, les couper en caméra stable ou avec réduction des animations.
 - [ ] **Essais pilote.** Vérifier le relief de biais, la fluidité au premier saut et le confort en petite fenêtre dans [β43A à β43E](REVUE.md). Conserver les essais précédents.
-- [ ] **Suite.** Faciliter la recherche du passage secret en vol libre après un relevé. Indiquer si le signal se renforce ou faiblit sans afficher la distance exacte, le point sur la carte ni la destination avant découverte. Prévoir une lecture en mode muet.
+- [x] **Suite.** Recherche du passage caché par intensité et tendance livrée en β44.
+
+## Vers la 1.0 · Suivre un écho · 0.9 bêta 44
+
+- [x] **Exploration libre.** Après le relevé local, orienter le pilote vers une région, puis proposer un [compas à cinq niveaux](echo-instable.jpg). Lire le mouvement réel en dérive ou en roulis, même en mode muet.
+- [x] **Secret et liberté.** Garder la distance exacte, la position et la destination secrètes jusqu’à la découverte physique. Conserver la découverte fortuite, le cap du pilote et le choix entre les portes et le passage découvert.
+- [x] **Cockpit.** Séparer le signal violet de la distance de navigation et du moteur de voyage. Céder la priorité aux alertes et à la visée des portes. Conserver le format de sauvegarde.
+- [ ] **Essais pilote.** Vérifier l’orientation, la lisibilité et le plaisir de chercher en [β44A à β44E](REVUE.md). Les essais antérieurs restent ouverts.
+- [ ] **Suite.** Donner du relief à la traversée du Voile entre les stations éloignées. Rendre les bancs de brume perceptibles de loin, laisser des couloirs dégagés et préserver les repères en mode Éco et en caméra stable.
+
 
 ## Validation de la 0.3
 
