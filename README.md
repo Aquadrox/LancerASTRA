@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.38
+# LancerASTRA · La Fracture 0.9.0-beta.39
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Retrouver le tireur · 0.9.0-beta.39
+
+Dans **Défense de Khepri**, laisse passer un chasseur et surveille le radar. Après un impact, le cercle rose suit le tireur pendant quatre secondes. Appuie sur **T** pour le cibler, puis maintiens **Espace** pour le suivre. Pendant son **Dégagement**, il coupe le feu. Ses équipiers, eux, peuvent encore tirer.
+
+[Exemple dans le cockpit](docs/tireur-khepri.jpg) · [Lire une passe](docs/MONDE_OUVERT.md#retrouver-le-tireur) · [Carnet de revue](docs/REVUE.md)
 
 ## Reprendre le cap · 0.9.0-beta.38
 

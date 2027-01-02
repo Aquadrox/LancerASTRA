@@ -1,5 +1,20 @@
 # Serments · Monde ouvert
 
+## Retrouver le tireur
+
+Dans une arène de combat, l’arc d’impact montre d’où venait le coup. Le [cercle rose sur le radar](tireur-khepri.jpg) suit la position actuelle de l’adversaire. Un chasseur peut déjà se trouver sur ton flanc quand son projectile te touche. Le panneau **Dernier tir reçu** donne alors sa direction par rapport au nez de ton vaisseau.
+
+**T** cible cet ennemi pendant les quatre secondes qui suivent l’impact. Chaque nouvelle touche actualise le repère. Tu gardes ta cible jusqu’à ce que tu décides d’en changer. Si le tireur a disparu, le raccourci reste sans effet. Une fois le tireur sélectionné, **Espace** permet de le suivre et **Tab** de passer à un autre adversaire. Tu peux réaffecter **Changer d’objectif** dans **Commandes**. En secteur libre, cette même touche garde son rôle de suivi des missions.
+
+| Indication au réticule | Manœuvre du chasseur ciblé |
+| --- | --- |
+| En attaque | Il cherche à se rapprocher et à te déborder. |
+| Tir imminent | Son arme s’allume dans les derniers dixièmes de seconde avant le tir. Décale-toi ou cherche un abri. |
+| Dégagement | Il vire et suspend le feu pendant 1,45 s. Les projectiles déjà partis restent dangereux. |
+| Retour en passe | Il se remet en position. Surveille son arme et les autres chasseurs. |
+
+Ces indications concernent les Éperviers et les Bastions ordinaires. Les alertes comme **Surchauffe** restent prioritaires. En Standard, une courte traînée orange matérialise la trajectoire récente de ta cible à moins de 320 m et au-dessus de 25 m/s. Le mode Éco ou **Caméra stable** la désactive.
+
 ## Reprendre le cap
 
 En **Secteur libre**, vise une destination sur **N** puis clique sur **Activer le guidage** ou maintiens **Espace**. Si tu as activé le guidage à bascule, une pression suffit. Pendant un grand virage, **Alignement** montre l’angle restant vers le cap de manœuvre. Le vaisseau coupe les gaz, pivote et reprend progressivement sa poussée dès que le nez est assez proche du cap. Le freinage au quai et les détours gardent la priorité dans le panneau d’objectif.

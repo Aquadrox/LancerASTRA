@@ -349,7 +349,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Priorité au pilote.** Céder les commandes au clic ou à l’appui sur une commande de vol. Protéger le guidage maintenu devant les obstacles et garder les détours facultatifs.
 - [x] **Lecture du danger.** Distinguer le flanc proche en mètres du risque d’impact en secondes, avec direction relative et frein configuré. [Repères en vol](MONDE_OUVERT.md#reprendre-le-cap).
 - [ ] **Essais pilote.** Vérifier la douceur du retour des gaz, la lisibilité sur petit écran et la reprise de contrôle dans Brave. Voir [β38A à β38E](REVUE.md). Conserver les essais des passes ennemies en β33F.
-- [ ] **Suite.** Rendre les croisements avec les chasseurs plus lisibles en combat rapproché. Aider à retrouver le tireur après une passe et à distinguer son dégagement d’une nouvelle attaque. Vérifier la pression des groupes et le coût du rendu.
+- [x] **Suite.** Passes des chasseurs et ciblage du tireur livrés en β39.
+
+## Vers la 1.0 · Retrouver le tireur · 0.9 bêta 39
+
+- [x] **Contre-attaque.** Suivre pendant quatre secondes le dernier tireur au radar et pouvoir le cibler avec **T**. Préserver la cible choisie, les commandes personnalisées et les anciennes sauvegardes.
+- [x] **Combat rapproché.** Distinguer les attaques décalées, la préparation du tir, le dégagement sans tir et le retour des chasseurs. Réserver la traînée à la cible proche en Standard avec caméra mobile. [Guide du cockpit](MONDE_OUVERT.md#retrouver-le-tireur).
+- [x] **Contrôles.** Comparer la pression sur huit coques à Khepri et mesurer le coût du rendu en Standard et en Éco. Détails dans le tableau des validations du carnet.
+- [ ] **Essais pilote.** Évaluer la difficulté, la lecture des croisements et le confort de visée dans Brave en [β39A à β39E](REVUE.md). Garder β33F et les approches β38 en attente.
+- [ ] **Suite.** Travailler le son des passages rapprochés. Situer le côté du croisement à l’oreille et garder les impacts et les alertes audibles en groupe. Respecter le mixage, le mode muet et les repères visuels.
 
 ## Validation de la 0.3
 
