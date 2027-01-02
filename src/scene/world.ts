@@ -13,6 +13,7 @@ import { khepriBay } from "./berth";
 import { heading } from "./heading";
 import { beltUpdate } from "./belt";
 import { rings } from "./orbit";
+import { transit } from "./transit";
 import { wake } from "./wake";
 import { wingModels } from "./formation";
 import { cosmos } from "./cosmos";
@@ -266,6 +267,8 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
   edge.intensity = 0.26;
   const rock = basalt(s);
   const { sky, moon, world, local, stars } = space(s, rock);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const crossingLight = transit(s);
   const universe = cosmos(s),
     wings = wingModels(s);
   const factories = {
@@ -392,6 +395,9 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     hangar.set(id, fighter);
     return fighter;
   }
+  function economy(quality: GameSettings["quality"]) {
+    return quality === "Éco" || (quality === "Auto" && adaptive.scale <= 0.7);
+  }
   function render(
     ship: ShipState,
     menu: boolean,
@@ -427,8 +433,8 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     }
     timer += dt;
     if (!menu && ship.fight) combat ??= combatScene(s);
-    const eco =
-      quality === "Éco" || (quality === "Auto" && adaptive.scale <= 0.7);
+    const eco = economy(settings.quality);
+    const reduced = !!settings.stable || reducedMotion.matches;
     combat?.(ship, menu, eco);
     active.setEnabled(!menu);
     const region = menu
@@ -689,13 +695,23 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
           !!ship.fight?.sector?.sentinel ||
           !!ship.fight?.sector?.region),
       eco,
+      reduced,
       network,
       scans,
       rescued,
     );
+    crossingLight.update(ship, !menu && !docking && !reduced);
     s.render();
   }
   return {
+    crossed(ship: ShipState, settings: GameSettings, worm: boolean) {
+      crossingLight.start(
+        ship,
+        economy(settings.quality),
+        !!settings.stable || reducedMotion.matches,
+        worm,
+      );
+    },
     get scale() {
       return adaptive.scale;
     },

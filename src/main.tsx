@@ -919,6 +919,7 @@ function travel(job?: Job) {
           ? goal
           : undefined;
     if (!jump(ship, tracked)) return;
+    world.crossed(ship, pilot.settings, !!p.worm);
     if (approaching(ship)) audio.play("warning");
     prev.copyFrom(ship.pos);
     orientation.copyFrom(ship.q);

@@ -162,9 +162,6 @@
   max-width: 36vw;
   white-space: normal;
 }
-.freight .jump-flash {
-  padding-top: 17vh;
-}
 @media (max-width: 960px) {
   .hud .mission-controls {
     max-width: 38%;

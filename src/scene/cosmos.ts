@@ -1,3 +1,4 @@
+import { approachGlow, portalFrame } from "./portal";
 import { stationExterior } from "./stations";
 import { convoyFlyby } from "../flight/combat";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
@@ -197,41 +198,24 @@ function aperture(scene: Scene, p: Site) {
         : rift
           ? "#cf78ff"
           : "#36eeff";
-  const lamp = paint(scene, color, 1.9),
-    metal = paint(scene, "#53617b"),
-    dark = paint(scene, "#172434");
-  for (const [d, t, m] of [
-    [169, rift ? 1.4 : 10, metal],
-    [159, 2, lamp],
-    [189, 1, lamp],
-  ] as const) {
-    const ring = ringMesh(
-      "Seuil",
-      { diameter: d, thickness: t, tessellation: 96 },
-      scene,
-    );
-    a.part(ring, m).rotation.x = Math.PI / 2;
-  }
-  if (!rift)
-    for (let i = 0; i < 36; i++) {
-      const t = (Math.PI * i) / 18;
-      const panel = (
-        m: typeof lamp,
-        r: number,
-        w: number,
-        h: number,
-        l: number,
-      ) =>
-        (a.box(m, Math.cos(t) * r, Math.sin(t) * r, 0, w, h, l).rotation.z = t);
-      panel(dark, 88, 17, 13, 16);
-      panel(metal, 91, 14, 10, i % 6 ? 19 : 56);
-      panel(lamp, 91, 3, 7, i % 6 ? 20 : 58);
-      if (!(i % 6)) {
-        panel(metal, 110, 24, 7, 26);
-        panel(lamp, 121, 3, 6, 27);
-      }
+  const frame = p.to && !rift ? portalFrame(scene, a.root, p.to) : undefined;
+  if (rift) {
+    const lamp = paint(scene, color, 1.9),
+      metal = paint(scene, "#53617b");
+    for (const [diameter, thickness, m] of [
+      [169, 1.4, metal],
+      [159, 2, lamp],
+      [189, 1, lamp],
+    ] as const) {
+      const ring = ringMesh(
+        "Seuil",
+        { diameter, thickness, tessellation: 96 },
+        scene,
+      );
+      a.part(ring, m).rotation.x = Math.PI / 2;
     }
-  a.finish();
+    a.finish();
+  }
   const tint = C.FromHexString(color);
   const spin = sheet(scene, a.root, "Vortex", 290, 256, (x, y, r) => {
     const angle = Math.atan2(y, x);
@@ -248,7 +232,7 @@ function aperture(scene: Scene, p: Site) {
   spin.material!.alphaMode = 1;
   for (const side of [-1, 1])
     flare(scene, color, 155, a.root, 12).position.x = side * 81;
-  return { root: a.root, spin };
+  return { root: a.root, spin, frame };
 }
 function outpost(scene: Scene, site: Site) {
   const a = workshop(scene, site.name);
@@ -554,6 +538,7 @@ export function cosmos(scene: Scene) {
         s: ShipState,
         eye: V,
         eco: boolean,
+        reduced: boolean,
         n?: Network,
         scans: System[] = [],
         rescued?: number,
@@ -670,7 +655,14 @@ export function cosmos(scene: Scene) {
         gates.forEach((g, i) => {
           if (g) {
             if (sites[id][i].worm) g.root.setEnabled(!!n?.passage);
-            g.spin.rotation.z = s.time * 0.45;
+            if (!s.fight && g.frame) {
+              const range2 = V.DistanceSquared(s.pos, g.root.position);
+              g.frame(range2, eco);
+              const glow = reduced ? 0 : approachGlow(s, sites[id][i], range2);
+              g.spin.material!.alpha = 0.54 + glow * 0.46;
+              g.spin.scaling.setAll(1 + glow * 0.15);
+            }
+            g.spin.rotation.z = reduced ? 0 : s.time * 0.45;
           }
         });
         if (!s.fight) for (const update of stations) update(s, eye, eco);
@@ -692,6 +684,7 @@ export function cosmos(scene: Scene) {
     eye: V,
     enabled: boolean,
     eco: boolean,
+    reduced: boolean,
     n?: Network,
     scans?: System[],
     rescued?: number,
@@ -706,7 +699,7 @@ export function cosmos(scene: Scene) {
       active = next;
       active?.root.setEnabled(true);
     }
-    active?.update(s, eye, eco, n, scans, rescued);
+    active?.update(s, eye, eco, reduced, n, scans, rescued);
     const density = enabled && id === "voile" ? mist(s.pos) : 0;
     scene.fogMode = enabled && id === "voile" ? 2 : 0;
     scene.fogDensity = 0.00089 * density;

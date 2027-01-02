@@ -152,6 +152,7 @@ export function FlightAlert({
     return (
       <div
         className="jump-flash"
+        data-system={system}
         style={{ "--star": star.color } as CSSProperties}
       >
         <strong>{t(star.name)}</strong>

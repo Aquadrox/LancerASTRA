@@ -212,40 +212,61 @@
   text-shadow: 0 1px 3px #000;
 }
 .hud .jump-flash {
-  inset: 0;
+  top: 14%;
+  left: 50%;
+  transform: translateX(-50%);
   pointer-events: none;
-  animation: arrival 2.6s both;
   text-align: center;
-  padding-top: 12vh;
+  line-height: 1.1;
+  width: min(34vw, 28em);
+  padding: 0.42em 0;
+  color: white;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #020a19df 24% 76%,
+    transparent
+  );
+  text-shadow: 0 1px 4px #000;
 }
 .jump-flash strong {
-  display: block;
-  font: 700 3.2em "Space Grotesk";
-  text-shadow: 0 1px 10px #020416;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  font: 700 clamp(22px, 4.5vh, 50px)/1.12 "Space Grotesk";
+}
+.jump-flash strong::before,
+.jump-flash strong::after {
+  content: "";
+  height: 2px;
+  width: 1.5em;
+  background: linear-gradient(90deg, transparent, var(--star));
+}
+.jump-flash strong::after {
+  transform: rotate(180deg);
 }
 .jump-flash small {
-  letter-spacing: 0.3em;
+  display: block;
+  margin-top: 0.4em;
+  font-size: 0.93em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  color: var(--star);
 }
-@keyframes arrival {
-  0% {
-    box-shadow: inset 0 0 19vw var(--star);
-    opacity: 1;
-  }
-  50% {
-    box-shadow: inset 0 0 1vw transparent;
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hud .jump-flash {
-    animation: none;
-  }
+.hud:has(.courier-hud, .wing-orders, .assist, .travel-status) .jump-flash {
+  top: 28%;
 }
 @media (max-height: 600px) {
+  .hud:has(.courier-hud, .wing-orders, .assist, .travel-status) .jump-flash {
+    top: 30%;
+    padding: 0.25em 0;
+  }
+  .hud:has(.courier-hud, .wing-orders, .assist, .travel-status)
+    .jump-flash
+    strong {
+    font-size: 18px;
+  }
   .atlas .deck {
     padding: 1.4vh 0;
   }
