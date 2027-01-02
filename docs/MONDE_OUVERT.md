@@ -1,5 +1,19 @@
 # Serments · Monde ouvert
 
+## Le retour de Noria
+
+Une fois [Noria dépanné](#secourir-noria), ouvre **N → Radar local** dans le Voile. Un [rond turquoise](radar-noria.jpg) distingue le cargo des losanges orange. Il circule légèrement sous la ligne de fret. Au premier croisement à moins de 1 050 m en vol libre, son équipage te remercie. Les alertes de vol restent prioritaires. Tu peux commercer dès le secours, même si tu as manqué la transmission.
+
+Avec la soute vide, approche à 95 m ou moins du **Laboratoire du Prisme** ou du **Relais des Échos**, à moins de 35 m/s. Presse **K** pour entrer au sas. La ligne verte indique le fret de Noria. Le pli express d’Ibis reste une offre distincte.
+
+![Au Prisme, choix entre le pli express et le fret de Noria](fret-noria.jpg)
+
+- Du Prisme aux Échos, tu transportes six filtres ioniques. Dans l’autre sens, ce sont six cristaux bruts.
+- **Charger et décoller** vise l’autre station. Pilote librement ou active le guidage. Pour retrouver le cap après un détour, choisis Noria dans **J** ou **T**.
+- Entre au sas d’arrivée avec **K** et choisis **Livrer la cargaison** pour recevoir **65 CR**. **Voir le fret retour** affiche l’offre inverse. Tu peux décoller à vide.
+
+Le contrat de fret peut être répété. Aucun délai ne s’applique à cette cargaison. Si tu as aussi un pli express, sa propre horloge continue pendant le vol. Lorsque les deux primes sont dues au même quai, choisis **Autre livraison** sur le premier reçu pour toucher la seconde sans redécoller.
+
 ## Secourir Noria
 
 En **Secteur libre**, rejoins le Voile par Oris. Depuis le Laboratoire du Prisme, vise le Relais des Échos et suis la ligne de fret. À moins de 4,3 km de Noria, le cockpit affiche **SOS · Noria**. Le premier appel reste accessible au moins dix secondes de vol dans le Voile. Tu peux continuer tout droit. Après réception, retrouve le cargo dans **N → Radar local** ou dans la liste des contacts du Voile, même après un saut.

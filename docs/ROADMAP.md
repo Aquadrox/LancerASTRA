@@ -413,7 +413,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Dépannage.** Rejoindre le cargo dans la brume, lui transférer de l’énergie pendant quatre secondes, voir ses moteurs repartir et recevoir 75 CR une seule fois. [Guide du secours](MONDE_OUVERT.md#secourir-noria).
 - [x] **Continuité.** Rendre le cap au pilote sur annulation ou réussite. Préserver la cargaison, les contrats et la progression du transfert en cas de suspension.
 - [ ] **Essais pilote.** Évaluer le délai de réponse, l’approche et le retour au cap en [β46A à β46E](REVUE.md). Les vérifications antérieures restent ouvertes.
-- [ ] **Suite.** Donner une conséquence visible au secours. Faire recroiser Noria en service sur la ligne Prisme–Échos après son dépannage, avec un salut radio discret et une offre de fret facultative au quai.
+- [x] **Suite.** Retour de Noria sur la ligne Prisme–Échos, salut et fret facultatif livrés en β47.
+
+## Vers la 1.0 · Le retour de Noria · 0.9 bêta 47
+
+- [x] **Trafic du Voile.** Faire circuler le cargo secouru sous la ligne civile, partager sa position entre le modèle 3D, les radars et l’évitement, et saluer le pilote une fois à proximité.
+- [x] **Fret aux deux quais.** Proposer six filtres ou six cristaux selon le sens. Afficher la prime avant le chargement, garder le pli express indépendant et laisser le pilote choisir le retour. [Guide du fret](MONDE_OUVERT.md#le-retour-de-noria).
+- [x] **Suivi.** Retrouver la livraison dans le journal et les priorités après un détour. Vérifier la soute et les conditions au sas avant de payer.
+- [ ] **Essais pilote.** Vérifier la rencontre et le choix à quai en [β47A à β47F](REVUE.md), en gardant les essais précédents.
+- [ ] **Suite.** Donner du relief aux combats en vol libre avec une interception facultative dans le Voile. Signaler la menace et la prime avant tout engagement, faire attaquer les chasseurs par les flancs et permettre au pilote de continuer son trajet avec sa cargaison.
 
 ## Validation de la 0.3
 
