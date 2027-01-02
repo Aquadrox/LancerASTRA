@@ -1,3 +1,4 @@
+import { banks } from "./mist";
 import {
   Vector3 as V,
   Quaternion as Q,
@@ -145,6 +146,8 @@ export const sites: Record<System, Site[]> = {
   ],
 };
 export type Navigation = {
+  resumeIndex?: number;
+  linkStarted?: number;
   system: System;
   index: number;
   seed: number;
@@ -162,6 +165,7 @@ export type Haul =
   | { kind: "delegation"; fee: 0 }
   | { kind: "cells" | "ore" | "aid"; fee: number };
 export type Network = {
+  noria?: "heard" | "saved";
   accord?: Accord;
   seed: number;
   relief?: number;
@@ -259,7 +263,14 @@ export function secret(seed: number) {
     1140 + rng() * 395,
   );
 }
+export const noriaIndex = 92;
+export const noria: Site = {
+  name: "SOS · Noria",
+  pos: banks[1].center,
+  radius: 95,
+};
 export function objective(nav: Navigation) {
+  if (nav.system === "voile" && nav.index === noriaIndex) return noria;
   if (nav.index === surveyIndex) return signals[nav.system];
   if (nav.index === secretIndex) return secret(nav.seed);
   const site = sites[nav.system][nav.index];

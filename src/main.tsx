@@ -79,6 +79,7 @@ import {
 import { createRun } from "./flight/expedition";
 import {
   discoveries,
+  noriaIndex,
   tessaPosition,
   patrolPosition,
   hostilePatrol,
@@ -156,6 +157,7 @@ import {
   isJam,
   type Variant,
 } from "./flight/talents";
+import { toggleNoria, startLink, tickNoria, rescueFee } from "./flight/noria";
 import { passageSignal } from "./flight/passage";
 import { gateAim } from "./flight/gateAim";
 import { GateSight } from "./ui/GateSight";
@@ -760,6 +762,14 @@ function activateService(request?: Service) {
     change("journal");
   } else travel(item.job);
 }
+function respondNoria() {
+  if (mode !== "flight" && mode !== "atlas") return;
+  if (!toggleNoria(ship, network(bank()), mode === "atlas")) return;
+  ship.throttle = 0;
+  change("flight");
+  checkpoint();
+  audio.play("select");
+}
 function navigate(i: number | Goal, track?: number, destination?: System) {
   if (
     !ship.freight ||
@@ -771,6 +781,7 @@ function navigate(i: number | Goal, track?: number, destination?: System) {
     )
   )
     return;
+  if (i === noriaIndex) return respondNoria();
   const b = bank();
   const next = b.network
     ? b
@@ -904,6 +915,14 @@ function managePact(action: PactAction) {
 }
 function travel(job?: Job) {
   if (!ship.nav || mode !== "flight") return;
+  if (ship.nav.index === noriaIndex) {
+    if (startLink(ship, network(bank()))) {
+      audio.play("lock");
+      checkpoint();
+      refresh();
+    }
+    return;
+  }
   const p = objective(ship.nav);
   if (p.to) {
     const tracking = ship.nav.tracking,
@@ -1399,7 +1418,10 @@ window.addEventListener("keydown", (e) => {
       if (!e.repeat && match === "cycle")
         navigate(nextTarget(ship.nav, bank()));
       if (!e.repeat && match === "dock") travel();
-      if (!e.repeat && match === "ability") answerTessa();
+      if (!e.repeat && match === "ability") {
+        if (ship.nav.system === "voile") respondNoria();
+        else answerTessa();
+      }
       if (!e.repeat && match === "wing" && ship.haul?.kind === "sealed")
         silence();
       if (!e.repeat && match === "weapon") {
@@ -1465,7 +1487,9 @@ window.addEventListener("pointermove", (e) => {
   if (mode !== "flight" || departure) return;
   if (
     (e.target as Element).closest(
-      ship.courier?.escort ? "button" : ".squad, .dock-links, .dock-prompt",
+      ship.courier?.escort
+        ? "button"
+        : ".squad, .dock-links, .dock-prompt, .noria-call, .noria-link",
     )
   ) {
     input.x = input.y = 0;
@@ -2418,6 +2442,7 @@ function HUD() {
           act={travel}
           signal={key("ability")}
           answer={answerTessa}
+          noriaAction={respondNoria}
           toggle={toggleCruise}
           run={!!pilot.run}
           tab={key("cycle")}
@@ -3200,6 +3225,29 @@ async function init() {
           }
         }
         if (ship.freight && result === "flight") {
+          const rescue =
+            ship.nav?.system === "voile" && tickNoria(ship, bank());
+          if (rescue) {
+            pilot = { ...pilot, legacy: rescue.bank };
+            if (rescue.event === "saved") {
+              clear();
+              ship.throttle = 0;
+              receipt = {
+                text: "Noria secouru · +" + rescueFee + " CR",
+                until: ship.time + 5,
+              };
+              audio.play("loot");
+            } else if (rescue.event === "broken") {
+              receipt = {
+                text: "Liaison perdue · Rapproche-toi et freine",
+                until: ship.time + 3,
+              };
+              audio.play("warning");
+            } else {
+              audio.play("resonance");
+            }
+            checkpoint();
+          }
           if (arriveExpress(ship)) {
             audio.play("lock");
             checkpoint();

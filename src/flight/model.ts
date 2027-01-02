@@ -1,3 +1,4 @@
+import { yieldToNoria } from "./noria";
 import { rechargeLoss } from "./mist";
 import { yieldToTraffic } from "./traffic";
 import { inspection } from "./inspection";
@@ -290,6 +291,8 @@ export function turnResponse(current: number, goal: number, guided: boolean) {
   return current + (goal - current) * (1 - Math.exp(-step * rate));
 }
 export class ShipState {
+  noriaDeparture?: number;
+  noriaHeardAt?: number;
   stable = false;
   moored?: boolean;
   express?: import("./express").Express;
@@ -862,6 +865,7 @@ export class ShipState {
       input.tap = false;
     }
     if (this.freight) yieldToTraffic(this);
+    if (this.freight) yieldToNoria(this, network);
     this.nearest = Infinity;
     this.contact = Infinity;
     const speed2 = this.vel.lengthSquared();

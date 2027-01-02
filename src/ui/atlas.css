@@ -547,3 +547,35 @@
   padding: 2px 5px;
   width: fit-content;
 }
+
+.local-chart button.noria-pin,
+.hud .noria-call {
+  color: #ffb56a;
+  border-color: #ffb56ac4;
+  background: #2d1a13f2;
+}
+.hud .noria-call {
+  padding: 0.5em 0.8em;
+  text-align: left;
+}
+.hud .noria-call small {
+  display: block;
+  color: #ffe4cb;
+  margin-top: 0.25em;
+}
+.hud button.noria-link:disabled {
+  display: grid;
+  gap: 0;
+  min-width: 16em;
+  cursor: default;
+  opacity: 1;
+  background: #093546;
+  color: #a4faff;
+}
+.noria-link progress {
+  display: block;
+  height: 5px;
+  width: 100%;
+  margin-top: 5px;
+  accent-color: #60ffde;
+}

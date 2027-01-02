@@ -1,3 +1,4 @@
+import { noriaScene } from "./noria";
 import { filament, nebula } from "./nebula";
 import { mist } from "../flight/mist";
 import { approachGlow, portalFrame } from "./portal";
@@ -429,6 +430,7 @@ export function cosmos(scene: Scene) {
     const root = new TransformNode(stars[id].name, scene);
     const objects = new TransformNode("Sites", scene);
     objects.parent = root;
+    const distress = id === "voile" ? noriaScene(scene, objects) : undefined;
     const sky = new TransformNode("Ciel", scene);
     sky.parent = root;
     if (id === "umbra") blackHole(scene, sky);
@@ -511,6 +513,7 @@ export function cosmos(scene: Scene) {
         rescued?: number,
       ) {
         objects.setEnabled(!s.fight);
+        distress?.(s, n, reduced);
         signal(s.time, scans.includes(id));
         if (rescued !== undefined) {
           if (!anchor) {

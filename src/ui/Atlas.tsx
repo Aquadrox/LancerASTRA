@@ -1,3 +1,9 @@
+import {
+  radioOffer,
+  linkProgress,
+  linkSeconds,
+  rescueFee,
+} from "../flight/noria";
 import { banks, rechargeLoss } from "../flight/mist";
 import { EchoCompass } from "./EchoCompass";
 import type { PassageSignal } from "../flight/passage";
@@ -42,6 +48,8 @@ import {
   signals,
   surveyIndex,
   secretIndex,
+  noria,
+  noriaIndex,
   discoveries,
   secret,
   targets,
@@ -328,7 +336,15 @@ function LocalChart({
           .map(({ site, index }) => (
             <button
               type="button"
-              className={site.worm ? "fold" : site.to ? "gateway" : "local-pin"}
+              className={
+                index === noriaIndex
+                  ? "noria-pin"
+                  : site.worm
+                    ? "fold"
+                    : site.to
+                      ? "gateway"
+                      : "local-pin"
+              }
               key={index}
               style={place(site.pos)}
               aria-label={
@@ -426,6 +442,8 @@ export function Atlas({
     !!n.clue,
     n.passage,
   );
+  if (here === "voile" && n.noria === "heard")
+    list.push({ site: noria, index: noriaIndex });
   const tech = technology(b);
   const size = s.group?.members.length ?? 0,
     layout = s.group?.layout ?? "Auto";
@@ -757,6 +775,7 @@ export function Navigator({
   assist,
   signal,
   answer,
+  noriaAction,
   guide,
   cruise,
   turn,
@@ -778,6 +797,7 @@ export function Navigator({
   assist: string;
   signal: string;
   answer: () => void;
+  noriaAction: () => void;
   guide: boolean;
   cruise: boolean;
   turn?: number;
@@ -798,6 +818,8 @@ export function Navigator({
     p = objective(nav),
     n = network(b),
     ready = p.to ? s.distance <= p.radius : s.dockable;
+  const helping = nav.index === noriaIndex;
+  const linking = helping && nav.linkStarted !== undefined;
   const light = isOutpost(p) ? approachLight(s) : undefined;
   const cutter = inspection(s);
   const waypoint = bypass?.points[bypass.index];
@@ -880,7 +902,7 @@ export function Navigator({
         <small style={{ color: st.color }}>
           {t(st.name)}
           {"　/　"}
-          {nav.destination
+          {!helping && nav.destination
             ? t("Cap sur") + " " + t(stars[nav.destination].name)
             : t(st.landscape)}
         </small>
@@ -911,6 +933,22 @@ export function Navigator({
           <p className="mist-loss">
             {t("Brume · Recharge bouclier")} −{loss}%
           </p>
+        )}
+        {n.noria === "heard" && (helping || radioOffer(s)) && (
+          <button className="distress noria-call" onClick={noriaAction}>
+            <kbd>{signal}</kbd>
+            <span>
+              {helping ? t("Reprendre le cap") : t(noria.name)}
+              <small>
+                {helping
+                  ? sectorText(
+                      objective({ ...nav, index: nav.resumeIndex ?? 4 }).name,
+                      t,
+                    )
+                  : t("Moteurs en panne") + " · +" + rescueFee + " CR"}
+              </small>
+            </span>
+          </button>
         )}
         {effect && (
           <p style={{ color: "#ffdc8c" }}>{t(resonanceEffects[effect])}</p>
@@ -1052,7 +1090,28 @@ export function Navigator({
         </button>
         {squad}
       </div>
-      {panel ? (
+      {helping && ready ? (
+        <button
+          className="freight-prompt ready noria-link"
+          disabled={linking}
+          onClick={() => act()}
+        >
+          {linking ? (
+            <>
+              {t("Transfert en cours")} · {Math.floor(100 * linkProgress(s))} %
+              <progress
+                aria-label={t("Transfert en cours")}
+                value={linkProgress(s)}
+              />
+            </>
+          ) : (
+            <>
+              <kbd>{dock}</kbd>
+              {t("Transférer de l’énergie")} · {linkSeconds} s
+            </>
+          )}
+        </button>
+      ) : panel ? (
         <DockPrompt panel={panel} shortcut={dock} />
       ) : dial ? (
         <button
