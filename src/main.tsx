@@ -526,7 +526,8 @@ function avoidCustoms() {
   refresh();
 }
 function toggleCruise() {
-  if (!ship.freight || mode !== "flight" || ship.dockable) return;
+  if (!ship.freight || mode !== "flight" || (ship.dockable && !input.cruise))
+    return;
   if (!input.cruise && ship.waitingForBypass && !input.bypass?.points.length)
     return;
   if (input.cruise && input.bypass) {
@@ -1282,6 +1283,33 @@ window.addEventListener("keydown", (e) => {
       if (!e.repeat) recallSquad();
       return;
     }
+    if (ship.freight && !ship.courier?.escort && !e.repeat) {
+      // A quick tap can fall between simulation ticks. Disengage as soon
+      // as the pilot takes over, even if the key is released in that gap.
+      if (
+        [
+          "forward",
+          "brake",
+          "left",
+          "right",
+          "rollL",
+          "rollR",
+          "drift",
+          "boost",
+        ].includes(match)
+      ) {
+        input.keys.delete("assist");
+        if (input.cruise) toggleCruise();
+      }
+      // Keep detours explicit. A held key must not discard a waypoint
+      // or override a stop before the bypass is ready.
+      if (
+        match === "assist" &&
+        !pilot.settings.toggleGuide &&
+        (ship.waitingForBypass || input.bypass)
+      )
+        return;
+    }
     if (match === "assist" && pilot.settings.toggleGuide) {
       if (e.repeat) return;
       if (ship.freight) {
@@ -1418,13 +1446,21 @@ window.addEventListener("pointerdown", (e) => {
     return;
   }
   if (
-    (input.cruise || ship.freight?.lane) &&
+    mode === "flight" &&
+    ship.freight &&
+    (input.cruise || ship.freight.lane || input.keys.has("assist")) &&
     !ship.courier?.escort &&
     e.button === 0 &&
     !(e.target as Element).closest("button")
   ) {
-    if (ship.freight?.lane) switchLane();
-    else toggleCruise();
+    input.keys.delete("assist");
+    if (ship.freight.lane) switchLane();
+    else if (input.cruise) toggleCruise();
+    else {
+      input.x = input.y = 0;
+      audio.play("select");
+      refresh();
+    }
     return;
   }
   if (
@@ -2320,6 +2356,7 @@ function HUD() {
           dock={key("dock")}
           assist={key("assist")}
           guide={guide}
+          turn={guide ? input.turnDegrees : undefined}
           cruise={input.cruise}
           bypass={bypass}
           bypassKey={key("weapon")}
@@ -2342,6 +2379,7 @@ function HUD() {
           dock={key("dock")}
           cycle={key("cycle")}
           guided={guide}
+          turn={guide ? input.turnDegrees : undefined}
           cruise={input.cruise}
           laneKey={key("wing")}
           pulseKey={key("weapon")}
@@ -2473,7 +2511,8 @@ function HUD() {
         right={key("right")}
         brake={key("brake")}
         bypass={!!waypoint}
-        cruising={input.cruise}
+        cruising={guide}
+        obstacle={input.obstacleCenter}
       />
       <div className="gauges">
         {(

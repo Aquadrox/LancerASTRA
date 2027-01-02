@@ -1,10 +1,6 @@
+import { bearing } from "../flight/aim";
 import type { CSSProperties } from "react";
-import {
-  CircleAlert,
-  Crosshair,
-  ShieldAlert,
-  TriangleAlert,
-} from "lucide-react";
+import { ScanLine, Crosshair, ShieldAlert, TriangleAlert } from "lucide-react";
 import { alertKind, horizon } from "../flight/alerts";
 import type { ShipState } from "../flight/model";
 import { arrivalDelay, volleyDelay } from "../flight/manta";
@@ -21,6 +17,7 @@ export function FlightAlert({
   brake,
   bypass,
   cruising,
+  obstacle,
 }: {
   ship: ShipState;
   left: string;
@@ -28,11 +25,16 @@ export function FlightAlert({
   brake: string;
   bypass: boolean;
   cruising: boolean;
+  obstacle?: ShipState["pos"];
 }) {
   const t = useText();
   const f = s.fight;
   const kind = alertKind(s);
   if (kind === "stop" && cruising) return null;
+  const side =
+    obstacle && (kind === "near" || kind === "collision")
+      ? t(bearing(s, { pos: obstacle }).label)
+      : undefined;
   const seconds = (time: number) =>
     (Math.ceil(time * 10) / 10).toFixed(1) + " s";
   let text = "",
@@ -99,8 +101,8 @@ export function FlightAlert({
     case "collision":
       fraction = s.contact / horizon;
       text =
-        t("Collision dans") +
-        " " +
+        t("Impact possible") +
+        " · " +
         seconds(s.contact) +
         " · " +
         brake +
@@ -121,11 +123,7 @@ export function FlightAlert({
       );
       break;
     case "near":
-      text =
-        t("Obstacle à proximité") +
-        " · " +
-        Math.max(0, Math.round(s.nearest)) +
-        " m";
+      text = t("Proximité") + " · " + Math.max(0, Math.round(s.nearest)) + " m";
       break;
     case "message":
       text = combatText(f!.message, t);
@@ -165,7 +163,7 @@ export function FlightAlert({
     kind === "hull"
       ? ShieldAlert
       : kind === "near"
-        ? CircleAlert
+        ? ScanLine
         : kind === "manta" ||
             kind === "arrival" ||
             kind === "charge" ||
@@ -185,7 +183,10 @@ export function FlightAlert({
       }
     >
       {kind !== "message" && <Icon size={17} aria-hidden="true" />}
-      <span>{text}</span>
+      <span>
+        {side && <b className="obstacle-side">{side}</b>}
+        {text}
+      </span>
       {fraction !== undefined && (
         <i style={{ transform: "scaleX(" + Math.min(1, fraction) + ")" }} />
       )}

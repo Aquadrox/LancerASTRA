@@ -141,6 +141,9 @@ export type GameState =
 export type FlightInput = {
   toggleGuide?: boolean;
   cruise: boolean;
+  // Transient instruments. Neither a pilot input nor a saved route.
+  turnDegrees?: number;
+  obstacleCenter?: V;
   travel?: { manual: boolean; frames: number; axis?: V; target?: V };
   bypass?: Bypass;
   keys: Set<Action>;
@@ -474,6 +477,17 @@ export class ShipState {
     this.time += step;
     this.hit = Math.max(0, this.hit - step);
     const pressed = (k: Action) => Number(keys.has(k));
+    input.turnDegrees = undefined;
+    input.obstacleCenter = undefined;
+    // A held assist must yield to manual controls too. Require a new press
+    // to resume so releasing the brake never silently re-engages guidance.
+    if (
+      this.freight &&
+      !this.courier?.escort &&
+      keys.has("assist") &&
+      keys.size > 1
+    )
+      keys.delete("assist");
     if (input.cruise && (!this.freight || keys.size > 0)) input.cruise = false;
     if (
       this.freight?.lane &&
@@ -628,6 +642,7 @@ export class ShipState {
     }
     const axis = input.travel?.axis;
     if (running && !axis) this.vel.normalize().scaleInPlace(this.specs.speed);
+    const guiding = !!this.freight && assist && !convoy && !lane;
     if (assist) {
       const goal =
         slot && convoy
@@ -638,8 +653,17 @@ export class ShipState {
       const relative = (
         departure ?? goal.subtract(this.pos).normalize()
       ).applyRotationQuaternion(this.q.conjugate());
-      x = Math.atan2(relative.x, relative.z) * 2.8;
-      y = -Math.asin(Math.min(1, Math.max(-1, relative.y))) * 2.8;
+      // Steer in the plane containing nose and target, including a target
+      // above and behind us. Keep the old steering for combat and escorts.
+      const lateral = Math.hypot(relative.x, relative.y);
+      if (guiding && lateral > 1e-5) {
+        const gain = (2.8 * Math.atan2(lateral, relative.z)) / lateral;
+        x = relative.x * gain;
+        y = -relative.y * gain;
+      } else {
+        x = Math.atan2(relative.x, relative.z) * 2.8;
+        y = -Math.asin(Math.min(1, Math.max(-1, relative.y))) * 2.8;
+      }
     }
     const max = Math.max(1, Math.hypot(x, y));
     const turn = new V(
@@ -671,9 +695,16 @@ export class ShipState {
     this.bank +=
       ((input.direct ? 0 : tilt) - this.bank) * (1 - Math.exp(-step * 6));
     const forward = this.forward;
-    const aligned =
-      V.Dot(forward, departure ?? aim.subtract(this.pos).normalize()) >
-      (bypass ? 0.997 : departure ? 0.98 : 0.9);
+    const alignment = V.Dot(
+      forward,
+      departure ?? aim.subtract(this.pos).normalize(),
+    );
+    const aligned = alignment > (bypass ? 0.997 : departure ? 0.98 : 0.9);
+    const pivot = guiding && !axis && !aligned;
+    if (pivot)
+      input.turnDegrees = Math.round(
+        (Math.acos(Math.max(-1, alignment)) * 180) / Math.PI,
+      );
     if (assist)
       this.throttle = aligned
         ? Math.min(
@@ -709,6 +740,10 @@ export class ShipState {
       this.throttle = aligned
         ? Math.min(78, V.Distance(this.pos, waypoint) * 1.5)
         : 0;
+    if (guiding && aligned && !waypoint && !departure) {
+      // Feed thrust back progressively after a turn.
+      this.throttle *= Math.min(1, (alignment - 0.9) / 0.08);
+    }
     if (assist && this.fight?.arrival) this.throttle = 0;
     if (departure) this.throttle = Math.min(58, this.throttle);
     // Brake on approach using the same damped velocity control as normal guidance.
@@ -826,15 +861,17 @@ export class ShipState {
     // Guidance stops at each bend. A rock beyond that stop is not on
     // this leg, but always include the distance needed for damped braking.
     const speed = Math.sqrt(speed2);
-    const lookAhead =
-      speed < minApproachSpeed
-        ? 0
-        : waypoint
-          ? Math.min(
-              speed * horizon,
-              Math.max(speed * 0.35, V.Distance(this.pos, waypoint)),
-            )
-          : speed * horizon;
+    // During a guided pivot the engines already command zero speed.
+    // With damping of 4/s, residual drift is at most speed/4. Include
+    // an extra margin and recompute every tick as thrust returns.
+    let lookAhead = speed < minApproachSpeed ? 0 : speed * horizon;
+    if (pivot && !this.throttle)
+      lookAhead = Math.min(lookAhead, speed * 0.32 + 3);
+    else if (waypoint)
+      lookAhead = Math.min(
+        lookAhead,
+        Math.max(speed * 0.35, V.Distance(this.pos, waypoint)),
+      );
     // Guidance slows down toward the selected dock. Don't project cruising
     // speed through its centre while there is still room for damped braking.
     let docking;
@@ -857,12 +894,15 @@ export class ShipState {
         (body.pos !== docking || distance2 <= (radius + 0.32 * speed) ** 2)
       ) {
         const contact = contactTime(this, body.pos, radius, distance2, speed2);
-        if (!waypoint || contact * speed <= lookAhead)
-          this.contact = Math.min(this.contact, contact);
+        if (contact < this.contact && contact * speed <= lookAhead) {
+          this.contact = contact;
+          input.obstacleCenter = body.pos;
+        }
       }
       if (distance2 >= (this.nearest + radius) ** 2) continue;
       const gap = Math.sqrt(distance2) - body.radius - collisionRadius;
       this.nearest = Math.min(gap, this.nearest);
+      if (!Number.isFinite(this.contact)) input.obstacleCenter = body.pos;
       if (gap >= 0) continue;
       const normal = this.pos.subtract(body.pos).normalize();
       this.pos.addInPlace(normal.scale(1 - gap));
@@ -906,16 +946,11 @@ export class ShipState {
     if (this.fight) return this.fight.tick(this, input, blocked);
     if (this.freight) {
       if (lane && (this.dockable || this.hit)) leaveLane(this);
-      // Only interrupt one-click guidance. Manual flight, escorts and
-      // departure turns retain their own steering and braking rules.
-      if (
-        input.cruise &&
-        !convoy &&
-        !departure &&
-        !lane &&
-        this.contact <= 0.6
-      ) {
+      // Stop held and one-click guidance alike on a real obstruction.
+      if (guiding && !departure && this.contact <= 0.6) {
         input.cruise = false;
+        keys.delete("assist");
+        input.turnDegrees = undefined;
         this.throttle = 0;
         input.bypass = undefined;
         this.guidanceStop = this.time;

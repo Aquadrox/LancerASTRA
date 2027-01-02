@@ -1,3 +1,4 @@
+import { TurnIndicator } from "./TurnIndicator";
 import { ExpressHUD } from "./Express";
 import { DockPrompt, DockLinks, type DockPanel } from "./Services";
 import { useText, sectorText } from "./language";
@@ -44,6 +45,7 @@ export function FreightHUD({
   assist,
   guided,
   cruise,
+  turn,
   toggleCruise,
   switchLane,
   laneKey,
@@ -70,6 +72,7 @@ export function FreightHUD({
   assist: string;
   guided: boolean;
   cruise: boolean;
+  turn?: number;
   toggleCruise: () => void;
   switchLane: () => void;
   laneKey: string;
@@ -117,22 +120,28 @@ export function FreightHUD({
         </small>
         <strong>{t(ship.target.name)}</strong>
         <span>
-          {beacon
-            ? reading
-              ? t("Lecture possible en vol")
-              : t("Passe à moins de") + " " + scanRange + " m"
-            : ready
-              ? (f.detour ? t("Signal à portée") : t("À portée du quai")) +
-                " · " +
-                Math.round(ship.distance) +
-                " m"
-              : ship.distance <= ship.target.radius
-                ? t("Freine sous 35 m/s")
-                : t("Approche à") +
-                  " " +
-                  ship.target.radius +
-                  " " +
-                  t("m · Vitesse < 35 m/s")}
+          {turn !== undefined && !ready ? (
+            <TurnIndicator degrees={turn} />
+          ) : beacon ? (
+            reading ? (
+              t("Lecture possible en vol")
+            ) : (
+              t("Passe à moins de") + " " + scanRange + " m"
+            )
+          ) : ready ? (
+            (f.detour ? t("Signal à portée") : t("À portée du quai")) +
+            " · " +
+            Math.round(ship.distance) +
+            " m"
+          ) : ship.distance <= ship.target.radius ? (
+            t("Freine sous 35 m/s")
+          ) : (
+            t("Approche à") +
+            " " +
+            ship.target.radius +
+            " " +
+            t("m · Vitesse < 35 m/s")
+          )}
         </span>
         {panel && <DockLinks panel={panel} />}
         {onRoute && (f.lane || canJoin(ship)) && (

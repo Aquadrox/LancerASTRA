@@ -1,3 +1,4 @@
+import { TurnIndicator } from "./TurnIndicator";
 import { approachLight } from "../flight/berth";
 import { ExpressHUD, ExpressRoute } from "./Express";
 import { line } from "../flight/express";
@@ -725,6 +726,7 @@ export function Navigator({
   answer,
   guide,
   cruise,
+  turn,
   bypass,
   bypassKey,
   act,
@@ -744,6 +746,7 @@ export function Navigator({
   answer: () => void;
   guide: boolean;
   cruise: boolean;
+  turn?: number;
   bypass?: Bypass;
   bypassKey: string;
   act: (job?: Job) => void;
@@ -850,6 +853,8 @@ export function Navigator({
               {t("Détour")} {bypass.index + 1}/{bypass.points.length} ·{" "}
               {Math.round(V.Distance(s.pos, waypoint))} m
             </b>
+          ) : turn !== undefined && !ready && light !== "brake" ? (
+            <TurnIndicator degrees={turn} />
           ) : gate ? (
             t("Traverse le centre ou active à 90 m")
           ) : ready ? (
@@ -1064,6 +1069,7 @@ export function Navigator({
             "freight-prompt cruise" + (waypoint && !cruise ? " via" : "")
           }
           onClick={toggle}
+          aria-pressed={cruise}
           disabled={!cruise && (guide || (s.waitingForBypass && !waypoint))}
         >
           {cruise ? (

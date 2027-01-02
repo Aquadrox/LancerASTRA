@@ -330,3 +330,22 @@
   border-color: #68efbc;
   background: linear-gradient(115deg, #073738f5, #021d29f5);
 }
+
+.turn-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  color: #86eaff;
+  font-variant-numeric: tabular-nums;
+}
+.turn-indicator > span {
+  width: 4em;
+  height: 4px;
+  background: #80d8ff40;
+}
+.turn-indicator i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: currentColor;
+}
