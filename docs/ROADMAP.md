@@ -311,7 +311,7 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Chasseurs et stations.** Passes décalées, tirs anticipés, réaction aux impacts. Pont d’amarrage sur chaque station, services locaux et reprise après ancrage. [Étude et choix](RECHERCHE_VOYAGE.md).
 - [x] **Sorties de porte.** Dégagement autour des axes de départ et alignement sur le bord du quai de Nacre en approche oblique. `npm run balance:travel` simule les changements de cap vers 58 trajets par coque, hors épave aléatoire.
 - [ ] **Essais pilote.** Vérifier les temps morts, la lisibilité du radar, la difficulté des passes et le confort des arrivées dans Brave. Voir [β33A à β33F](REVUE.md).
-- [ ] **Suite.** Trafic extérieur livré en β34, ponts et décollages en β35. Étudier le choix d’un raccourci découvert dans le journal. Conserver les essais d’approche libre de la bêta 32.
+- [ ] **Suite.** Trafic extérieur livré en β34, ponts et décollages en β35. Choix du trajet livré en β36. Conserver les essais d’approche libre de la bêta 32.
 
 ## Vers la 1.0 · Courriers orbitaux · 0.9 bêta 34
 
@@ -319,14 +319,21 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Douze parcours express.** Départ au sas, vaisseau concurrent, avance ou retard, cap récupérable dans le journal et sur la carte. Livraison rémunérée même après le délai, prime de vitesse et record par sens. Sauvegarde du chrono et des paiements en attente.
 - [x] **Signalétique des ponts.** Nom du terminal et couleur du système sur les quais industriels extérieurs. [Lignes et règles](MONDE_OUVERT.md#courriers-orbitaux).
 - [ ] **Essais pilote.** Vérifier le sentiment de vitesse, les écarts avec Ibis, le confort au quai et la lisibilité en petit écran. Voir [β34A à β34E](REVUE.md).
-- [x] **Ponts et décollage.** Travaux repris en β35. Le routage par un passage découvert reste à faire.
+- [x] **Ponts et décollage.** Travaux repris en β35. Choix de l’itinéraire livré en β36.
 
 ## Vers la 1.0 · Sortie de sas · 0.9 bêta 35
 
 - [x] **Onze ponts extérieurs.** Construire les décors à la première visite, partager le plateau et la signalétique, distinguer les terminaux par leur architecture, leurs machines et leurs feux. Conserver les ponts de Khepri et Nacre.
 - [x] **Treize départs.** Animer la libération de la coque et le retour au vol, garder les commandes remappées, la caméra stable et la reprise immédiate. Préserver cargaison, équipiers et chrono express. [Commandes et repères](MONDE_OUVERT.md#sortie-de-sas).
 - [ ] **Essais pilote.** Vérifier confort, rythme, reconnaissance des quais et chargement initial dans Brave. Voir [β35A à β35E](REVUE.md).
-- [ ] **Suite.** Donner le choix entre portes et passage déjà découvert depuis le journal, en indiquant les sauts et sans révéler les secrets. Garder les essais d’approche libre et les retours sur les combats. Étudier la continuité des silhouettes entre le vol extérieur et le pont.
+- [x] **Choix du trajet.** Repris en β36 avec comparaison des sauts après découverte.
+
+## Vers la 1.0 · Routes de traverse · 0.9 bêta 36
+
+- [x] **Journal de navigation.** Choisir une station parmi treize en vol libre, comparer les portes à un raccourci déjà découvert sur les huit trajets concernés et prévisualiser les étapes en français ou en anglais. [Préparer un trajet](MONDE_OUVERT.md#routes-de-traverse).
+- [x] **Suivi du cap.** Conserver l’itinéraire et le site précis entre sauts et après une reprise. Aligner la carte, le journal, les priorités et les propositions du sas. Préserver les contrats et la cargaison.
+- [ ] **Essais pilote.** Comparer la compréhension des deux tracés, le confort sur petit écran et la reprise dans Brave. Voir [β36A à β36E](REVUE.md).
+- [ ] **Suite.** Reconnaître les stations dès l’approche par des silhouettes et des feux cohérents avec les ponts, en limitant le coût à distance. Garder les essais d’approche libre et les retours sur les combats.
 
 ## Validation de la 0.3
 

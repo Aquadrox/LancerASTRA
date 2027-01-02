@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.35
+# LancerASTRA · La Fracture 0.9.0-beta.36
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Routes de traverse · 0.9.0-beta.36
+
+Dans **J → Découvertes**, choisis une des treize stations ou un signal à analyser. Compare les sauts si tu connais un raccourci, puis clique sur **Tracer le cap**. Pour garder le suivi d’une mission, fais ce choix dans **J → En cours**. **N** affiche les étapes du trajet retenu.
+
+[Préparer un trajet](docs/MONDE_OUVERT.md#routes-de-traverse) · [Essais β36](docs/REVUE.md)
 
 ## Sortie de sas · 0.9.0-beta.35
 

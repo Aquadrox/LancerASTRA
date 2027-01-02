@@ -1,5 +1,14 @@
 # Serments · Monde ouvert
 
+## Routes de traverse
+
+- **J → Découvertes** donne accès aux treize stations publiques des six systèmes. Sélectionne une station, même si tous tes relevés sont terminés. Pour chercher une fréquence, utilise directement sa fiche. **Tracer le cap** remplace le guidage en cours et laisse les contrats au journal.
+- **J → En cours** permet de cibler précisément le lieu de la prochaine étape. Les portes publiques sont proposées par défaut. Si un passage cartographié réduit le nombre de sauts, compare les deux boutons et lis la succession des systèmes. Tu peux changer d’avis avant de confirmer. **Suivre et tracer le cap** conserve le suivi de la mission. Pour un contrat de faction, valide la prise du contrat ou le nouveau cap sur sa fiche.
+- **N → Réseau** affiche le cap actif. Survole un autre système pour prévisualiser son trajet. Recliquer sur la destination active garde le site d’arrivée. Pour changer d’itinéraire sans perdre le site, repasse par sa fiche dans **J**.
+- Le choix reste lié à cette destination jusqu’à l’arrivée ou au remplacement du cap. Après un relevé, l’étape suivante repart par les portes. Les sauts comptent les changements de système. Le temps de vol entre deux portes, les obstacles et les douanes dépendent du trajet dans chaque secteur.
+
+Les raccourcis restent facultatifs. Le guidage n’effectue ni les sauts suivants ni l’arrimage à ta place. L’escorte rapprochée garde sa propre trajectoire.
+
 ## Sortie de sas
 
 Sur les treize quais, **K** à l’ancrage ou **Décoller** lance une manœuvre de 2,8 s à cadence normale. Le plateau descend, la coque pivote et la caméra revient derrière les réacteurs. Le temps du secteur reste suspendu. Les équipiers attendent dehors et le chrono d’Ibis démarre au retour du pilotage.
@@ -51,7 +60,7 @@ Les lignes civiles suivent un horaire de vol. Leurs rotations sont indépendante
 <details>
 <summary>Indice et itinéraire du passage caché</summary>
 
-Analyse la fréquence du Voile ou de Solis avec **F**. Relis **N** puis rejoins le Prisme ou le port de l’Aube. À moins de 5,3 km du phénomène, une flèche violette indique sa direction. Oriente le nez jusqu’au cercle et avance manuellement. À 900 m, les deux extrémités apparaissent sur la carte. Depuis **N**, un saut suffit désormais entre le Voile et Solis. Les itinéraires de mission restent calculés sur les portes publiques. Le journal conserve ton contrat si tu prends un raccourci.
+Analyse la fréquence du Voile ou de Solis avec **F**. Relis **N** puis rejoins le Prisme ou le port de l’Aube. À moins de 5,3 km du phénomène, une flèche violette indique sa direction. Oriente le nez jusqu’au cercle et avance manuellement. À 900 m, les deux extrémités apparaissent sur la carte. Depuis **N**, un saut suffit désormais entre le Voile et Solis. Dans **J**, compare les quatre sauts par les portes au saut direct. Dans les deux sens, les trajets entre Solis et Oris, Solis et Umbra ou Le Voile et Lyr passent de trois sauts à deux. Les douaniers continuent de surveiller les portes publiques.
 
 </details>
 
