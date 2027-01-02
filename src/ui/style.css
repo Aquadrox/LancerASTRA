@@ -832,12 +832,47 @@ kbd {
   accent-color: #54e7ff;
 }
 .echo-bearing {
-  grid-column: 1/-1;
+  margin-top: 0.8em;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.45em 0.75em;
+  border-left: 2px solid #d292ff;
+  background: linear-gradient(110deg, #241434f5, #091125f5);
+  font-size: clamp(10px, 1.32vw, 13px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
   color: #efbdff;
+  line-height: 1.55;
+  text-align: left;
 }
-.echo-bearing i {
-  display: inline-block;
-  font: bold 18px sans-serif;
+.echo-bearing > svg {
+  width: 3.2em;
+  height: 3.2em;
+  flex: none;
+}
+.echo-bearing > div {
+  min-width: 21ch;
+}
+.echo-strength {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.echo-strength b {
+  color: #fbf5ff;
+}
+.echo-strength span {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 1.05em;
+}
+.echo-strength i {
+  background: currentColor;
+  width: 0.42em;
+  border-radius: 1px;
 }
 
 .travel-status[data-drive="locked"] {

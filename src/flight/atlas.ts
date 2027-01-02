@@ -353,10 +353,11 @@ export function gateAxis(p: Site) {
 export function hiddenGate(system: System) {
   return sites[system].find((p) => p.worm);
 }
+export const discoveryRadius = 900;
 export function discoverPassage(s: ShipState, b: Legacy) {
   if (!s.nav || !s.freight || b.network?.passage) return b;
   const gate = hiddenGate(s.nav.system);
-  if (!gate || V.DistanceSquared(s.pos, gate.pos) > 900 ** 2) return b;
+  if (!gate || V.DistanceSquared(s.pos, gate.pos) > discoveryRadius ** 2) return b;
   return { ...b, network: { ...network(b), passage: true } };
 }
 export const apertureRadius = 78;

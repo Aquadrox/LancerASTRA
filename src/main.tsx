@@ -87,7 +87,6 @@ import {
   jump,
   technology,
   crossing,
-  hiddenGate,
   discoverPassage,
   objective,
   network,
@@ -157,6 +156,7 @@ import {
   isJam,
   type Variant,
 } from "./flight/talents";
+import { passageSignal } from "./flight/passage";
 import { gateAim } from "./flight/gateAim";
 import { GateSight } from "./ui/GateSight";
 import { FlightAlert } from "./ui/FlightAlert";
@@ -2278,21 +2278,22 @@ function HUD() {
     x: targetX,
     y: targetY,
   } = project(ship, waypoint ?? ship.target.pos, pose);
-  // Keep off-screen arrows clear of the route controls and cargo manifest.
-  const edgeY = targetX < -0.26 ? 52 : targetX > 0.26 ? 61 : waypoint ? 27 : 19;
   const dock = isDock(ship.stage);
   const guide = input.keys.has("assist") || input.cruise;
   const b = bank();
   const gate = gateAim(ship, input, b.network?.passage);
-  const echo =
-    ship.nav &&
-    !b.network?.passage &&
-    b.scans?.includes(ship.nav.system) &&
-    hiddenGate(ship.nav.system);
-  const bearing =
-    echo &&
-    V.Distance(ship.pos, echo.pos) < 5300 &&
-    project(ship, echo.pos, pose);
+  const echo = gate ? undefined : passageSignal(ship, b);
+  // Keep off-screen markers out of the manifest and travel readout.
+  // Leave on-screen markers at the actual projected position.
+  if (ship.freight && off) {
+    const edgeY =
+      targetX < -0.26 ? 52 : targetX > 0.26 ? 61 : waypoint ? 27 : 19;
+    const top = Math.min(64, Math.max(edgeY, 50 + 50 * targetY));
+    const clearance = (input.travel ? 44 : 0) + (gate ? 48 : 0);
+    style.top = clearance
+      ? `max(${top}%, calc(19% + ${clearance + 16}px))`
+      : top + "%";
+  }
   const squad = ship.group && !raid && (
     <Squad
       ship={ship}
@@ -2338,7 +2339,7 @@ function HUD() {
         (ship.hit > 2.2 ? "hit" : "")
       }
     >
-      {(input.travel || bearing || gate) && (
+      {(input.travel || gate) && (
         <div className="travel-status" data-drive={phase}>
           {input.travel && (
             <>
@@ -2367,23 +2368,6 @@ function HUD() {
               forward={key("forward")}
             />
           )}
-          {bearing && (
-            <span className="echo-bearing">
-              {t("Écho instable")} ·{" "}
-              {Math.hypot(bearing.x, bearing.y) < 0.12 && !bearing.off ? (
-                "◎"
-              ) : (
-                <i
-                  style={{
-                    transform:
-                      "rotate(" + (bearing.angle - Math.PI / 4) + "rad)",
-                  }}
-                >
-                  →
-                </i>
-              )}
-            </span>
-          )}
         </div>
       )}
       {raid ? (
@@ -2402,6 +2386,7 @@ function HUD() {
         />
       ) : ship.nav ? (
         <Navigator
+          echo={echo}
           panel={panel}
           squad={squad}
           decision={decision}
@@ -2514,17 +2499,7 @@ function HUD() {
       {!ship.fight &&
         !raid &&
         !(ship.freight && (ship.dockable || (!ship.nav && canRead(ship)))) && (
-          <div
-            className={waypoint ? "target bypass" : "target"}
-            style={
-              ship.freight && off
-                ? {
-                    ...style,
-                    top: Math.min(64, Math.max(edgeY, 50 + 50 * targetY)) + "%",
-                  }
-                : style
-            }
-          >
+          <div className={waypoint ? "target bypass" : "target"} style={style}>
             {off ? (
               <Navigation
                 fill="currentColor"

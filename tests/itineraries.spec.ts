@@ -33,6 +33,7 @@ test("Le Voile · passage caché, comparaison, suivi de mission et reprise vers 
           const d = read.result;
           d.legacy = {
             ships: [],
+            scans: ["voile"],
             missions: { active: [7], pin: 7, done: [] },
             credits: 500,
             ranks: [0, 0, 0, 0, 0],
@@ -48,6 +49,12 @@ test("Le Voile · passage caché, comparaison, suivi de mission et reprise vers 
             },
           };
           d.sector.flight.nav = { system: "voile", index: 4, seed: 414 };
+          d.settings.muted = true;
+          // Keep the Prism marker above the cockpit while facing the echo.
+          const roll = Math.atan2(1700, -1000);
+          d.sector.q = [0, 0, Math.sin(roll / 2), Math.cos(roll / 2)];
+          d.sector.spin = [0, 0, 0];
+          d.sector.flight.throttle = 0;
           d.sector.pos = [11900, 3200, z];
           d.sector.vel = [0, 0, 0];
           store.put(d, 1);
@@ -66,6 +73,25 @@ test("Le Voile · passage caché, comparaison, suivi de mission et reprise vers 
     chart = page.locator(".chart-itinerary");
   const publicPath = "Le Voile → Oris → Khepri → Lyr → Solis";
   await approach(10900);
+  const echo = page.locator(".echo-bearing");
+  await expect(
+    echo.getByRole("meter", { name: "Intensité de l’écho" }),
+  ).toHaveAttribute("aria-valuenow", "5");
+  await expect(echo).toContainText("Stable · Devant");
+  await expect(echo).not.toContainText(/Solis|[0-9]/);
+  const compass = await echo.boundingBox();
+  const range = await page.locator(".target span").boundingBox();
+  expect(compass!.x + compass!.width).toBeLessThan(range!.x);
+  await key("KeyL");
+  const drive = await page.locator('[data-drive="charging"]').boundingBox();
+  const marker = await page.locator(".target").boundingBox();
+  expect(marker!.y).toBeGreaterThan(drive!.y + drive!.height);
+  await key("KeyL");
+  await key("KeyN");
+  await click("Radar local");
+  await expect(page.locator(".local-chart")).toBeVisible();
+  await expect(page.locator(".local-chart .fold")).toHaveCount(0);
+  await key("KeyN");
   await key("KeyJ");
   await expect(detail).toContainText(publicPath);
   await expect(page.locator(".course-picker")).toHaveCount(0);
@@ -76,6 +102,7 @@ test("Le Voile · passage caché, comparaison, suivi de mission et reprise vers 
   await expect(page.locator(".course-picker")).toHaveCount(0);
   await key("KeyJ");
   await approach(11100);
+  await expect(echo).toHaveCount(0);
   await key("KeyJ");
   await expect(detail).toContainText("Four solaire");
   await click("Trou de ver · 1 saut");

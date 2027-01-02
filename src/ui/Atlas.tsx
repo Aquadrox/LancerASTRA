@@ -1,3 +1,5 @@
+import { EchoCompass } from "./EchoCompass";
+import type { PassageSignal } from "../flight/passage";
 import { TurnIndicator } from "./TurnIndicator";
 import { approachLight } from "../flight/berth";
 import { ExpressHUD, ExpressRoute } from "./Express";
@@ -469,8 +471,8 @@ export function Atlas({
                   !b.scans?.includes(here)
                     ? "Parasites gravitationnels · Analyse la fréquence locale."
                     : here === "voile"
-                      ? "Écho instable à 4 km du Prisme. Suis la direction du signal."
-                      : "Écho instable à 4 km du port de l’Aube. Suis la direction du signal.",
+                      ? "Vers le Prisme, suis la flèche violette. Les barres se remplissent à l’approche."
+                      : "Vers le port de l’Aube, suis la flèche violette. Les barres se remplissent à l’approche.",
                 )}
               </p>
             )}
@@ -708,6 +710,7 @@ export function Atlas({
   );
 }
 export function Navigator({
+  echo,
   ship: s,
   bank: b,
   select,
@@ -735,6 +738,7 @@ export function Navigator({
   tab,
   atlasKey,
 }: Props & {
+  echo?: PassageSignal;
   panel?: DockPanel;
   squad: React.ReactNode;
   receipt: string;
@@ -867,6 +871,7 @@ export function Navigator({
             t("Approche à") + " " + s.reach + " " + t("m · Vitesse < 35 m/s")
           )}
         </span>
+        {echo && <EchoCompass signal={echo} />}
         {prompt && <p>{prompt}</p>}
         {effect && (
           <p style={{ color: "#ffdc8c" }}>{t(resonanceEffects[effect])}</p>
