@@ -1,3 +1,4 @@
+import { attackerSeconds } from "../flight/combat";
 import { interceptSeconds } from "../flight/combat";
 import { useText, combatText } from "./language";
 import { PursuitHud } from "./Pursuit";
@@ -10,7 +11,7 @@ import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { ShipState, FlightInput } from "../flight/model";
 import { anomalies, dailyLength, dodgeBonus } from "../flight/expedition";
 
-import { screenPoint, type Pose } from "../flight/aim";
+import { bearing, screenPoint, type Pose } from "../flight/aim";
 export function project(s: ShipState, pos: Vector3, pose: Pose) {
   const { x, y, off, depth, angle } = screenPoint(
     s,
@@ -73,6 +74,7 @@ export function Battle({
   ship: s,
   input,
   cycle,
+  attackerKey,
   ability,
   weapon,
   assist,
@@ -81,6 +83,7 @@ export function Battle({
   input: FlightInput;
   pose: Pose;
   cycle: string;
+  attackerKey: string;
   strafe: string;
   ability: string;
   weapon: string;
@@ -89,6 +92,7 @@ export function Battle({
   const t = useText();
   const f = s.fight!,
     target = f.focus;
+  const attacker = f.attacker;
   const scan = f.scan;
   const scanning = scan && scan.cleared === undefined;
   const active = f.abilityInfo;
@@ -371,6 +375,31 @@ export function Battle({
               )
             )}
           </span>
+          {attacker && (
+            <div
+              className="last-shooter"
+              data-shooter={attacker.id}
+              data-selected={target === attacker}
+            >
+              <span>{t("Dernier tir reçu")}</span>
+              {target === attacker ? (
+                <span>{t("Tireur ciblé")}</span>
+              ) : (
+                <span>
+                  <kbd>{attackerKey}</kbd> {t("Cibler")} ·{" "}
+                  {t(bearing(s, attacker).label)}
+                </span>
+              )}
+              <i
+                style={{
+                  transform:
+                    "scaleX(" +
+                    (1 - (f.time - f.impact!.at) / attackerSeconds) +
+                    ")",
+                }}
+              />
+            </div>
+          )}
         </div>
       )}
       {target && (
@@ -522,6 +551,8 @@ export function Battle({
             }
             style={style}
             key={e.id}
+            data-target={selected ? e.id : undefined}
+            data-attacker={e === attacker}
           >
             {off ? (
               <Navigation

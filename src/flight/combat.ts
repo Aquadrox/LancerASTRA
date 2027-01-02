@@ -59,7 +59,49 @@ function opponent(id: number, x: number, y: number, z: number) {
   };
 }
 export type Enemy = ReturnType<typeof opponent>;
+// Use the same encounter clock for movement, weapons and instruments.
+// A fighter breaks off briefly, then turns back to cover the next pass.
+const breakStart = 4.8,
+  breakEnd = 6.25;
+export function passClock(time: number, id: number) {
+  return (time + 2.7 * id) % 8;
+}
+function disengaging(pass: number) {
+  return pass >= breakStart && pass < breakEnd;
+}
+export function peelWeight(pass: number) {
+  return Math.max(
+    0,
+    Math.min(1, (pass - breakStart) / 0.42, (breakEnd - pass) / 0.55),
+  );
+}
+export const attackerSeconds = 4,
+  aimSeconds = 0.65;
+export function fliesPasses(f: Encounter, e: Enemy) {
+  return !(
+    e.boss ||
+    e.elite ||
+    e.id === mantaId ||
+    f.nadir ||
+    f.drill ||
+    f.pursuit ||
+    f.evasion
+  );
+}
+export function fighterPhase(f: Encounter, e: Enemy, distance: number) {
+  if (!fliesPasses(f, e)) return;
+  const pass = passClock(f.time, e.id);
+  if (disengaging(pass)) return "break";
+  if (
+    distance <= 850 &&
+    e.shot <= aimSeconds &&
+    (pass >= breakEnd || pass + Math.max(e.shot, 0) < breakStart)
+  )
+    return "aim";
+  return pass < breakStart ? "attack" : "return";
+}
 export type Shot = {
+  source?: number;
   aimMode?: AimMode;
   afterHandoff?: boolean;
   tint?: Weapon["tint"] | "drone" | "manta" | "burst" | "sustain";
@@ -222,7 +264,7 @@ export class Encounter {
   droneState: "En attente" | "Hors portée" | "Obstacle" | "En appui" =
     "En attente";
   // A defensive sector follows the bow, independently of camera lag and bank.
-  incoming(s: ShipState, damage: number, direction: V) {
+  incoming(s: ShipState, damage: number, direction: V, source?: number) {
     const protectedNow = !!this.activePhase;
     this.evasion?.contact(damage, protectedNow);
     if (protectedNow) return;
@@ -243,6 +285,7 @@ export class Encounter {
     const before = s.hull;
     s.damage(damage);
     this.impact = {
+      source,
       at: this.time,
       pan: local.x,
       angle: (Math.atan2(local.x, local.z) * 180) / Math.PI,
@@ -472,6 +515,7 @@ export class Encounter {
   hitConfirm = 0;
   lastPan = 0;
   impact?: {
+    source?: number;
     at: number;
     pan: number;
     angle: number;
@@ -482,6 +526,32 @@ export class Encounter {
     return this.impact && this.time - this.impact.at < 0.72
       ? this.impact
       : undefined;
+  }
+  get attacker() {
+    const hit = this.impact;
+    if (
+      this.drill ||
+      this.evasion ||
+      this.pursuit ||
+      hit?.source === undefined ||
+      this.time - hit.at >= attackerSeconds
+    )
+      return;
+    return this.enemies.find((e) => e.id === hit.source && e.hp > 0);
+  }
+  targetAttacker() {
+    const enemy = this.attacker;
+    if (!enemy || enemy.id === this.selected) return false;
+    this.selected = enemy.id;
+    this.lock = 0;
+    return true;
+  }
+  // Reinforcements can reuse an id. Orphaned rounds still cause damage.
+  private clearSource(id: number) {
+    if (this.impact?.source === id)
+      this.impact = { ...this.impact, source: undefined };
+    for (const shot of this.shots)
+      if (shot.source === id) shot.source = undefined;
   }
   get focus() {
     return this.enemies.find((e) => e.id === this.selected);
@@ -531,6 +601,7 @@ export class Encounter {
     if (this.nadir === "salvo" && enemy.boss && enemy.hp <= enemy.max / 2) {
       // Retreat is not a kill. The second phase always starts at half hull.
       enemy.hp = 0;
+      this.clearSource(enemy.id);
       this.enemies = [];
       this.events.push("rupture");
       this.nadir = "escort";
@@ -554,6 +625,7 @@ export class Encounter {
       this.bursts.push({ pos: where.clone(), size: 9, age: 0, color: "hit" });
       return;
     }
+    this.clearSource(enemy.id);
     if (this.beam?.source === enemy.id) this.beam = undefined;
     this.kills++;
     s.hull = Math.min(100, s.hull + (this.mods?.leech ?? 0));
@@ -809,6 +881,7 @@ export class Encounter {
     if (!this.volley || this.time < this.volley.fireAt) return;
     for (const ray of volleyRays(e, this.volley)) {
       this.shots.push({
+        source: e.id,
         pos: e.pos.clone(),
         vel: ray.scale(310),
         life: 3,
@@ -837,9 +910,16 @@ export class Encounter {
     // Stagger runs so one fighter presses while another peels away.
     // Reconstruct from the encounter clock, including after a checkpoint.
     const fighter = !e.boss && !e.elite && e.id !== mantaId;
-    const pass = (this.time + 2.7 * e.id) % 8;
+    const pass = passClock(this.time, e.id);
+    const breaking = fliesPasses(this, e) && disengaging(pass);
     const evade = fighter && e.flash > 0 && range < 500;
-    const preferred = e.boss ? 260 : e.elite ? 320 : pass < 4.8 ? 94 : 248;
+    const preferred = e.boss
+      ? 260
+      : e.elite
+        ? 320
+        : pass < breakStart
+          ? 94
+          : 248;
     const speed = e.boss ? 45 : e.elite ? 92 : 119;
     const chase = dir.scale(
       Math.max(
@@ -848,7 +928,9 @@ export class Encounter {
       ),
     );
     const lateral = fighter
-      ? (e.id % 2 ? -1 : 1) * (pass < 4.8 ? 34 : -71) * (evade ? 1.55 : 1)
+      ? (e.id % 2 ? -1 : 1) *
+        (pass < breakStart ? 34 : -71) *
+        (evade ? 1.55 : 1)
       : Math.sin(t) * (e.boss ? 24 : 48);
     const desired = chase
       .add(side.scale(lateral))
@@ -877,6 +959,12 @@ export class Encounter {
     }
     if (e.boss && e.shot <= 1.2 && e.shot > 1.2 - dt)
       this.events.push("warning");
+    // Hold fire while banking away. Give the pilot a visible aim window
+    // after the turn, even if the weapon recharged during the break.
+    if (breaking) {
+      e.shot = Math.max(e.shot, 0.5);
+      return;
+    }
     if (e.shot > 0 || range > 850) return;
     const bolt = e.boss ? 218 : 204;
     const aim = s.pos
@@ -939,6 +1027,7 @@ export class Encounter {
     }
     for (const offset of directions) {
       this.shots.push({
+        source: e.id,
         pos: e.pos.clone(),
         vel: aim.add(offset).normalize().scale(bolt),
         life: 5,
@@ -988,6 +1077,7 @@ export class Encounter {
         s,
         45 * dt * (1 + 0.1 * (this.sector?.level ?? 0)),
         line.start.subtract(s.pos),
+        b.source,
       );
     b.burn -= dt;
     if (b.burn <= 0) {
@@ -1073,7 +1163,7 @@ export class Encounter {
       }
       if (shot.kind === "hostile" || shot.kind === "plasma") {
         if (segmentHit(a, b, s.pos, shot.kind === "plasma" ? 7 : 5)) {
-          this.incoming(s, shot.damage, shot.vel.negate());
+          this.incoming(s, shot.damage, shot.vel.negate(), shot.source);
           if (!s.hull) return "lost";
           shot.life = 0;
         }

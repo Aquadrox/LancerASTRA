@@ -1179,6 +1179,14 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   const match = actions.find((a) => pilot.settings.keys[a] === e.code);
+  if (mode === "flight" && match === "priorities" && ship.fight) {
+    e.preventDefault();
+    if (!e.repeat && ship.fight.targetAttacker()) {
+      audio.play("select");
+      refresh();
+    }
+    return;
+  }
   if (mode === "berth") {
     if (match === "berth" || match === "journal") {
       e.preventDefault();
@@ -1865,6 +1873,11 @@ function Controls() {
             "Changer d’objectif met le vol en pause. Choisis une mission ou une livraison avec les flèches et valide avec Entrée. Échap conserve ton cap.",
           )}
         </p>
+        <p>
+          {t(
+            "En combat, Changer d’objectif cible le dernier tireur pendant quatre secondes. Le cercle rose le suit sur le radar.",
+          )}
+        </p>
       </details>
       <div className="keylist">
         {actions.map((a) => (
@@ -2219,6 +2232,8 @@ function HUD() {
       : raid &&
         raid.hp > 0 &&
         rel(pirate(ship.courier!, routePosition(ship.courier!)));
+  const attacker = ship.fight?.attacker;
+  const attackerPos = attacker && rel(attacker.pos);
   const bypass = input.bypass;
   const waypoint = bypass?.points[bypass.index];
   const {
@@ -2403,6 +2418,7 @@ function HUD() {
           ship={ship}
           input={input}
           cycle={key("cycle")}
+          attackerKey={key("priorities")}
           weapon={key("weapon")}
           ability={key("ability")}
           assist={key("assist")}
@@ -2629,6 +2645,23 @@ function HUD() {
             />
           );
         })}
+        {attackerPos && (
+          <circle
+            data-shooter={attacker!.id}
+            cx={
+              (attackerPos.x * 99) /
+              Math.max(500, Math.hypot(attackerPos.x, attackerPos.z))
+            }
+            cy={
+              (-attackerPos.z * 99) /
+              Math.max(500, Math.hypot(attackerPos.x, attackerPos.z))
+            }
+            r={12}
+            stroke="#ff84be"
+            strokeWidth={4}
+            fill="none"
+          />
+        )}
         {pod && (
           <path
             transform={`translate(${(pod.x * 95) / Math.max(500, Math.hypot(pod.x, pod.z))} ${(-pod.z * 95) / Math.max(500, Math.hypot(pod.x, pod.z))})`}

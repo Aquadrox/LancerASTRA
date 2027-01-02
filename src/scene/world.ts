@@ -427,9 +427,9 @@ export async function makeWorld(canvas: HTMLCanvasElement) {
     }
     timer += dt;
     if (!menu && ship.fight) combat ??= combatScene(s);
-    combat?.(ship, menu);
     const eco =
       quality === "Éco" || (quality === "Auto" && adaptive.scale <= 0.7);
+    combat?.(ship, menu, eco);
     active.setEnabled(!menu);
     const region = menu
       ? undefined

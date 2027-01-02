@@ -56,6 +56,14 @@
   border-radius: 2px;
   color: white;
 }
+.bearing[data-above="true"] {
+  top: auto;
+  bottom: 103%;
+}
+.bearing[data-above="true"] b {
+  top: auto;
+  bottom: 100%;
+}
 .bearing i {
   height: 9px;
   width: 1px;
@@ -147,4 +155,57 @@
 .siphon-pop svg {
   height: 1.15em;
   width: 1.15em;
+}
+
+.battle .last-shooter {
+  position: relative;
+  display: grid;
+  gap: 0.25em;
+  width: fit-content;
+  margin-top: 0.75em;
+  padding: 0.5em 0.8em;
+  background: #180f20ed;
+  border-left: 2px solid #ff84be;
+  font-size: 0.96em;
+  color: #fff;
+  pointer-events: none;
+}
+.last-shooter span:first-child {
+  color: #ffabd2;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.9em;
+}
+.last-shooter kbd {
+  padding: 0 0.32em;
+}
+.last-shooter i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: #ff84be;
+  transform-origin: left;
+}
+.enemy[data-attacker="true"]:not(.selected) {
+  color: #ff84be;
+  opacity: 1;
+}
+.hud .bearing .pass-phase {
+  color: #ffd2ad;
+  background: #211425ea;
+  font-size: 0.94em;
+  letter-spacing: 0.07em;
+  border-bottom: 2px solid currentColor;
+}
+.hud .bearing [data-phase="break"] {
+  color: #86edff;
+  background: #042034ee;
+}
+.hud .bearing [data-phase="return"] {
+  color: #f5c969;
+}
+.hud .bearing [data-phase="aim"] {
+  color: #fff;
+  border-color: #ff6540;
+  background: #872619f5;
 }

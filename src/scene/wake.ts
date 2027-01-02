@@ -13,11 +13,12 @@ import type { ShipState } from "../flight/model";
 // Age by simulation time so a slow frame or pause never stretches the wake.
 const count = 18;
 const lifetime = 0.28;
-export function wake(scene: Scene) {
+export function wake(scene: Scene, hostile = false) {
   const mesh = new Mesh("Sillage ionique", scene);
   const material = paint(scene, "#ffffff", 0);
   material.disableLighting = true;
-  material.emissiveColor.set(0.36, 0.79, 1);
+  if (hostile) material.emissiveColor.set(1, 0.45, 0.24);
+  else material.emissiveColor.set(0.36, 0.79, 1);
   material.alphaMode = 1;
   material.disableDepthWrite = true;
   material.backFaceCulling = false;
@@ -34,7 +35,7 @@ export function wake(scene: Scene) {
       for (let k = 0; k < 3; k++) {
         colors.set(
           [
-            0.24 + (0.56 * i) / count,
+            hostile ? 1 : 0.24 + (0.56 * i) / count,
             0.62 + (0.32 * i) / count,
             1,
             k === 1 ? 0.92 : 0,

@@ -1,7 +1,7 @@
 import { useText } from "./language";
 import { Rocket, Shield, ChevronsUp, Flame } from "lucide-react";
 import { type Pose, bearing, screenPoint, solution } from "../flight/aim";
-import { guns, shotLife } from "../flight/combat";
+import { fighterPhase, guns, shotLife } from "../flight/combat";
 import { blocked, type ShipState, type FlightInput } from "../flight/model";
 import "./reticle.css";
 
@@ -82,6 +82,7 @@ export function Reticle({
   const scale = Math.tan(s.fov / 2);
   const guided = input.keys.has("assist");
   const rel = target && bearing(s, target);
+  const phase = f && target && rel && fighterPhase(f, target, rel.distance);
   // In pursuit the guns aim along the ship, not the camera's optical axis.
   const nose = screenPoint(
     s,
@@ -317,13 +318,29 @@ export function Reticle({
         </span>
       )}
       {rel && (
-        <div className="bearing">
+        <div className="bearing" data-above={y > 0.56}>
           <span>
             {t(rel.label)} {rel.degrees}°
           </span>
           <i />
           <span>{Math.round(rel.distance)} m</span>
-          {alert && <b>{alert}</b>}
+          {alert ? (
+            <b>{alert}</b>
+          ) : (
+            phase && (
+              <b className="pass-phase" data-phase={phase}>
+                {t(
+                  phase === "break"
+                    ? "Dégagement"
+                    : phase === "return"
+                      ? "Retour en passe"
+                      : phase === "aim"
+                        ? "Tir imminent"
+                        : "En attaque",
+                )}
+              </b>
+            )
+          )}
         </div>
       )}
     </div>

@@ -1,3 +1,11 @@
+import {
+  passClock,
+  peelWeight,
+  fighterPhase,
+  fliesPasses,
+  aimSeconds,
+  type Enemy,
+} from "../flight/combat";
 import { wake } from "./wake";
 import { rangeTarget } from "./range";
 import { nadirCrown } from "./nadir";
@@ -7,7 +15,10 @@ import { customsField } from "./customs";
 import { supportScene } from "./support";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { heading } from "./heading";
-import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
+import {
+  Vector3 as V,
+  Quaternion as Q,
+} from "@babylonjs/core/Maths/math.vector";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
@@ -76,6 +87,9 @@ export function interceptor(s: Scene, boss: boolean) {
 export function combatScene(s: Scene) {
   const support = supportScene(s);
   let trainingWake: ReturnType<typeof wake> | undefined;
+  // Only the selected fighter gets a ribbon. Reset its history on handoff.
+  let hostileWake: ReturnType<typeof wake> | undefined,
+    trailTarget: Enemy | undefined;
   const nozzles = [-2, 2];
   const opponents = [false, false, false, true].map((boss) =>
     interceptor(s, boss),
@@ -247,7 +261,7 @@ export function combatScene(s: Scene) {
   const cells: ReturnType<typeof cell>[] = [];
   let target: ReturnType<typeof rangeTarget> | undefined;
   let field: ReturnType<typeof customsField> | undefined;
-  return (ship: ShipState, menu: boolean) => {
+  return (ship: ShipState, menu: boolean, eco: boolean) => {
     support(ship, menu);
     const f = menu ? undefined : ship.fight;
     if (f?.scan && f.scan.cleared === undefined) {
@@ -322,6 +336,21 @@ export function combatScene(s: Scene) {
     if (dummy) target ??= rangeTarget(s);
     target?.(dummy ? f.focus : undefined, ship.pos, ship.time);
     if (f?.pursuit) trainingWake ??= wake(s);
+    const focus = f?.focus;
+    const trail =
+      !eco &&
+      !ship.stable &&
+      f &&
+      focus &&
+      fliesPasses(f, focus) &&
+      V.DistanceSquared(ship.pos, focus.pos) < 320 ** 2 &&
+      focus.vel.lengthSquared() > 25 ** 2
+        ? focus
+        : undefined;
+    if (trailTarget !== trail) {
+      hostileWake?.(ship, ship.pos, ship.q, 0, nozzles, false);
+      trailTarget = trail;
+    }
     opponents.forEach(({ root, shield, flash }, id) => {
       const e = f?.enemies.find((v) => v.id === id);
       root.setEnabled(!!e && !f?.drill && !f?.evasion);
@@ -335,6 +364,20 @@ export function combatScene(s: Scene) {
               : ship.pos.subtract(e.pos),
           e.bank,
         );
+        const phase = f && fighterPhase(f, e, V.Distance(ship.pos, e.pos));
+        if (phase === "break" && e.vel.lengthSquared() > 1) {
+          const pose = root.rotationQuaternion;
+          Q.SlerpToRef(
+            pose,
+            heading(e.vel, e.bank),
+            peelWeight(passClock(f!.time, id)),
+            pose,
+          );
+        }
+        if (trail === e) {
+          hostileWake ??= wake(s, true);
+          hostileWake(ship, e.pos, root.rotationQuaternion, -9, nozzles, true);
+        }
         if (f?.pursuit)
           trainingWake!(
             ship,
@@ -347,6 +390,9 @@ export function combatScene(s: Scene) {
         shield.setEnabled(e.flash > 0);
         flash.scaling.setAll(
           (beam && f?.beam?.source === e.id ? 1.35 : 0.28) +
+            (phase === "aim"
+              ? 0.82 * (1 - Math.max(0, e.shot) / aimSeconds)
+              : 0) +
             (e.boss && !f?.laserPhase && e.shot < 1.2
               ? (1.2 - e.shot) * 1.6
               : 0),
