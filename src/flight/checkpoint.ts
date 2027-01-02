@@ -66,13 +66,20 @@ export function enterSector(bank: Legacy, saved?: SectorSave) {
     : { from: "khepri", phase: "offer" };
   if (saved) restoreFlight(ship, saved);
   // Older saves could target the now concealed Voile–Solis connection.
-  if (ship.nav && objective(ship.nav).worm && !bank.network?.passage) {
-    const dest = ship.nav.destination ?? objective(ship.nav).to!;
-    ship.nav = {
-      ...ship.nav,
-      index: courseIndex(ship.nav.system, dest),
-      destination: dest,
-    };
+  if (ship.nav && !bank.network?.passage) {
+    const nav = ship.nav;
+    const gate = objective(nav);
+    if (gate.worm) {
+      const destination = nav.destination ?? gate.to!;
+      ship.nav = {
+        ...nav,
+        index: courseIndex(nav.system, destination),
+        destination,
+        shortcut: undefined,
+      };
+    } else if (nav.shortcut) {
+      ship.nav = { ...nav, shortcut: undefined };
+    }
   }
   ship.perks = technology(bank);
   if (bank.aurore) {

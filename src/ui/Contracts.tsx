@@ -1,3 +1,4 @@
+import { Itinerary, type Routing } from "./Itinerary";
 import { AccordPanel } from "./Accord";
 import type { Side } from "../flight/accord";
 import {
@@ -13,7 +14,6 @@ import {
   Shield,
   Package,
   Crosshair,
-  Waypoints,
   ArrowUpRight,
   ChevronRight,
   Check,
@@ -35,12 +35,11 @@ import {
   signed,
   type PactID,
 } from "../flight/pacts";
-import { cargo, stars } from "../flight/atlas";
+import { cargo } from "../flight/atlas";
 import {
   docks,
   type Port,
   portName,
-  route,
   type Goal,
   station,
 } from "../flight/missions";
@@ -49,8 +48,9 @@ import type { Legacy, Run } from "../flight/expedition";
 export type PactAction =
   | { action: "pledge"; side: Side }
   | { action: "mediate" }
-  | { action: "accept"; id: PactID; route?: EscortRoute }
-  | { action: "launch" | "guide" | "drop" }
+  | { action: "accept"; id: PactID; route?: EscortRoute; shortcut?: boolean }
+  | { action: "launch" | "drop" }
+  | { action: "guide"; shortcut?: boolean }
   | { action: "resolve"; index: 0 | 1 };
 export type ContractProps = {
   s: ShipState;
@@ -116,7 +116,9 @@ export function ContractDetail({
   active,
   path,
   choose,
+  routing,
 }: {
+  routing: Routing;
   id: PactID;
   active: boolean;
   path: EscortRoute;
@@ -129,7 +131,7 @@ export function ContractDetail({
     h = houses[m.employer][0],
     ready = !!a?.ready;
   const goal = objectiveFor(m, ready),
-    here = s.nav?.system ?? "khepri";
+    shortcut = routing.shortcut(goal.star);
   const there = atTarget(s, m, ready),
     chase = m.kind === "Prime" && !ready;
   const decide = there && !chase && (ready || m.kind === "Contrebande");
@@ -189,13 +191,11 @@ export function ContractDetail({
       </small>
       <h2>{t(m.title)}</h2>
       {!decide && <p>{t(m.story)}</p>}
-      <div className="legs">
-        <Waypoints size={15} />
-        {route(here, goal.star)
-          .map((i) => t(stars[i].name))
-          .join(" → ")}{" "}
-        · {sectorText(goal.label, t)}
-      </div>
+      <Itinerary
+        routing={routing}
+        to={goal.star}
+        label={sectorText(goal.label, t)}
+      />
       {isEscort && !active && (
         <div
           role="group"
@@ -304,6 +304,7 @@ export function ContractDetail({
             onClick={() =>
               onPact({
                 action: "accept",
+                shortcut,
                 id,
                 route: isEscort ? path : undefined,
               })
@@ -350,7 +351,7 @@ export function ContractDetail({
               <button
                 className="take-job"
                 disabled={!!s.courier?.escort}
-                onClick={() => onPact({ action: "guide" })}
+                onClick={() => onPact({ action: "guide", shortcut })}
               >
                 {s.courier?.escort
                   ? t("Escorte en vol")

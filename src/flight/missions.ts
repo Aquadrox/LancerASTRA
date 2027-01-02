@@ -1,7 +1,7 @@
 import {
   sites,
   plot,
-  route,
+  courseIndex,
   stars,
   signals,
   surveyIndex,
@@ -281,6 +281,7 @@ export type Goal = {
   label: string;
   returning?: boolean;
   freight?: boolean;
+  shortcut?: boolean;
 };
 export function goal(b: Legacy, m: Dispatch): Goal {
   const missing = m.readings.find((k) => !b.scans?.includes(k));
@@ -349,12 +350,12 @@ export function updateJob(
 export { route } from "./atlas";
 export function waypoint(here: System, g: Goal) {
   if (here === g.star) return g.index;
-  const next = route(here, g.star)[1];
-  return sites[here].findIndex((x) => x.to === next);
+  return courseIndex(here, g.star, g.shortcut);
 }
 // A journal route ends at a specific site, unlike a system selected on the map.
 export function plotGoal(s: ShipState, b: Legacy, g: Goal, track?: number) {
   const here = s.nav?.system ?? "khepri";
+  if (g.shortcut && !b.network?.passage) return false;
   if (g.freight && here === "khepri" && s.freight && !s.haul) {
     if (!plot(s, b, -1)) return false;
     s.freight = { ...s.freight, detour: false, echo: undefined };
@@ -363,7 +364,11 @@ export function plotGoal(s: ShipState, b: Legacy, g: Goal, track?: number) {
   const remote = here !== g.star;
   if (!plot(s, b, waypoint(here, g), remote ? g.star : undefined) || !s.nav)
     return false;
-  if (remote) s.nav.endpoint = g.index;
+  if (remote) {
+    s.nav.endpoint = g.index;
+    // Two routes may share a first gate. Keep the pilot's explicit choice.
+    s.nav.shortcut = g.shortcut || undefined;
+  }
   s.nav.tracking = track;
   if (g.freight) s.nav.delivery = true;
   return true;

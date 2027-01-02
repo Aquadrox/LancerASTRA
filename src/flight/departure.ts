@@ -1,5 +1,6 @@
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import {
+  courseIndex,
   network,
   objective,
   hostilePatrol,
@@ -67,10 +68,11 @@ export function nextCourse(
 export function departureLeg(s: ShipState, b: Legacy, target: Goal) {
   const system = s.nav?.system ?? "khepri";
   const n = network(b);
-  const path = route(system, target.star);
+  const path = route(system, target.star, target.shortcut);
+  const index = waypoint(system, target);
   const first = objective({
     system,
-    index: waypoint(system, target),
+    index,
     seed: s.nav?.seed ?? n.seed,
   });
   const block = obstacle(s.pos, first.pos, s.bodies, first.pos);
@@ -80,7 +82,9 @@ export function departureLeg(s: ShipState, b: Legacy, target: Goal) {
       block.pos === refinery.pos
       ? "Contourne la station"
       : "Obstacle sur le trajet"
-    : s.haul?.kind === "sealed" && first.to
+    : s.haul?.kind === "sealed" &&
+        first.to &&
+        index === courseIndex(system, s.haul.watch?.destination ?? target.star)
       ? "Contrôle douanier"
       : path.includes("oris") && hostilePatrol(n)
         ? "Blocus · Patrouille des Déliés"

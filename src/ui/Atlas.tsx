@@ -104,12 +104,14 @@ const edges = systems.flatMap((from) =>
 
 function StarChart({
   passage,
+  shortcut,
   here,
   destination,
   locked,
   plotRoute,
 }: {
   passage?: boolean;
+  shortcut?: boolean;
   here: System;
   destination?: System;
   locked: boolean;
@@ -118,7 +120,9 @@ function StarChart({
   const t = useText();
   const [preview, setPreview] = useState<System>();
   const chosen = locked ? undefined : (preview ?? destination);
-  const path = chosen ? route(here, chosen, passage) : [];
+  const usePassage = (id: System) =>
+    !!passage && (id !== destination || !!shortcut);
+  const path = chosen ? route(here, chosen, usePassage(chosen)) : [];
   const legs = path
     .slice(1)
     .map((to, i) => sites[path[i]].find((site) => site.to === to)!);
@@ -173,7 +177,7 @@ function StarChart({
               aria-description={
                 id === here
                   ? t("Position actuelle")
-                  : describe(route(here, id, passage))
+                  : describe(route(here, id, usePassage(id)))
               }
               aria-current={id === here ? "location" : undefined}
               disabled={id === here || locked}
@@ -183,7 +187,9 @@ function StarChart({
               onMouseLeave={() => setPreview(undefined)}
               onFocus={() => setPreview(id)}
               onBlur={() => setPreview(undefined)}
-              onClick={() => plotRoute(courseIndex(here, id, passage), id)}
+              onClick={() =>
+                plotRoute(courseIndex(here, id, usePassage(id)), id)
+              }
             >
               <i />
               <strong>{t(st.name)}</strong>
@@ -431,6 +437,7 @@ export function Atlas({
             ) : (
               <StarChart
                 passage={n.passage}
+                shortcut={s.nav?.shortcut}
                 here={here}
                 destination={s.nav?.destination}
                 locked={!!raid}

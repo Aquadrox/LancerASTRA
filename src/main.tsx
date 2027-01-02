@@ -593,7 +593,7 @@ function choosePriority(row: Departure) {
     row = live;
   }
   if (row.id === "pact") {
-    managePact({ action: "guide" });
+    managePact({ action: "guide", shortcut: row.target.shortcut });
   } else navigate(row.target, typeof row.id === "number" ? row.id : undefined);
 }
 function chooseReturn() {
@@ -808,7 +808,14 @@ function managePact(action: PactAction) {
       }
       return;
     case "accept":
-      next = accept(ship, b, action.id, pilot.run, action.route);
+      next = accept(
+        ship,
+        b,
+        action.id,
+        pilot.run,
+        action.route,
+        action.shortcut,
+      );
       break;
     case "drop":
       next = abandon(ship, b, pilot.run);
@@ -826,7 +833,14 @@ function managePact(action: PactAction) {
     }
     case "guide": {
       if (!m || !a) return;
-      if (!plotGoal(ship, b, objectiveFor(m, !!a.ready)) || !ship.nav) return;
+      if (
+        !plotGoal(ship, b, {
+          ...objectiveFor(m, !!a.ready),
+          shortcut: action.shortcut,
+        }) ||
+        !ship.nav
+      )
+        return;
       ship.nav.mandate = a.serial;
       break;
     }
@@ -840,6 +854,7 @@ function managePact(action: PactAction) {
     ship.nav = {
       ...ship.nav,
       mandate: undefined,
+      shortcut: undefined,
       destination: undefined,
       endpoint: undefined,
     };
@@ -2762,6 +2777,7 @@ function App() {
               ship.nav = {
                 ...ship.nav,
                 tracking: undefined,
+                shortcut: undefined,
                 destination: undefined,
                 endpoint: undefined,
               };
@@ -2790,7 +2806,10 @@ function App() {
           }}
           driveKey={key("travel")}
           plotRoute={(index, destination) =>
-            navigate(index, undefined, destination)
+            ship.nav?.destination === destination &&
+            ship.nav.endpoint !== undefined
+              ? atlas()
+              : navigate(index, undefined, destination)
           }
           ship={ship}
           bank={bank()}

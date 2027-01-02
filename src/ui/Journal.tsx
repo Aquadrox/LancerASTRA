@@ -1,5 +1,6 @@
 import { expressGoal, expressResult, expressFee } from "../flight/express";
 import type { EscortRoute } from "../flight/escortRoutes";
+import { useRouting, Itinerary, StationPlanner } from "./Itinerary";
 import { PersonalLog } from "./PersonalLog";
 import type { Action } from "../flight/model";
 import type { Specialist } from "../flight/crew";
@@ -34,7 +35,6 @@ import {
   station,
   portName,
   cargoGoal,
-  route,
   type Goal,
   type updateJob,
 } from "../flight/missions";
@@ -54,7 +54,7 @@ export function Journal({
   s,
   b,
   act,
-  fly,
+  fly: navigate,
   close,
   quick,
   buy,
@@ -86,6 +86,9 @@ export function Journal({
     here = s.nav?.system ?? "khepri",
     j = journal(b),
     cargo = cargoGoal(s);
+  const routing = useRouting(here, !!b.network?.passage, s.nav);
+  const fly = (g: Goal, track?: number) =>
+    navigate({ ...g, shortcut: routing.shortcut(g.star) }, track);
   const dispatch = s.express && expressGoal(s.express);
   const available = jobs
     .map((_, i) => i)
@@ -119,7 +122,11 @@ export function Journal({
     if (id !== pact) choosePath("direct");
     selectPact(id);
   };
-  const [freight, viewLoad] = useState(focus === "freight");
+  const [load, viewLoad] = useState<"cargo" | "dispatch" | undefined>(
+    focus === "freight" ? "cargo" : undefined,
+  );
+  const freight = load === "cargo",
+    showDispatch = !!dispatch && (load === "dispatch" || !cargo);
   const [craft, choose] = useState<Craft>(s.craft);
   const owned = hangar(b),
     item = fleet[craft],
@@ -136,11 +143,14 @@ export function Journal({
       : tab === 1 && j.pin !== undefined
         ? j.pin
         : ids[0];
-  const m = tab === 1 && freight && cargo ? undefined : jobs[id],
+  const m =
+      tab === 1 && ((freight && cargo) || (load === "dispatch" && dispatch))
+        ? undefined
+        : jobs[id],
     g = m && goal(b, m);
   const select = (i: number) => {
     confirm(false);
-    viewLoad(false);
+    viewLoad(undefined);
     show(undefined);
     pick(i);
   };
@@ -148,7 +158,7 @@ export function Journal({
   const change = (i: number) => {
     const target =
       i === 1 ? (services?.actions[0].focus ?? journalFocus(s, b)) : undefined;
-    viewLoad(target === "freight");
+    viewLoad(target === "freight" ? "cargo" : undefined);
     show(
       i === 0
         ? first
@@ -275,7 +285,7 @@ export function Journal({
             follow={followStory}
           />
         ) : tab === 5 ? (
-          <Diplomacy b={b} s={s} fly={fly} onPact={onPact} />
+          <Diplomacy b={b} s={s} fly={navigate} onPact={onPact} />
         ) : tab === 4 && port ? (
           <div className="dispatch">
             <div className="requests">
@@ -349,6 +359,12 @@ export function Journal({
           </div>
         ) : tab === 3 ? (
           <div className="findings">
+            <StationPlanner
+              routing={routing}
+              fly={fly}
+              blocked={blocked}
+              nav={s.nav}
+            />
             {Object.entries(stars).map(([k, v]) => {
               const key = k as keyof typeof stars,
                 found = b.scans?.includes(key);
@@ -357,13 +373,7 @@ export function Journal({
                   <small style={{ color: v.color }}>{t(v.name)}</small>
                   <h3>{t(found ? signals[key].name : "Fréquence inconnue")}</h3>
                   <p>{t(found ? discoveries[key].story : v.landscape)}</p>
-                  {!found && (
-                    <small className="discovery-route">
-                      {route(here, key)
-                        .map((i) => t(stars[i].name))
-                        .join(" → ")}
-                    </small>
-                  )}
+                  {!found && <Itinerary routing={routing} to={key} compact />}
                   {!found && (
                     <button
                       disabled={blocked}
@@ -397,7 +407,18 @@ export function Journal({
                   />
                 ))}
               {tab === 1 && dispatch && s.express && (
-                <button disabled={blocked} onClick={() => fly(dispatch)}>
+                <button
+                  disabled={blocked}
+                  aria-pressed={load === "dispatch"}
+                  onClick={() => {
+                    if (!routing.alternative(dispatch.star)) fly(dispatch);
+                    else {
+                      viewLoad("dispatch");
+                      show(undefined);
+                      confirm(false);
+                    }
+                  }}
+                >
                   <Satellite size={18} />
                   <span>
                     <small>
@@ -415,7 +436,7 @@ export function Journal({
                   b={b}
                   selected={contract === active.id}
                   select={() => {
-                    viewLoad(false);
+                    viewLoad(undefined);
                     show(active.id);
                     confirm(false);
                   }}
@@ -445,9 +466,10 @@ export function Journal({
                   disabled={blocked}
                   aria-pressed={freight}
                   onClick={() => {
-                    if (!delivery) fly(cargo);
+                    if (!delivery && !routing.alternative(cargo.star))
+                      fly(cargo);
                     else {
-                      viewLoad(true);
+                      viewLoad("cargo");
                       show(undefined);
                       confirm(false);
                     }
@@ -470,7 +492,7 @@ export function Journal({
                     key={i}
                     onClick={() => select(i)}
                     aria-pressed={
-                      !freight &&
+                      !load &&
                       !contract &&
                       !(
                         tab === 2 &&
@@ -539,6 +561,7 @@ export function Journal({
             </div>
             {contract ? (
               <ContractDetail
+                routing={routing}
                 key={contract}
                 id={contract}
                 path={escortPath}
@@ -619,11 +642,7 @@ export function Journal({
                 )}
                 {tab !== 2 && (
                   <>
-                    <div className="legs">
-                      {route(here, g.star)
-                        .map((i) => t(stars[i].name))
-                        .join("　→　")}
-                    </div>
+                    <Itinerary routing={routing} to={g.star} />
                     <strong>{sectorText(g.label, t)}</strong>
                     <div className="log-actions">
                       {tab === 0 ? (
@@ -693,15 +712,18 @@ export function Journal({
                   {tab === 0
                     ? t("Offres consultées")
                     : tab === 1
-                      ? cargo
+                      ? cargo && !showDispatch
                         ? t(s.haul ? destinationText(s) : "Fret local")
                         : dispatch
                           ? t("Pli express")
                           : t("Vol libre")
                       : t("Aucun rapport")}
                 </h2>
-                {tab === 1 && dispatch && !cargo ? (
+                {tab === 1 && dispatch && showDispatch ? (
                   <>
+                    {here !== dispatch.star && (
+                      <Itinerary routing={routing} to={dispatch.star} />
+                    )}
                     <strong>{t(dispatch.label)}</strong>
                     <p>
                       {t("À 95 m, passe sous 35 m/s puis encaisse au sas.")}
@@ -718,11 +740,7 @@ export function Journal({
                   </>
                 ) : tab === 1 && cargo ? (
                   <>
-                    <div className="legs">
-                      {route(here, cargo.star)
-                        .map((i) => t(stars[i].name))
-                        .join(" → ")}
-                    </div>
+                    <Itinerary routing={routing} to={cargo.star} />
                     <strong>{sectorText(cargo.label, t)}</strong>
                     <div className="log-actions">
                       <button

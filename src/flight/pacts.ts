@@ -546,6 +546,7 @@ export function accept(
   id: PactID,
   suspended?: Run,
   route: EscortRoute = "direct",
+  shortcut = false,
 ): Legacy {
   const m = briefs(b)[id];
   if (!m || !offersAt(b, station(s)).includes(id) || lock(s, b, m, suspended))
@@ -600,7 +601,7 @@ export function accept(
     s.vel.setAll(0);
     s.spin.setAll(0);
   } else {
-    if (!plotGoal(s, next, objectiveFor(m, false))) return b;
+    if (!plotGoal(s, next, { ...objectiveFor(m, false), shortcut })) return b;
     s.nav!.mandate = serial;
     if (m.kind === "Contrebande")
       s.haul = {

@@ -79,7 +79,11 @@ function itinerary(saved: SectorSave, b: Legacy): FlightReturn {
         : undefined;
   return {
     count: priorityCount(s, b),
-    systems: route(here, target?.star ?? s.nav?.destination ?? here),
+    systems: route(
+      here,
+      target?.star ?? s.nav?.destination ?? here,
+      s.nav?.shortcut && (!target || target.star === s.nav.destination),
+    ),
     site: target
       ? objective({
           system: target.star,

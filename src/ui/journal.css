@@ -439,3 +439,82 @@
     margin: 0.3em 0;
   }
 }
+
+.station-planner {
+  width: 100%;
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1em;
+  padding: 1em 1.15em;
+  border: var(--line);
+  background: linear-gradient(112deg, #142f48e6, #081224f5);
+}
+.station-planner label {
+  display: grid;
+  gap: 0.45em;
+  font: 500 0.86em var(--mono);
+  color: var(--accent);
+  max-width: 100%;
+}
+.station-planner select {
+  min-width: 0;
+  background: #081527;
+  border: 1px solid #466787;
+  color: white;
+  font: inherit;
+  padding: 0.6em;
+}
+.discovery-route {
+  font: 500 0.84em var(--mono);
+  color: var(--accent);
+}
+.station-planner .discovery-route {
+  margin: 0;
+  flex: 1 1 22em;
+}
+.course-info {
+  display: grid;
+  gap: 0.65em;
+  min-width: 0;
+}
+.course-path,
+.course-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  line-height: 1.45;
+}
+.course-path svg {
+  flex: none;
+}
+.course-picker {
+  flex-wrap: wrap;
+}
+.journal .course-picker button {
+  --route: #75deff;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  background: #061121;
+  color: #cad6e6;
+  border: 1px solid #415970;
+  padding: 0.65em 0.8em;
+  font: inherit;
+  border-radius: 4px;
+}
+.journal .course-picker button:last-child {
+  --route: #dcacff;
+}
+.journal .course-picker button:not(:disabled):hover {
+  color: var(--route) !important;
+  border-color: var(--route);
+  background: #101f35;
+}
+.journal .course-picker button[aria-pressed="true"]:not(:disabled) {
+  color: #051426 !important;
+  border-color: var(--route);
+  background: var(--route);
+  font-weight: 700;
+}

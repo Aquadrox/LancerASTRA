@@ -77,6 +77,13 @@ export function priorities(s: ShipState, b: Legacy, run?: Run) {
     warning?: string,
   ) => {
     const local = here === target.star;
+    if (
+      s.nav?.shortcut &&
+      b.network?.passage &&
+      s.nav.destination === target.star &&
+      s.nav.endpoint === target.index
+    )
+      target = { ...target, shortcut: true };
     const site = objective({
       system: target.star,
       index: target.index,
@@ -96,7 +103,7 @@ export function priorities(s: ShipState, b: Legacy, run?: Run) {
       ready,
       meters: Math.round(distance),
       warning,
-      jumps: local ? 0 : route(here, target.star).length - 1,
+      jumps: local ? 0 : route(here, target.star, target.shortcut).length - 1,
     });
   };
   const pact = current(b),
