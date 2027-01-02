@@ -504,3 +504,10 @@
   color: #90f4ff;
   border-color: #4bc8e3;
 }
+
+.hud .voyager [data-approach="brake"] {
+  color: #ffb56a;
+}
+.hud .voyager [data-approach="ready"] {
+  color: #6bffb6;
+}

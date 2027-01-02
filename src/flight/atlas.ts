@@ -615,7 +615,11 @@ export function coverTessa(s: ShipState, b: Legacy) {
   if (!job || !canAnswer(s, n) || !plot(s, b, 0)) return b;
   return { ...b, network: { ...n, convoy: { ...job, cover: 0 } } };
 }
-export function isOutpost(site: Site) {
+export function isOutpost(
+  site: Site,
+): site is Site & {
+  action: Exclude<import("./missions").Port, "outpost" | "forge">;
+} {
   switch (site.action) {
     case "haven":
     case "anvil":

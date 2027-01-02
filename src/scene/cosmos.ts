@@ -1,3 +1,4 @@
+import { stationExterior } from "./stations";
 import { convoyFlyby } from "../flight/combat";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
@@ -16,6 +17,7 @@ import { interceptor } from "./combat";
 import { cormoran } from "./cormoran";
 import {
   sites,
+  isOutpost,
   signals,
   secret,
   stars,
@@ -519,21 +521,15 @@ export function cosmos(scene: Scene) {
       a.root.rotationQuaternion = heading(gateAxis(p));
       return a;
     });
-    const stations = sites[id].map((p) => {
-      if (
-        p.action === "outpost" ||
-        p.action === "forge" ||
-        p.action === "wreck" ||
-        p.to ||
-        p.action === "rift" ||
-        p.action === "hunt"
-      )
-        return;
-      const base = outpost(scene, p);
-      base.position.copyFrom(p.pos);
-      base.parent = objects;
-      return base;
-    });
+    const stations = sites[id]
+      .filter(isOutpost)
+      .map((site) => stationExterior(scene, objects, site.action));
+    const scanSite = sites[id].find((site) => site.action === "scan");
+    const scanner = scanSite && outpost(scene, scanSite);
+    if (scanner && scanSite) {
+      scanner.position.copyFrom(scanSite.pos);
+      scanner.parent = objects;
+    }
     const extension = id === "oris" ? outpost(scene, sites.oris[2]) : undefined;
     if (extension) {
       extension.parent = root;
@@ -677,9 +673,8 @@ export function cosmos(scene: Scene) {
             g.spin.rotation.z = s.time * 0.45;
           }
         });
-        stations.forEach((a) => {
-          if (a) a.rotation.z = s.time * 0.085;
-        });
+        if (!s.fight) for (const update of stations) update(s, eye, eco);
+        if (scanner) scanner.rotation.z = s.time * 0.085;
         layers.forEach((l, i) => {
           l.setEnabled(!eco || i % 3 !== 0);
           l.rotation.z = i * 1.36 + s.time * 0.018;

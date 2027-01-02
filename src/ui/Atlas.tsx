@@ -1,3 +1,4 @@
+import { approachLight } from "../flight/berth";
 import { ExpressHUD, ExpressRoute } from "./Express";
 import { line } from "../flight/express";
 import { outerTraffic } from "../flight/traffic";
@@ -27,6 +28,7 @@ import { useState, type CSSProperties } from "react";
 import {
   stars,
   hiddenGate,
+  isOutpost,
   route,
   sites,
   courseIndex,
@@ -759,6 +761,7 @@ export function Navigator({
     p = objective(nav),
     n = network(b),
     ready = p.to ? s.distance <= p.radius : s.dockable;
+  const light = isOutpost(p) ? approachLight(s) : undefined;
   const cutter = inspection(s);
   const waypoint = bypass?.points[bypass.index];
   const dial = decision ? rescueDial(s, b) : undefined;
@@ -841,7 +844,7 @@ export function Navigator({
             : t(st.landscape)}
         </small>
         <strong>{sectorText(p.name, t)}</strong>
-        <span>
+        <span data-approach={light}>
           {waypoint && bypass ? (
             <b className="via">
               {t("Détour")} {bypass.index + 1}/{bypass.points.length} ·{" "}
@@ -851,7 +854,9 @@ export function Navigator({
             t("Traverse le centre ou active à 90 m")
           ) : ready ? (
             t("À portée")
-          ) : s.distance < s.reach ? (
+          ) : light === "brake" && guide ? (
+            t("Freinage…")
+          ) : light === "brake" || s.distance < s.reach ? (
             t("Freine sous 35 m/s")
           ) : (
             t("Approche à") + " " + s.reach + " " + t("m · Vitesse < 35 m/s")

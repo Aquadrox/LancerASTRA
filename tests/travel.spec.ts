@@ -28,6 +28,9 @@ test("radar, voyage, amarrage au Levant et reprise à quai", async ({
     .filter({ hasText: "Cap verrouillé" })
     .waitFor();
   await page.locator(".berth-link").waitFor();
+  await expect(page.locator('[data-approach="ready"]')).toContainText(
+    "À portée",
+  );
   await key("KeyK");
   const bay = page.locator('.berth[data-phase="4"]');
   await bay.waitFor();

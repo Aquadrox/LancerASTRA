@@ -1,3 +1,4 @@
+import { portLights, portSkin } from "./portColors";
 import type { Scene } from "@babylonjs/core/scene";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { docks, type Port } from "../flight/missions";
@@ -6,35 +7,15 @@ import { paint, workshop } from "./parts";
 import { ringMesh } from "./ring";
 import { terminalSigns } from "./terminal";
 
-type Pier = Exclude<Port, "forge" | "outpost">;
+export type Pier = Exclude<Port, "forge" | "outpost">;
 
 // Keep the centre clear for the turntable and camera. Fixed pieces are
 // merged per material and constructed only on the first visit to a pier.
 function build(s: Scene, port: Pier) {
   const { part, box, tube, finish } = workshop(s, port);
   const [system] = docks[port];
-  const trim = paint(
-    s,
-    {
-      khepri: "#24cfff",
-      oris: "#ff620d",
-      umbra: "#ff2445",
-      lyr: "#21ef96",
-      solis: "#ff9b08",
-      voile: "#b849ff",
-    }[system],
-    1.43,
-  );
-  const skin = paint(
-    s,
-    system === "umbra"
-      ? "#653343"
-      : system === "oris"
-        ? "#b64b27"
-        : system === "solis"
-          ? "#db9740"
-          : "#c5d6df",
-  );
+  const trim = paint(s, portLights[system], 1.43);
+  const skin = paint(s, portSkin(system));
   const steel = paint(s, "#354766"),
     dark = paint(s, "#0b1626");
   const glass = paint(s, "#071929"),

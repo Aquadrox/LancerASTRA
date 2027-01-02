@@ -145,3 +145,25 @@ export function launchPose({ pad, time }: LaunchSequence) {
     thrust: ease(time, 1.18, 1.72) * (1 - ease(time, 2.26, launchSeconds)),
   };
 }
+
+// Advisory only. Allow for the response of the damped thrusters and a
+// short reaction time. A lateral pass outside the berth needs no warning.
+export function approachLight(ship: ShipState) {
+  if (ship.courier?.escort || !ship.freight || !ship.hull || !ship.nav) return;
+  const range = ship.distance;
+  if (range > 450) return;
+  if (ship.dockable) return "ready";
+  if (range <= ship.reach) return "brake";
+  const delta = ship.target.pos;
+  const closing =
+    ((delta.x - ship.pos.x) * ship.vel.x +
+      (delta.y - ship.pos.y) * ship.vel.y +
+      (delta.z - ship.pos.z) * ship.vel.z) /
+    range;
+  if (closing >= 35) {
+    const buffer =
+      closing * 0.65 + (closing ** 2 - 35 ** 2) / (3.2 * ship.specs.thrust);
+    if (range - ship.reach <= buffer) return "brake";
+  }
+  return "approach";
+}

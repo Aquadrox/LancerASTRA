@@ -3,13 +3,14 @@ import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
 import type { Scene } from "@babylonjs/core/scene";
 
 // Thin architecture needs many divisions along a ring, few around its tube.
-export function ringMesh(
-  name: string,
-  opts: { diameter: number; thickness: number; tessellation: number },
-  scene: Scene,
-) {
-  const mesh = new Mesh(name, scene),
-    data = new VertexData();
+type Ring = { diameter: number; thickness: number; tessellation: number };
+export function ringMesh(name: string, opts: Ring, scene: Scene) {
+  const mesh = new Mesh(name, scene);
+  ringData(opts).applyToMesh(mesh);
+  return mesh;
+}
+export function ringData(opts: Ring) {
+  const data = new VertexData();
   const positions: number[] = [],
     indices: number[] = [],
     normals: number[] = [],
@@ -37,6 +38,5 @@ export function ringMesh(
   data.indices = indices;
   data.normals = normals;
   data.uvs = uvs;
-  data.applyToMesh(mesh);
-  return mesh;
+  return data;
 }
