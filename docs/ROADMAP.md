@@ -373,7 +373,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Pilotage.** Afficher le frein configuré, l’attente d’alignement et les deux types de coupure. Prendre en compte une pression brève entre deux calculs de vol. [Repères du voyage](MONDE_OUVERT.md#à-pleine-vitesse).
 - [x] **Sauts.** Différencier portail public et trou de ver. Couper le son de croisière sans doubler le signal de sortie. Vérifier les deux traversées sans ciblage dans le HTML autonome.
 - [ ] **Essais pilote.** Tester le ressenti de vitesse, le confort du son continu et la reprise en main dans Brave en [β41A à β41E](REVUE.md). Conserver β33, β38 et β40 en attente.
-- [ ] **Suite.** Faciliter la traversée manuelle des portails. Indiquer si la trajectoire passe par l’ouverture et de quel côté corriger avant le verrouillage. Laisser le pilote libre de viser ailleurs et préserver le secret des passages inconnus.
+- [x] **Suite.** Visée manuelle des portails livrée en β42.
+
+## Vers la 1.0 · Viser un portail · 0.9 bêta 42
+
+- [x] **Trajectoire.** Partager le calcul du franchissement et de la visée sur les ouvertures inclinées, dans les deux sens. Suivre la dérive en vol normal, le nez pendant la charge manuelle et le cap après verrouillage.
+- [x] **Cockpit.** Montrer la direction de correction et l’écart au bord, puis la marge disponible. Rappeler les touches personnalisées des gaz ou du frein selon le besoin. [Lire la visée](MONDE_OUVERT.md#viser-un-portail).
+- [x] **Exploration.** Autoriser une traversée hors itinéraire sans changer le cap sélectionné avant le saut. Garder les deux entrées secrètes jusqu’à la découverte et céder la place aux alertes.
+- [ ] **Essais pilote.** Vérifier la précision à la souris, la lecture en roulis et le temps pour réagir à grande vitesse en [β42A à β42E](REVUE.md). Conserver les essais précédents.
+- [ ] **Suite.** Rendre le franchissement plus lisible dans la scène 3D. Baliser le bord utile des portails publics, marquer le passage à pleine vitesse et garder la destination lisible à la sortie. Préserver le mode Éco et les passages secrets.
 
 ## Validation de la 0.3
 

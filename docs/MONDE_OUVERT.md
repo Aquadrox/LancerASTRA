@@ -1,5 +1,20 @@
 # Serments · Monde ouvert
 
+## Viser un portail
+
+En **Secteur libre**, ouvre **N** et choisis un système voisin. Vise son portail à la souris, sans guidage. Le losange de navigation reste sur ton objectif. L’anneau au-dessus du réticule indique le passage que tu t’apprêtes à prendre. Tu peux donc viser Oris tout en gardant Umbra sélectionné.
+
+| Lecture | Manœuvre |
+| --- | --- |
+| **Hors axe** et flèche | Vire dans le sens de la flèche. La valeur indique de combien tu manquerais le bord de l’ouverture. |
+| **Dans l’axe** et point | L’ouverture est sur ta trajectoire. Rapproche le point du centre pour augmenter la marge, jusqu’à 78 m. |
+| **Dans l’axe** et touche des gaz | Accélère jusqu’à 36 m/s pour sauter en traversant. À faible vitesse, tu peux aussi cibler le portail et l’activer avec **F** à 90 m ou moins. |
+| **Hors axe** et croix | Le cap est verrouillé. Presse **S** pour reprendre la main et corriger, ou poursuis ta route à côté du portail. |
+
+En vol normal, le calcul suit ta vitesse réelle, y compris en dérive. À l’arrêt et pendant les dix secondes de charge de **L**, il suit le nez du vaisseau. Après le verrouillage, il suit le cap bloqué. La marge est recalculée en continu dans le plan du portail, même de biais. Un virage ou une glissade pendant la charge peut encore la faire changer.
+
+L’anneau apparaît à l’approche d’un passage connu. Au-delà de 5 km, sélectionne le portail ou lance une charge manuelle. La visée s’efface quand tu t’écartes franchement, quand le guidage prend la main ou en cas d’alerte. À l’arrivée, elle laisse la place au nom du système. Elle ne vérifie pas que tout le trajet est dégagé. Un trou de ver doit avoir été découvert avant de bénéficier de cette aide.
+
 ## À pleine vitesse
 
 En **Secteur libre**, utilise **L** pour lancer une charge manuelle sur un axe dégagé. Tu peux encore orienter le nez pendant les dix secondes de charge. Sur une longue liaison, le guidage lance lui-même la charge. Le son suit la progression du moteur.
