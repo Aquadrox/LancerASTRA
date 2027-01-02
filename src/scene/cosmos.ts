@@ -1,3 +1,5 @@
+import { filament, nebula } from "./nebula";
+import { mist } from "../flight/mist";
 import { approachGlow, portalFrame } from "./portal";
 import { stationExterior } from "./stations";
 import { convoyFlyby } from "../flight/combat";
@@ -23,7 +25,6 @@ import {
   secret,
   stars,
   cache,
-  mist,
   gateAxis,
   hostilePatrol,
   patrolPosition,
@@ -75,6 +76,26 @@ function sheet(
   res: number,
   pixel: (x: number, y: number, r: number) => number[],
 ) {
+  const tex = proceduralTexture(scene, res, pixel);
+  const m = paint(scene, "#ffffff", 1, 0);
+  m.disableLighting = true;
+  m.diffuseTexture = tex;
+  m.useAlphaFromDiffuseTexture = true;
+  m.emissiveColor.setAll(0);
+  m.emissiveTexture = tex;
+  m.disableDepthWrite = true;
+  m.backFaceCulling = false;
+  const mesh = CreatePlane(name, { size }, scene);
+  mesh.material = m;
+  mesh.parent = parent;
+  mesh.billboardMode = Mesh.BILLBOARDMODE_ALL;
+  return mesh;
+}
+function proceduralTexture(
+  scene: Scene,
+  res: number,
+  pixel: (x: number, y: number, r: number) => number[],
+) {
   const bytes = new Uint8ClampedArray(res * res * 4);
   for (let j = 0; j < res; j++)
     for (let i = 0; i < res; i++) {
@@ -92,19 +113,7 @@ function sheet(
     Texture.TRILINEAR_SAMPLINGMODE,
   );
   tex.hasAlpha = true;
-  const m = paint(scene, "#ffffff", 1, 0);
-  m.disableLighting = true;
-  m.diffuseTexture = tex;
-  m.useAlphaFromDiffuseTexture = true;
-  m.emissiveColor.setAll(0);
-  m.emissiveTexture = tex;
-  m.disableDepthWrite = true;
-  m.backFaceCulling = false;
-  const mesh = CreatePlane(name, { size }, scene);
-  mesh.material = m;
-  mesh.parent = parent;
-  mesh.billboardMode = Mesh.BILLBOARDMODE_ALL;
-  return mesh;
+  return tex;
 }
 function blackHole(scene: Scene, parent: TransformNode) {
   const noise = turbulence();
@@ -141,51 +150,6 @@ function blackHole(scene: Scene, parent: TransformNode) {
         ];
   });
   mesh.position.set(3800, 2900, 16700);
-}
-function clouds(scene: Scene, parent: TransformNode) {
-  const noise = turbulence();
-  const plane = sheet(scene, parent, "Filaments", 2300, 512, (x, y, r) => {
-    const warp = noise(x * 3 + 12, y * 3 + 7);
-    const f = noise(x * 4 + warp * 3, y * 6 + warp * 1.5);
-    const k = Math.max(0, (f - 0.28) * 1.6) * (1 - Math.min(1, r * r)) ** 2;
-    return [90 + 115 * warp, 40 + 215 * f * f, 255, 255 * k];
-  });
-  plane.material!.alphaMode = 1;
-  const rng = random(417),
-    layers: Mesh[] = [];
-  for (let i = 0; i < 18; i++) {
-    const layer = i === 0 ? plane : plane.clone("Brume", parent);
-    layer.position.set(
-      (i % 2 ? -1 : 1) * (240 + 740 * rng()),
-      rng() * 1200 - 580,
-      i * 174 - 600,
-    );
-    layer.scaling.setAll(0.65 + rng() * 0.75);
-    layers.push(layer);
-  }
-  // Share the central texture with the distant banks. Edge-on views
-  // alternate with open sections so the pilot can still read the gates.
-  for (const end of [
-    sites.voile[0],
-    sites.voile[1],
-    sites.voile[4],
-    sites.voile[5],
-  ]) {
-    for (let i = 0; i < 3; i++) {
-      const veil = plane.clone("Voile extérieur", parent);
-      veil.position.copyFrom(
-        V.Lerp(signals.voile.pos, end.pos, 0.38 + i * 0.095),
-      );
-      veil.rotation.y = Math.atan2(end.pos.x, end.pos.z);
-      veil.scaling.setAll(2.2 + i * 0.4);
-      layers.push(veil);
-    }
-  }
-  for (const v of [1, -1]) {
-    const halo = flare(scene, "#17b1ce", 2300, parent);
-    halo.position.set(510 * v, -175, 1000 + v * 420);
-  }
-  return layers;
 }
 function aperture(scene: Scene, p: Site) {
   const a = workshop(scene, p.name),
@@ -496,7 +460,10 @@ export function cosmos(scene: Scene) {
         flare(scene, "#fff4af", 3900, sky).position.copyFrom(sun.position);
       }
     }
-    const layers = id === "voile" ? clouds(scene, root) : [];
+    const clouds =
+      id === "voile"
+        ? nebula(root, proceduralTexture(scene, 512, filament(turbulence())))
+        : undefined;
     const gates = sites[id].map((p) => {
       if (!p.to && p.action !== "rift" && p.action !== "hunt") return;
       const a = aperture(scene, p);
@@ -667,10 +634,7 @@ export function cosmos(scene: Scene) {
         });
         if (!s.fight) for (const update of stations) update(s, eye, eco);
         if (scanner) scanner.rotation.z = s.time * 0.085;
-        layers.forEach((l, i) => {
-          l.setEnabled(!eco || i % 3 !== 0);
-          l.rotation.z = i * 1.36 + s.time * 0.018;
-        });
+        clouds?.(eye, eco, reduced, s.time);
         extension?.setEnabled(!s.fight && !!n?.refinery);
         if (wreck && s.nav) {
           wreck.position.copyFrom(cache(s.nav.seed).pos);
@@ -702,7 +666,7 @@ export function cosmos(scene: Scene) {
     active?.update(s, eye, eco, reduced, n, scans, rescued);
     const density = enabled && id === "voile" ? mist(s.pos) : 0;
     scene.fogMode = enabled && id === "voile" ? 2 : 0;
-    scene.fogDensity = 0.00089 * density;
-    scene.fogColor.set(0.12, 0.066, 0.235);
+    scene.fogDensity = 0.00048 * density;
+    scene.fogColor.set(0.105, 0.055, 0.19);
   };
 }

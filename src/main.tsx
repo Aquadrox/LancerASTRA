@@ -2294,6 +2294,14 @@ function HUD() {
       ? `max(${top}%, calc(19% + ${clearance + 16}px))`
       : top + "%";
   }
+  // Keep the projected diamond true while its range clears the boost arc.
+  const ringRadius = Math.max(44, Math.min(76, innerHeight * 0.067));
+  const offsetX = targetX * innerWidth * 0.5;
+  const flankRange =
+    ship.freight &&
+    !off &&
+    Math.abs(offsetX) < ringRadius + 50 &&
+    Math.abs(targetY * innerHeight * 0.5 + 40) < ringRadius + 12;
   const squad = ship.group && !raid && (
     <Squad
       ship={ship}
@@ -2512,7 +2520,17 @@ function HUD() {
             ) : (
               <b />
             )}
-            <span>
+            <span
+              style={
+                flankRange
+                  ? {
+                      left: Math.max(36, 13 + ringRadius + 6 - offsetX),
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                    }
+                  : undefined
+              }
+            >
               {Math.round(
                 waypoint ? V.Distance(ship.pos, waypoint) : ship.distance,
               )}{" "}

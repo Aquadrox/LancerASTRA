@@ -1,3 +1,4 @@
+import { banks, rechargeLoss } from "../flight/mist";
 import { EchoCompass } from "./EchoCompass";
 import type { PassageSignal } from "../flight/passage";
 import { TurnIndicator } from "./TurnIndicator";
@@ -251,9 +252,11 @@ function LocalChart({
     ({ index }) => index === (hover ?? ship.nav?.index),
   );
   const leg = line(ship.nav?.system ?? "khepri");
+  const veil = ship.nav?.system === "voile";
   const [zoom, setZoom] = useState(false);
-  const x = (p: V) => 50 + (p.x - (zoom ? ship.pos.x : 0)) / (zoom ? 43 : 430);
-  const y = (p: V) => 50 - (p.z - (zoom ? ship.pos.z : 0)) / (zoom ? 43 : 430);
+  const scale = zoom ? 43 : 430;
+  const x = (p: V) => 50 + (p.x - (zoom ? ship.pos.x : 0)) / scale;
+  const y = (p: V) => 50 - (p.z - (zoom ? ship.pos.z : 0)) / scale;
   const place = (p: V) => ({ left: x(p) + "%", top: y(p) + "%" });
   return (
     <div className="chart-panel">
@@ -263,6 +266,32 @@ function LocalChart({
           preserveAspectRatio="none"
           aria-hidden="true"
         >
+          {veil && (
+            <g className="mist-banks" fill="#c081ff">
+              {banks.map(({ center, rx, rz }, i) => (
+                <g key={i}>
+                  <ellipse
+                    cx={x(center)}
+                    cy={y(center)}
+                    rx={rx / scale}
+                    ry={rz / scale}
+                    fillOpacity=".2"
+                    stroke="#cd93ff"
+                    strokeOpacity=".65"
+                    strokeDasharray="3 3"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <ellipse
+                    cx={x(center)}
+                    cy={y(center)}
+                    rx={(rx * 0.54) / scale}
+                    ry={(rz * 0.54) / scale}
+                    fillOpacity=".3"
+                  />
+                </g>
+              ))}
+            </g>
+          )}
           <line
             className="cargo-path"
             x1={x(leg.a)}
@@ -290,6 +319,7 @@ function LocalChart({
             aria-label={c.rival ? "Ibis" : t("Cargo civil")}
           />
         ))}
+        {veil && <span className="mist-label">◌ {t("Brume ionisée")}</span>}
         <span className="cargo-label">◆ {t("Ligne de fret")}</span>
         {contacts
           .filter(({ site }) =>
@@ -773,6 +803,10 @@ export function Navigator({
   const waypoint = bypass?.points[bypass.index];
   const dial = decision ? rescueDial(s, b) : undefined;
   const effect = nearbySignal(s);
+  const loss =
+    nav.system === "voile" && !effect
+      ? Math.round(100 * rechargeLoss(s.pos))
+      : 0;
   const range = radioRange(s, n),
     job = n.convoy;
   const choices = panel
@@ -873,6 +907,11 @@ export function Navigator({
         </span>
         {echo && <EchoCompass signal={echo} />}
         {prompt && <p>{prompt}</p>}
+        {loss > 0 && (
+          <p className="mist-loss">
+            {t("Brume · Recharge bouclier")} −{loss}%
+          </p>
+        )}
         {effect && (
           <p style={{ color: "#ffdc8c" }}>{t(resonanceEffects[effect])}</p>
         )}

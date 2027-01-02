@@ -15,7 +15,7 @@ test("Le Voile · passage caché, comparaison, suivi de mission et reprise vers 
   await click("Éco");
   await click("Retour");
   await click("Secteur libre");
-  const approach = async (z: number) => {
+  const approach = async (z: number | "mist") => {
     await page.locator(".objective").waitFor();
     await key("Escape");
     await click("Suspendre le secteur");
@@ -50,12 +50,27 @@ test("Le Voile · passage caché, comparaison, suivi de mission et reprise vers 
           };
           d.sector.flight.nav = { system: "voile", index: 4, seed: 414 };
           d.settings.muted = true;
+          d.settings.stable = z === "mist";
           // Keep the Prism marker above the cockpit while facing the echo.
           const roll = Math.atan2(1700, -1000);
           d.sector.q = [0, 0, Math.sin(roll / 2), Math.cos(roll / 2)];
           d.sector.spin = [0, 0, 0];
           d.sector.flight.throttle = 0;
-          d.sector.pos = [11900, 3200, z];
+          if (z === "mist") {
+            d.sector.flight.nav.index = 2;
+            d.sector.pos = [-1650, 1280, -5430];
+            // Aim at the beacon, across the clear gap behind the first bank.
+            const yaw = Math.atan2(1170, 6365) / 2;
+            const pitch = Math.atan2(1125, Math.hypot(1170, 6365)) / 2;
+            const c = Math.cos,
+              s = Math.sin;
+            d.sector.q = [
+              c(yaw) * s(pitch),
+              s(yaw) * c(pitch),
+              -s(yaw) * s(pitch),
+              c(yaw) * c(pitch),
+            ];
+          } else d.sector.pos = [11900, 3200, z];
           d.sector.vel = [0, 0, 0];
           store.put(d, 1);
         };
@@ -72,6 +87,17 @@ test("Le Voile · passage caché, comparaison, suivi de mission et reprise vers 
   const detail = page.locator(".dispatch-detail"),
     chart = page.locator(".chart-itinerary");
   const publicPath = "Le Voile → Oris → Khepri → Lyr → Solis";
+  await approach("mist");
+  const penalty = page.locator(".mist-loss");
+  await expect(penalty).toContainText("−80%");
+  const ring = await page.locator(".sight").boundingBox();
+  const distance = await page.locator(".target span").boundingBox();
+  expect(distance!.x).toBeGreaterThan(ring!.x + ring!.width);
+  await key("KeyL");
+  await page.locator('[data-drive="locked"]').waitFor();
+  await penalty.waitFor({ state: "hidden" });
+  await key("KeyS");
+  await expect(page.locator(".objective")).toContainText("Balise des brumes");
   await approach(10900);
   const echo = page.locator(".echo-bearing");
   await expect(
@@ -91,6 +117,14 @@ test("Le Voile · passage caché, comparaison, suivi de mission et reprise vers 
   await click("Radar local");
   await expect(page.locator(".local-chart")).toBeVisible();
   await expect(page.locator(".local-chart .fold")).toHaveCount(0);
+  const banks = page.locator(".mist-banks > g");
+  await expect(banks).toHaveCount(6);
+  await expect(page.locator(".mist-label")).toHaveText(/Brume ionisée/);
+  const rim = banks.first().locator("ellipse").first();
+  const normal = Number(await rim.getAttribute("rx"));
+  await click("×10");
+  expect(Number(await rim.getAttribute("rx"))).toBeCloseTo(normal * 10);
+  await click("×10");
   await key("KeyN");
   await key("KeyJ");
   await expect(detail).toContainText(publicPath);

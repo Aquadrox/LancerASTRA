@@ -532,3 +532,18 @@
 .hud .voyager [data-approach="ready"] {
   color: #6bffb6;
 }
+
+.local-chart .mist-label {
+  position: absolute;
+  top: 0.6em;
+  left: 0.7em;
+  font: 500 12px var(--mono);
+  pointer-events: none;
+}
+.local-chart .mist-label,
+.voyager .mist-loss {
+  color: #edc3ff;
+  background: #170d2ac9;
+  padding: 2px 5px;
+  width: fit-content;
+}

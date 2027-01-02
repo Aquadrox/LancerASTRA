@@ -1,3 +1,4 @@
+import { rechargeLoss } from "./mist";
 import { yieldToTraffic } from "./traffic";
 import { inspection } from "./inspection";
 import { obstacle, planBypass, type Bypass } from "./bypass";
@@ -11,7 +12,6 @@ import {
   localBodies,
   stationRadius,
   nearRoute,
-  mist,
   field,
   tessaPosition,
   tessaVelocity,
@@ -944,7 +944,7 @@ export class ShipState {
               (anomaly === "lyr" ? 10 : anomaly === "khepri" ? 6 : 0)) *
             (anomaly === "umbra" ? 3 : 1) *
             (this.nav?.system === "voile" && anomaly !== "voile"
-              ? 1 - 0.8 * mist(this.pos)
+              ? 1 - rechargeLoss(this.pos)
               : 1) *
             (this.fight?.mods?.regen ?? 1) *
             (this.fight?.sector?.anomaly === 1 ? 0.5 : 1),

@@ -30,7 +30,7 @@ export const stars = {
     name: "Le Voile",
     landscape: "Nébuleuse ionisée",
     color: "#cf97ff",
-    info: "La brume absorbe la lumière et ralentit la recharge du bouclier.",
+    info: "La brume ralentit la recharge du bouclier. Suis la ligne de fret pour rester hors des bancs.",
   },
   lyr: {
     name: "Lyr",
@@ -468,9 +468,6 @@ export function jump(s: ShipState, tracked?: { star: System; index: number }) {
   regroup(s);
   return true;
 }
-export const mist = (pos: V) =>
-  Math.max(0, 1 - Math.abs(pos.z - 860) / 990) *
-  Math.max(0, 1 - Math.abs(pos.x) / 1620);
 export type Body = { pos: V; radius: number };
 export function nearRoute(pos: V, radius: number, points: Site[]) {
   return points.some((a, i) =>
