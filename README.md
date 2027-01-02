@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.44
+# LancerASTRA · La Fracture 0.9.0-beta.45
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Traverser le Voile · 0.9.0-beta.45
+
+Depuis Oris, franchis la porte du Voile et vise la Balise des brumes. Les filaments se séparent autour de la coque et la recharge du bouclier ralentit dans les zones denses. Envie d’un trajet plus tranquille ? Ouvre **N → Radar local** et suis la ligne de fret entre le Prisme et le Relais des Échos.
+
+[Voir le couloir](docs/couloir-voile.jpg) · [Lire la brume](docs/MONDE_OUVERT.md#traverser-le-voile)
 
 ## Suivre un écho · 0.9.0-beta.44
 

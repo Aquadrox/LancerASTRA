@@ -397,7 +397,16 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Secret et liberté.** Garder la distance exacte, la position et la destination secrètes jusqu’à la découverte physique. Conserver la découverte fortuite, le cap du pilote et le choix entre les portes et le passage découvert.
 - [x] **Cockpit.** Séparer le signal violet de la distance de navigation et du moteur de voyage. Céder la priorité aux alertes et à la visée des portes. Conserver le format de sauvegarde.
 - [ ] **Essais pilote.** Vérifier l’orientation, la lisibilité et le plaisir de chercher en [β44A à β44E](REVUE.md). Les essais antérieurs restent ouverts.
-- [ ] **Suite.** Donner du relief à la traversée du Voile entre les stations éloignées. Rendre les bancs de brume perceptibles de loin, laisser des couloirs dégagés et préserver les repères en mode Éco et en caméra stable.
+- [x] **Suite.** Bancs de brume traversables et couloir de fret dégagé livrés en β45.
+
+## Vers la 1.0 · Traverser le Voile · 0.9 bêta 45
+
+- [x] **Paysage.** Six bancs visibles de loin, dont un entre la porte d’Oris et la Balise des brumes. Dessiner les filaments avec une seule géométrie et une texture procédurale. Alléger les détails en Éco et supprimer l’oscillation en caméra stable.
+- [x] **Pilotage.** Partager les volumes entre le radar et le vol. Laisser libre la ligne de fret Prisme–Échos. Permettre de passer au-dessus ou en dessous, indiquer la perte de recharge et garder la neutralisation près de l’Écho. [Guide du Voile](MONDE_OUVERT.md#traverser-le-voile).
+- [x] **Lecture du cap.** Dégager la distance de la cible près de l’arc de postcombustion. Conserver la projection du losange et la destination choisie.
+- [ ] **Essais pilote.** Vérifier l’échelle, les contrastes et la fluidité en [β45A à β45E](REVUE.md), en conservant les essais précédents.
+- [ ] **Suite.** Donner une raison de quitter la ligne de fret. Introduire un appel de détresse facultatif dans une nappe du Voile, repérable en vol libre. Permettre au pilote de secourir le vaisseau ou de poursuivre sa route en gardant ses missions et son cap.
+
 
 
 ## Validation de la 0.3

@@ -1,5 +1,17 @@
 # Serments · Monde ouvert
 
+## Traverser le Voile
+
+Depuis Khepri, rejoins Oris puis le Voile. La **Balise des brumes** est un bon premier cap. Un banc s’interpose à mi-chemin, puis les étoiles réapparaissent avant la brume centrale. Pour prendre le temps d’observer les filaments, presse **S** avant le banc et relance les gaz avec **Z**. À pleine vitesse, tu le traverses en quelques secondes.
+
+Dans **N → Radar local**, les six zones violettes en pointillés montrent les bancs vus du dessus. En vue **×10**, la grille passe de 5 km à 500 m par carreau. Les contours montrent la largeur maximale à toute altitude. Tu peux donc survoler une zone violette ou passer dessous. Pour un trajet dégagé, vise le Relais des Échos depuis le Laboratoire du Prisme ou fais le chemin inverse. La ligne de fret passe entre les bancs.
+
+![Brumes et ligne de fret au radar local](radar-voile.jpg)
+
+Sous l’objectif, **Brume · Recharge bouclier −80 %** indique la réduction maximale au cœur du nuage. Une recharge de 4 points par seconde tombe à 0,8. Tu gardes ton bouclier actuel et toute ta vitesse. L’effet diminue en approchant du bord. Près de l’Écho des brumes, la résonance neutralise cette pénalité. La découverte du passage secret suit toujours ses propres règles.
+
+En **Éco**, les filaments secondaires disparaissent. **Caméra stable** ou la réduction des animations du système fige leur oscillation. Le relief reste perceptible quand tu avances.
+
 ## Franchir la couronne
 
 En **Secteur libre**, les portails publics portent huit branches. Leurs feux extérieurs reprennent la couleur du système de destination. L’anneau turquoise délimite le passage de 78 m de rayon. Tu peux arriver des deux côtés. De biais, vise le centre de l’ellipse et vérifie la marge au cockpit.
