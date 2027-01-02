@@ -742,6 +742,14 @@ export function Journal({
                   <>
                     <Itinerary routing={routing} to={cargo.star} />
                     <strong>{sectorText(cargo.label, t)}</strong>
+                    {s.haul?.kind === "noria" && (
+                      <p>
+                        <kbd>{binding("berth")}</kbd>{" "}
+                        {t(
+                          "Livre au sas de la station. Pas de limite de temps.",
+                        )}
+                      </p>
+                    )}
                     <div className="log-actions">
                       <button
                         className="take-job"

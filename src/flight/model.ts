@@ -292,6 +292,12 @@ export function turnResponse(current: number, goal: number, guided: boolean) {
 }
 export class ShipState {
   noriaDeparture?: number;
+  noriaGreetingAt?: number;
+  get noriaInService() {
+    return (
+      this.noriaDeparture !== undefined && this.time - this.noriaDeparture >= 6
+    );
+  }
   noriaHeardAt?: number;
   stable = false;
   moored?: boolean;

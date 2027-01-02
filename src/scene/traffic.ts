@@ -48,7 +48,7 @@ export function orbitalTraffic(scene: Scene, parent: TransformNode) {
   let runner: ReturnType<typeof courier> | undefined;
   return (s: ShipState) => {
     const contacts = civilTraffic(s).filter(
-      (c) => V.DistanceSquared(s.pos, c.pos) < 2500 ** 2,
+      (c) => !c.noria && V.DistanceSquared(s.pos, c.pos) < 2500 ** 2,
     );
     const rival = contacts.at(-1)?.rival ? contacts.pop() : undefined;
     if (rival) {

@@ -56,7 +56,7 @@ export function yieldToTraffic(s: ShipState) {
 
 // Elliptical turnarounds clear the docks. The outbound and inbound tracks
 // run on opposite sides of the public centreline, inside the rock-free strip.
-type Contact = { pos: V; vel: V; rival?: boolean };
+type Contact = { pos: V; vel: V; rival?: boolean; noria?: boolean };
 function contact(rival = false): Contact {
   return { pos: V.Zero(), vel: V.Zero(), rival };
 }
@@ -66,6 +66,8 @@ function schedule() {
     system: "",
     job: undefined as Express | undefined,
     ships: [contact(), contact(), contact(), contact()],
+    noria: { ...contact(), noria: true },
+    inService: false,
     rival: contact(true),
     visible: [] as Contact[],
     combined: [] as Contact[],
@@ -100,8 +102,15 @@ export function outerTraffic(s: ShipState): Contact[] {
     r = schedule();
     routes.set(s, r);
   }
-  if (r.time === s.time && r.system === system && r.job === s.express)
+  const inService = system === "voile" && s.noriaInService;
+  if (
+    r.time === s.time &&
+    r.system === system &&
+    r.job === s.express &&
+    r.inService === inService
+  )
     return r.visible;
+  r.inService = inService;
   r.time = s.time;
   r.system = system;
   r.job = s.express;
@@ -118,6 +127,15 @@ export function outerTraffic(s: ShipState): Contact[] {
     const ship = r.ships[i];
     setTrack(ship, leg, half - radius * c, 68 * v, 355 * v, 68 * rate * c);
     r.visible.push(ship);
+  }
+  if (inService) {
+    // A separate lower loop keeps the tug clear of freighters and Ibis.
+    const angle = s.time * rate + Math.PI / 4;
+    const c = Math.cos(angle),
+      v = Math.sin(angle);
+    setTrack(r.noria, leg, half - radius * c, 115 * v, 355 * v, 115 * rate * c);
+    leg.up.scaleAndAddToRef(-85, r.noria.pos);
+    r.visible.push(r.noria);
   }
   if (s.express) {
     const rival = service(s.express.from)!;

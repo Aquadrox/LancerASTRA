@@ -393,17 +393,19 @@ export function cargoGoal(s: ShipState): Goal | undefined {
   if (!cargo(s) || s.haul?.kind === "sealed") return;
   const kind = s.haul?.kind;
   const dest =
-    kind === "delegation"
-      ? "ice"
-      : kind === "ore"
-        ? "forge"
-        : kind === "aid"
-          ? "refuge"
-          : kind === "cells"
-            ? "mine"
-            : s.freight!.from === "khepri"
-              ? "forge"
-              : "outpost";
+    s.haul?.kind === "noria"
+      ? s.haul.to
+      : kind === "delegation"
+        ? "ice"
+        : kind === "ore"
+          ? "forge"
+          : kind === "aid"
+            ? "refuge"
+            : kind === "cells"
+              ? "mine"
+              : s.freight!.from === "khepri"
+                ? "forge"
+                : "outpost";
   const [star, index] = docks[dest];
   return {
     freight: true,

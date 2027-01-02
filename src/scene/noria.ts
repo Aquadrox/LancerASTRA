@@ -3,6 +3,7 @@ import type { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { Scene } from "@babylonjs/core/scene";
 import { noria, noriaIndex, type Network } from "../flight/atlas";
 import type { ShipState } from "../flight/model";
+import { outerTraffic } from "../flight/traffic";
 import { cormoran } from "./cormoran";
 import { heading } from "./heading";
 import { flare } from "./parts";
@@ -12,7 +13,7 @@ function tug(scene: Scene, parent: TransformNode) {
   const { root, plumes, jets } = cormoran(scene);
   root.parent = parent;
   root.scaling.setAll(1.55);
-  root.rotationQuaternion = heading(exit, 0.24);
+
   const beacons = [-1, 1].map((side) => {
     const light = flare(scene, "#ff8e30", 5, root);
     light.position.set(side * 3.8, 1.7, 1.2);
@@ -29,9 +30,13 @@ export function noriaScene(scene: Scene, parent: TransformNode) {
   return (s: ShipState, n: Network | undefined, reduced: boolean) => {
     const saved = n?.noria === "saved";
     const elapsed = s.time - (s.noriaDeparture ?? -Infinity);
+    const patrol =
+      saved && s.noriaInService
+        ? outerTraffic(s).find((c) => c.noria)
+        : undefined;
     const visible =
-      (!saved || elapsed < 6) &&
-      V.DistanceSquared(s.pos, noria.pos) < 1500 ** 2;
+      (patrol || !saved || elapsed < 6) &&
+      V.DistanceSquared(s.pos, patrol?.pos ?? noria.pos) < 1500 ** 2;
     if (!visible && !ship?.root.isEnabled(false)) return;
     ship ??= tug(scene, parent);
     const { root, jets, plumes, beacons, sparks } = ship;
@@ -55,8 +60,12 @@ export function noriaScene(scene: Scene, parent: TransformNode) {
       }
     });
     if (!visible) return;
-    root.position.copyFrom(noria.pos);
-    if (saved) root.position.addInPlace(exit.scale(16 * elapsed * elapsed));
+    root.rotationQuaternion = patrol
+      ? heading(patrol.vel)
+      : heading(exit, 0.24);
+    root.position.copyFrom(patrol?.pos ?? noria.pos);
+    if (saved && !patrol)
+      root.position.addInPlace(exit.scale(16 * elapsed * elapsed));
     jets.setEnabled(saved);
     for (const light of plumes) light.setEnabled(saved);
     for (const light of beacons) {

@@ -6,6 +6,7 @@ import {
   FileCheck2,
   Scale,
 } from "lucide-react";
+import type { Consignment } from "../flight/berthCargo";
 import type { DockServices, Service } from "../flight/services";
 import { useText, sectorText } from "./language";
 import "./services.css";
@@ -59,7 +60,13 @@ export function DockPrompt({
   );
 }
 
-export function DockLinks({ panel }: { panel: DockPanel }) {
+export function DockLinks({
+  panel,
+  shipment,
+}: {
+  panel: DockPanel;
+  shipment?: Consignment;
+}) {
   const t = useText();
   return (
     <div className="dock-links" role="group" aria-label={t("Services du quai")}>
@@ -86,9 +93,27 @@ export function DockLinks({ panel }: { panel: DockPanel }) {
         );
       })}
       {panel.port && (
-        <button className="berth-link" onClick={panel.berth}>
+        <button
+          className="berth-link"
+          data-noria={shipment?.action}
+          onClick={panel.berth}
+        >
           <kbd aria-hidden="true">{panel.berthKey}</kbd>
-          {t(panel.port === "forge" ? "Accoster à Nacre" : "Entrer au sas")}
+          {shipment ? (
+            <span>
+              {t("Entrer au sas")}
+              <small>
+                {t(
+                  shipment.action === "deliver"
+                    ? "Livrer pour Noria"
+                    : "Fret de Noria",
+                )}{" "}
+                · +{shipment.fee} CR
+              </small>
+            </span>
+          ) : (
+            t(panel.port === "forge" ? "Accoster à Nacre" : "Entrer au sas")
+          )}
         </button>
       )}
       {panel.departure}

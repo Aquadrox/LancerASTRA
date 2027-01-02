@@ -579,3 +579,32 @@
   margin-top: 5px;
   accent-color: #60ffde;
 }
+
+.local-chart .cargo-contact.noria {
+  width: 12px;
+  height: 12px;
+  background: #64ffcf;
+  border-radius: 50%;
+  border: 2px solid #074d45;
+  box-shadow: 0 0 9px #55ffd1;
+}
+.local-chart .cargo-label b {
+  display: block;
+  text-align: right;
+  color: #7dffda;
+  margin-top: 4px;
+}
+.hud .voyager .noria-radio {
+  border-left: 2px solid #65ebc8;
+  background: linear-gradient(110deg, #07322ef5, #061122df);
+  color: #c5fff1;
+  padding: 0.55em 0.7em;
+  max-width: 18em;
+}
+.noria-radio b {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  color: #6fffd1;
+  margin-bottom: 0.25em;
+}

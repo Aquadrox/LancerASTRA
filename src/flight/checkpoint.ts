@@ -81,6 +81,9 @@ export function enterSector(bank: Legacy, saved?: SectorSave) {
       ship.nav = { ...nav, shortcut: undefined };
     }
   }
+  // A new free flight after a rescue has no departure animation to replay.
+  if (bank.network?.noria === "saved") ship.noriaDeparture ??= -6;
+  else ship.noriaDeparture = undefined;
   ship.perks = technology(bank);
   if (bank.aurore) {
     const f = ship.freight;

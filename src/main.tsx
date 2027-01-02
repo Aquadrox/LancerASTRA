@@ -2647,19 +2647,20 @@ function HUD() {
           strokeLinecap="round"
           fill="none"
         />
-        {civilTraffic(ship).map(({ pos, rival }, i) => {
+        {civilTraffic(ship).map(({ pos, rival, noria }, i) => {
           if (V.DistanceSquared(ship.pos, pos) > 500 ** 2) return null;
           const p = rel(pos);
           return (
             <rect
               key={"traffic" + i}
-              data-traffic={rival ? "ibis" : "civil"}
+              data-traffic={noria ? "noria" : rival ? "ibis" : "civil"}
               x={p.x * 0.19 - 4}
               y={-p.z * 0.19 - 4}
               width={8}
               height={8}
               fill="none"
-              stroke={rival ? "#dfabff" : "#ffc38a"}
+              rx={noria ? 4 : 0}
+              stroke={noria ? "#5affcf" : rival ? "#dfabff" : "#ffc38a"}
               strokeWidth={2.5}
             />
           );
@@ -3244,7 +3245,7 @@ async function init() {
               };
               audio.play("warning");
             } else {
-              audio.play("resonance");
+              audio.play(rescue.event === "greeting" ? "select" : "resonance");
             }
             checkpoint();
           }

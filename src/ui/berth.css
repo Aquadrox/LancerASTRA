@@ -170,3 +170,12 @@
     padding: 0.42em 0.65em;
   }
 }
+.bay-freight[data-noria] {
+  border-left-color: #65ebc8;
+  background: linear-gradient(110deg, #07322ef5, #061122f5);
+  color: #99ffdc;
+}
+.hud .dock-links .berth-link[data-noria] small {
+  color: #99ffdc;
+  margin: 0.15em 0 0;
+}

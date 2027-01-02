@@ -161,11 +161,13 @@ export type Navigation = {
   shortcut?: boolean;
 };
 export type Haul =
+  | { kind: "noria"; to: "echo" | "prism"; fee: number }
   | { kind: "sealed"; fee: 0; trace: number; quiet: boolean; watch?: Watch }
   | { kind: "delegation"; fee: 0 }
   | { kind: "cells" | "ore" | "aid"; fee: number };
 export type Network = {
   noria?: "heard" | "saved";
+  noriaGreeted?: boolean;
   accord?: Accord;
   seed: number;
   relief?: number;
@@ -691,6 +693,8 @@ export function cargo(s: ShipState) {
   return s.haul ? 6 : s.freight ? units(s.freight) : 0;
 }
 export function destinationText(s: ShipState) {
+  if (s.haul?.kind === "noria")
+    return s.haul.to === "echo" ? "Noria → Échos" : "Noria → Prisme";
   return s.haul?.kind === "delegation"
     ? "Délégation → Lyr"
     : s.haul?.kind === "sealed"

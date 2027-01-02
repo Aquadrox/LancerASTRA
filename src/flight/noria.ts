@@ -1,5 +1,7 @@
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import { network, noria, noriaIndex, type Network } from "./atlas";
+import { outerTraffic } from "./traffic";
+import { alertKind, arrivalBanner } from "./alerts";
 import type { Legacy } from "./expedition";
 import type { ShipState } from "./model";
 
@@ -64,6 +66,23 @@ export function tickNoria(s: ShipState, b: Legacy) {
   const n = network(b);
   const nav = s.nav!;
   if (nav.index === noriaIndex && n.noria !== "heard") resume(s);
+  if (
+    n.noria === "saved" &&
+    !n.noriaGreeted &&
+    s.noriaInService &&
+    !s.dockable &&
+    !alertKind(s) &&
+    !arrivalBanner(s)
+  ) {
+    const tug = outerTraffic(s).find((c) => c.noria);
+    if (tug && V.DistanceSquared(tug.pos, s.pos) <= 1050 ** 2) {
+      s.noriaGreetingAt = s.time;
+      return {
+        event: "greeting",
+        bank: { ...b, network: { ...n, noriaGreeted: true } },
+      } as const;
+    }
+  }
   if (!n.noria && withinRadio(s)) {
     s.noriaHeardAt = s.time;
     return {

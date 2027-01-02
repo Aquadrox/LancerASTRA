@@ -1,3 +1,4 @@
+import { service as expressLine } from "../flight/express";
 import { ExpressOffer } from "./Express";
 import type { Legacy } from "../flight/expedition";
 import { station, portName, type Port } from "../flight/missions";
@@ -63,6 +64,10 @@ export function Berth({
         ? "Approche du pont"
         : phases[phase];
   const loading = cargo?.action === "load";
+  const pending =
+    (cargo && !loading) ||
+    (ship.express?.finish !== undefined &&
+      expressLine(ship.express.from)?.to === here);
   const ready = time === berthSeconds;
   const wing = ship.group?.members.length ?? 0;
   return (
@@ -115,22 +120,27 @@ export function Berth({
             <strong>
               {t("Paiement reçu")} · +{payment} CR
             </strong>
-            {loading && (
-              <button onClick={showReturn}>{t("Voir le fret retour")}</button>
+            {(pending || loading) && (
+              <button onClick={showReturn}>
+                {t(pending ? "Autre livraison" : "Voir le fret retour")}
+              </button>
             )}
           </section>
         ) : (
           cargo && (
-            <section className="bay-freight">
+            <section className="bay-freight" data-noria={cargo.noriaTo}>
               <PackageOpen size={21} />
               <div>
                 <strong>
+                  {cargo.noriaTo && "Noria · "}
                   {t(cargo.cargo)}
-                  {cargo.count > 0 && " × " + cargo.count} → {cargo.destination}
+                  {cargo.count > 0 && " × " + cargo.count} →{" "}
+                  {t(cargo.destination)}
                 </strong>
                 <span>
                   {t(loading ? "À l’arrivée" : "À encaisser")} · +
                   {cargo.fee + cargo.bonus} CR
+                  {cargo.noriaTo && " · " + t("Sans limite de temps")}
                   {cargo.bonus > 0 &&
                     cargo.fee > 0 &&
                     " · Yuna +" + cargo.bonus + " CR " + t("inclus")}

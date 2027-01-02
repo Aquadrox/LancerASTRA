@@ -4,6 +4,8 @@ import {
   linkSeconds,
   rescueFee,
 } from "../flight/noria";
+import { alertKind, arrivalBanner } from "../flight/alerts";
+import { noriaFreight } from "../flight/berthCargo";
 import { banks, rechargeLoss } from "../flight/mist";
 import { EchoCompass } from "./EchoCompass";
 import type { PassageSignal } from "../flight/passage";
@@ -322,13 +324,18 @@ function LocalChart({
         {outerTraffic(ship).map((c, i) => (
           <i
             key={i}
-            className={"cargo-contact" + (c.rival ? " rival" : "")}
+            className={
+              "cargo-contact" + (c.noria ? " noria" : c.rival ? " rival" : "")
+            }
             style={place(c.pos)}
-            aria-label={c.rival ? "Ibis" : t("Cargo civil")}
+            aria-label={c.noria ? "Noria" : c.rival ? "Ibis" : t("Cargo civil")}
           />
         ))}
         {veil && <span className="mist-label">◌ {t("Brume ionisée")}</span>}
-        <span className="cargo-label">◆ {t("Ligne de fret")}</span>
+        <span className="cargo-label">
+          ◆ {t("Ligne de fret")}
+          {veil && ship.noriaInService && <b>● Noria</b>}
+        </span>
         {contacts
           .filter(({ site }) =>
             [x(site.pos), y(site.pos)].every((c) => c >= 0 && c <= 100),
@@ -818,6 +825,13 @@ export function Navigator({
     p = objective(nav),
     n = network(b),
     ready = p.to ? s.distance <= p.radius : s.dockable;
+  const shipment = panel && noriaFreight(s, b);
+  const greeting =
+    nav.system === "voile" &&
+    s.noriaGreetingAt !== undefined &&
+    s.time - s.noriaGreetingAt < 7 &&
+    !alertKind(s) &&
+    !arrivalBanner(s);
   const helping = nav.index === noriaIndex;
   const linking = helping && nav.linkStarted !== undefined;
   const light = isOutpost(p) ? approachLight(s) : undefined;
@@ -950,6 +964,16 @@ export function Navigator({
             </span>
           </button>
         )}
+        {greeting && !panel && (
+          <p role="status" className="noria-radio">
+            <b>
+              <Radio size={14} /> Noria
+            </b>
+            {t(
+              "Merci pour le dépannage. On a du fret pour toi aux deux quais.",
+            )}
+          </p>
+        )}
         {effect && (
           <p style={{ color: "#ffdc8c" }}>{t(resonanceEffects[effect])}</p>
         )}
@@ -979,7 +1003,7 @@ export function Navigator({
                     : t("Reste près du cargo")}
                 </p>
               ))}
-        {panel && <DockLinks panel={panel} />}
+        {panel && <DockLinks panel={panel} shipment={shipment} />}
         {ready &&
           choices.slice(decision ? 0 : 1).map((o) => (
             <button className="distress" key={o.job} onClick={() => act(o.job)}>
