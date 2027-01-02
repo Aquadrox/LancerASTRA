@@ -1,5 +1,6 @@
 import type { Enemy } from "./combat";
-import type { GameSettings, ShipState } from "./model";
+import { travelVoice } from "./travel";
+import type { GameSettings, ShipState, FlightInput } from "./model";
 import {
   groups,
   level,
@@ -62,6 +63,23 @@ const layers: Record<Effect, Layer[]> = {
   ],
   explosion: [["burst", 0.58, 1]],
   boost: [["boost", 0.205, 1.14]],
+  ignition: [
+    ["button", 0.5, 0.82],
+    ["impact", 0.36, 0.72],
+  ],
+  decelerate: [
+    ["laser", 0.14, 0.76],
+    ["button", 0.32, 0.58, 0.11],
+  ],
+  cancelCharge: [["button", 0.35, 0.54]],
+  portal: [
+    ["impact", 0.34, 0.54],
+    ["boost", 0.22, 1.72],
+  ],
+  wormhole: [
+    ["burst", 0.18, 0.83],
+    ["laser", 0.15, 0.52, 0.06],
+  ],
   salvo: [["missile", 0.51, 1]],
   // A short intake and mechanical latch leave the beam and lock tones audible.
   siphon: [
@@ -97,7 +115,7 @@ const signals: Partial<Record<Effect, number[]>> = {
 };
 // Reuse the textured middle of the existing mono thrust recording. Crossfade
 // the seam once on decode, leaving the original afterburner intact.
-function passLoop(ctx: BaseAudioContext, boost: AudioBuffer) {
+function thrustLoop(ctx: BaseAudioContext, boost: AudioBuffer) {
   const rate = boost.sampleRate;
   const start = Math.round(rate * 0.25),
     length = Math.round(rate * 1.2),
@@ -113,7 +131,7 @@ function passLoop(ctx: BaseAudioContext, boost: AudioBuffer) {
   }
   return clip;
 }
-function passChannel(ctx: AudioContext, clip: AudioBuffer, out: GainNode) {
+function thrustChannel(ctx: AudioContext, clip: AudioBuffer, out: GainNode) {
   const source = ctx.createBufferSource(),
     filter = ctx.createBiquadFilter(),
     gain = ctx.createGain(),
@@ -128,8 +146,9 @@ function passChannel(ctx: AudioContext, clip: AudioBuffer, out: GainNode) {
 }
 
 export class CockpitAudio {
-  private passClip?: AudioBuffer;
-  private passes = new Map<Enemy, ReturnType<typeof passChannel>>();
+  private thrustClip?: AudioBuffer;
+  private travel?: ReturnType<typeof thrustChannel>;
+  private passes = new Map<Enemy, ReturnType<typeof thrustChannel>>();
   private ctx?: AudioContext;
   private master?: GainNode;
   private thrust?: GainNode;
@@ -197,7 +216,7 @@ export class CockpitAudio {
                 loop.connect(this.thrust!);
                 loop.start();
               } else if (name === "boost")
-                this.passClip = passLoop(ctx, buffer);
+                this.thrustClip = thrustLoop(ctx, buffer);
               else if (name === "button") this.play("button");
             })
             .catch(() => console.warn("Son indisponible", name));
@@ -220,7 +239,11 @@ export class CockpitAudio {
       this.lastMix = mix;
     }
   }
-  update(settings: GameSettings, ship?: ShipState) {
+  update(
+    settings: GameSettings,
+    ship?: ShipState,
+    drive?: FlightInput["travel"],
+  ) {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
     this.applyMix(settings, now);
@@ -242,10 +265,42 @@ export class CockpitAudio {
     this.accelerating = active;
     this.followBeam(ship, now);
     this.followPasses(ship, now);
+    this.followTravel(ship?.freight ? drive : undefined, now);
+  }
+
+  private followTravel(drive: FlightInput["travel"], now: number) {
+    if (
+      !drive ||
+      !this.thrustClip ||
+      !this.lastVolume ||
+      !this.lastMix?.engine
+    ) {
+      if (this.travel) {
+        this.travel.gain.gain.setTargetAtTime(0, now, 0.016);
+        this.travel.source.stop(now + 0.085);
+        this.travel = undefined;
+      }
+      return;
+    }
+    const voice = travelVoice(drive);
+    if (!this.travel) {
+      this.travel = thrustChannel(
+        this.ctx!,
+        this.thrustClip,
+        this.buses.engine,
+      );
+      this.travel.source.playbackRate.value = voice.pitch;
+      this.travel.filter.frequency.value = voice.cutoff;
+      this.travel.source.start(now);
+    }
+    const ch = this.travel;
+    ch.source.playbackRate.setTargetAtTime(voice.pitch, now, 0.06);
+    ch.filter.frequency.setTargetAtTime(voice.cutoff, now, 0.06);
+    ch.gain.gain.setTargetAtTime(voice.gain, now, 0.045);
   }
 
   private followPasses(ship: ShipState | undefined, now: number) {
-    const clip = this.passClip;
+    const clip = this.thrustClip;
     if (!clip) return;
     const audible =
       this.lastVolume && this.lastMix?.engine && ship?.fight ? ship : undefined;
@@ -260,7 +315,7 @@ export class CockpitAudio {
     for (const v of voices) {
       let ch = this.passes.get(v.enemy);
       if (!ch) {
-        ch = passChannel(this.ctx!, clip, this.buses.engine);
+        ch = thrustChannel(this.ctx!, clip, this.buses.engine);
         ch.pan.pan.value = v.pan;
         ch.filter.frequency.value = v.cutoff;
         ch.source.playbackRate.value = v.pitch;
@@ -338,11 +393,11 @@ export class CockpitAudio {
     if (id !== this.sampleId || !this.ctx || !this.lastVolume) return;
     const out = (this.demo = this.ctx.createGain());
     out.connect(this.buses[group]);
-    if (group === "engine" && this.passClip) {
+    if (group === "engine" && this.thrustClip) {
       // Let the pilot check both channels without having to start a fight.
       const now = this.ctx.currentTime;
       for (const side of [-1, 1]) {
-        const ch = passChannel(this.ctx, this.passClip, out);
+        const ch = thrustChannel(this.ctx, this.thrustClip, out);
         const start = now + (side === -1 ? 0 : 0.88);
         ch.pan.pan.value = side * 0.75;
         ch.filter.frequency.value = 900;

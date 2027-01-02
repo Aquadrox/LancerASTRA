@@ -49,3 +49,80 @@ test("radar, voyage, amarrage au Levant et reprise à quai", async ({
   await page.locator(".travel-status").waitFor({ state: "hidden" });
   expect(errors).toEqual([]);
 });
+
+test("le son du voyage suit le guidage et cesse au freinage, en pause et en mode muet", async ({
+  page,
+}) => {
+  test.setTimeout(155000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  // Only the main reactor and the travel drive loop in free flight. The
+  // reactor never stops, even while muted. Observe the second loop's life.
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    let count = 0;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.loop) {
+        const data = document.documentElement.dataset;
+        data.loops = String(++count);
+        this.addEventListener("ended", () => {
+          data.loops = String(--count);
+        });
+      }
+      start.apply(this, args);
+    };
+  });
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const key = (code: string) => page.keyboard.press(code);
+  const loops = (n: number) =>
+    expect(page.locator("html")).toHaveAttribute("data-loops", String(n), {
+      timeout: 12000,
+    });
+  const charging = page.locator('[data-drive="charging"]');
+  await page.goto("/?webgl");
+  await click("Paramètres");
+  await click("Éco");
+  await click("Retour");
+  await click("Secteur libre");
+  await key("KeyL");
+  await loops(2);
+  await expect(charging).toContainText("Moteur de voyage");
+  await key("Escape");
+  await loops(1);
+  await click("Reprendre");
+  await expect(charging).toHaveCount(0);
+  await key("KeyN");
+  await click("Radar local");
+  await click("Changer de cap · Docks du Levant");
+  await page.locator(".freight-prompt.cruise").click();
+  await expect(charging).toBeVisible({ timeout: 30000 });
+  await loops(2);
+  await expect(page.locator('[data-drive="locked"]')).toContainText(
+    "2200 m/s",
+    { timeout: 45000 },
+  );
+  // One tap can fall entirely between animation frames.
+  await key("KeyS");
+  await expect(page.locator(".speed")).toContainText("Sortie de voyage");
+  await loops(1);
+  await expect(page.locator(".travel-status")).toHaveCount(0);
+  await key("Escape");
+  await click("Paramètres");
+  await click("Mixage audio");
+  await click("Couper le son");
+  await click("Retour");
+  await click("Retour");
+  await click("Reprendre");
+  await key("KeyL");
+  await expect(charging).toBeVisible();
+  await expect(page.locator(".travel-status progress")).not.toHaveAttribute(
+    "value",
+    "0",
+  );
+  await loops(1);
+  await key("KeyS");
+  await expect(page.locator(".speed")).toContainText("Charge interrompue");
+  await loops(1);
+  expect(errors).toEqual([]);
+});

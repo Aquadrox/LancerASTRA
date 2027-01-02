@@ -839,3 +839,33 @@ kbd {
   display: inline-block;
   font: bold 18px sans-serif;
 }
+
+.travel-status[data-drive="locked"] {
+  border-color: #62ffc8;
+  color: #9bffdc;
+  background: #04242aeb;
+}
+.travel-status[data-drive="locked"] progress {
+  accent-color: #62ffc8;
+}
+.travel-status[data-drive="aligning"] {
+  border-color: #ffc979;
+  color: #ffda9f;
+}
+
+.travel-status kbd {
+  padding: 0.1em 0.35em;
+  font: inherit;
+}
+@media (max-width: 960px) {
+  .travel-status {
+    padding: 6px 8px;
+    font-size: 11px;
+    gap: 5px 8px;
+  }
+}
+@media (max-width: 740px) {
+  .travel-status {
+    grid-template-columns: auto;
+  }
+}

@@ -436,6 +436,12 @@ export class ShipState {
   get speed() {
     return this.vel.length();
   }
+  // The brake can be tapped and released between two simulation ticks.
+  cancelTravel(input: FlightInput) {
+    if (input.travel?.axis && this.speed > this.specs.speed)
+      this.vel.normalize().scaleInPlace(this.specs.speed);
+    input.travel = undefined;
+  }
   get forward() {
     return V.Forward().applyRotationQuaternion(this.q);
   }
@@ -603,18 +609,20 @@ export class ShipState {
           distance > (running ? 860 : input.travel ? 1450 : 3000))
       )
     ) {
-      input.travel = undefined;
+      this.cancelTravel(input);
     } else {
       if (
         !input.travel ||
         input.travel.manual !== manual ||
         (!manual && !input.travel.target?.equals(aim))
-      )
+      ) {
+        this.cancelTravel(input);
         input.travel = {
           manual,
           frames: 0,
           target: manual ? undefined : aim.clone(),
         };
+      }
       const drive = input.travel;
       if (drive.frames < travelFrames) drive.frames++;
       if (
@@ -641,7 +649,6 @@ export class ShipState {
       }
     }
     const axis = input.travel?.axis;
-    if (running && !axis) this.vel.normalize().scaleInPlace(this.specs.speed);
     const guiding = !!this.freight && assist && !convoy && !lane;
     if (assist) {
       const goal =

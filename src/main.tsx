@@ -214,8 +214,35 @@ import {
 } from "./flight/model";
 import { initial, restore, save } from "./flight/storage";
 import { CockpitAudio } from "./flight/audio";
+import {
+  travelPhase,
+  travelCue,
+  travelCountdown,
+  type TravelPhase,
+} from "./flight/travel";
 
 const audio = new CockpitAudio();
+let lastDrive: TravelPhase = "idle";
+let driveNotice: { text: string; until: number } | undefined;
+
+function resetTravelFeedback() {
+  lastDrive = "idle";
+  driveNotice = undefined;
+}
+function travelFeedback() {
+  const phase = travelPhase(input.travel);
+  const cue = travelCue(lastDrive, phase);
+  lastDrive = phase;
+  if (phase !== "idle") driveNotice = undefined;
+  if (!cue) return;
+  audio.play(cue);
+  if (phase === "idle") {
+    driveNotice = {
+      text: cue === "decelerate" ? "Sortie de voyage" : "Charge interrompue",
+      until: ship.time + 1.5,
+    };
+  }
+}
 const canvas = document.querySelector("canvas")!;
 let pilot = initial;
 let report: Report | undefined;
@@ -328,6 +355,7 @@ function clear() {
   capture = null;
 }
 function change(next: GameState) {
+  resetTravelFeedback();
   departure = undefined;
   if (next === "flight" && ship.moored) {
     ship.moored = undefined;
@@ -893,7 +921,8 @@ function travel(job?: Job) {
     prev.copyFrom(ship.pos);
     orientation.copyFrom(ship.q);
     clear();
-    audio.play("boost");
+    resetTravelFeedback();
+    audio.play(p.worm ? "wormhole" : "portal");
     receipt = { text: "", until: 0 };
   } else {
     if (!ship.dockable) return;
@@ -1278,7 +1307,8 @@ window.addEventListener("keydown", (e) => {
         const cancel = !!input.travel;
         clear();
         input.travel = cancel ? undefined : { manual: true, frames: 0 };
-        audio.play("select");
+        if (!cancel) audio.play("select");
+        travelFeedback();
         refresh();
       }
       return;
@@ -1306,6 +1336,7 @@ window.addEventListener("keydown", (e) => {
           "boost",
         ].includes(match)
       ) {
+        if (match === "brake" && input.travel) ship.cancelTravel(input);
         input.keys.delete("assist");
         if (input.cruise) toggleCruise();
       }
@@ -2200,6 +2231,7 @@ function Overlay() {
 }
 function HUD() {
   const t = useText();
+  const phase = travelPhase(input.travel);
   const inverse = ship.q.conjugate();
   const rel = (p: V) => p.subtract(ship.pos).applyRotationQuaternion(inverse);
   // One radar path instead of reconciling hundreds of SVG elements per frame.
@@ -2303,21 +2335,25 @@ function HUD() {
       }
     >
       {(input.travel || bearing) && (
-        <div className="travel-status">
+        <div className="travel-status" data-drive={phase}>
           {input.travel && (
             <>
               <b>
-                {key("travel")} ·{" "}
                 {t(input.travel.axis ? "Cap verrouillé" : "Moteur de voyage")}
               </b>
               <span>
                 {input.travel.axis
                   ? travelSpeed + " m/s"
-                  : ((travelFrames - input.travel.frames) * step).toFixed(1) +
-                    " s"}{" "}
-                · {t("Couper")} {key("travel")}
+                  : phase === "aligning"
+                    ? t("Alignement")
+                    : travelCountdown(input.travel.frames) + " s"}{" "}
+                · {t("Couper")} <kbd>{key("travel")}</kbd>
               </span>
-              <progress value={input.travel.frames} max={travelFrames} />
+              <progress
+                aria-label={t("Moteur de voyage")}
+                value={input.travel.frames}
+                max={travelFrames}
+              />
             </>
           )}
           {bearing && (
@@ -2556,15 +2592,19 @@ function HUD() {
         <b>{Math.round(ship.speed)}</b> m/s
         <br />
         <span>
-          {ship.freight?.lane
-            ? t("Voie rapide")
-            : guide
-              ? "Auto"
-              : ship.boosting
-                ? t("Postcombustion")
-                : input.keys.has("drift")
-                  ? t("Dérive")
-                  : key("forward") + " / " + key("brake") + "　" + t("Gaz")}
+          {driveNotice && ship.time < driveNotice.until
+            ? t(driveNotice.text)
+            : input.travel
+              ? key("brake") + " · " + t("Freiner")
+              : ship.freight?.lane
+                ? t("Voie rapide")
+                : guide
+                  ? "Auto"
+                  : ship.boosting
+                    ? t("Postcombustion")
+                    : input.keys.has("drift")
+                      ? t("Dérive")
+                      : key("forward") + " / " + key("brake") + "　" + t("Gaz")}
         </span>
       </div>
       <svg className="radar" viewBox="-110 -110 220 220">
@@ -3335,7 +3375,12 @@ async function init() {
       )
         checkpoint();
       if (mode !== "flight") acc = 0;
-      audio.update(pilot.settings, mode === "flight" ? ship : undefined);
+      if (mode === "flight" && ship.freight) travelFeedback();
+      audio.update(
+        pilot.settings,
+        mode === "flight" ? ship : undefined,
+        input.travel,
+      );
     } else acc = 0;
     if (
       (panel ||

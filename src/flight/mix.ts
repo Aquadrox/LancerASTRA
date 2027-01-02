@@ -15,6 +15,11 @@ export type Effect =
   | "empty"
   | "success"
   | "lost"
+  | "ignition"
+  | "decelerate"
+  | "cancelCharge"
+  | "portal"
+  | "wormhole"
   | "boost"
   | "hot"
   | "ready";
@@ -30,6 +35,11 @@ export const presets = {
 
 export const routeSound = {
   boost: "engine",
+  ignition: "engine",
+  decelerate: "engine",
+  cancelCharge: "engine",
+  portal: "engine",
+  wormhole: "engine",
   rupture: "combat",
   shoot: "combat",
   cannon: "combat",

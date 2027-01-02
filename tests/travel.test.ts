@@ -1,3 +1,11 @@
+import {
+  type TravelPhase,
+  travelCue,
+  travelPhase,
+  travelCountdown,
+  travelVoice,
+} from "../src/flight/travel";
+import { routeSound } from "../src/flight/mix";
 import { it, expect } from "vitest";
 import { Vector3 as V } from "@babylonjs/core/Maths/math.vector";
 import {
@@ -208,4 +216,88 @@ it.each([
   expect(s.guidanceStop).toBeUndefined();
   expect(s.collisionAt).toBeUndefined();
   expect(requestBerth(s)).toBe(true);
+});
+
+it("ne signale le verrouillage qu’au départ réel et la sortie une seule fois", () => {
+  const s = enterSector(freshLegacy()),
+    i = newInput();
+  s.pos.set(8500, 9000, 0);
+  i.travel = { manual: true, frames: 0 };
+  let phase: TravelPhase = travelPhase(i.travel),
+    last = travelVoice(i.travel);
+  const cues = [];
+  for (let n = 0; n < travelFrames + 18; n++) {
+    s.tick(i);
+    const next = travelPhase(i.travel);
+    const cue = travelCue(phase, next);
+    if (cue) cues.push(cue);
+    const voice = travelVoice(i.travel!);
+    if (n < travelFrames - 1) {
+      expect(cues).toHaveLength(0);
+      expect(voice.pitch).toBeGreaterThan(last.pitch);
+      expect(voice.cutoff).toBeGreaterThan(last.cutoff);
+      expect(voice.gain).toBeGreaterThan(last.gain);
+      expect(+travelCountdown(i.travel!.frames)).toBeGreaterThan(0);
+    } else if (cue) {
+      expect(s.speed).toBe(travelSpeed);
+      expect(voice.pitch).toBeLessThan(last.pitch);
+    }
+    last = voice;
+    phase = next;
+  }
+  expect(cues).toEqual(["ignition"]);
+  s.cancelTravel(i);
+  expect(travelCue(phase, travelPhase(i.travel))).toBe("decelerate");
+  expect(s.speed).toBeCloseTo(s.specs.speed);
+  s.tick(i);
+  expect(travelCue("idle", travelPhase(i.travel))).toBeUndefined();
+});
+
+it("à pleine charge le guidage attend encore l’axe et peut être interrompu", () => {
+  const s = enterSector(freshLegacy()),
+    i = newInput();
+  s.pos.set(8500, 9000, 0);
+  s.nav = { seed: 81, system: "khepri", index: 0 };
+  i.cruise = true;
+  i.travel = {
+    manual: false,
+    frames: travelFrames - 1,
+    target: s.target.pos.clone(),
+  };
+  s.tick(i);
+  expect(travelPhase(i.travel)).toBe("aligning");
+  expect(travelCue("charging", travelPhase(i.travel))).toBeUndefined();
+  expect(travelCue("aligning", "locked")).toBe("ignition");
+  i.keys.add("brake");
+  s.tick(i);
+  expect(travelCue("aligning", travelPhase(i.travel))).toBe("cancelCharge");
+  expect(s.speed).toBeLessThan(travelSpeed);
+});
+
+it("la coupure d’une charge ne ralentit pas le vol normal et ne survit pas à la reprise", () => {
+  const s = enterSector(freshLegacy()),
+    i = newInput();
+  s.vel.set(0, 0, 52);
+  i.travel = { manual: true, frames: 595 };
+  s.cancelTravel(i);
+  expect(i.travel).toBeUndefined();
+  expect(s.speed).toBe(52);
+  expect(travelCue("charging", "idle")).toBe("cancelCharge");
+  expect(travelCountdown(0)).toBe("10.0");
+  expect(travelCountdown(599)).toBe("0.1");
+  const save = structuredClone(sectorSave(s));
+  expect(save.flight).not.toHaveProperty("travel");
+  expect(enterSector(freshLegacy(), save).speed).toBe(52);
+});
+
+it("le moteur, sa coupure et les deux sauts respectent le même curseur", () => {
+  for (const cue of [
+    "ignition",
+    "decelerate",
+    "cancelCharge",
+    "portal",
+    "wormhole",
+  ] as const)
+    expect(routeSound[cue]).toBe("engine");
+  expect(routeSound.warning).toBe("alerts");
 });
