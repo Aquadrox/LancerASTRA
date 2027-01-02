@@ -1,4 +1,4 @@
-# LancerASTRA · La Fracture 0.9.0-beta.45
+# LancerASTRA · La Fracture 0.9.0-beta.46
 
 [Carnet de revue du pilote](docs/REVUE.md) · [Feuille de route](docs/ROADMAP.md)
 
@@ -9,6 +9,12 @@ Jeu solo en 3D pour navigateur sur ordinateur. Commence en Vanguard et constitue
 ## Jouer hors connexion
 
 Dans [GitHub Actions](https://github.com/Aquadrox/LancerASTRA/actions/workflows/check.yml), ouvrez la dernière exécution réussie de la branche main et téléchargez **LancerASTRA-portable** sous Artifacts avec votre compte GitHub. Extrayez le ZIP et ouvrez le fichier HTML dans un navigateur avec WebGL 2. Le ZIP du bouton Code contient les sources de développement. Son index.html requiert Vite.
+
+## Secourir Noria · 0.9.0-beta.46
+
+En quittant le Laboratoire du Prisme vers le Relais des Échos, écoute la radio. Un cargo dérive dans la brume. **C** permet de viser Noria puis de reprendre ton cap à tout moment. Tu as filé trop vite ? Le SOS reste sur le radar du Voile après réception.
+
+[Voir Noria](docs/noria.jpg) · [Dépanner le cargo](docs/MONDE_OUVERT.md#secourir-noria)
 
 ## Traverser le Voile · 0.9.0-beta.45
 

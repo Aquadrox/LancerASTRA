@@ -405,9 +405,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Pilotage.** Partager les volumes entre le radar et le vol. Laisser libre la ligne de fret Prisme–Échos. Permettre de passer au-dessus ou en dessous, indiquer la perte de recharge et garder la neutralisation près de l’Écho. [Guide du Voile](MONDE_OUVERT.md#traverser-le-voile).
 - [x] **Lecture du cap.** Dégager la distance de la cible près de l’arc de postcombustion. Conserver la projection du losange et la destination choisie.
 - [ ] **Essais pilote.** Vérifier l’échelle, les contrastes et la fluidité en [β45A à β45E](REVUE.md), en conservant les essais précédents.
-- [ ] **Suite.** Donner une raison de quitter la ligne de fret. Introduire un appel de détresse facultatif dans une nappe du Voile, repérable en vol libre. Permettre au pilote de secourir le vaisseau ou de poursuivre sa route en gardant ses missions et son cap.
+- [x] **Suite.** Appel de détresse facultatif dans une nappe du Voile livré en β46.
 
+## Vers la 1.0 · Secourir Noria · 0.9 bêta 46
 
+- [x] **Exploration.** Capter le SOS depuis la ligne de fret du Voile et garder le contact au radar après réception. Laisser passer le pilote sans le détourner.
+- [x] **Dépannage.** Rejoindre le cargo dans la brume, lui transférer de l’énergie pendant quatre secondes, voir ses moteurs repartir et recevoir 75 CR une seule fois. [Guide du secours](MONDE_OUVERT.md#secourir-noria).
+- [x] **Continuité.** Rendre le cap au pilote sur annulation ou réussite. Préserver la cargaison, les contrats et la progression du transfert en cas de suspension.
+- [ ] **Essais pilote.** Évaluer le délai de réponse, l’approche et le retour au cap en [β46A à β46E](REVUE.md). Les vérifications antérieures restent ouvertes.
+- [ ] **Suite.** Donner une conséquence visible au secours. Faire recroiser Noria en service sur la ligne Prisme–Échos après son dépannage, avec un salut radio discret et une offre de fret facultative au quai.
 
 ## Validation de la 0.3
 

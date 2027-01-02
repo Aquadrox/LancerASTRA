@@ -1,5 +1,17 @@
 # Serments · Monde ouvert
 
+## Secourir Noria
+
+En **Secteur libre**, rejoins le Voile par Oris. Depuis le Laboratoire du Prisme, vise le Relais des Échos et suis la ligne de fret. À moins de 4,3 km de Noria, le cockpit affiche **SOS · Noria**. Le premier appel reste accessible au moins dix secondes de vol dans le Voile. Tu peux continuer tout droit. Après réception, retrouve le cargo dans **N → Radar local** ou dans la liste des contacts du Voile, même après un saut.
+
+- **C** ou un clic sur le SOS remplace temporairement la cible. Le nom du cap précédent reste sous **Reprendre le cap**. Presse **C** à nouveau pour le retrouver ou choisis une autre destination avec **N** pour le remplacer.
+- Pilote à vue ou clique sur **Activer le guidage**. Près des feux orange, freine avec **S**. À 95 m ou moins et sous 35 m/s, presse **F** une fois. Garde la position quatre secondes. Si la liaison se coupe, rapproche-toi et relance le transfert.
+- Les moteurs du cargo repartent. Tu gagnes **75 CR** et retrouves ta cible aux commandes de ton vaisseau. Relance le guidage si tu le souhaites. Le secours laisse tes contrats et ton fret en place. Le chronomètre d’une course express continue pendant le détour.
+
+![Transfert d’énergie au cœur du Voile](noria.jpg)
+
+Le secours est facultatif et unique par profil. La brume réduit toujours la recharge du bouclier. Le transfert ne consomme ni cargaison ni équipement.
+
 ## Traverser le Voile
 
 Depuis Khepri, rejoins Oris puis le Voile. La **Balise des brumes** est un bon premier cap. Un banc s’interpose à mi-chemin, puis les étoiles réapparaissent avant la brume centrale. Pour prendre le temps d’observer les filaments, presse **S** avant le banc et relance les gaz avec **Z**. À pleine vitesse, tu le traverses en quelques secondes.
