@@ -1,5 +1,19 @@
 # Serments · Monde ouvert
 
+## Reprendre le cap
+
+En **Secteur libre**, vise une destination sur **N** puis clique sur **Activer le guidage** ou maintiens **Espace**. Si tu as activé le guidage à bascule, une pression suffit. Pendant un grand virage, **Alignement** montre l’angle restant vers le cap de manœuvre. Le vaisseau coupe les gaz, pivote et reprend progressivement sa poussée dès que le nez est assez proche du cap. Le freinage au quai et les détours gardent la priorité dans le panneau d’objectif.
+
+| Repère | Lecture | Que faire |
+| --- | --- | --- |
+| Bleu · Proximité | Côté du centre de l’obstacle le plus proche, distance libre entre les deux volumes sous 35 m. | Surveille ce côté. Tu peux longer la structure. |
+| Rouge · Impact possible | À partir de 35 m/s, la trajectoire risque de couper un obstacle dans les 1,4 s. La direction vise le premier impact prévu, même si un autre objet est plus proche. | Freine avec **S** ou dévie. La touche affichée suit tes réglages. |
+| Rouge · Impact | Le vaisseau a subi un choc. | Vérifie ton bouclier et dégage la coque. |
+
+Les directions sont relatives au vaisseau. Le calcul porte sur les obstacles fixes. Pendant un pivot guidé sans poussée, il tient compte du ralentissement déjà engagé. En vol manuel, les alertes ne modifient pas les commandes. Un passage lent peut encore provoquer un choc.
+
+Un clic gauche dans le vide ou une commande de vol (gaz, frein, déplacement latéral, roulis, dérive ou postcombustion) annule le guidage libre, même avec **Espace** maintenu. Relâche puis presse de nouveau pour le réactiver. En cas de coupure devant une roche à Oris ou Lyr, attends l’arrêt. Si **Contourner** apparaît, clique dessus ou presse **R** par défaut. Tu peux aussi te dégager à la main. L’escorte rapprochée et la voie rapide gardent leurs commandes propres.
+
 ## Feux d’approche
 
 Les onze terminaux extérieurs reprennent les formes et les couleurs de leurs ponts. À Lyr, les ailettes de l’observatoire s’ouvrent en éventail et les cadres du Fjord dessinent un chantier. Dans le Voile, cherche la croix du Prisme ou les trois bobines des Échos. [Les repères des six systèmes](#sortie-de-sas) restent visibles sur les ponts.

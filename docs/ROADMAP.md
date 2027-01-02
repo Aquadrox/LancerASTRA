@@ -301,7 +301,7 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Raffinerie** — Déployer un pont ouvert avec portique mobile, conteneurs, convoyeurs et table élévatrice. Garder la vue stable et la sortie immédiate sur les deux plateformes.
 - [x] **Fret depuis la plateforme** — Afficher cargaison, destination et montant avant validation. Livrer, encaisser puis choisir librement le retour. Conserver le service extérieur et tester l’aller-retour des huit coques avec trois ailiers. [Règles et limites](MONDE_OUVERT.md#pont-nacre).
 - [ ] **Essais pilote** — Vérifier la sensation d’échelle, la visibilité des boutons et la distinction entre paiement reçu et prime à venir dans Brave. Voir [β32A à β32E](REVUE.md).
-- [ ] **Suite vers la 1.0** — Améliorer le guidage en approche libre et après un grand écart de cap. Tester les arrivées latérales et les départs dos au quai, distinguer l’alerte de proximité d’une collision imminente et garantir la reprise en main immédiate.
+- [x] **Approche libre** — Guidage après changement de cap, alertes et reprise en main livrés en β38. Les essais pilote restent ouverts.
 
 ## Vers la 1.0 · Horizons lointains · 0.9 bêta 33
 
@@ -311,7 +311,7 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Chasseurs et stations.** Passes décalées, tirs anticipés, réaction aux impacts. Pont d’amarrage sur chaque station, services locaux et reprise après ancrage. [Étude et choix](RECHERCHE_VOYAGE.md).
 - [x] **Sorties de porte.** Dégagement autour des axes de départ et alignement sur le bord du quai de Nacre en approche oblique. `npm run balance:travel` simule les changements de cap vers 58 trajets par coque, hors épave aléatoire.
 - [ ] **Essais pilote.** Vérifier les temps morts, la lisibilité du radar, la difficulté des passes et le confort des arrivées dans Brave. Voir [β33A à β33F](REVUE.md).
-- [ ] **Suite.** Trafic extérieur livré en β34, ponts et décollages en β35. Choix du trajet livré en β36. Conserver les essais d’approche libre de la bêta 32.
+- [x] **Suite.** Trafic extérieur livré en β34, ponts et décollages en β35, choix du trajet en β36, repères et guidage en β37 et β38. Essais d’approche libre conservés.
 
 ## Vers la 1.0 · Courriers orbitaux · 0.9 bêta 34
 
@@ -341,7 +341,15 @@ Le [guide du monde ouvert](MONDE_OUVERT.md) détaille les interactions, les fact
 - [x] **Signal du quai ciblé.** Feux latéraux et balisage du sas à 450 m, indication de freinage en manuel et sous guidage, confirmation à portée. [Commandes et seuils](MONDE_OUVERT.md#feux-dapproche).
 - [x] **Coût à distance.** Un seul maillage par terminal lointain. Détails construits à la première approche à moins de 650 m de la caméra en Éco ou 1,1 km en qualité supérieure, avec 120 m de marge au retour.
 - [ ] **Essais pilote.** Reconnaissance par la forme, lisibilité à contre-jour, freinage par coque et fluidité de la première approche dans Brave. Voir [β37A à β37E](REVUE.md).
-- [ ] **Suite.** Fiabiliser les reprises de guidage après un virage important ou une arrivée latérale. Distinguer proximité et risque de collision, puis vérifier la reprise en main. Conserver les essais de combat en attente.
+- [x] **Reprises de guidage.** Traitement des virages et alertes repris en β38.
+
+## Vers la 1.0 · Reprendre le cap · 0.9 bêta 38
+
+- [x] **Virage guidé.** Pivoter dans le plan du cap visé, mesurer la dérive pendant la décélération, rétablir la poussée progressivement et afficher l’angle restant. Rejouer les cinq demi-tours interrompus à Lyr.
+- [x] **Priorité au pilote.** Céder les commandes au clic ou à l’appui sur une commande de vol. Protéger le guidage maintenu devant les obstacles et garder les détours facultatifs.
+- [x] **Lecture du danger.** Distinguer le flanc proche en mètres du risque d’impact en secondes, avec direction relative et frein configuré. [Repères en vol](MONDE_OUVERT.md#reprendre-le-cap).
+- [ ] **Essais pilote.** Vérifier la douceur du retour des gaz, la lisibilité sur petit écran et la reprise de contrôle dans Brave. Voir [β38A à β38E](REVUE.md). Conserver les essais des passes ennemies en β33F.
+- [ ] **Suite.** Rendre les croisements avec les chasseurs plus lisibles en combat rapproché. Aider à retrouver le tireur après une passe et à distinguer son dégagement d’une nouvelle attaque. Vérifier la pression des groupes et le coût du rendu.
 
 ## Validation de la 0.3
 
