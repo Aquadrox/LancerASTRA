@@ -1,7 +1,7 @@
 import { bearing } from "../flight/aim";
 import type { CSSProperties } from "react";
 import { ScanLine, Crosshair, ShieldAlert, TriangleAlert } from "lucide-react";
-import { alertKind, horizon } from "../flight/alerts";
+import { alertKind, arrivalBanner, horizon } from "../flight/alerts";
 import type { ShipState } from "../flight/model";
 import { arrivalDelay, volleyDelay } from "../flight/manta";
 import { beamCharge } from "../flight/combat";
@@ -146,9 +146,9 @@ export function FlightAlert({
       />
     );
   if (!kind) {
-    const nav = s.nav;
-    if (nav?.arrival === undefined || s.time - nav.arrival >= 2.6) return null;
-    const star = stars[nav.system];
+    const system = arrivalBanner(s);
+    if (!system) return null;
+    const star = stars[system];
     return (
       <div
         className="jump-flash"

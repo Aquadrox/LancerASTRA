@@ -359,10 +359,28 @@ export function discoverPassage(s: ShipState, b: Legacy) {
   if (!gate || V.DistanceSquared(s.pos, gate.pos) > 900 ** 2) return b;
   return { ...b, network: { ...network(b), passage: true } };
 }
+export const apertureRadius = 78;
+export const crossingSpeed = 36;
+
+// Unit directions yield metres for the HUD. A physics step yields the
+// fraction of that step where the ship touches the same inclined plane.
+export function gateIntersection(gate: Site, origin: V, direction: V) {
+  const axis = gateAxis(gate);
+  const rate = V.Dot(axis, direction);
+  if (Math.abs(rate) < 1e-10) return;
+  const along = V.Dot(axis, gate.pos.subtract(origin)) / rate;
+  if (along < 0) return;
+  const at = origin.add(direction.scale(along));
+  const margin = apertureRadius - V.Distance(at, gate.pos);
+  // A point on the rim may round to either side after rotating into world space.
+  return { at, along, margin: Math.abs(margin) < 1e-8 ? 0 : margin };
+}
+
 // Intersect the actual segment with the aperture. A selected objective is
 // unnecessary and the end of a fast step can already be beyond the ring.
 export function crossing(s: ShipState, prev: V, seed = 1) {
-  if (!s.freight || !s.hull || s.courier?.escort || s.speed < 36) return false;
+  if (!s.freight || !s.hull || s.courier?.escort || s.speed < crossingSpeed)
+    return false;
   const system = s.nav?.system ?? "khepri";
   const list = sites[system];
   for (let index = 0; index < list.length; index++) {
@@ -372,15 +390,11 @@ export function crossing(s: ShipState, prev: V, seed = 1) {
       V.DistanceSquared(s.pos, p.pos) > (90 + V.Distance(s.pos, prev)) ** 2
     )
       continue;
-    const axis = gateAxis(p),
-      before = V.Dot(axis, prev.subtract(p.pos)),
-      after = V.Dot(axis, s.pos.subtract(p.pos));
-    if (before * after > 0 || before === after) continue;
-    const at = V.Lerp(prev, s.pos, before / (before - after));
-    if (V.DistanceSquared(at, p.pos) > 78 ** 2) continue;
+    const hit = gateIntersection(p, prev, s.pos.subtract(prev));
+    if (!hit || hit.along > 1 + 1e-10 || hit.margin < 0) continue;
     leaveLane(s);
     s.nav = { seed, ...s.nav, system, index };
-    if (V.DistanceSquared(s.pos, p.pos) > p.radius ** 2) s.pos.copyFrom(at);
+    if (V.DistanceSquared(s.pos, p.pos) > p.radius ** 2) s.pos.copyFrom(hit.at);
     return true;
   }
   return false;

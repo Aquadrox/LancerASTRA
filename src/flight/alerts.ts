@@ -23,6 +23,13 @@ export function contactTime(
   return seconds >= 0 && seconds <= horizon ? seconds : Infinity;
 }
 
+export function arrivalBanner(s: ShipState) {
+  const nav = s.nav;
+  return nav?.arrival !== undefined && s.time - nav.arrival < 2.6
+    ? nav.system
+    : undefined;
+}
+
 // Reserve a single slot for the most time-sensitive instruction. Scans have
 // their own steering display, so they only share the slot with urgent warnings.
 export function alertKind(s: ShipState) {

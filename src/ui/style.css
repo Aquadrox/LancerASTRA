@@ -869,3 +869,28 @@ kbd {
     grid-template-columns: auto;
   }
 }
+
+.gate-sight {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  color: #87ffda;
+  text-align: left;
+  line-height: 1.6;
+}
+.gate-sight svg {
+  width: 3.4em;
+  height: 3.4em;
+}
+.gate-sight b {
+  color: #f3fcff;
+}
+.gate-sight[data-gate="correct"],
+.gate-sight[data-gate="accelerate"] {
+  color: #ffda9f;
+}
+.gate-sight[data-gate="brake"] {
+  color: #ffac94;
+}

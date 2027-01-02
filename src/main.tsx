@@ -157,6 +157,8 @@ import {
   isJam,
   type Variant,
 } from "./flight/talents";
+import { gateAim } from "./flight/gateAim";
+import { GateSight } from "./ui/GateSight";
 import { FlightAlert } from "./ui/FlightAlert";
 import { Battle, Reactor, project } from "./ui/Battle";
 import { Settings, Mixer } from "./ui/Settings";
@@ -2280,6 +2282,7 @@ function HUD() {
   const dock = isDock(ship.stage);
   const guide = input.keys.has("assist") || input.cruise;
   const b = bank();
+  const gate = gateAim(ship, input, b.network?.passage);
   const echo =
     ship.nav &&
     !b.network?.passage &&
@@ -2334,7 +2337,7 @@ function HUD() {
         (ship.hit > 2.2 ? "hit" : "")
       }
     >
-      {(input.travel || bearing) && (
+      {(input.travel || bearing || gate) && (
         <div className="travel-status" data-drive={phase}>
           {input.travel && (
             <>
@@ -2355,6 +2358,13 @@ function HUD() {
                 max={travelFrames}
               />
             </>
+          )}
+          {gate && (
+            <GateSight
+              aim={gate}
+              brake={key("brake")}
+              forward={key("forward")}
+            />
           )}
           {bearing && (
             <span className="echo-bearing">
